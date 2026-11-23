@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排程板：線框圖（假資料）</title>
+<style>
+/* ── 這一段是 SYNOX 共用樣式（/_synox/kit.css）會給的顏色。真的畫面「不寫」這一段；線框圖為了能單獨打開才抄一份。 ── */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --line: #e2e7ee; --text: #131b26; --muted: #6a7687;
+  --accent: #0a7c70; --accent-ink: #ffffff; --ok: #12823b; --warn: #9a6400; --bad: #c62f2f;
+  --ok-soft: #e6f4ea; --warn-soft: #fdf1dc; --bad-soft: #fbe8e8; --accent-soft: #e0f2ef;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0f14; --surface: #121924; --line: #1f2b3b; --text: #dbe4ef; --muted: #7f90a7;
+    --accent: #35e0c4; --accent-ink: #04221d; --ok: #46d17f; --warn: #ffb454; --bad: #ff6b78;
+    --ok-soft: rgba(70, 209, 127, .12); --warn-soft: rgba(255, 180, 84, .12); --bad-soft: rgba(255, 93, 108, .13);
+    --accent-soft: rgba(53, 224, 196, .12);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0f14; --surface: #121924; --line: #1f2b3b; --text: #dbe4ef; --muted: #7f90a7;
+  --accent: #35e0c4; --accent-ink: #04221d; --ok: #46d17f; --warn: #ffb454; --bad: #ff6b78;
+  --ok-soft: rgba(70, 209, 127, .12); --warn-soft: rgba(255, 180, 84, .12); --bad-soft: rgba(255, 93, 108, .13);
+  --accent-soft: rgba(53, 224, 196, .12);
+}
+
+/* ── 排程板自己的樣式：顏色一律「先用 token、沒有才用後面的預設」。分類色 --cat-N 是向 SYNOX 提的需求，現在沒有。 ── */
+.pl {
+  --pl-card: var(--surface, #ffffff); --pl-rule: var(--line, #e2e7ee); --pl-ink: var(--text, #131b26);
+  --pl-dim: var(--muted, #6a7687); --pl-main: var(--accent, #0a7c70); --pl-main-ink: var(--accent-ink, #ffffff);
+  --pl-soft: var(--accent-soft, #e0f2ef); --pl-late: var(--bad, #c62f2f); --pl-late-soft: var(--bad-soft, #fbe8e8);
+  --pl-soon: var(--warn, #9a6400); --pl-soon-soft: var(--warn-soft, #fdf1dc); --pl-done: var(--ok, #12823b);
+  --pl-c1: var(--cat-1, #5b6b82); --pl-c2: var(--cat-2, #0a7c70); --pl-c3: var(--cat-3, #2f7fd6); --pl-c4: var(--cat-4, #9a6400);
+  --pl-c5: var(--cat-5, #7a4fd0); --pl-c6: var(--cat-6, #c2417a); --pl-c7: var(--cat-7, #12823b); --pl-c8: var(--cat-8, #b0531f);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pl {
+    --pl-c1: var(--cat-1, #9aaabf); --pl-c2: var(--cat-2, #35e0c4); --pl-c3: var(--cat-3, #6db3ff); --pl-c4: var(--cat-4, #ffb454);
+    --pl-c5: var(--cat-5, #b79bff); --pl-c6: var(--cat-6, #ff8fc0); --pl-c7: var(--cat-7, #46d17f); --pl-c8: var(--cat-8, #ffa06b);
+  }
+}
+:root[data-theme="dark"] .pl {
+  --pl-c1: var(--cat-1, #9aaabf); --pl-c2: var(--cat-2, #35e0c4); --pl-c3: var(--cat-3, #6db3ff); --pl-c4: var(--cat-4, #ffb454);
+  --pl-c5: var(--cat-5, #b79bff); --pl-c6: var(--cat-6, #ff8fc0); --pl-c7: var(--cat-7, #46d17f); --pl-c8: var(--cat-8, #ffa06b);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; overflow-x: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 線框圖自己的說明列與示意的 SYNOX 頁首（不是排程板的東西） */
+.wf-note { background: var(--warn-soft); color: var(--warn); padding: 8px 14px; font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.wf-note button { min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid currentColor; background: transparent; }
+.wf-synox { background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 14px; color: var(--muted); font-size: 13px; }
+.wf-say { position: fixed; left: 12px; right: 12px; bottom: 12px; background: var(--text); color: var(--bg); padding: 8px 12px; border-radius: 10px; font-size: 13px; z-index: 60; }
+.showcmd [data-cmd] { outline: 2px dashed var(--muted); outline-offset: 2px; }
+.showcmd [data-fx="read"] { outline-color: var(--ok); }
+.showcmd [data-fx="write"] { outline-color: var(--warn); }
+.showcmd [data-fx="danger"] { outline-color: var(--bad); }
+
+/* ── 版面 ── */
+.pl-top { background: var(--pl-card); border-bottom: 1px solid var(--pl-rule); position: sticky; top: 0; z-index: 5; }
+.pl-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 14px; max-width: 1180px; margin: 0 auto; }
+.pl-brand { font-weight: 700; font-size: 17px; }
+.pl-grow { flex: 1; min-width: 0; }
+.pl-btn { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--pl-rule); background: var(--pl-card); }
+.pl-btn.primary { background: var(--pl-main); color: var(--pl-main-ink); border-color: var(--pl-main); font-weight: 600; }
+.pl-btn.small { min-height: 36px; padding: 0 10px; font-size: 14px; }
+.pl-btn.danger { color: var(--pl-late); }
+.pl-btn:focus-visible, .pl-tab:focus-visible, .pl-card:focus-visible, .pl-cell:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
+.pl-quick { display: flex; gap: 8px; flex: 1; min-width: 220px; }
+.pl-quick input { flex: 1; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--pl-rule); background: var(--bg); min-width: 0; }
+.pl-tabs { display: flex; gap: 2px; padding: 0 10px; max-width: 1180px; margin: 0 auto; overflow-x: auto; }
+.pl-tab { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; white-space: nowrap; }
+.pl-tab[aria-selected="true"] { border-bottom-color: var(--pl-main); color: var(--pl-main); font-weight: 700; }
+.pl-areas { display: flex; gap: 6px; flex-wrap: wrap; }
+.pl-chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--pl-rule); background: var(--pl-card); font-size: 14px; }
+.pl-chip[aria-pressed="true"] { background: var(--pl-soft); border-color: var(--pl-main); font-weight: 600; }
+.pl-page { max-width: 1180px; margin: 0 auto; padding: 12px 14px 80px; }
+.pl-dim { color: var(--pl-dim); font-size: 13px; }
+h2.pl-h { font-size: 15px; margin: 16px 0 6px; }
+
+/* 卡片（四個檢視共用） */
+.pl-card { display: block; width: 100%; text-align: left; background: var(--pl-card); border: 1px solid var(--pl-rule); border-left: 4px solid var(--pl-area, var(--pl-rule));
+  border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; }
+.pl-card.done .pl-title { text-decoration: line-through; color: var(--pl-dim); }
+.pl-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.pl-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 13px; color: var(--pl-dim); align-items: center; }
+.pl-tag { border: 1px solid var(--pl-rule); border-radius: 999px; padding: 0 8px; }
+.pl-tag.late { background: var(--pl-late-soft); color: var(--pl-late); border-color: var(--pl-late); }
+.pl-tag.soon { background: var(--pl-soon-soft); color: var(--pl-soon); border-color: var(--pl-soon); }
+.pl-tag.pri { font-weight: 700; color: var(--pl-ink); }
+.c1 { --pl-area: var(--pl-c1); } .c2 { --pl-area: var(--pl-c2); } .c3 { --pl-area: var(--pl-c3); } .c4 { --pl-area: var(--pl-c4); }
+.c5 { --pl-area: var(--pl-c5); } .c6 { --pl-area: var(--pl-c6); } .c7 { --pl-area: var(--pl-c7); } .c8 { --pl-area: var(--pl-c8); }
+.pl-cardrow { display: flex; gap: 6px; align-items: flex-start; }
+.pl-move { min-height: 36px; border-radius: 8px; border: 1px solid var(--pl-rule); background: var(--bg); font-size: 13px; max-width: 7.5em; }
+
+/* 看板 */
+.pl-coltabs { display: none; gap: 4px; overflow-x: auto; margin-bottom: 8px; }
+.pl-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.pl-col { background: var(--bg); border: 1px solid var(--pl-rule); border-radius: 12px; padding: 8px; min-height: 160px; }
+.pl-col.over { outline: 2px dashed var(--pl-main); }
+.pl-colhead { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin: 2px 4px 8px; }
+.pl-cards { list-style: none; margin: 0; padding: 0; min-height: 40px; }
+.pl-cards li { margin: 0; }
+.pl-add { width: 100%; min-height: 40px; border: 1px dashed var(--pl-rule); border-radius: 10px; background: transparent; color: var(--pl-dim); }
+
+/* 清單 */
+.pl-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.pl-filter select { min-height: 40px; border-radius: 8px; border: 1px solid var(--pl-rule); background: var(--pl-card); padding: 0 8px; }
+.pl-table { width: 100%; border-collapse: collapse; background: var(--pl-card); border: 1px solid var(--pl-rule); border-radius: 12px; overflow: hidden; }
+.pl-table th, .pl-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--pl-rule); vertical-align: top; }
+.pl-table th { font-size: 13px; color: var(--pl-dim); font-weight: 600; }
+.pl-table input[type="checkbox"] { width: 22px; height: 22px; }
+.pl-table tr.done td { color: var(--pl-dim); }
+.pl-link { background: none; border: 0; padding: 0; text-align: left; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pl-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pl-area); margin-right: 4px; }
+
+/* 月曆 */
+.pl-monthbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.pl-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.pl-dow { text-align: center; color: var(--pl-dim); font-size: 13px; padding: 4px 0; }
+.pl-cell { min-height: 96px; padding: 4px; background: var(--pl-card); border: 1px solid var(--pl-rule); border-radius: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.pl-cell.out { opacity: .55; }
+.pl-cell.today { border-color: var(--pl-main); box-shadow: inset 0 0 0 1px var(--pl-main); }
+.pl-cell .num { font-size: 13px; font-weight: 700; }
+.pl-mini { display: block; align-self: stretch; font-size: 12px; line-height: 1.35; border-left: 3px solid var(--pl-area, var(--pl-rule)); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-mini.due { font-weight: 700; }
+.pl-mini.ghost { opacity: .55; font-style: italic; }
+.pl-mini.ext { border-left-style: dotted; color: var(--pl-dim); }
+.pl-daylist { margin-top: 12px; }
+
+/* 今日 */
+.pl-two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pl-focus { background: var(--pl-soft); border: 1px solid var(--pl-main); border-radius: 12px; padding: 10px; }
+.pl-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.pl-weekday { background: var(--pl-card); border: 1px solid var(--pl-rule); border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 13px; }
+.pl-weekday b { display: block; font-size: 17px; }
+.pl-hint { border: 1px dashed var(--pl-rule); border-radius: 10px; padding: 8px 10px; color: var(--pl-dim); font-size: 13px; margin-top: 12px; }
+
+/* 項目細節 */
+.pl-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 40; display: flex; justify-content: flex-end; }
+.pl-drawer { width: min(440px, 100%); height: 100%; overflow-y: auto; background: var(--pl-card); padding: 14px; border-left: 1px solid var(--pl-rule); }
+.pl-drawer h2 { margin: 0 0 8px; font-size: 18px; }
+.pl-field { display: block; margin: 8px 0; font-size: 13px; color: var(--pl-dim); }
+.pl-field input, .pl-field select, .pl-field textarea { display: block; width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--pl-rule); background: var(--bg); color: var(--pl-ink); font-size: 15px; }
+.pl-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pl-checks { list-style: none; margin: 0; padding: 0; }
+.pl-checks li { display: flex; gap: 8px; align-items: center; min-height: 40px; border-bottom: 1px solid var(--pl-rule); }
+.pl-checks input { width: 22px; height: 22px; }
+.pl-thread { list-style: none; margin: 0; padding: 0; }
+.pl-thread li { border-left: 3px solid var(--pl-rule); padding: 2px 8px; margin: 6px 0; }
+.pl-foot { display: flex; gap: 8px; justify-content: space-between; margin-top: 14px; flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  .pl-coltabs { display: flex; }
+  .pl-board { grid-template-columns: minmax(0, 1fr); }
+  .pl-col { display: none; }
+  .pl-col.on { display: block; }
+  .pl-two { grid-template-columns: minmax(0, 1fr); }
+  .pl-table thead { display: none; }
+  .pl-table, .pl-table tbody, .pl-table tr, .pl-table td { display: block; border: 0; }
+  .pl-table tr { border: 1px solid var(--pl-rule); border-radius: 10px; margin-bottom: 8px; padding: 6px 4px; background: var(--pl-card); }
+  .pl-table td { padding: 2px 8px; }
+  .pl-table td.c-check { float: left; padding-right: 0; }
+  .pl-cell { min-height: 52px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 3px; }
+  .pl-cell .num { flex-basis: 100%; text-align: center; }
+  .pl-cell .pl-dim { display: none; }
+  .pl-mini { align-self: auto; width: 8px; height: 8px; padding: 0; border-left-width: 8px; border-radius: 50%; overflow: hidden; color: transparent; font-size: 0; }
+  .pl-drawer { width: 100%; border-left: 0; }
+  .pl-grid2 { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) { .pl-card { transition: box-shadow .12s; } }
+</style>
+</head>
+<body>
+<div class="wf-note" id="wfNote">
+  <span>線框圖：假資料、不連網、按鈕不會真的改任何東西。今天假設是 2026-11-23（一）。</span>
+  <button type="button" id="wfCmd" aria-pressed="false">標出每個控制項的指令</button>
+  <button type="button" id="wfTheme">外觀：跟著系統</button>
+</div>
+<div class="wf-synox">（示意）SYNOX 自己畫的頁首列：排程板 · 0.2.0-alpha.1 · 回 SYNOX · 關掉服務</div>
+
+<div class="pl" id="app">
+  <header class="pl-top">
+    <div class="pl-row">
+      <span class="pl-brand">📋 排程板</span>
+      <form class="pl-quick" id="quick" data-cmd="plan__add" data-fx="write">
+        <label class="sr" for="quickText">加一項</label>
+        <input id="quickText" placeholder="加一項：!! 繳電費 明天 #帳單" autocomplete="off">
+        <button class="pl-btn primary" type="submit">＋ 加</button>
+      </form>
+      <button class="pl-btn" type="button" id="exportBtn" data-cmd="匯出 items_csv（照目前的篩選）" data-fx="read">⬇ CSV</button>
+    </div>
+    <div class="pl-row">
+      <div class="pl-areas" id="areas" role="group" aria-label="領域"></div>
+    </div>
+    <div class="pl-tabs" role="tablist" aria-label="檢視" id="tabs"></div>
+  </header>
+  <main class="pl-page" id="view"></main>
+  <div class="sr" aria-live="polite" id="live"></div>
+</div>
+
+<div class="pl pl-scrim" id="scrim" hidden>
+  <div class="pl-drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="drawer"></div>
+</div>
+<div class="wf-say" id="say" hidden></div>
+
+<script>
+/* 線框圖是文件：為了一個檔就能打開，這裡用了內嵌的 <script>／<style>。真的畫面（packs/planner/app/）不准這樣寫，見 README。 */
+(function () {
+  "use strict";
+  var TODAY = "2026-11-23";
+  var AREAS = [
+    { id: "inbox", name: "收件匣", icon: "📥", color: "c1" }, { id: "home", name: "家務", icon: "🏠", color: "c2" },
+    { id: "health", name: "健康", icon: "💪", color: "c3" }, { id: "money", name: "財務", icon: "💰", color: "c4" },
+    { id: "learn", name: "學習", icon: "📚", color: "c5" }];
+  var STATUS = [["todo", "待辦"], ["doing", "進行中"], ["waiting", "等待中"], ["done", "完成"]];
+  var PRI = ["", "低", "中", "高"];
+  var ITEMS = [
+    { id: 15, area: "learn", title: "讀完第 3 章", status: "doing", date: "2026-11-23", time: "20:00–21:00", due: "", pri: 2, tags: [], who: "我", checks: [2, 4], focus: true },
+    { id: 18, area: "inbox", title: "買牛奶", status: "todo", date: "2026-11-23", time: "", due: "", pri: 0, tags: [], who: "我", checks: null },
+    { id: 3, area: "home", title: "換濾水器濾心", status: "todo", date: "", time: "", due: "2026-11-20", pri: 2, tags: ["每 90 天"], who: "阿明", checks: null },
+    { id: 7, area: "money", title: "繳電費", status: "todo", date: "", time: "", due: "2026-11-25", pri: 3, tags: ["帳單", "每月 25 號"], who: "我", checks: null, focus: true },
+    { id: 21, area: "money", title: "整理發票", status: "todo", date: "2026-11-24", time: "", due: "", pri: 1, tags: [], who: "我", checks: null },
+    { id: 22, area: "learn", title: "背 20 個單字", status: "todo", date: "2026-11-25", time: "", due: "", pri: 0, tags: ["每天"], who: "我", checks: null },
+    { id: 12, area: "home", title: "整理衣櫃", status: "todo", date: "2026-11-28", time: "09:00–11:00", due: "2026-11-30", pri: 2, tags: ["換季"], who: "我", checks: [1, 3] },
+    { id: 23, area: "home", title: "洗車", status: "todo", date: "2026-11-29", time: "", due: "", pri: 0, tags: [], who: "阿明", checks: null },
+    { id: 20, area: "inbox", title: "訂年夜飯餐廳", status: "todo", date: "2026-12-01", time: "", due: "", pri: 1, tags: [], who: "小美", checks: null },
+    { id: 9, area: "health", title: "預約洗牙", status: "waiting", date: "", time: "", due: "2026-12-05", pri: 1, tags: [], who: "我", checks: null },
+    { id: 5, area: "money", title: "續保機車險", status: "doing", date: "", time: "", due: "2026-12-10", pri: 3, tags: ["每年"], who: "我", checks: [1, 2] },
+    { id: 11, area: "home", title: "倒回收", status: "done", date: "2026-11-22", time: "", due: "", pri: 0, tags: ["二五"], who: "我", checks: null },
+    { id: 14, area: "health", title: "報名游泳課", status: "done", date: "2026-11-21", time: "", due: "", pri: 1, tags: [], who: "我", checks: null }];
+  var GHOSTS = [{ date: "2026-11-24", area: "home", title: "倒回收（下一次）" }, { date: "2026-11-27", area: "home", title: "倒回收（下一次）" },
+    { date: "2026-11-26", area: "learn", title: "背 20 個單字（下一次）" }];
+  var EXTERNAL = [{ date: "2026-11-26", title: "14:00 看牙醫（行事曆）" }, { date: "2026-12-03", title: "19:00 聚餐（行事曆）" }];
+  var TABS = [["board", "🗂 看板"], ["list", "📄 清單"], ["month", "🗓 月曆"], ["today", "⭐ 今日"]];
+  var state = { view: "board", area: "", col: "todo", day: TODAY };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag), k;
+    for (k in (attrs || {})) {
+      if (attrs[k] === null || attrs[k] === undefined || attrs[k] === false) { continue; }
+      if (k === "text") { el.textContent = attrs[k]; }
+      else if (k.slice(0, 2) === "on") { el.addEventListener(k.slice(2), attrs[k]); }
+      else if (k === "checked" || k === "value" || k === "selected") { el[k] = attrs[k]; }
+      else { el.setAttribute(k, attrs[k] === true ? "" : String(attrs[k])); }
+    }
+    (kids || []).forEach(function (c) { if (c) { el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); } });
+    return el;
+  }
+  function fill(el, kids) { el.replaceChildren.apply(el, kids.filter(Boolean)); return el; }
+  function area(id) { return AREAS.filter(function (a) { return a.id === id; })[0]; }
+  function md(iso) { return Number(iso.slice(5, 7)) + "/" + Number(iso.slice(8, 10)); }
+  function days(a, b) { return Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 86400000); }
+  function addDays(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function shown() { return ITEMS.filter(function (i) { return !state.area || i.area === state.area; }); }
+  function say(text) { $("say").textContent = text; $("say").hidden = false; $("live").textContent = text; clearTimeout(say.t); say.t = setTimeout(function () { $("say").hidden = true; }, 3200); }
+  function cmd(name, fx, rest) { return function () { say("這裡會叫 " + name + (rest ? "（" + rest + "）" : "") + "｜" + ({ read: "唯讀", write: "會寫入", danger: "危險：會先問你" }[fx] || "")); }; }
+
+  function dueTag(i) {
+    if (!i.due || i.status === "done") { return null; }
+    var n = days(i.due, TODAY);
+    var text = n < 0 ? "⚠ 逾期 " + (-n) + " 天" : n === 0 ? "⏰ 今天到期" : "期限 " + md(i.due) + (n <= 3 ? "（還有 " + n + " 天）" : "");
+    return h("span", { class: "pl-tag" + (n < 0 ? " late" : n <= 3 ? " soon" : ""), text: text });
+  }
+  function meta(i, withArea) {
+    var a = area(i.area);
+    return h("span", { class: "pl-meta" }, [
+      withArea ? h("span", { text: a.icon + " " + a.name }) : null,
+      i.date ? h("span", { text: "📅 " + md(i.date) + (i.time ? " " + i.time : "") }) : null,
+      dueTag(i),
+      i.pri ? h("span", { class: "pl-tag pri", text: "優先：" + PRI[i.pri] }) : null,
+      i.checks ? h("span", { text: "☑ " + i.checks[0] + "/" + i.checks[1] }) : null,
+      i.who !== "我" ? h("span", { text: "👤 " + i.who }) : null
+    ].concat(i.tags.map(function (t) { return h("span", { class: "pl-tag", text: "#" + t }); })));
+  }
+  function card(i, opts) {
+    opts = opts || {};
+    var a = area(i.area);
+    var btn = h("button", { type: "button", class: "pl-card " + a.color + (i.status === "done" ? " done" : ""), draggable: opts.drag ? "true" : null,
+      "data-id": i.id, "data-cmd": "讀 item", "data-fx": "read", "aria-label": "#" + i.id + " " + i.title + "，" + a.name, onclick: function () { openItem(i); } },
+    [h("span", { class: "pl-title", text: (i.focus ? "⭐ " : "") + "#" + i.id + " " + i.title }), meta(i, !state.area || opts.area)]);
+    if (opts.drag) { btn.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", String(i.id)); }); }
+    if (!opts.move) { return btn; }
+    var sel = h("select", { class: "pl-move", "aria-label": "把 #" + i.id + " 移到", "data-cmd": "plan__move", "data-fx": "write",
+      onchange: function (ev) { move(i, ev.target.value); } },
+    STATUS.map(function (s) { return h("option", { value: s[0], selected: s[0] === i.status, text: "→ " + s[1] }); }));
+    return h("div", { class: "pl-cardrow" }, [h("div", { class: "pl-grow" }, [btn]), sel]);
+  }
+  function move(i, status) {
+    i.status = status; state.col = status; render();
+    say("#" + i.id + " 移到 " + STATUS.filter(function (s) { return s[0] === status; })[0][1] + "｜這裡會叫 plan__move（會寫入）");
+  }
+
+  // ── 看板 ──
+  function board() {
+    var coltabs = h("div", { class: "pl-coltabs", role: "group", "aria-label": "看哪一欄" }, STATUS.map(function (s) {
+      var n = shown().filter(function (i) { return i.status === s[0]; }).length;
+      return h("button", { type: "button", class: "pl-chip", "aria-pressed": String(state.col === s[0]),
+        text: s[1] + " " + n, onclick: function () { state.col = s[0]; render(); } });
+    }));
+    var cols = STATUS.map(function (s) {
+      var rows = shown().filter(function (i) { return i.status === s[0]; });
+      var list = h("ul", { class: "pl-cards" }, rows.map(function (i) { return h("li", null, [card(i, { drag: true, move: true })]); }));
+      var col = h("section", { class: "pl-col" + (state.col === s[0] ? " on" : ""), "aria-labelledby": "col-" + s[0], "data-status": s[0] }, [
+        h("div", { class: "pl-colhead" }, [h("span", { id: "col-" + s[0], text: s[1] }), h("span", { class: "pl-dim", text: String(rows.length) })]),
+        list,
+        s[0] === "done" ? h("p", { class: "pl-dim", text: "只列最近 30 張；更早的在封存。" })
+          : h("button", { type: "button", class: "pl-add", text: "＋ 在這一欄加一項", "data-cmd": "plan__add（status=" + s[0] + "）", "data-fx": "write", onclick: cmd("plan__add", "write", "status=" + s[0]) })]);
+      col.addEventListener("dragover", function (ev) { ev.preventDefault(); col.classList.add("over"); });
+      col.addEventListener("dragleave", function () { col.classList.remove("over"); });
+      col.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        var id = Number(ev.dataTransfer.getData("text/plain"));
+        var hit = ITEMS.filter(function (i) { return i.id === id; })[0];
+        if (hit) { move(hit, s[0]); }
+      });
+      return col;
+    });
+    return [coltabs, h("div", { class: "pl-board" }, cols),
+      h("p", { class: "pl-dim", text: "電腦：把卡片拖到別欄，或用卡片右邊的「→」選單。手機：一次看一欄，用上面那排切換。鍵盤：Tab 到選單再選。" })];
+  }
+
+  // ── 清單 ──
+  function list() {
+    var rows = shown().slice().sort(function (a, b) { return (a.status === "done") - (b.status === "done") || (a.due || a.date || "9999").localeCompare(b.due || b.date || "9999"); });
+    var filter = h("div", { class: "pl-filter", "data-cmd": "讀 items（篩選放在參數）", "data-fx": "read" }, [
+      h("select", { "aria-label": "狀態" }, [h("option", { text: "狀態：全部" })].concat(STATUS.map(function (s) { return h("option", { text: s[1] }); }))),
+      h("select", { "aria-label": "什麼時候" }, ["什麼時候：全部", "今天", "這週", "逾期", "還沒排"].map(function (t) { return h("option", { text: t }); })),
+      h("select", { "aria-label": "負責人" }, ["負責人：全部", "我", "阿明", "小美"].map(function (t) { return h("option", { text: t }); })),
+      h("select", { "aria-label": "排序" }, ["排序：期限", "排的日子", "優先序", "最近改的"].map(function (t) { return h("option", { text: t }); }))]);
+    var body = rows.map(function (i) {
+      var a = area(i.area);
+      return h("tr", { class: i.status === "done" ? "done" : "" }, [
+        h("td", { class: "c-check" }, [h("input", { type: "checkbox", checked: i.status === "done", "aria-label": "完成 #" + i.id, "data-cmd": "plan__done", "data-fx": "write",
+          onchange: function (ev) { i.status = ev.target.checked ? "done" : "todo"; render(); say("這裡會叫 plan__done（會寫入）"); } })]),
+        h("td", null, [h("button", { type: "button", class: "pl-link", text: "#" + i.id + " " + i.title, onclick: function () { openItem(i); } })]),
+        h("td", { class: a.color }, [h("span", { class: "pl-dot" }), a.icon + " " + a.name]),
+        h("td", { text: STATUS.filter(function (s) { return s[0] === i.status; })[0][1] }),
+        h("td", { text: i.date ? md(i.date) + (i.time ? " " + i.time : "") : "還沒排" }),
+        h("td", null, [dueTag(i) || h("span", { class: "pl-dim", text: i.due ? md(i.due) : "—" })]),
+        h("td", { text: i.pri ? PRI[i.pri] : "—" }),
+        h("td", { text: i.tags.map(function (t) { return "#" + t; }).join(" ") || "—" }),
+        h("td", { text: i.who })]);
+    });
+    return [filter, h("table", { class: "pl-table" }, [
+      h("thead", null, [h("tr", null, ["", "標題", "領域", "狀態", "排的日子", "期限", "優先", "標籤", "負責人"].map(function (t) { return h("th", { scope: "col", text: t }); }))]),
+      h("tbody", null, body)])];
+  }
+
+  // ── 月曆 ──
+  function month() {
+    var first = "2026-10-26", cells = [], n;
+    var head = "一二三四五六日".split("").map(function (w) { return h("div", { class: "pl-dow", text: w }); });
+    for (n = 0; n < 42; n += 1) {
+      (function (iso) {
+        var mine = shown().filter(function (i) { return i.date === iso || i.due === iso; });
+        var ghosts = GHOSTS.filter(function (g) { return g.date === iso && (!state.area || g.area === state.area); });
+        var ext = state.area ? [] : EXTERNAL.filter(function (e) { return e.date === iso; });
+        var minis = mine.map(function (i) {
+          var isDue = i.due === iso && i.date !== iso;
+          return h("span", { class: "pl-mini " + area(i.area).color + (isDue ? " due" : ""), text: (isDue ? "🚩 " : "") + i.title });
+        }).concat(ghosts.map(function (g) { return h("span", { class: "pl-mini ghost " + area(g.area).color, text: "↻ " + g.title }); }),
+          ext.map(function (e) { return h("span", { class: "pl-mini ext", text: e.title }); }));
+        cells.push(h("button", { type: "button", class: "pl-cell" + (iso.slice(5, 7) !== "11" ? " out" : "") + (iso === TODAY ? " today" : ""),
+          "aria-label": iso + "，" + minis.length + " 件", "aria-pressed": String(state.day === iso), "data-cmd": "讀 month → 點一天", "data-fx": "read",
+          onclick: function () { state.day = iso; render(); } }, [h("span", { class: "num", text: String(Number(iso.slice(8, 10))) })].concat(minis.slice(0, 4),
+          minis.length > 4 ? [h("span", { class: "pl-dim", text: "還有 " + (minis.length - 4) + " 件" })] : [])));
+      }(addDays(first, n)));
+    }
+    var dayItems = shown().filter(function (i) { return i.date === state.day || i.due === state.day; });
+    return [
+      h("div", { class: "pl-monthbar" }, [
+        h("button", { type: "button", class: "pl-btn small", text: "‹", "aria-label": "上個月", onclick: cmd("讀 month", "read", "month=2026-10") }),
+        h("strong", { text: "2026 年 11 月" }),
+        h("button", { type: "button", class: "pl-btn small", text: "›", "aria-label": "下個月", onclick: cmd("讀 month", "read", "month=2026-12") }),
+        h("span", { class: "pl-dim", text: "🚩 到期　↻ 重複的下一次（還沒產生）　虛線＝行事曆的行程（唯讀；要 SYNOX 的跨工具讀取，現在沒有）" })]),
+      h("div", { class: "pl-month" }, head.concat(cells)),
+      h("div", { class: "pl-daylist" }, [h("h2", { class: "pl-h", text: md(state.day) + " 這一天" })].concat(
+        dayItems.length ? dayItems.map(function (i) { return card(i, { area: true }); }) : [h("p", { class: "pl-dim", text: "這一天沒有排東西。" })],
+        [h("p", { class: "pl-dim", text: "電腦：把項目拖到別天＝plan__edit date=…（線框圖沒有做拖曳，改日期請開細節）。手機：格子裡只畫點，內容看下面這一段。" })]))];
+  }
+
+  // ── 今日 ──
+  function today() {
+    var all = shown().filter(function (i) { return i.status !== "done"; });
+    var focus = all.filter(function (i) { return i.focus; });
+    var late = all.filter(function (i) { return i.due && i.due < TODAY; });
+    var mine = all.filter(function (i) { return i.date === TODAY; }).sort(function (a, b) { return (b.time ? 1 : 0) - (a.time ? 1 : 0); });
+    var dueSoon = all.filter(function (i) { return i.due && i.due >= TODAY && days(i.due, TODAY) <= 3; });
+    function sec(title, rows, empty) {
+      return [h("h2", { class: "pl-h", text: title + "（" + rows.length + "）" })].concat(rows.length ? rows.map(function (i) { return card(i, { area: true }); }) : [h("p", { class: "pl-dim", text: empty })]);
+    }
+    var week = h("div", { class: "pl-week" }, [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+      var iso = addDays(TODAY, n), count = shown().filter(function (i) { return i.status !== "done" && (i.date === iso || i.due === iso); }).length;
+      return h("div", { class: "pl-weekday" }, ["一二三四五六日".charAt(n), h("b", { text: String(count) }), md(iso)]);
+    }));
+    return [h("div", { class: "pl-two" }, [
+      h("div", null, [h("div", { class: "pl-focus", "data-cmd": "plan__focus（最多三件）", "data-fx": "write" },
+        [h("strong", { text: "⭐ 今日焦點（最多三件）" })].concat(focus.map(function (i) { return card(i, { area: true }); })))]
+        .concat(sec("⚠ 逾期", late, "沒有逾期的。"), sec("📅 今天排的", mine, "今天沒有排東西。"), sec("⏰ 三天內到期", dueSoon, "三天內沒有到期的。"))),
+      h("div", null, [h("h2", { class: "pl-h", text: "這週（每天幾件）" }), week,
+        h("div", { class: "pl-hint", text: "想請 SYNOX 幫你排這週：回到聊天說「幫我排這週」。這個畫面不能叫 AI。" }),
+        h("div", { class: "pl-hint", text: "每天早上收一則早報：在聊天打 /schedule_add 08:00 /plan_digest quiet=yes" })])])];
+  }
+
+  // ── 項目細節 ──
+  var lastFocus = null;
+  function openItem(i) {
+    lastFocus = document.activeElement;
+    var a = area(i.area);
+    function field(label, node, name, tool) { tool = tool || "plan__edit"; node.setAttribute("data-cmd", tool + "（" + name + "）"); node.setAttribute("data-fx", "write"); node.addEventListener("change", cmd(tool, "write", name + "=…")); return h("label", { class: "pl-field" }, [label, node]); }
+    fill($("drawer"), [
+      h("div", { class: "pl-foot" }, [h("button", { type: "button", class: "pl-btn small", text: "‹ 返回", onclick: closeItem }), h("span", { class: "pl-dim", text: "#" + i.id + "｜" + a.icon + " " + a.name })]),
+      h("h2", { id: "dTitle", text: i.title }),
+      field("標題", h("input", { value: i.title }), "title"),
+      h("div", { class: "pl-grid2" }, [
+        field("狀態", h("select", null, STATUS.map(function (s) { return h("option", { text: s[1], selected: s[0] === i.status }); })), "狀態", "plan__move"),
+        field("領域", h("select", null, AREAS.map(function (x) { return h("option", { text: x.icon + " " + x.name, selected: x.id === i.area }); })), "area"),
+        field("排的日子", h("input", { type: "date", value: i.date }), "date"),
+        field("時段", h("input", { value: i.time, placeholder: "09:00-11:00（空的＝整天）" }), "time"),
+        field("期限", h("input", { type: "date", value: i.due }), "due"),
+        field("優先序", h("select", null, ["沒標", "低", "中", "高"].map(function (t, n) { return h("option", { text: t, selected: n === i.pri }); })), "priority"),
+        field("負責人", h("select", null, ["我", "阿明", "小美"].map(function (t) { return h("option", { text: t, selected: t === i.who }); })), "who"),
+        field("標籤", h("input", { value: i.tags.join(", ") }), "tags")]),
+      field("備註", h("textarea", { rows: "3" }), "note"),
+      h("h2", { class: "pl-h", text: "檢查清單" + (i.checks ? "（" + i.checks[0] + "/" + i.checks[1] + "）" : "") }),
+      h("ul", { class: "pl-checks" }, ["冬衣拿出來", "夏衣收進箱子", "不穿的裝袋"].slice(0, i.checks ? i.checks[1] : 0).map(function (t, n) {
+        return h("li", null, [h("input", { type: "checkbox", id: "ck" + n, checked: n < i.checks[0], "data-cmd": "plan__check", "data-fx": "write", onchange: cmd("plan__check", "write") }), h("label", { for: "ck" + n, text: t })]);
+      })),
+      h("button", { type: "button", class: "pl-add", text: "＋ 加一條", "data-cmd": "plan__check_add", "data-fx": "write", onclick: cmd("plan__check_add", "write") }),
+      h("h2", { class: "pl-h", text: "紀錄串" }),
+      h("ul", { class: "pl-thread" }, [h("li", null, [h("div", { text: "買了收納箱" }), h("div", { class: "pl-dim", text: "11/21 21:10 · 我" })]),
+        h("li", null, [h("div", { text: "幫你把期限延到月底了" }), h("div", { class: "pl-dim", text: "11/22 08:02 · SYNOX" })])]),
+      h("button", { type: "button", class: "pl-add", text: "＋ 記一則", "data-cmd": "plan__note", "data-fx": "write", onclick: cmd("plan__note", "write") }),
+      h("div", { class: "pl-foot" }, [
+        h("button", { type: "button", class: "pl-btn small", text: "↻ 重複…", "data-cmd": "plan__repeat", "data-fx": "write", onclick: cmd("plan__repeat", "write") }),
+        h("button", { type: "button", class: "pl-btn small", text: "⏰ 提醒…", "data-cmd": "plan__remind", "data-fx": "write", onclick: cmd("plan__remind", "write") }),
+        h("button", { type: "button", class: "pl-btn small", text: i.focus ? "★ 取消焦點" : "☆ 今日焦點", "data-cmd": "plan__focus", "data-fx": "write", onclick: cmd("plan__focus", "write") }),
+        h("button", { type: "button", class: "pl-btn small danger", text: "丟進回收區", "data-cmd": "plan__rm（可以復原）", "data-fx": "write", onclick: cmd("plan__rm", "write", "可以復原") })]),
+      h("p", { class: "pl-dim", text: "沒有「儲存」按鈕：每一格改完就送自己那一格。" })]);
+    $("scrim").hidden = false;
+    $("drawer").querySelector("button").focus();
+  }
+  function closeItem() { $("scrim").hidden = true; if (lastFocus && lastFocus.focus) { lastFocus.focus(); } }
+  $("scrim").addEventListener("click", function (ev) { if (ev.target === $("scrim")) { closeItem(); } });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !$("scrim").hidden) { closeItem(); } });
+
+  // ── 頁首、切換 ──
+  function render() {
+    fill($("areas"), [h("button", { type: "button", class: "pl-chip", "aria-pressed": String(!state.area), text: "全部", onclick: function () { state.area = ""; render(); } })]
+      .concat(AREAS.map(function (a) {
+        return h("button", { type: "button", class: "pl-chip", "aria-pressed": String(state.area === a.id), text: a.icon + " " + a.name, "data-cmd": "讀（area=" + a.id + "）", "data-fx": "read",
+          onclick: function () { state.area = a.id; render(); } });
+      }), [h("button", { type: "button", class: "pl-chip", text: "＋ 領域", "data-cmd": "plan__area_add", "data-fx": "write", onclick: cmd("plan__area_add", "write") }),
+        h("button", { type: "button", class: "pl-chip", text: "🗑 回收區", "data-cmd": "讀 trash／plan__restore／plan__purge（危險）", "data-fx": "danger", onclick: cmd("讀 trash", "read", "裡面有復原與清空") })]));
+    fill($("tabs"), TABS.map(function (t) {
+      return h("button", { type: "button", class: "pl-tab", role: "tab", "aria-selected": String(state.view === t[0]), text: t[1],
+        onclick: function () { state.view = t[0]; try { history.replaceState(null, "", "#" + t[0]); } catch (e) { /* 不重要 */ } render(); } });
+    }));
+    fill($("view"), ({ board: board, list: list, month: month, today: today }[state.view])());
+  }
+  $("quick").addEventListener("submit", function (ev) { ev.preventDefault(); say("這裡會叫 plan__add（會寫入）：text=" + ($("quickText").value || "（空的）")); $("quickText").value = ""; });
+  $("exportBtn").addEventListener("click", cmd("匯出 items_csv", "read", "先提醒檔案沒有加密；手機與伺服器版不能匯出"));
+  $("wfCmd").addEventListener("click", function () {
+    var on = document.body.classList.toggle("showcmd");
+    $("wfCmd").setAttribute("aria-pressed", String(on));
+    say(on ? "綠色虛線＝唯讀、黃色＝會寫入、紅色＝危險。點任何一個控制項，這裡會說它叫哪個指令。" : "關掉標示了。");
+  });
+  document.addEventListener("click", function (ev) {
+    if (!document.body.classList.contains("showcmd")) { return; }
+    var hit = ev.target.closest ? ev.target.closest("[data-cmd]") : null;
+    if (hit && hit.id !== "quick") { say("這個控制項：" + hit.getAttribute("data-cmd")); }
+  }, true);
+  var themes = [["", "外觀：跟著系統"], ["light", "外觀：淺色"], ["dark", "外觀：深色"]], themeAt = 0;
+  $("wfTheme").addEventListener("click", function () {
+    themeAt = (themeAt + 1) % themes.length;
+    if (themes[themeAt][0]) { document.documentElement.setAttribute("data-theme", themes[themeAt][0]); } else { document.documentElement.removeAttribute("data-theme"); }
+    $("wfTheme").textContent = themes[themeAt][1];
+  });
+  var hash = (location.hash || "").slice(1);
+  if ({ board: 1, list: 1, month: 1, today: 1 }[hash]) { state.view = hash; }
+  render();
+}());
+</script>
+</body>
+</html>
