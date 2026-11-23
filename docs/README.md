@@ -12,6 +12,10 @@
 | 每個檔從哪裡搬來 | [sources.md](sources.md) |
 | MCP 工具的審查紀錄 | [mcp-audit-2026-11.md](mcp-audit-2026-11.md) |
 | 使用者怎麼裝、穩定度、衣櫃、找 SYNOX 的順序、公開版檢查 | [../README.md](../README.md) |
+| 行事曆現在做得怎麼樣、拿來安排生活事項還缺什麼（打分表、已知問題） | [design/20261123-calendar-assessment.md](design/20261123-calendar-assessment.md) |
+| 排程板（看板式的生活事項工具 `planner`）：產品設計、資料模型、指令表、分階段（討論稿）；為什麼是新工具 | [design/20261123-planner-design.md](design/20261123-planner-design.md)、[adr/0011-planner-tool.md](adr/0011-planner-tool.md) |
+| 排程板畫面的線框圖（看板、清單、月曆、今日；假資料）與每個控制項叫哪個指令 | [design/planner/](design/planner/README.md) |
+| 可以直接交給開發 agent 的工作單（六段格式、驗證清單）、要維護者決定的題目、給 SYNOX 的需求單 | [handoff/](handoff/README.md) |
 
 會產生東西的腳本（都在 `scripts/`，都可以 `--check` 只檢查）：
 
