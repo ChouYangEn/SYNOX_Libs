@@ -27,6 +27,14 @@
       "status": "pass", "last_run": "2026-11-19", "last_result": "clean"
     },
     {
+      "id": "planner-wireframe-static",
+      "what": "排程板的線框圖是靜態的：沒有外部資源、沒有網址、四個檢視的進入點都在（docs/design/planner/wireframe.html）",
+      "run": ["python", "-c", "import io;s=io.open('docs/design/planner/wireframe.html',encoding='utf-8').read();bad=[x for x in ('http://','https://','<link','<img','<iframe','src=','@import','url(') if x in s];assert not bad,bad;assert all(k in s for k in ('board: board','list: list','month: month','today: today'));print('ok')"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-23",
+      "status": "pass", "last_run": "2026-11-23", "last_result": "exit 0, ok"
+    },
+    {
       "id": "gates",
       "what": "每個工具都過 SYNOX 的安裝關卡；面板只用相對的 api/<route>（舊的 /api/packs/ 會被擋）",
       "run": ["python", "-m", "pytest", "-q", "tests/test_gates.py"],
