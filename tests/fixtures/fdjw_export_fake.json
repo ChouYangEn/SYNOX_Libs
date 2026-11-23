@@ -1,0 +1,62 @@
+{
+  "format": "legacy.diary.export",
+  "version": 1,
+  "exported_at": "2026-11-02T21:00:00",
+  "entries": [
+    {
+      "id": 1, "entry_date": "2026-11-01", "title": "Quiet Sunday", "template_id": "gratitude",
+      "theme": "letterpress", "layout": "letter",
+      "answers": {"three": ["<p>Fake tea</p>", "A sunny window", "A short walk"], "person": "Sample Friend", "told": "yes",
+                  "taken": "Nothing special", "hard_good": "A <b>bold</b> line with <span style=\"color:#c8322c\">red</span> text."},
+      "closing": "Good night, fake diary.", "field_colors": {"person": "#1f7a4d"}, "provenance": {},
+      "created_at": "2026-11-01T21:10:00", "updated_at": "2026-11-01T21:30:00"
+    },
+    {
+      "id": 2, "entry_date": "2026-11-02", "title": "", "template_id": "quick-checkin",
+      "theme": "letterpress", "layout": "ledger",
+      "answers": {"wake": "yes", "work": "no", "ask": "yes", "people": "yes", "looking": "ok",
+                  "gratitude": ["Example gratitude one", "Example gratitude two"], "prayer": ["Example prayer"]},
+      "closing": "", "field_colors": {}, "provenance": {},
+      "created_at": "2026-11-02T08:00:00", "updated_at": "2026-11-02T08:05:00"
+    },
+    {
+      "id": 3, "entry_date": "2026-11-03", "title": "Custom set", "template_id": "fake-note",
+      "theme": "letterpress", "layout": "postcard",
+      "answers": {"headline": "Invented headline", "body": "Line one<br>Line two with English words & symbols."},
+      "closing": "", "field_colors": {}, "provenance": {},
+      "created_at": "2026-11-03T20:00:00", "updated_at": "2026-11-03T20:00:00"
+    },
+    {
+      "id": 4, "entry_date": "2026-11-04", "title": "Set was deleted", "template_id": "gone-set",
+      "theme": "letterpress", "layout": "letter",
+      "answers": {"old_field": "Text that survives without its set", "old_list": ["a", "b"]},
+      "closing": "", "field_colors": {}, "provenance": {},
+      "created_at": "2026-11-04T20:00:00", "updated_at": "2026-11-04T20:00:00"
+    },
+    {
+      "id": 5, "entry_date": "2026-11-05", "title": "Unknown theme", "template_id": "jot",
+      "theme": "no-such-theme", "layout": "manuscript",
+      "answers": {"notes": ["First fake note", "Second fake note"]},
+      "closing": "", "field_colors": {}, "provenance": {},
+      "created_at": "2026-11-05T20:00:00", "updated_at": "2026-11-05T20:00:00"
+    },
+    {
+      "id": 6, "entry_date": "not-a-date", "title": "Broken entry", "template_id": "jot",
+      "answers": {}, "created_at": "2026-11-06T20:00:00", "updated_at": "2026-11-06T20:00:00"
+    }
+  ],
+  "templates": [
+    {
+      "id": "fake-note", "name": "Fake note", "description": "An invented question set for the migration check.",
+      "group": "簡單記一下", "order": 90, "when": "Only in tests.", "minutes": 2, "moods": [], "tags": [],
+      "structure": "one-part", "reflection": "none", "flow": ["events"],
+      "default_theme": "letterpress", "default_layout": "letter",
+      "closing_label": "Closing", "closing_hint": "", "closing_placeholder": "",
+      "sections": [{"id": "main", "title": "Main", "color": "#22252a", "icon": "*", "fields": [
+        {"id": "headline", "label": "Headline", "kind": "short_text", "placeholder": "", "ai_hint": "One line."},
+        {"id": "body", "label": "Body", "kind": "text", "placeholder": "", "ai_hint": "Free text."}]}]
+    }
+  ],
+  "layouts": [],
+  "preferences": {}
+}

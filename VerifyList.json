@@ -73,6 +73,30 @@
       "cwd": ".", "env": {}, "expect": "exit 0",
       "needs": [], "since": "2026-11-19",
       "status": "pass", "last_run": "2026-11-19", "last_result": "exit 0, can install"
+    },
+    {
+      "id": "diary-tests",
+      "what": "日記工具（packs/diary）的測試：內建題組、寫入合併規則、逐字比對原程式、匯出匯入",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary.py", "tests/test_diary_parity.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-23",
+      "status": "pending", "last_run": null, "last_result": null
+    },
+    {
+      "id": "diary-migrate-check-fake",
+      "what": "日記搬家安全網在編出來的匯出檔上跑得完：5 篇一致、1 篇壞掉的預期內跳過（scripts/diary_migrate_check.py）",
+      "run": ["python", "scripts/diary_migrate_check.py", "tests/fixtures/fdjw_export_fake.json"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0；最後一行 5 matched, 0 differed, 1 skipped as expected",
+      "needs": [], "since": "2026-11-23",
+      "status": "pending", "last_run": null, "last_result": null
+    },
+    {
+      "id": "diary-migrate-check-tests",
+      "what": "搬家安全網自己的測試（tests/test_diary_migrate_check.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_migrate_check.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-23",
+      "status": "pending", "last_run": null, "last_result": null
     }
   ]
 }
