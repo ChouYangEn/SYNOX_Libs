@@ -40,7 +40,7 @@
   }
 }
 
-/* ── 2. 共用元件的樣子（真的畫面由 /_synox/kit.css 提供；這裡照抄一份，檔案才能單獨打開）──── */
+/* ── 2. 共用元件的樣子（真的畫面由 /_synox/kit.css 提供；這裡照它的樣子寫一份，檔案才能單獨打開）──── */
 *,*::before,*::after{box-sizing:border-box;}
 [hidden]{display:none !important;}
 html,body{margin:0;background:var(--bg);color:var(--text);}
@@ -751,7 +751,7 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">輸出</h2>
         <label class="check"><input type="checkbox" id="opt-gift" data-cmd="（只改畫面）" data-level="LOCAL" data-note="下面「傳到 Telegram」時要不要加封面"> 加上可翻開的封面</label>
         <label class="field"><span>封面上的一句話</span><input type="text" placeholder="給你的一封信" disabled data-cmd="（只改畫面）" data-level="LOCAL" data-note="跟著「傳到 Telegram」一起送"></label>
-        <button type="button" class="btn primary wide" data-cmd="diary__export" data-level="READ" data-note="照現在存的內容做成一頁 HTML，傳到你的 Telegram（這個畫面不能直接下載 HTML）">傳到 Telegram（一頁 HTML）</button>
+        <button type="button" class="btn primary wide" data-cmd="diary__export" data-level="WRITE" data-note="照現在存的內容做成一頁 HTML，傳到你的 Telegram（這個畫面不能直接下載 HTML）。現在的 export 是唯讀指令，畫面的動作只收「會寫入／危險」：待定，見 commands.md 第 7 節">傳到 Telegram（一頁 HTML）</button>
         <p class="out-note">直接下載、存成圖片：這一版的畫面還不行（SYNOX 的畫面目前只能匯出 CSV）。卡片圖在聊天裡還是可以要。</p>
         <button type="button" class="btn ghost wide" style="margin-top:10px" data-cmd="diary__settings_set" data-level="WRITE" data-note="把現在的組合、版型、紙張顏色記成預設（三個設定各存一次）">記住目前的設定</button>
       </section>
@@ -775,10 +775,10 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">心情</h2>
         <p class="note">積木可以標「適合什麼心情」；挑積木的規則也會看。</p>
         <div class="vchips">
-          <span class="vchip">平靜<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="從詞彙表拿掉一個心情（還有積木在用就會先說）">✕</button></span>
-          <span class="vchip">疲累<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個心情">✕</button></span>
-          <span class="vchip">開心<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個心情">✕</button></span>
-          <span class="vchip">煩躁<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個心情">✕</button></span>
+          <span class="vchip">平靜<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="從詞彙表拿掉一個心情（還有積木在用就不拿、先說是哪幾個）">✕</button></span>
+          <span class="vchip">疲累<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個心情">✕</button></span>
+          <span class="vchip">開心<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個心情">✕</button></span>
+          <span class="vchip">煩躁<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個心情">✕</button></span>
         </div>
         <div class="addline"><input type="text" placeholder="新的心情" aria-label="新的心情"><button type="button" class="btn sm" data-cmd="diary__vocab_add" data-level="WRITE" data-note="加一個心情">＋ 加入</button></div>
       </div>
@@ -787,10 +787,10 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">標籤</h2>
         <p class="note">隨手寫裡打 ＃ 的就是這個。</p>
         <div class="vchips">
-          <span class="vchip">雨天<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個標籤">✕</button></span>
-          <span class="vchip">散步<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個標籤">✕</button></span>
-          <span class="vchip">工作<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個標籤">✕</button></span>
-          <span class="vchip">家人<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個標籤">✕</button></span>
+          <span class="vchip">雨天<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個標籤">✕</button></span>
+          <span class="vchip">散步<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個標籤">✕</button></span>
+          <span class="vchip">工作<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個標籤">✕</button></span>
+          <span class="vchip">家人<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個標籤">✕</button></span>
         </div>
         <div class="addline"><input type="text" placeholder="新的標籤" aria-label="新的標籤"><button type="button" class="btn sm" data-cmd="diary__vocab_add" data-level="WRITE" data-note="加一個標籤">＋ 加入</button></div>
       </div>
@@ -799,9 +799,9 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">選項組</h2>
         <p class="note">好幾個積木共用的選項，改一次全部跟著改。</p>
         <div class="setrow"><b>有／沒有</b> <code>yes_no</code>　<span class="hint">9 個積木在用</span>
-          <div class="vchips" style="margin:6px 0 0"><span class="vchip">有<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="從這個選項組拿掉一個選項">✕</button></span><span class="vchip">沒有<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個選項">✕</button></span></div></div>
+          <div class="vchips" style="margin:6px 0 0"><span class="vchip">有<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="從這個選項組拿掉一個選項">✕</button></span><span class="vchip">沒有<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個選項">✕</button></span></div></div>
         <div class="setrow"><b>心情（12 個）</b> <code>feelings</code>　<span class="hint">3 個積木在用</span>
-          <div class="vchips" style="margin:6px 0 0"><span class="vchip">平靜<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個選項">✕</button></span><span class="vchip">開心<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個選項">✕</button></span><span class="vchip">疲累<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個選項">✕</button></span><span class="hint">…還有 9 個</span></div></div>
+          <div class="vchips" style="margin:6px 0 0"><span class="vchip">平靜<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個選項">✕</button></span><span class="vchip">開心<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個選項">✕</button></span><span class="vchip">疲累<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個選項">✕</button></span><span class="hint">…還有 9 個</span></div></div>
         <div class="addline" style="margin-top:8px"><input type="text" placeholder="選項組的名字，或某一組的新選項" aria-label="新的選項組或選項"><button type="button" class="btn sm" data-cmd="diary__vocab_add" data-level="WRITE" data-note="加一個選項組，或替某一組加一個選項">＋ 加入</button></div>
       </div>
 
@@ -809,12 +809,12 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">筆</h2>
         <p class="note">編輯區上面那一排顏色。</p>
         <div class="vchips">
-          <span class="vchip"><i style="background:#22252a"></i>墨黑<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一枝筆（寫過的字顏色不變）">✕</button></span>
-          <span class="vchip"><i style="background:#c8322c"></i>硃紅<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一枝筆">✕</button></span>
-          <span class="vchip"><i style="background:#1f7a4d"></i>松綠<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一枝筆">✕</button></span>
-          <span class="vchip"><i style="background:#2456b8"></i>靛藍<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一枝筆">✕</button></span>
-          <span class="vchip"><i style="background:#8a5fbf"></i>紫<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一枝筆">✕</button></span>
-          <span class="vchip"><i style="background:#c98a1e"></i>赭黃<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一枝筆">✕</button></span>
+          <span class="vchip"><i style="background:#22252a"></i>墨黑<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一枝筆（寫過的字顏色不變）">✕</button></span>
+          <span class="vchip"><i style="background:#c8322c"></i>硃紅<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一枝筆">✕</button></span>
+          <span class="vchip"><i style="background:#1f7a4d"></i>松綠<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一枝筆">✕</button></span>
+          <span class="vchip"><i style="background:#2456b8"></i>靛藍<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一枝筆">✕</button></span>
+          <span class="vchip"><i style="background:#8a5fbf"></i>紫<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一枝筆">✕</button></span>
+          <span class="vchip"><i style="background:#c98a1e"></i>赭黃<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一枝筆">✕</button></span>
         </div>
         <div class="addline"><input type="color" value="#2f7d86" aria-label="新顏色"><input type="text" placeholder="名字（可留白）" aria-label="新顏色的名字"><button type="button" class="btn sm" data-cmd="diary__vocab_add" data-level="WRITE" data-note="加一枝筆（顏色＋名字）">＋ 加入</button></div>
       </div>
@@ -823,11 +823,11 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">表情符號</h2>
         <p class="note">積木的小圖示從這裡挑。</p>
         <div class="vchips">
-          <span class="vchip">✎<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個表情符號">✕</button></span>
-          <span class="vchip">✦<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個表情符號">✕</button></span>
-          <span class="vchip">☺<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個表情符號">✕</button></span>
-          <span class="vchip">→<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個表情符號">✕</button></span>
-          <span class="vchip">☂<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個表情符號">✕</button></span>
+          <span class="vchip">✎<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個表情符號">✕</button></span>
+          <span class="vchip">✦<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個表情符號">✕</button></span>
+          <span class="vchip">☺<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個表情符號">✕</button></span>
+          <span class="vchip">→<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個表情符號">✕</button></span>
+          <span class="vchip">☂<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個表情符號">✕</button></span>
         </div>
         <div class="addline"><input type="text" placeholder="一個符號" maxlength="2" aria-label="新的表情符號"><button type="button" class="btn sm" data-cmd="diary__vocab_add" data-level="WRITE" data-note="加一個表情符號">＋ 加入</button></div>
       </div>
@@ -836,8 +836,8 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <h2 class="cap">人名與專有名詞</h2>
         <p class="note">語音轉文字常打錯的名字。AI 整理時會照這裡改回來。只寫稱呼就好。</p>
         <div class="vchips">
-          <span class="vchip">小安<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個名字">✕</button></span>
-          <span class="vchip">阿哲<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="DANGER" data-note="拿掉一個名字">✕</button></span>
+          <span class="vchip">小安<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個名字">✕</button></span>
+          <span class="vchip">阿哲<button type="button" class="x" title="拿掉" data-cmd="diary__vocab_rm" data-level="WRITE" data-note="拿掉一個名字">✕</button></span>
         </div>
         <div class="addline"><input type="text" placeholder="新的稱呼" aria-label="新的稱呼"><button type="button" class="btn sm" data-cmd="diary__vocab_add" data-level="WRITE" data-note="加一個名字">＋ 加入</button></div>
       </div>
@@ -869,14 +869,14 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
           <button type="button" class="btn primary sm" data-cmd="diary__block_save" data-level="WRITE" data-note="把這個內建積木複製一份成「我的」（新的 id），之後改的是自己那一份">複製一份來改</button>
         </div>
         <p class="note">內建的積木不能直接改；複製一份就可以。自己的積木這裡每一欄都能改。</p>
-        <div class="two">
+        <div class="two" data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存」才叫 diary__block_save">
           <label class="field"><span>標題</span><input type="text" value="感恩事項" disabled></label>
           <div class="two">
             <label class="field"><span>圖示</span><input type="text" value="✦" disabled></label>
             <label class="field"><span>顏色</span><input type="color" value="#1f7a4d" disabled style="height:34px;padding:2px"></label>
           </div>
         </div>
-        <div class="three">
+        <div class="three" data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存」才叫 diary__block_save">
           <label class="field"><span>步驟</span><select disabled><option>感恩</option></select></label>
           <label class="field"><span>反思程度</span><select disabled><option>只記錄</option><option>有反思（不談信仰）</option></select></label>
           <label class="field"><span>大約幾分鐘</span><input type="number" value="2" min="1" disabled></label>
@@ -887,13 +887,13 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         </div>
 
         <h2 class="cap" style="margin-top:12px">裡面的格子</h2>
-        <div class="fdef">
+        <div class="fdef" data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存」才叫 diary__block_save">
           <input type="text" value="今天謝謝的三件小事" aria-label="題目" disabled>
           <select aria-label="題型" disabled><option>條列（可增減行）</option></select>
           <button type="button" class="icon-btn del" title="刪掉這一格" disabled data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存」才叫 diary__block_save">✕</button>
           <div class="sub">至少幾行 <input type="number" value="3" min="1" style="flex:0 0 4.5em" disabled>　給 AI 的提示 <input type="text" value="只抄作者自己寫到的，沒寫就留空" disabled></div>
         </div>
-        <div class="fdef">
+        <div class="fdef" data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存」才叫 diary__block_save">
           <input type="text" value="一個想謝的人（只寫稱呼）" aria-label="題目" disabled>
           <select aria-label="題型" disabled><option>單行文字</option></select>
           <button type="button" class="icon-btn del" title="刪掉這一格" disabled data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿">✕</button>
@@ -925,7 +925,7 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
       </div>
 
       <div class="card">
-        <div class="two">
+        <div class="two" data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存這個組合」才叫 diary__tpl_save">
           <label class="field"><span>名稱</span><input type="text" value="一天回顧"></label>
           <label class="field"><span>什麼時候用</span><input type="text" value="想把今天從頭走一遍的日子"></label>
         </div>
@@ -949,7 +949,7 @@ body.show-cmd [data-level="LOCAL"]{outline:1px dashed #8a8f98;outline-offset:1px
         <div class="derived" aria-label="照積木算出來的分類">
           <span class="hint">照積木算出來：</span><span class="badge">多段式</span><span class="badge">有反思（不談信仰）</span><span class="badge">發生的事 → 感恩 → 感受 → 下一步</span><span class="badge">約 7 分鐘</span>
         </div>
-        <div class="three" style="margin-top:6px">
+        <div class="three" style="margin-top:6px" data-cmd="（只改畫面）" data-level="LOCAL" data-note="改的是草稿；按「存這個組合」才叫 diary__tpl_save">
           <label class="field"><span>預設版型</span><select><option>信箋 Letter</option><option>稿紙 Manuscript</option><option>明信片 Postcard</option><option>對帳 Ledger</option></select></label>
           <label class="field"><span>預設紙張顏色</span><select><option>信箋</option><option>筆記本</option><option>亞麻</option><option>晨光</option><option>夜</option></select></label>
           <label class="field"><span>結尾那一欄叫什麼</span><input type="text" value="給明天的話"></label>
