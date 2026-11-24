@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日記本</title>
+<link rel="stylesheet" href="/_synox/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="jot">
+<header class="apptop">
+  <nav class="tabs" id="tabs" aria-label="分頁">
+    <button type="button" data-go="jot" aria-selected="true">① 隨手寫</button>
+    <button type="button" data-go="editor" aria-selected="false">② 編輯</button>
+    <button type="button" data-go="blocks" aria-selected="false">③ 積木<span class="only-desk">與設定</span></button>
+  </nav>
+  <p class="dayline" id="dayline"><span class="muted">載入中…</span></p>
+</header>
+
+<main id="view" aria-live="polite">
+  <section class="bigtab" id="tab-jot" aria-label="隨手寫">
+    <div class="card">
+      <h2 class="cap">隨手寫</h2>
+      <p class="note">把今天想到的直接打進來，之後再分段、挑組合。</p>
+      <p class="placeholder" id="ph-jot">這一頁的內容在後面的版本做（Phase 2）。</p>
+    </div>
+  </section>
+
+  <section class="bigtab" id="tab-editor" aria-label="編輯">
+    <div class="card">
+      <h2 class="cap">編輯</h2>
+      <p class="note">一個積木一個積木填，右邊即時預覽。</p>
+      <p class="placeholder" id="ph-editor">這一頁的內容在後面的版本做（Phase 2／3）。</p>
+    </div>
+  </section>
+
+  <section class="bigtab" id="tab-blocks" aria-label="積木與設定">
+    <nav class="subnav" id="subnav" aria-label="積木與設定的分區">
+      <button type="button" data-sub="vocab" aria-selected="true">詞彙</button>
+      <button type="button" data-sub="library" aria-selected="false">積木庫</button>
+      <button type="button" data-sub="templates" aria-selected="false">組合庫</button>
+      <button type="button" data-sub="settings" aria-selected="false">設定</button>
+    </nav>
+    <div class="card">
+      <h2 class="cap" id="sub-title">詞彙</h2>
+      <p class="placeholder" id="ph-blocks">這一區的內容在後面的版本做（Phase 3）。</p>
+    </div>
+  </section>
+</main>
+
+<noscript><p class="card">這個畫面需要開啟 JavaScript。</p></noscript>
+<script src="/_synox/kit.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

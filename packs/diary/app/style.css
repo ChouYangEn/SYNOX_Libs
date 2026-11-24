@@ -1,0 +1,122 @@
+/* 日記畫面的樣式（外殼）。
+   做法照設計稿 docs/design/diary-ui/tokens.md：先載入共用元件 /_synox/kit.css，再用這個檔
+   在 :root 把共用元件的顏色名字（--bg、--surface、--text…）換成日記的值；日記自己才有的
+   名字（--surface-2、--paper*、--sans、--serif、--sec）另外定義。深色寫在 @media 裡；
+   --paper* 四個不放進深色（寫字的那一面深淺模式都用淺色，見 tokens.md 第 1 節）。
+   這一版是外殼：只有三個大分頁的骨架與佔位，真正的分頁內容是 Phase 2／3。 */
+
+:root {
+  /* 共用元件的顏色名字 → 日記的值（淺色） */
+  --bg: #f2efe9;
+  --surface: #fbf9f5;
+  --text: #26282c;
+  --muted: #6b675e;
+  --line: #ddd7ca;
+  --accent: #a8542f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f0e0d7;
+  --ok: #1a6b43;
+  --bad: #a03028;
+  --warn: #9a6400;
+
+  /* 日記自己才有的名字 */
+  --surface-2: #ffffff;
+  --paper: #fffefb;
+  --paper-ink: #26282c;
+  --paper-muted: #847f72;
+  --paper-line: #e4dfd4;
+
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
+}
+
+/* 深色：只換共用元件那一組，--paper* 不動（tokens.md 第 1 節） */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b;
+    --surface: #1c1f24;
+    --text: #e8e5df;
+    --muted: #aab0b9;
+    --line: #3a4049;
+    --accent: #d98757;
+    --accent-ink: #1c1206;
+    --accent-soft: #3a2a22;
+    --ok: #4fb383;
+    --bad: #e0685e;
+    --warn: #e9b44f;
+    --surface-2: #22262c;
+  }
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 頁首：三個大分頁＋「記在哪一天」 */
+.apptop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px clamp(16px, 2vw, 22px);
+  border-bottom: 1px solid var(--line);
+}
+.apptop .tabs { margin: 0; }
+.dayline {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 16px;
+}
+
+/* 大分頁：一次只顯示一個（切換只改 body[data-tab]，不送任何請求） */
+.bigtab { display: none; padding: clamp(16px, 2vw, 22px); }
+body[data-tab="jot"] #tab-jot,
+body[data-tab="editor"] #tab-editor,
+body[data-tab="blocks"] #tab-blocks { display: block; }
+
+/* ③ 的四區 */
+.subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.subnav button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+.subnav button[aria-selected="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 小標與說明（tokens.md 第 2 節） */
+.cap {
+  font-size: 12px;
+  letter-spacing: .18em;
+  color: var(--muted);
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.note { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.placeholder {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+@media (max-width: 820px) {
+  .apptop { padding: 8px 16px; gap: 6px; }
+  .apptop .tabs { flex: 1 1 100%; }
+  .apptop .tabs button { flex: 1; min-height: 44px; }
+  .only-desk { display: none; }
+}

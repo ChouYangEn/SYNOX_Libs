@@ -16,5 +16,17 @@
   "capabilities": ["filesystem:own"],
   "callers": { "export_all": ["human"], "import": ["human"], "import_replace": ["human"] },
   "skill": "SKILL.md",
-  "storage": "vault"
+  "storage": "vault",
+  "web": {
+    "app": {
+      "entry": "app/index.html",
+      "root": "app",
+      "title": "日記本",
+      "kit": 1,
+      "reads": ["meta", "settings", "list", "templates", "template", "categories",
+                "layouts", "themes", "show", "history", "trash", "backups", "setup"],
+      "actions": { "title": "WRITE", "switch": "WRITE" },
+      "remote": false
+    }
+  }
 }
