@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 from ..engine import clock
 from ..engine import vocab as vocab_mod
+from ..engine import blocks as blocks_mod
 from ..engine.errors import DiaryError
 from ..engine.templates import AUTHORS, DAY_WORDS, EXPORTS, FLOW_TOKENS, MERGES, PAPERS, REFLECTIONS, STRUCTURES, Template, _ID_RE, parse_template
 from ..engine.richtext import sanitize
@@ -207,6 +208,105 @@ class Diary:
         plan = self.book.remove_vocab(kind, str(value or ""))        # 不合會丟 DiaryError
         verb = "藏起來了（內建的，/diary_vocab_add 可以加回來）" if plan["action"] == "hide" else "拿掉了"
         return plan, f"詞彙表的 {kind}「{str(value).strip()}」{verb}"
+
+    # ── 積木庫（第 2.1、7.3 節：blocks 讀、block_save、block_delete、block_restore） ──
+    def _block_detail(self, bid: str, raw: dict) -> dict:
+        meta = blocks_mod.block_meta(raw, self.book.vocab())
+        fields = []
+        for f in raw.get("fields") or []:
+            opts = f.get("options")
+            if isinstance(opts, dict) and "set" in opts:
+                extra = f"（選項組 {opts['set']}）"
+            elif isinstance(opts, list):
+                extra = "／".join(str(o.get("label", "")) for o in opts)
+            else:
+                extra = f.get("pattern") or ""
+            fields.append({"id": f.get("id"), "label": f.get("label"), "kind": f.get("kind", "text"),
+                           "options": opts, "pattern": f.get("pattern")})
+            meta.setdefault("_lines", []).append(
+                f"• {f.get('label')}（{f.get('id')}，{f.get('kind', 'text')}）" + (f"：{extra}" if extra else ""))
+        lines = meta.pop("_lines", [])
+        return {"block": {**meta, "fields": fields}, "_text": f"{meta['title']}（{bid}）：{len(fields)} 題\n" + "\n".join(lines)}
+
+    def blocks(self, *, block="", step="", tag="", q="", own=""):
+        block = str(block or "").strip()
+        if block:
+            raw = self.book.get_block_raw(block)
+            if raw is None:
+                raise DiaryError(f"找不到積木：{block}（/diary_blocks 看有哪些）")
+            d = self._block_detail(block, raw)
+            return {"block": d["block"]}, d["_text"]
+        metas = self.book.block_metas()
+        steps = {s.strip() for s in str(step or "").replace("，", ",").split(",") if s.strip()}
+        tags = {s.strip() for s in str(tag or "").replace("，", ",").split(",") if s.strip()}
+        needle = str(q or "").strip()
+        only_own = str(own or "").strip().lower() in ("1", "yes", "y", "true", "是", "要")
+        out = []
+        for m in metas:
+            if steps and m["step"] not in steps:
+                continue
+            if tags and not (set(m.get("tags") or []) & tags):
+                continue
+            if needle and needle not in m["id"] and needle not in m["title"]:
+                continue
+            if only_own and m["origin"] != "custom":
+                continue
+            out.append(m)
+        text = "\n".join(f"{m['title']}（{m['id']}，{m['step']}）{m['fields']} 題"
+                         + ("　自己做的" if m["origin"] == "custom" else "") for m in out)
+        filters = {k: v for k, v in (("step", step), ("tag", tag), ("q", q), ("own", own)) if v}
+        return {"blocks": out, "count": len(out), **({"filters": filters} if filters else {})}, \
+            text or "沒有符合的積木。"
+
+    def block_save(self, json_raw="", frm="", bid="", title=""):
+        frm = str(frm or "").strip()
+        new_id = str(bid or "").strip()
+        new_title = str(title or "").strip()
+        if frm:
+            src = self.book.get_block_raw(frm)
+            if src is None:
+                raise DiaryError(f"找不到要複製的積木：{frm}（/diary_blocks 看有哪些）")
+            raw = json.loads(json.dumps(src, ensure_ascii=False))     # 深拷貝
+            if not new_id:
+                raise DiaryError("複製一塊積木要給新的 id（id=…）")
+            raw["id"] = new_id
+            if new_title:
+                raw["title"] = new_title
+        else:
+            try:
+                raw = json.loads(json_raw)
+            except ValueError as e:
+                raise DiaryError(f"積木要是一個 JSON 物件（{e}）") from None
+            if not isinstance(raw, dict):
+                raise DiaryError("積木要是一個 JSON 物件")
+            if new_id:
+                raw["id"] = new_id
+            if new_title:
+                raw["title"] = new_title
+        meta, existed = self.book.save_block(raw)
+        return {"block": meta, "created": not existed}, \
+            f"{'改好了' if existed else '新增了'}積木「{meta['title']}」（{meta['id']}，{len(raw.get('fields') or [])} 題）"
+
+    def block_delete(self, block, force=False):
+        bid = str(block or "").strip()
+        if self.book.get_block_raw(bid) is None:
+            raise DiaryError(f"找不到積木：{bid}（/diary_blocks 看有哪些）")
+        usage = self.book.block_usage(bid)
+        total = usage["entries"] + usage["composes"]
+        if total and not force:
+            raise DiaryError(f"還有 {usage['entries']} 篇日記、{usage['composes']} 個組合在用這塊積木。"
+                             f"內容不會不見，但用到它的地方只會畫成純文字。確定要刪就加 force=yes 再一次。")
+        plan = self.book.delete_block(bid)
+        return {"deleted": bid, "action": plan["action"], "usage": usage}, \
+            f"刪掉了積木 {bid}" + ("（內建的：/diary_block_restore 拿得回來）" if plan["builtin"] else "")
+
+    def block_restore(self, block):
+        bid = str(block or "").strip()
+        if not self.book.restore_block(bid):
+            raise DiaryError(f"{bid} 不是內建積木，沒有可以放回的版本")
+        raw = self.book.get_block_raw(bid)
+        name = raw.get("title") if isinstance(raw, dict) else bid
+        return {"restored": bid}, f"放回了內建積木「{name}」（{bid}）"
 
     # ── 寫入（原 cmd_entry_put） ────────────────────────────────────
     def put(self, *, date_, template, payload_raw, merge="fill", fmt="plain", overwrite="", author="user",

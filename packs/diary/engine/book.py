@@ -16,6 +16,7 @@ from .document import Entry, RenderedDoc, THEMES, get_theme
 from .minijinja import doc_context, render_layout, theme_context
 from .prefs import DEFAULT_PALETTE, PREF_DEFAULTS, _check_prefs, clean_prefs, pref_defaults
 from . import vocab as vocab_mod
+from . import blocks as blocks_mod
 
 SCHEMA = 1
 # ══════════════════════════════════════════════════════════════════════════
@@ -63,7 +64,7 @@ def empty_db() -> dict:
 
 def empty_setup() -> dict:
     return {"schema": SCHEMA, "preferences": {}, "templates": {}, "layouts": {}, "hidden_templates": [],
-            "hidden_layouts": [], "seeded": [], "backups": [], "vocab": {}}
+            "hidden_layouts": [], "seeded": [], "backups": [], "vocab": {}, "blocks": {}, "hidden_blocks": []}
 
 
 def _plain_length(answers: dict, closing: str) -> int:
@@ -187,6 +188,98 @@ class Book:
             store["added"][kind] = [it for it in added if vocab_mod._key_of(kind, it) != plan["key"]]
         self.touch_setup()
         return plan
+
+    # ── 積木庫（內建在 content/blocks/，自己做的、藏的在 setup['blocks']／['hidden_blocks']；第 2.1 節） ──
+    def all_blocks_raw(self) -> dict:
+        """{積木 id: 原始 dict}：內建（扣掉藏的）＋自己做的（同 id 蓋過內建）。"""
+        hidden = set(self.setup.get("hidden_blocks") or [])
+        out = {bid: raw for bid, raw in self.content.blocks_raw().items() if bid not in hidden}
+        for bid, raw in (self.setup.get("blocks") or {}).items():
+            out[bid] = raw
+        return out
+
+    def get_block_raw(self, block_id):
+        return self.all_blocks_raw().get(str(block_id or "").strip())
+
+    def block_sections(self) -> dict:
+        """{積木 id: Section}（內建＋自己做的；畫圖、展開組合用）。壞掉的積木丟 DiaryError。"""
+        try:
+            return blocks_mod.load_blocks(self.all_blocks_raw(), self.vocab())
+        except ValueError as e:
+            raise DiaryError(str(e)) from None
+
+    def block_metas(self) -> list:
+        """每一塊的中介資料（給 blocks 讀用）；壞掉的積木跳過，不讓整個清單掛掉。"""
+        builtin = set(self.content.blocks_raw())
+        own = set(self.setup.get("blocks") or {})
+        metas = []
+        for bid, raw in self.all_blocks_raw().items():
+            try:
+                m = blocks_mod.block_meta(raw, self.vocab())
+            except (ValueError, DiaryError):
+                continue
+            m["fields"] = len(raw.get("fields") or [])
+            m["origin"] = "custom" if bid in own or bid not in builtin else "shipped"
+            metas.append(m)
+        metas.sort(key=lambda m: (m["origin"] != "shipped", m["id"]))
+        return metas
+
+    def save_block(self, raw) -> tuple:
+        """新增或修改自己的積木：驗證（連題目、`{"set": id}`）後存進 setup['blocks']；同 id 藏起來的內建積木會取消藏。
+
+        回 (block_meta, existed)；不合丟 DiaryError。"""
+        if not isinstance(raw, dict):
+            raise DiaryError("積木要是一個 JSON 物件")
+        try:
+            meta = blocks_mod.block_meta(raw, self.vocab())
+            blocks_mod.load_block(raw, self.vocab())          # 連題目一起驗（含 option {"set": id}）
+        except ValueError as e:
+            raise DiaryError(str(e)) from None
+        bid = meta["id"]
+        existed = bid in self.all_blocks_raw()
+        self.setup.setdefault("blocks", {})[bid] = raw
+        hb = self.setup.setdefault("hidden_blocks", [])
+        if bid in hb:
+            hb.remove(bid)
+        self.touch_setup()
+        return meta, existed
+
+    def block_usage(self, block_id: str) -> dict:
+        """這塊積木還有誰在用：日記的實例（schema 2 之後才有）、自己做的組合（有 blocks 清單的）。給刪之前擋。"""
+        bid = str(block_id or "")
+        entries = sum(1 for r in self._rows()
+                      for inst in (r.get("instances") or []) if inst.get("block") == bid)
+        composes = sum(1 for raw in (self.setup.get("templates") or {}).values()
+                       for ref in (raw.get("blocks") or []) if isinstance(ref, dict) and ref.get("use") == bid)
+        return {"entries": entries, "composes": composes}
+
+    def delete_block(self, block_id: str) -> dict:
+        """刪掉一塊自己的積木（內建的→藏起來）。回 {"id","action","builtin"}；找不到丟 DiaryError。"""
+        bid = str(block_id or "").strip()
+        if self.get_block_raw(bid) is None:
+            raise DiaryError(f"找不到積木：{bid}（/diary_blocks 看有哪些）")
+        builtin = bid in self.content.blocks_raw()
+        self.setup.setdefault("blocks", {}).pop(bid, None)
+        action = "drop"
+        if builtin:
+            hb = self.setup.setdefault("hidden_blocks", [])
+            if bid not in hb:
+                hb.append(bid)
+            action = "hide"
+        self.touch_setup()
+        return {"id": bid, "action": action, "builtin": builtin}
+
+    def restore_block(self, block_id: str) -> bool:
+        """把一塊內建積木放回（或還原成內建的版本）；只動那一塊，不碰日記。"""
+        bid = str(block_id or "").strip()
+        if bid not in self.content.blocks_raw():
+            return False
+        self.setup.setdefault("blocks", {}).pop(bid, None)
+        hb = self.setup.setdefault("hidden_blocks", [])
+        if bid in hb:
+            hb.remove(bid)
+        self.touch_setup()
+        return True
 
     # ── 內建題組：第一次用時「裝」哪些（原 install_seeds；只記哪些裝了、哪些刻意不裝） ──
     def preset_table(self) -> dict:

@@ -350,6 +350,19 @@ def install(app, pack):
     def tpl_rm(api, chat_id, user, values):
         run(api, chat_id, user, lambda d: d.tpl_rm(values["template"], _yes(values.get("force"))))
 
+    def blocks(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.blocks(
+            block=values.get("block", ""), step=values.get("step", ""), tag=values.get("tag", ""),
+            q=values.get("q", ""), own=values.get("own", "")))
+
+    def block_save(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.block_save(
+            json_raw=values.get("json", ""), frm=values.get("from", ""), bid=values.get("id", ""),
+            title=values.get("title", "")))
+
+    def block_delete(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.block_delete(values["block"], _yes(values.get("force"))))
+
     def image_prompt_(api, chat_id, user, values):
         run(api, chat_id, user, lambda d: d.image_prompt(
             id=values.get("id"), date_=values.get("date"), template=values.get("template"), style=values.get("style")))
@@ -437,6 +450,23 @@ def install(app, pack):
                 fields=[tpl_field, Field("force", "還有日記在用也刪（yes）")])
     kit.command(g, "tpl_restore", simple(Diary.tpl_restore, "template"),
                 "把一個內建題組放回來（或還原成內建的版本；預設沒出現的也從這裡拿）", effect=WRITE, fields=[tpl_field])
+    kit.command(g, "blocks", blocks, "有哪些積木（可以篩）；給 block＝那一塊的每一題", positional=0, fields=[
+        Field("block", "只看這一塊積木的每一題（積木 id）"),
+        Field("step", "步驟：events、scripture、prayer…（逗號分開＝其中之一）"),
+        Field("tag", "標籤（逗號分開＝其中之一）"), Field("q", "搜尋 id 或標題"),
+        Field("own", "只看自己做的（yes）")])
+    kit.command(g, "block_save", block_save, "新增或修改自己的積木（給整塊積木的 JSON），或 from=複製一塊成自己的",
+                effect=WRITE, fields=[
+                    Field("json", "積木 JSON（格式見 /diary_blocks 與 README）"),
+                    Field("from", "複製這一塊積木（內建的也行）成自己的"),
+                    Field("id", "新積木的 id（複製時必填）"), Field("title", "新積木的標題")])
+    kit.command(g, "block_delete", block_delete, "刪掉一塊自己的積木（內建的＝藏起來；還有日記或組合在用要 force=yes）",
+                effect=DANGER, fields=[
+                    Field("block", "積木 id（/diary_blocks 看）", required=True),
+                    Field("force", "還有日記或組合在用也刪（yes）")])
+    kit.command(g, "block_restore", simple(Diary.block_restore, "block"),
+                "把一塊內建積木放回來（或還原成內建的版本）", effect=WRITE,
+                fields=[Field("block", "積木 id", required=True)])
     kit.command(g, "layout_rm", simple(Diary.layout_rm, "layout"), "刪掉一個版型", effect=DANGER,
                 fields=[Field("layout", "版型 id", required=True)])
     kit.command(g, "layout_restore", simple(Diary.layout_restore, "layout"), "把一個內建版型放回來", effect=WRITE,
