@@ -47,28 +47,33 @@ class Diary:
             raise DiaryError(f"找不到題組：{template_id}（/diary_templates 看全部）")
         return t
 
-    def entry_and_template(self, entry: Entry):
-        return entry, self.book.get_template(entry.template_id) or recovery_template(entry)
-
-    def entry_by_id(self, raw) -> Entry:
+    def row_by_id(self, raw) -> dict:
+        """編號 → 這一篇的 row（schema 2）。舊編號（併掉的）照 entry_alias 轉到現在的那一篇（§4.4）。"""
         try:
             entry_id = int(str(raw).strip().lstrip("#"))
         except ValueError:
             raise DiaryError(f"編號要是數字（收到：{raw}）") from None
-        entry = self.book.get_entry(entry_id)
-        if entry is None:
+        row = self.book.row_by_id(entry_id)
+        if row is None:
+            alias = (self.book.db.get("entry_alias") or {}).get(str(entry_id))
+            if alias is not None:
+                row = self.book.row_by_id(int(alias))
+        if row is None:
             raise DiaryError(f"找不到日記 #{entry_id}（/diary_list 看編號）")
-        return entry
+        return row
 
-    def find(self, *, id=None, date_=None, template=None) -> Entry:
+    def find_row(self, *, id=None, date_=None, template=None) -> dict:
+        """一篇的 row：給編號＝那一篇；給日期＝那一天（一天一篇；template 只是相容舊寫法，不再分篇）。"""
         if id:
-            return self.entry_by_id(id)
-        if not (date_ and template):
-            raise DiaryError("要給編號，或日期加題組")
-        entry = self.book.get_entry_for(self.day(date_), str(template).strip())
-        if entry is None:
-            raise DiaryError(f"{date_} 還沒有用「{template}」寫的日記")
-        return entry
+            return self.row_by_id(id)
+        if not date_:
+            raise DiaryError("要給編號，或日期")
+        row = self.book.day_row(self.day(date_))
+        if row is None:
+            if template:
+                raise DiaryError(f"{date_} 還沒有用「{template}」寫的日記")
+            raise DiaryError(f"{date_} 還沒有日記")
+        return row
 
     # ── 題組 ──────────────────────────────────────────────────────
     def templates(self, *, tid="", brief=True, structure="", reflection="", flow="", tag=""):
@@ -414,29 +419,26 @@ class Diary:
             new_provenance = {**provenance, "fields": marks}
 
         book.snapshot_if_stale("cli")
-        if existing is None:
-            prefs = book.prefs()
-            use = prefs["use_as_default"]
-            default_theme = (prefs["theme"] if use and prefs["theme"] in THEMES else None) or t.default_theme
-            default_layout = (prefs["layout"] if use and prefs["layout"] and book.layout_exists(prefs["layout"])
-                              else None) or t.default_layout
-            entry = book.create_entry(entry_date=day, template_id=t.id, title=title_in,
-                                      theme=theme if theme in THEMES else default_theme, layout=layout or default_layout,
-                                      answers=sanitize_answers(t, changed), closing=closing or "",
-                                      provenance=new_provenance or {})
-            created = True
-        else:
-            entry = book.update_entry(existing.id, {
-                "answers": sanitize_answers(t, {**stored, **changed}) if changed else None,
-                "closing": closing,
-                "title": title_in if title_in and (merge != "fill" or not existing.title) else None,
-                "theme": theme if theme in THEMES else None,
-                "layout": layout,
-                "provenance": new_provenance}) or existing
-            created = False
+        # 一天一篇：寫進那一天那唯一的一篇（put/put_ai/overwrite 的合併結果透過扁平 view 寫回積木實例）。
+        is_new_day = existing is None
+        prefs = book.prefs()
+        use = prefs["use_as_default"]
+        default_theme = (prefs["theme"] if use and prefs["theme"] in THEMES else None) or t.default_theme
+        default_layout = (prefs["layout"] if use and prefs["layout"] and book.layout_exists(prefs["layout"])
+                          else None) or t.default_layout
+        title_arg = title_in if (title_in and (is_new_day or merge != "fill" or not existing.title)) else None
+        row, created = book.write_entry_for(
+            day, t.id,
+            answers=sanitize_answers(t, {**stored, **changed}) if (changed or is_new_day) else None,
+            closing=closing,
+            title=title_arg,
+            theme=(theme if theme in THEMES else (default_theme if is_new_day else None)),
+            layout=(layout or (default_layout if is_new_day else None)),
+            provenance=new_provenance)
+        entry = book.get_entry_for(day, t.id)
 
-        result = {"entry": _summary(entry, t), "created": created, "author": author, "filled": filled, "kept": kept,
-                  "protected": protected, "overwritten": overwritten, "ignored": ignored}
+        result = {"entry": book.row_summary(row, t.name), "created": created, "author": author, "filled": filled,
+                  "kept": kept, "protected": protected, "overwritten": overwritten, "ignored": ignored}
         if plain_field:
             result["plain_text_field"] = plain_field
         verb = "新增" if created else "更新"
@@ -483,26 +485,25 @@ class Diary:
             raise DiaryError("sources 要是一個物件：{\"題目 id\": \"這一題的原文\"}")
         return payload
 
-    # ── 讀出 ──────────────────────────────────────────────────────
-    def entry_json(self, entry: Entry) -> dict:
-        entry, t = self.entry_and_template(entry)
-        return {**_summary(entry, t), "answers": entry.answers, "closing": entry.closing,
-                "provenance": entry.provenance, "text": build_document(entry, t).to_plain_text(),
-                "hidden_answers": orphan_previews(t, entry)}
+    # ── 讀出（一天一篇；畫圖吃實例清單）──────────────────────────────
+    def _day_json(self, row: dict) -> dict:
+        doc = self.book.render_day(row)
+        summary = self.book.row_summary(row)
+        summary["template_name"] = doc.template_name       # 題組已刪時會是「…（題組已刪除）」
+        return {**summary, "text": doc.to_plain_text(), "closing": row.get("closing", ""),
+                "instances": row.get("instances") or [], "source_text": row.get("source_text", ""),
+                "hidden_answers": _hidden_previews(row)}
 
     def show(self, *, id=None, date_=None, template=None):
         if id:
-            entries = [self.entry_by_id(id)]
-            day = entries[0].entry_date.isoformat()
+            row = self.row_by_id(id)
+            rows, day = [row], row["entry_date"]
         else:
             d = self.day(date_ or "today")
             day = d.isoformat()
-            if template:
-                one = self.book.get_entry_for(d, str(template).strip())
-                entries = [one] if one else []
-            else:
-                entries = self.book.list_entries_on(d)
-        items = [self.entry_json(e) for e in entries]
+            row = self.book.day_row(d)
+            rows = [row] if row else []
+        items = [self._day_json(r) for r in rows]
         texts = []
         for i in items:
             extra = ""
@@ -514,10 +515,9 @@ class Diary:
     def list_(self, limit: int = 30):
         limit = max(1, min(int(limit or 30), 500))
         items = []
-        for e in self.book.list_entries(limit=limit):
-            t = self.book.get_template(e.template_id)
-            s = _summary(e, t)
-            s["is_empty"] = entry_word_count(e, t) == 0 and not e.title.strip()
+        for row in self.book.list_days(limit=limit):
+            s = self.book.row_summary(row)
+            s["is_empty"] = self.book.row_word_count(row) == 0 and not (row.get("title") or "").strip()
             items.append(s)
         text = "\n".join(f"{i['date']}　{i['template_name']}　{i['chars']} 字（#{i['id']}）" + ("　空白" if i["is_empty"] else "")
                          for i in items)
@@ -525,59 +525,62 @@ class Diary:
 
     # ── 改、刪、歷史、垃圾桶 ─────────────────────────────────────
     def set_title(self, entry_id, title: str):
-        entry = self.entry_by_id(entry_id)
+        row = self.row_by_id(entry_id)
         title = str(title or "").strip()[:120]
-        entry = self.book.update_entry(entry.id, {"title": title})
-        return {"entry": _summary(*self.entry_and_template(entry))}, \
-            f"#{entry.id} 的標題改成「{title}」" if title else f"#{entry.id} 的標題清掉了"
+        row["title"] = title
+        row["updated_at"] = _stamp()
+        self.book.touch_db()
+        return {"entry": self.book.row_summary(row)}, \
+            (f"#{row['id']} 的標題改成「{title}」" if title else f"#{row['id']} 的標題清掉了")
 
     def switch(self, entry_id, template_id):
-        """換題組：答案一個都不刪；新題組沒有的題目留在這篇裡、只是暫時不顯示（原 PATCH template_id ＋ orphans）。"""
-        entry = self.entry_by_id(entry_id)
+        """換組合（CONTRACT 7.2）：照新組合排、缺的補空的；原本的每一塊都留著（排在後面）。答案一個都不動。"""
+        row = self.row_by_id(entry_id)
         t = self.template_or_fail(template_id)
-        merged = sanitize_answers(t, dict(entry.answers))
-        entry = self.book.update_entry(entry.id, {"template_id": t.id, "answers": merged})
-        hidden = orphan_previews(t, entry)
-        text = f"#{entry.id} 換成「{t.name}」"
-        if hidden:
-            text += f"；原本有 {len(hidden)} 題這個題組沒有，內容還留著（換回原本的題組就會出現）"
-        return {"entry": _summary(entry, t), "hidden_answers": hidden}, text
+        self.book.switch_entry(row["id"], t.id)
+        row = self.book.row_by_id(row["id"])
+        previews = _hidden_previews(row)
+        text = f"#{row['id']} 換成「{t.name}」"
+        if previews:
+            text += f"；原本有 {len(previews)} 題這個題組沒有，內容還留著（換回原本的題組就會出現）"
+        return {"entry": self.book.row_summary(row, t.name), "hidden_answers": previews}, text
 
     def rm(self, entry_id):
-        entry = self.entry_by_id(entry_id)
-        entry, t = self.entry_and_template(entry)
-        self.book.delete_entry(entry.id)
-        return {"deleted": entry.id}, f"🗑 刪掉了 {entry.entry_date}「{t.name}」（#{entry.id}）。在垃圾桶裡：/diary_undelete {entry.id} 救得回來。"
+        row = self.row_by_id(entry_id)
+        t = self.book.get_template(row.get("template_id"))
+        name = t.name if t else row.get("template_id")
+        self.book.delete_entry(row["id"])
+        return {"deleted": row["id"]}, \
+            f"🗑 刪掉了 {row['entry_date']}「{name}」（#{row['id']}）。在垃圾桶裡：/diary_undelete {row['id']} 救得回來。"
 
     def tidy(self):
         gone = []
-        for e in self.book.list_entries(limit=100_000):
-            t = self.book.get_template(e.template_id)
-            if entry_word_count(e, t) == 0 and not e.title.strip():
-                self.book.delete_entry(e.id)
-                gone.append(e.id)
+        for row in list(self.book.list_days(limit=100_000)):
+            if self.book.row_word_count(row) == 0 and not (row.get("title") or "").strip():
+                self.book.delete_entry(row["id"])
+                gone.append(row["id"])
         text = f"清掉了 {len(gone)} 筆完全空白的日記（在垃圾桶裡，救得回來）。" if gone else "沒有完全空白的日記。"
         return {"deleted": gone}, text
 
     def history(self, entry_id):
-        entry = self.entry_by_id(entry_id)
-        revs = self.book.list_revisions(entry.id)
+        row = self.row_by_id(entry_id)
+        revs = self.book.list_revisions(row["id"])
         reasons = {"edit": "改之前", "delete": "刪之前", "restore": "還原之前", "import": "匯入之前"}
         text = "\n".join(f"版本 {r['id']}　{r['created_at'].replace('T', ' ')}　{reasons.get(r['reason'], r['reason'])}　"
                          f"{r['char_count']} 字" for r in revs)
-        return {"entry_id": entry.id, "revisions": revs}, \
-            (f"#{entry.id} 的歷史版本（/diary_restore 版本號 放回去）：\n" + text) if revs else f"#{entry.id} 還沒有歷史版本。"
+        return {"entry_id": row["id"], "revisions": revs}, \
+            (f"#{row['id']} 的歷史版本（/diary_restore 版本號 放回去）：\n" + text) if revs else f"#{row['id']} 還沒有歷史版本。"
 
     def restore(self, revision_id):
         try:
             rid = int(str(revision_id).strip())
         except ValueError:
             raise DiaryError("版本號要是數字（/diary_history 看）") from None
-        entry = self.book.restore_revision(rid)
-        if entry is None:
+        row = self.book.restore_revision(rid)
+        if row is None:
             raise DiaryError(f"找不到這個版本 #{rid}")
-        return {"entry": _summary(*self.entry_and_template(entry))}, \
-            f"#{entry.id} 放回了版本 {rid}（換掉的那一份也留了一個版本，按錯了也回得來）"
+        return {"entry": self.book.row_summary(row)}, \
+            f"#{row['id']} 放回了版本 {rid}（換掉的那一份也留了一個版本，按錯了也回得來）"
 
     def trash(self):
         items = self.book.list_trash()
@@ -590,10 +593,10 @@ class Diary:
             eid = int(str(entry_id).strip().lstrip("#"))
         except ValueError:
             raise DiaryError("編號要是數字（/diary_trash 看）") from None
-        entry = self.book.undelete_entry(eid)
-        if entry is None:
+        row = self.book.undelete_entry(eid)
+        if row is None:
             raise DiaryError("垃圾桶裡沒有這一篇。")
-        return {"entry": _summary(*self.entry_and_template(entry))}, f"救回來了：{entry.entry_date}（#{entry.id}）"
+        return {"entry": self.book.row_summary(row)}, f"救回來了：{row['entry_date']}（#{row['id']}）"
 
     def purge(self, entry_id):
         try:
@@ -730,25 +733,18 @@ class Diary:
         """→ (result, text, files)；files＝[(檔名, 內容)]（原 cmd_export；寫檔與傳送由呼叫的人做）。"""
         if fmt not in EXPORTS:
             raise DiaryError(f"format 只能是 {'、'.join(EXPORTS)}")
-        entry = self.find(id=id, date_=date_, template=template)
-        entry, t = self.entry_and_template(entry)
+        row = self.find_row(id=id, date_=date_, template=template)
         prefs = self.book.prefs()
-        updates = {}
-        if theme:
-            if theme not in THEMES:
-                raise DiaryError(f"沒有這種紙張顏色：{theme}（{'／'.join(THEMES)}）")
-            updates["theme"] = theme
-        if layout:
-            if not self.book.layout_exists(layout):
-                raise DiaryError(f"沒有這個版型：{layout}（/diary_layouts 看全部）")
-            updates["layout"] = layout
+        if theme and theme not in THEMES:
+            raise DiaryError(f"沒有這種紙張顏色：{theme}（{'／'.join(THEMES)}）")
+        if layout and not self.book.layout_exists(layout):
+            raise DiaryError(f"沒有這個版型：{layout}（/diary_layouts 看全部）")
         if paper and paper not in PAPERS:
             raise DiaryError(f"紙只有 {'、'.join(PAPERS)}")
-        if updates:
-            entry = entry.copy(**updates)
-        doc = build_document(entry, t)
-        stem = re.sub(r"[^0-9A-Za-z._-]+", "-", f"{entry.entry_date.isoformat()}-{entry.template_id}-{entry.id}")
-        result = {"entry": _summary(entry, t), "layout": doc.layout, "theme": doc.theme}
+        doc = self.book.render_day(row, layout=layout, theme=theme)
+        tname = doc.template_name
+        stem = re.sub(r"[^0-9A-Za-z._-]+", "-", f"{row['entry_date']}-{row.get('template_id')}-{row['id']}")
+        result = {"entry": self.book.row_summary(row, tname), "layout": doc.layout, "theme": doc.theme}
         files = []
         if fmt in ("both", "html"):
             try:
@@ -770,16 +766,33 @@ class Diary:
             files.append((f"{stem}.svg", svg))
             result.update(svg=f"{stem}.svg", width=w, height=int(m.group(1)) if m else 0, paper=paper)
         names = "、".join(n for n, _ in files)
-        return result, f"輸出了 {entry.entry_date} 的「{t.name}」：{names}", files
+        return result, f"輸出了 {row['entry_date']} 的「{tname}」：{names}", files
 
     def image_prompt(self, *, id=None, date_=None, template=None, style=None):
-        entry = self.find(id=id, date_=date_, template=template)
-        entry, t = self.entry_and_template(entry)
+        row = self.find_row(id=id, date_=date_, template=template)
         style = style or self.book.prefs()["image_style"]
-        result = image_prompt(build_document(entry, t), style)
+        result = image_prompt(self.book.render_day(row), style)
         text = (f"🎨 {STYLES.get(style, STYLES['watercolor'])[0]}\n中文：{result['prompt_zh']}\n\nEnglish: {result['prompt_en']}\n\n"
                 f"不要：{result['negative_prompt']}")
         return result, text
+
+
+def _hidden_previews(row: dict) -> list:
+    """這一篇裡「收起來不印」的實例（換組合時被藏的）每一題的預覽：{field_id, preview}（給 show 的提醒、switch 的回覆）。"""
+    out = []
+    for inst in row.get("instances") or []:
+        if not inst.get("hidden"):
+            continue
+        for fid, val in (inst.get("answers") or {}).items():
+            if isinstance(val, list):
+                text = " / ".join(t for t in (sanitize(str(v)) for v in val) if t.strip())
+            else:
+                text = sanitize(str(val))
+            text = re.sub(r"<[^>]+>", "", text).strip()
+            if text:
+                out.append({"field_id": f"{inst.get('block')}-{inst.get('n', 1)}-{fid}",
+                            "preview": text[:80] + ("…" if len(text) > 80 else "")})
+    return out
 
 
 # ── 詞彙表：把一筆／一類整理成一句人話 ────────────────────────────────
