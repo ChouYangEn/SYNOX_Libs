@@ -41,8 +41,8 @@ COMPOSE_META_KEYS = ("name", "description", "group", "order", "when", "minutes",
 def _field_options(raw: dict, vocab_eff: dict, where: str) -> tuple[list, Any]:
     """題目的 options → (解析好的 [Option], 原始 spec)。spec 可能是 inline 清單或 {"set": id}。"""
     spec = raw.get("options")
-    if spec is None:
-        return [], None
+    if spec is None or (isinstance(spec, list) and not spec):
+        return [], None                                    # 沒有選項（含空清單，例如 template_dump 給非勾選題補的 []）
     opts = vocab_mod.resolve_options(spec, vocab_eff)       # 對不到的 set 會丟 ValueError（人話）
     return opts, spec
 
