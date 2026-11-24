@@ -11,7 +11,7 @@
   "surfaces": ["dm"],
   "data": "user",
   "order": 40,
-  "python": { "module": "pack" },
+  "python": { "module": "pack", "package": true },
   "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2", "sdk": ">=0.2,<0.3" },
   "capabilities": ["filesystem:own"],
   "callers": { "export_all": ["human"], "import": ["human"], "import_replace": ["human"] },
