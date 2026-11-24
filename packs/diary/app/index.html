@@ -6,6 +6,7 @@
 <title>日記本</title>
 <link rel="stylesheet" href="/_synox/kit.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/editor.css">
 </head>
 <body data-tab="jot">
 <header class="apptop">
@@ -27,10 +28,8 @@
   </section>
 
   <section class="bigtab" id="tab-editor" aria-label="編輯">
-    <div class="card">
-      <h2 class="cap">編輯</h2>
-      <p class="note">一個積木一個積木填，右邊即時預覽。</p>
-      <p class="placeholder" id="ph-editor">這一頁的內容在後面的版本做（Phase 2／3）。</p>
+    <div id="editor-root">
+      <p class="placeholder">載入編輯器…</p>
     </div>
   </section>
 
@@ -51,5 +50,6 @@
 <noscript><p class="card">這個畫面需要開啟 JavaScript。</p></noscript>
 <script src="/_synox/kit.js"></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/editor.js"></script>
 </body>
 </html>

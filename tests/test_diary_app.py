@@ -42,8 +42,15 @@ def test_diary_app_has_no_problems(synox_bot):
     assert "diary" not in manager.problems(), manager.problems()
     spec = manager.specs().get("diary")
     assert spec is not None, "diary 沒有被認成一個 app"
-    assert spec.actions == {"title": "write", "switch": "write"}
-    assert "settings" in spec.reads and "meta" in spec.reads
+    # Phase 3（3A）：編輯分頁把積木編輯那一批掛上（appwire + pack.json）。每個動作＝同名、同程度的指令。
+    assert spec.actions == {
+        "title": "write", "switch": "write",
+        "compose": "write", "answer_set": "write", "text_replace": "write", "undo": "write",
+        "block_add": "write", "block_rm": "danger", "block_move": "write", "block_repeat": "write",
+        "color_set": "write", "emoji_set": "write", "theme_set": "write", "layout_set": "write",
+    }
+    for r in ("meta", "settings", "show_source", "preview", "blocks", "vocab"):
+        assert r in spec.reads, r
 
 
 def test_declared_reads_return_data(opened):
@@ -69,3 +76,47 @@ def test_a_write_action_goes_through(opened):
 
     status, shown = _unwrap(client.read("show", id=str(entry_id)))
     assert status == 200 and shown["entries"][0]["title"] == "好天氣"
+
+
+def test_meta_surfaces_write_seq_pending_undo(opened):
+    bot, client = opened
+    status, meta = _unwrap(client.read("meta"))
+    assert status == 200
+    # Phase 3：meta 多了 pending／undo，write_seq 用指令維護的那一個（CONTRACT 8.1）。
+    for k in ("write_seq", "today", "pending", "undo", "day_start_hour"):
+        assert k in meta, k
+    assert isinstance(meta["write_seq"], int) and meta["pending"] is False and meta["undo"] is False
+
+
+def test_phase3_edit_reads_and_actions_round_trip(opened):
+    """畫面的動作＝同名指令：compose 放進原文、answer_set 改一題，再用 preview／show_source 讀回來。"""
+    bot, client = opened
+
+    # compose：把今天的原文照規則分段、順便鋪一個組合（會新開今天這一篇）。假資料。
+    status, data = _unwrap(client.do("compose", {"template": "jot", "text": "今天去散步，看到一隻貓"}))
+    assert status == 200, "compose 沒走通：%r" % (data,)
+    assert data["blocks"], "compose 之後至少要有一塊"
+
+    # show_source：今天的原文讀得回來。
+    status, src = _unwrap(client.read("show_source", date="today"))
+    assert status == 200 and "散步" in src["source_text"]
+
+    # answer_set：改第一塊的第一題（no=1、field=1 的定位都支援）。
+    status, after = _unwrap(client.do("answer_set", {"no": "1", "field": "1", "value": "今天很平靜"}))
+    assert status == 200, "answer_set 沒走通：%r" % (after,)
+    assert after["diff"], "answer_set 應該回 diff（改之前／改之後）"
+    assert after["write_seq"] >= 1 and after["undo"] is True
+
+    # preview：排好的一頁（每一塊帶編號）。
+    status, pv = _unwrap(client.read("preview", date="today"))
+    assert status == 200 and pv["blocks"] and pv["blocks"][0]["no"] == 1
+
+    # blocks／vocab 讀也通。
+    status, blks = _unwrap(client.read("blocks"))
+    assert status == 200 and blks["blocks"]
+    status, pens = _unwrap(client.read("vocab", kind="pens"))
+    assert status == 200 and pens["items"]
+
+    # undo：把最近一次寫入還原（可以連按）。
+    status, undone = _unwrap(client.do("undo", {}))
+    assert status == 200

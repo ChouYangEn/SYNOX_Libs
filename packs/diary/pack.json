@@ -34,8 +34,12 @@
       "title": "日記本",
       "kit": 1,
       "reads": ["meta", "settings", "list", "templates", "template", "categories",
-                "layouts", "themes", "show", "history", "trash", "backups", "setup"],
-      "actions": { "title": "WRITE", "switch": "WRITE" },
+                "layouts", "themes", "show", "history", "trash", "backups", "setup",
+                "show_source", "preview", "blocks", "vocab"],
+      "actions": { "title": "WRITE", "switch": "WRITE",
+                   "compose": "WRITE", "answer_set": "WRITE", "text_replace": "WRITE", "undo": "WRITE",
+                   "block_add": "WRITE", "block_rm": "DANGER", "block_move": "WRITE", "block_repeat": "WRITE",
+                   "color_set": "WRITE", "emoji_set": "WRITE", "theme_set": "WRITE", "layout_set": "WRITE" },
       "remote": false
     }
   }
