@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- **`guitar` 0.3.0-alpha.1 → 0.4.0-alpha.1（只給圖＋調查資料集補齊和弦；仍是 alpha、尚未實機驗證）**：會回和弦的指令只給和弦圖，圖說只有名稱＋「開放／橫按／簡易」，按法文字、每根手指、組成音說明、提醒、💡 都拿掉（AI 呼叫或 channel 不收圖時才給一行按法）；`/chord_info`＝全部按法一張圖、`/chord_tones`＝每條弦下面寫音的圖、`/chord_all <根音> 更多`＝延伸和弦、`/chord_key` 附圖。按法資料改由 `scripts/guitar_chords.py` 從 `docs/research/20261125-guitar-chord-voicings.json`（780 和弦、逐弦驗算）＋0.3 手抄按法產生：新增 11、m11、13、7b9、7#9、7b5、7#5、6/9、maj7#11、maj13、9sus4（不再當 7sus4）、省略音 14 種（`C(omit3)`＝C5、`Cadd9(omit3)`＝Csus2）、斜線和弦 240＋；最低音不是根音的簡易按法改歸斜線和弦（Bm/F#、B/F#、Bb/F、Cm/G、Bm/D、G/D）；大橫按改用食指橫按的手指；橫按壓過不彈的弦的按法不收；搜尋排出來的按法圖片只給前 2 條。面板卡片只剩圖＋短標籤，`/data` 帶全部資料（`shown`、`tier`、斜線 `common`）。
 - **`diary`（0.1.0-alpha）：改寫給 AI 的手冊成情境式，並加上 `pack.json` 的 `agent` 區塊**：`SKILL.md` 改成一頁情境總表（常用 12 工具、`＋ ＞ ＃` 輸入格式、折進 10 條鐵則、隱私），細節拆成 `skills/` 九章（write／edit／danger／blocks／fill／source／output／dates／legacy，照 CONTRACT 第 10 節）；`agent` 區塊（`index`／`triggers`／`topics`／`provides`）讓 SYNOX 只在對話談到日記時載入。指令名一律對 CONTRACT 第 7 節，未實作的新指令由 Phase 2／3 補。
 - **`diary`（0.1.0-alpha）：加上共用詞彙表（`content/vocab.json`、`engine/vocab.py`）與 `vocab`／`vocab_add`／`vocab_rm` 指令**（Phase 2 基礎建設；仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：
   從內建 41 個題組挖出大家共用的字——17 個步驟（跟 `FLOW_TOKENS` 同一份，各帶預設積木）、4 個反思層級、8 組共用選項組（含 `yes_no`，各有穩定 id）、51 個心情、62 個標籤、內建六色墨水、題組用到的圖示，外加一個初始為空、使用者可加的 `people`。

@@ -80,7 +80,7 @@
       "run": ["python", "-m", "synox.sdk", "check", "packs/guitar"],
       "cwd": ".", "env": {}, "expect": "exit 0",
       "needs": [], "since": "2026-11-19",
-      "status": "pass", "last_run": "2026-11-19", "last_result": "exit 0, can install"
+      "status": "pass", "last_run": "2026-11-25", "last_result": "exit 0, can install (0.4.0-alpha.1)"
     },
     {
       "id": "diary-tests",
@@ -145,6 +145,30 @@
       "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0（failures: 0）",
       "needs": [], "since": "2026-11-25",
       "status": "pass", "last_run": "2026-11-25", "last_result": "780 chords, 2019 voicings, 0 failures"
+    },
+    {
+      "id": "guitar-chord-rows-up-to-date",
+      "what": "packs/guitar/pack.py 的 CHORD_ROWS 跟 scripts/guitar_chords.py 從調查資料集產生的一樣",
+      "run": ["python", "scripts/guitar_chords.py", "--check"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "exit 0, up to date"
+    },
+    {
+      "id": "guitar-chart-template-up-to-date",
+      "what": "docs/guitar/chart_template.html 跟 panel.html 的共用區段與 pack.py 的 library() 一致",
+      "run": ["python", "scripts/guitar_template.py", "--check"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "exit 0, up to date"
+    },
+    {
+      "id": "guitar-tests",
+      "what": "guitar 的測試：按法資料逐弦驗算、跟調查資料集一致、每個和弦畫得出圖、回覆只有圖",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_guitar.py", "tests/test_guitar_diagrams.py"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "all passed"
     }
   ]
 }
