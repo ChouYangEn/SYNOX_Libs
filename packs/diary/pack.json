@@ -16,6 +16,16 @@
   "capabilities": ["filesystem:own"],
   "callers": { "export_all": ["human"], "import": ["human"], "import_replace": ["human"] },
   "skill": "SKILL.md",
+  "agent": {
+    "index": "記一句話、把今天的話整理成日記、改某一塊、做成一頁",
+    "triggers": ["日記", "記一下", "幫我記", "靈修", "感恩", "代禱", "整理今天", "改成", "原文", "做成圖"],
+    "load": "on_trigger",
+    "skill": { "file": "SKILL.md",
+               "topics": { "write": "skills/write.md", "edit": "skills/edit.md", "danger": "skills/danger.md",
+                           "blocks": "skills/blocks.md", "fill": "skills/fill.md", "source": "skills/source.md",
+                           "output": "skills/output.md", "dates": "skills/dates.md", "legacy": "skills/legacy.md" } },
+    "provides": ["diary.jot", "diary.compose", "diary.edit", "diary.export"]
+  },
   "storage": "vault",
   "web": {
     "app": {
