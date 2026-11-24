@@ -1,0 +1,29 @@
+{
+  "id": "sermon-notes-notes",
+  "title": "筆記",
+  "icon": "✎",
+  "color": "#2456b8",
+  "step": "quote",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "outline",
+      "label": "大綱／重點",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "quote",
+      "label": "最記得的一句話",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "ask",
+      "label": "想再查、想再問的",
+      "kind": "list",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    }
+  ]
+}

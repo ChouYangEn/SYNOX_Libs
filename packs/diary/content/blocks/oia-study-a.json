@@ -1,0 +1,50 @@
+{
+  "id": "oia-study-a",
+  "title": "應用：那我呢",
+  "icon": "③",
+  "color": "#b5623c",
+  "step": "plan",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "speck",
+      "label": "這段裡有沒有",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "要認的罪"
+        },
+        {
+          "id": "o2",
+          "label": "要抓住的應許"
+        },
+        {
+          "id": "o3",
+          "label": "要效法的榜樣"
+        },
+        {
+          "id": "o4",
+          "label": "要遵行的命令"
+        },
+        {
+          "id": "o5",
+          "label": "對神新的認識"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "act",
+      "label": "這週具體要做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "tell",
+      "label": "這個發現想講給誰聽",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

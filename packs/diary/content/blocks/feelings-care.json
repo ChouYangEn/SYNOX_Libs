@@ -1,0 +1,65 @@
+{
+  "id": "feelings-care",
+  "title": "怎麼照顧它",
+  "icon": "♡",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "helped",
+      "label": "以前什麼做法有用過？",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "walk",
+          "label": "走一走"
+        },
+        {
+          "id": "sleep",
+          "label": "睡一下"
+        },
+        {
+          "id": "write",
+          "label": "寫下來"
+        },
+        {
+          "id": "talk",
+          "label": "找人說"
+        },
+        {
+          "id": "music",
+          "label": "聽音樂"
+        },
+        {
+          "id": "pray",
+          "label": "禱告"
+        },
+        {
+          "id": "shower",
+          "label": "洗個澡"
+        },
+        {
+          "id": "eat",
+          "label": "先吃飯"
+        },
+        {
+          "id": "small",
+          "label": "做完一件小事"
+        },
+        {
+          "id": "cry",
+          "label": "哭一場"
+        }
+      ],
+      "ai_hint": "從選項挑作者說以前有用的做法。"
+    },
+    {
+      "id": "today",
+      "label": "今天要試哪一個？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "今天要試的那一個。"
+    }
+  ]
+}

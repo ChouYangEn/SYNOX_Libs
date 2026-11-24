@@ -1,0 +1,73 @@
+{
+  "id": "peak",
+  "title": "高峰 ①",
+  "icon": "▲",
+  "color": "#b5623c",
+  "step": "events",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "what",
+      "label": "今天最值得開心的一件事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "ai_hint": "今天最開心的一件事。"
+    },
+    {
+      "id": "react",
+      "label": "我的第一個反應是",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "thankful",
+          "label": "感謝"
+        },
+        {
+          "id": "relief",
+          "label": "鬆一口氣"
+        },
+        {
+          "id": "tell",
+          "label": "想讓人知道"
+        },
+        {
+          "id": "deserved",
+          "label": "覺得本來就該這樣"
+        },
+        {
+          "id": "disbelief",
+          "label": "不敢相信"
+        },
+        {
+          "id": "fragile",
+          "label": "怕它撐不久"
+        }
+      ],
+      "hint": "先誠實看一眼自己的第一個念頭",
+      "ai_hint": "從選項挑作者的第一個反應。"
+    },
+    {
+      "id": "grace",
+      "label": "這件事裡，有多少不是我自己掙來的？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "hint": "別人的幫忙、時機、身體健康、神的保守——一樣一樣數",
+      "ai_hint": "這件事裡不是作者自己掙來的部分（別人、時機、身體、神的保守）。"
+    },
+    {
+      "id": "pride",
+      "label": "如果三個月後我因為這件事變得驕傲，會是從哪裡開始？",
+      "kind": "short_text",
+      "hint": "先看見，走到那裡的時候才認得出來",
+      "ai_hint": "作者察覺到可能變驕傲的起點；作者沒說就留空。"
+    },
+    {
+      "id": "give",
+      "label": "這件事讓我可以怎麼幫到別人？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "hint": "得著的人接下來能給出什麼",
+      "ai_hint": "這件事能怎麼幫到別人。"
+    }
+  ]
+}

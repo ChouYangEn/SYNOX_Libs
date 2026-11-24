@@ -1,0 +1,61 @@
+{
+  "id": "serving-review-what",
+  "title": "這次的服事",
+  "icon": "▶",
+  "color": "#2f7d86",
+  "step": "work",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "role",
+      "label": "我做的是",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "敬拜"
+        },
+        {
+          "id": "o2",
+          "label": "招待"
+        },
+        {
+          "id": "o3",
+          "label": "兒童／青少年"
+        },
+        {
+          "id": "o4",
+          "label": "帶小組"
+        },
+        {
+          "id": "o5",
+          "label": "影音／場地"
+        },
+        {
+          "id": "o6",
+          "label": "關懷探訪"
+        },
+        {
+          "id": "o7",
+          "label": "行政"
+        },
+        {
+          "id": "o8",
+          "label": "教導"
+        },
+        {
+          "id": "o9",
+          "label": "其他"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "saw",
+      "label": "這次看見神做了什麼",
+      "kind": "text",
+      "hint": "再小都算；想不到就跳過。",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+    }
+  ]
+}

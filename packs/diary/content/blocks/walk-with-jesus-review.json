@@ -1,0 +1,37 @@
+{
+  "id": "walk-with-jesus-review",
+  "title": "自省",
+  "icon": "🔍",
+  "color": "#22252a",
+  "step": "confession",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "pleasing",
+      "label": "有沒有做過主喜悅的事？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "作者說做了討主喜悅的事 → yes；沒提到就不選。"
+    },
+    {
+      "id": "displeasing",
+      "label": "有沒有做過主不喜悅的事？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "只照作者自己承認的選；不要替作者判斷對錯。"
+    },
+    {
+      "id": "looking",
+      "label": "一天仰望主的時間如何衡量？",
+      "kind": "scale",
+      "options": {
+        "set": "enough"
+      },
+      "ai_hint": "作者自己評價了今天親近主的時間才選；不要替作者打分數。"
+    }
+  ]
+}

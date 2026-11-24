@@ -1,0 +1,23 @@
+{
+  "id": "goal-check-next",
+  "title": "下一步",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "step",
+      "label": "下一步最小的一步",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "when",
+      "label": "什麼時候做",
+      "kind": "short_text",
+      "placeholder": "例：週三早上",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

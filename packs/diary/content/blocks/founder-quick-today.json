@@ -1,0 +1,104 @@
+{
+  "id": "founder-quick-today",
+  "title": "今天",
+  "icon": "✓",
+  "color": "#2f7d86",
+  "step": "checkin",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "main",
+      "label": "今天最重要的那件事",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "做完了"
+        },
+        {
+          "id": "o2",
+          "label": "做了一半"
+        },
+        {
+          "id": "o3",
+          "label": "沒碰"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "users",
+      "label": "今天有跟使用者／客戶說到話嗎",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "time",
+      "label": "時間主要花在",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "產品"
+        },
+        {
+          "id": "o2",
+          "label": "客戶"
+        },
+        {
+          "id": "o3",
+          "label": "銷售"
+        },
+        {
+          "id": "o4",
+          "label": "募資"
+        },
+        {
+          "id": "o5",
+          "label": "招募"
+        },
+        {
+          "id": "o6",
+          "label": "行政雜事"
+        },
+        {
+          "id": "o7",
+          "label": "救火"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "energy",
+      "label": "體力與心力",
+      "kind": "scale",
+      "options": {
+        "set": "energy"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "stuck",
+      "label": "現在有卡住的事嗎",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "沒有"
+        },
+        {
+          "id": "o2",
+          "label": "有，我知道找誰"
+        },
+        {
+          "id": "o3",
+          "label": "有，還不知道怎麼辦"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    }
+  ]
+}

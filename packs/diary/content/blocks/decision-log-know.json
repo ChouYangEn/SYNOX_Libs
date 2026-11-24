@@ -1,0 +1,65 @@
+{
+  "id": "decision-log-know",
+  "title": "當時我知道什麼",
+  "icon": "▤",
+  "color": "#5a6472",
+  "step": "decision",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "facts",
+      "label": "手上的事實",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "手上的事實，一件一行。"
+    },
+    {
+      "id": "unknown",
+      "label": "還不知道、但影響很大的事",
+      "kind": "list",
+      "color": "#c8322c",
+      "ai_hint": "還不知道、但影響很大的事，一件一行。"
+    },
+    {
+      "id": "state",
+      "label": "做這個決定時我的狀態",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "calm",
+          "label": "冷靜"
+        },
+        {
+          "id": "excited",
+          "label": "興奮"
+        },
+        {
+          "id": "anxious",
+          "label": "焦慮"
+        },
+        {
+          "id": "forced",
+          "label": "被逼的"
+        },
+        {
+          "id": "spite",
+          "label": "賭氣"
+        },
+        {
+          "id": "tired",
+          "label": "疲累"
+        },
+        {
+          "id": "sure",
+          "label": "有把握"
+        },
+        {
+          "id": "pretending",
+          "label": "在裝有把握"
+        }
+      ],
+      "hint": "狀態會影響判斷，先記下來才看得出來",
+      "ai_hint": "從選項挑作者做決定時的狀態；「在裝有把握」只照作者承認的選。"
+    }
+  ]
+}

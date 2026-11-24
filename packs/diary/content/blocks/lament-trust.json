@@ -1,0 +1,53 @@
+{
+  "id": "lament-trust",
+  "title": "信靠",
+  "icon": "⚓",
+  "color": "#1f7a4d",
+  "step": "trust",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "remember",
+      "label": "以前主做過的哪一件事，我現在還記得？",
+      "kind": "text",
+      "hint": "哀歌轉彎的地方，多半是想起以前",
+      "ai_hint": "作者想起主以前做過的事；沒提到就留空。"
+    },
+    {
+      "id": "verse",
+      "label": "今天扶住我的一句話",
+      "kind": "short_text",
+      "placeholder": "經文，或別人說過的一句話",
+      "ai_hint": "扶住作者的那一句（照作者寫的）；作者沒寫就留空，不要自己補經文。"
+    },
+    {
+      "id": "still_true",
+      "label": "就算什麼都還沒改變，我仍然相信的是",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "here",
+          "label": "主仍然在"
+        },
+        {
+          "id": "heard",
+          "label": "主聽見了"
+        },
+        {
+          "id": "good",
+          "label": "主是良善的"
+        },
+        {
+          "id": "not_end",
+          "label": "這不是結局"
+        },
+        {
+          "id": "unsure",
+          "label": "我不確定，但我還在這裡"
+        }
+      ],
+      "hint": "最後一項也是信心",
+      "ai_hint": "挑作者表達過的；作者不確定就選「我不確定，但我還在這裡」，不要替作者選信心滿滿的答案。"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "sermon-notes-info",
+  "title": "這一場",
+  "icon": "▤",
+  "color": "#5a6472",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "meeting",
+      "label": "聚會",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "主日崇拜"
+        },
+        {
+          "id": "o2",
+          "label": "小組"
+        },
+        {
+          "id": "o3",
+          "label": "特會／營會"
+        },
+        {
+          "id": "o4",
+          "label": "線上講道"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "speaker",
+      "label": "講員",
+      "kind": "short_text",
+      "ai_hint": "照作者寫的稱呼；沒寫就留空。"
+    },
+    {
+      "id": "title",
+      "label": "題目",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "passage",
+      "label": "經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+    }
+  ]
+}

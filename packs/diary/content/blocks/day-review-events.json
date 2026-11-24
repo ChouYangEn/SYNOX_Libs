@@ -1,0 +1,25 @@
+{
+  "id": "day-review-events",
+  "title": "發生了什麼",
+  "icon": "①",
+  "color": "#2456b8",
+  "step": "events",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "happened",
+      "label": "今天發生的事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "color": "#2456b8",
+      "ai_hint": "今天發生的事，照作者的話整理成一兩段，保留細節，不加作者沒說的情節。"
+    },
+    {
+      "id": "biggest",
+      "label": "其中最佔住我心思的一件",
+      "kind": "short_text",
+      "placeholder": "那件…",
+      "ai_hint": "作者花最多字、或自己說最在意的那一件，一句話；分不出來就留空。"
+    }
+  ]
+}

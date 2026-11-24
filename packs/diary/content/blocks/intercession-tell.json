@@ -1,0 +1,16 @@
+{
+  "id": "intercession-tell",
+  "title": "讓他知道",
+  "icon": "✉",
+  "color": "#2456b8",
+  "step": "people",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "msg",
+      "label": "今天要跟誰說一聲「我有為你禱告」",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "evening-review-day",
+  "title": "今天",
+  "icon": "☾",
+  "color": "#2456b8",
+  "step": "checkin",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "score",
+      "label": "今天整體幾分（1 很糟 – 5 很好）",
+      "kind": "scale",
+      "options": {
+        "set": "score_1_5"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "energy",
+      "label": "現在的電量",
+      "kind": "scale",
+      "options": {
+        "set": "energy"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "care",
+      "label": "今天有做到的",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "好好吃飯"
+        },
+        {
+          "id": "o2",
+          "label": "動一動身體"
+        },
+        {
+          "id": "o3",
+          "label": "跟重要的人說到話"
+        },
+        {
+          "id": "o4",
+          "label": "離開螢幕一段時間"
+        },
+        {
+          "id": "o5",
+          "label": "做完最重要的事"
+        },
+        {
+          "id": "o6",
+          "label": "準時收工"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "best",
+      "label": "今天最好的一刻",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

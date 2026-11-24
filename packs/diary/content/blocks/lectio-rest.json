@@ -1,0 +1,55 @@
+{
+  "id": "lectio-rest",
+  "title": "安靜",
+  "icon": "☾",
+  "color": "#b5623c",
+  "step": "trust",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "still",
+      "label": "安靜了多久",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "一分鐘"
+        },
+        {
+          "id": "o2",
+          "label": "三分鐘"
+        },
+        {
+          "id": "o3",
+          "label": "五分鐘以上"
+        },
+        {
+          "id": "o4",
+          "label": "靜不下來"
+        }
+      ],
+      "hint": "靜不下來也照實勾，那也是今天的樣子。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "after",
+      "label": "安靜之後的心",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "o1",
+          "label": "安穩"
+        },
+        {
+          "id": "o2",
+          "label": "好一點"
+        },
+        {
+          "id": "o3",
+          "label": "還是亂"
+        }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    }
+  ]
+}

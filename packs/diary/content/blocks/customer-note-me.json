@@ -1,0 +1,36 @@
+{
+  "id": "customer-note-me",
+  "title": "我自己",
+  "icon": "◍",
+  "color": "#6b4c9a",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "lead",
+      "label": "我有沒有誘導他說出我想聽的",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "沒有"
+        },
+        {
+          "id": "o2",
+          "label": "有一點"
+        },
+        {
+          "id": "o3",
+          "label": "有"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "follow",
+      "label": "答應他的後續",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

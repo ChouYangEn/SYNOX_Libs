@@ -1,0 +1,55 @@
+{
+  "id": "repent-respond-respond",
+  "title": "回應",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "hurt",
+      "label": "有沒有誰因此受傷",
+      "kind": "short_text",
+      "hint": "只寫稱呼或代號。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "repair",
+      "label": "需要做的補救",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "道歉"
+        },
+        {
+          "id": "o2",
+          "label": "歸還或賠償"
+        },
+        {
+          "id": "o3",
+          "label": "把實話說出來"
+        },
+        {
+          "id": "o4",
+          "label": "刪掉、遠離那個試探"
+        },
+        {
+          "id": "o5",
+          "label": "找一個人陪我守望"
+        },
+        {
+          "id": "o6",
+          "label": "現在不需要做什麼"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "step",
+      "label": "今天就做的一步",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

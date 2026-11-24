@@ -1,0 +1,42 @@
+{
+  "id": "lament-cry",
+  "title": "呼求",
+  "icon": "🕯",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "address",
+      "label": "先開口",
+      "kind": "fill",
+      "pattern": "主啊，我現在 {} 。",
+      "hint": "詩篇也是這樣開頭的",
+      "ai_hint": "一格：作者此刻的狀態（例：很累、撐不住），用作者自己的字。"
+    },
+    {
+      "id": "how_long",
+      "label": "這件事壓在心上多久了？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "today",
+          "label": "今天"
+        },
+        {
+          "id": "days",
+          "label": "好幾天"
+        },
+        {
+          "id": "months",
+          "label": "好幾個月"
+        },
+        {
+          "id": "years",
+          "label": "好幾年"
+        }
+      ],
+      "ai_hint": "作者說了這件事壓了多久才選。"
+    }
+  ]
+}

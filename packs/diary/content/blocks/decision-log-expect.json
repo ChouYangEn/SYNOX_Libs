@@ -1,0 +1,42 @@
+{
+  "id": "decision-log-expect",
+  "title": "我預期會怎樣",
+  "icon": "◎",
+  "color": "#b5623c",
+  "step": "decision",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "expected",
+      "label": "如果對了，三個月後會看到什麼",
+      "kind": "text",
+      "color": "#b5623c",
+      "hint": "寫得越具體，之後越好對照",
+      "ai_hint": "如果對了，三個月後會看到什麼（越具體越好）。"
+    },
+    {
+      "id": "wrong_sign",
+      "label": "什麼跡象出現，就代表我錯了",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "先講好，事後才不會硬拗",
+      "ai_hint": "什麼跡象出現就代表錯了。"
+    },
+    {
+      "id": "confidence",
+      "label": "我的把握",
+      "kind": "scale",
+      "options": {
+        "set": "confidence"
+      },
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    },
+    {
+      "id": "review_when",
+      "label": "什麼時候回來看這一篇",
+      "kind": "short_text",
+      "placeholder": "例：三個月後",
+      "ai_hint": "什麼時候回來看這一篇。"
+    }
+  ]
+}

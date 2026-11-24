@@ -1,0 +1,19 @@
+{
+  "id": "worry-sort-dump",
+  "title": "先全部倒出來",
+  "icon": "▤",
+  "color": "#5a6472",
+  "step": "worries",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "worries",
+      "label": "現在腦子裡在轉的事",
+      "kind": "list",
+      "placeholder": "我擔心…",
+      "min_rows": 5,
+      "hint": "不用排序，想到就寫",
+      "ai_hint": "作者擔心的事，一件一行。"
+    }
+  ]
+}

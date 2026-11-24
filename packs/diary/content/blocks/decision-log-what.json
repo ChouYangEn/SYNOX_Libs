@@ -1,0 +1,46 @@
+{
+  "id": "decision-log-what",
+  "title": "這個決定",
+  "icon": "◈",
+  "color": "#22252a",
+  "step": "decision",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "decision",
+      "label": "我決定了什麼",
+      "kind": "short_text",
+      "ai_hint": "作者決定了什麼，一句話。"
+    },
+    {
+      "id": "affects",
+      "label": "這個決定會影響到誰？他們知道嗎？",
+      "kind": "text",
+      "hint": "被影響最深的人，常常是最晚知道的那個",
+      "ai_hint": "會影響到誰、他們知不知道。"
+    },
+    {
+      "id": "type",
+      "label": "這是哪一種決定？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "reversible",
+          "label": "可以反悔的"
+        },
+        {
+          "id": "one_way",
+          "label": "很難反悔的"
+        }
+      ],
+      "hint": "可以反悔的就快點決定，別開會了",
+      "ai_hint": "作者說了能不能反悔才選。"
+    },
+    {
+      "id": "deadline",
+      "label": "什麼時候一定要決定",
+      "kind": "short_text",
+      "ai_hint": "什麼時候一定要決定。"
+    }
+  ]
+}

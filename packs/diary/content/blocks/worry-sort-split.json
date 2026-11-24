@@ -1,0 +1,27 @@
+{
+  "id": "worry-sort-split",
+  "title": "哪些是我能決定的",
+  "icon": "⌥",
+  "color": "#2456b8",
+  "step": "worries",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "can",
+      "label": "我能做點什麼的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#2456b8",
+      "ai_hint": "其中作者做得了一點什麼的，一件一行。"
+    },
+    {
+      "id": "cannot",
+      "label": "我做什麼都不會改變的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#5a6472",
+      "hint": "這一欄寫完就先擱著，它不歸我管",
+      "ai_hint": "其中做什麼都不會改變的，一件一行。"
+    }
+  ]
+}

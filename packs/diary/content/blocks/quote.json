@@ -1,0 +1,20 @@
+{
+  "id": "quote",
+  "title": "引用的話",
+  "icon": "❝",
+  "color": "#2f7d86",
+  "step": "quote",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "quote",
+      "label": "引用的話",
+      "kind": "text"
+    },
+    {
+      "id": "from",
+      "label": "出處",
+      "kind": "short_text"
+    }
+  ]
+}

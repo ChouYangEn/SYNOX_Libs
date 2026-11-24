@@ -1,0 +1,29 @@
+{
+  "id": "oia-study-i",
+  "title": "解釋：原本的意思",
+  "icon": "②",
+  "color": "#1f7a4d",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "then",
+      "label": "當時的讀者聽到這段，會明白什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+    },
+    {
+      "id": "unclear",
+      "label": "我還不懂、想再查的地方",
+      "kind": "list",
+      "hint": "留著問人或查工具書；不懂是正常的。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "main",
+      "label": "這段的主旨，一句話",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

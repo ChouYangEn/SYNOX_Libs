@@ -1,0 +1,23 @@
+{
+  "id": "week-with-god-next",
+  "title": "下一週",
+  "icon": "→",
+  "color": "#b5623c",
+  "step": "plan",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "plan",
+      "label": "下週的讀經進度",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 第 1–7 章",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "one",
+      "label": "下週最想和主一起做好的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

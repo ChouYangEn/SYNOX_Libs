@@ -1,0 +1,18 @@
+{
+  "id": "soap-full-p",
+  "title": "P 禱告",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "pray",
+      "label": "把上面的回應化成禱告",
+      "kind": "text",
+      "placeholder": "主啊…",
+      "color": "#c8322c",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+    }
+  ]
+}

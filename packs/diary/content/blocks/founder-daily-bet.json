@@ -1,0 +1,44 @@
+{
+  "id": "founder-daily-bet",
+  "title": "我在賭什麼",
+  "icon": "◎",
+  "color": "#b5623c",
+  "step": "work",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "assumption",
+      "label": "這禮拜我在驗證的假設",
+      "kind": "short_text",
+      "hint": "「我相信 ___ 會願意為 ___ 付錢」",
+      "ai_hint": "這禮拜在驗證的假設。"
+    },
+    {
+      "id": "evidence",
+      "label": "今天的證據往哪邊倒？",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "for",
+          "label": "支持"
+        },
+        {
+          "id": "unclear",
+          "label": "不確定"
+        },
+        {
+          "id": "against",
+          "label": "反對"
+        }
+      ],
+      "ai_hint": "作者說了證據往哪邊倒才選。"
+    },
+    {
+      "id": "next_test",
+      "label": "下一個最便宜的驗證方法",
+      "kind": "short_text",
+      "hint": "最小、最快、最省錢的那個",
+      "ai_hint": "下一個最便宜的驗證方法。"
+    }
+  ]
+}

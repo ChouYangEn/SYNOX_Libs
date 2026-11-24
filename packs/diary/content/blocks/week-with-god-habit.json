@@ -1,0 +1,81 @@
+{
+  "id": "week-with-god-habit",
+  "title": "這一週的實際狀況",
+  "icon": "✓",
+  "color": "#2456b8",
+  "step": "checkin",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "bible",
+      "label": "讀經的天數",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "0–1 天"
+        },
+        {
+          "id": "o2",
+          "label": "2–3 天"
+        },
+        {
+          "id": "o3",
+          "label": "4–5 天"
+        },
+        {
+          "id": "o4",
+          "label": "6–7 天"
+        }
+      ],
+      "hint": "這是照鏡子，不是打成績。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "prayer",
+      "label": "禱告的時間",
+      "kind": "scale",
+      "options": {
+        "set": "enough"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "gather",
+      "label": "這週參加了",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "主日崇拜"
+        },
+        {
+          "id": "o2",
+          "label": "小組"
+        },
+        {
+          "id": "o3",
+          "label": "禱告會"
+        },
+        {
+          "id": "o4",
+          "label": "服事"
+        },
+        {
+          "id": "o5",
+          "label": "都沒有"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "rest",
+      "label": "有沒有真的安息一天",
+      "kind": "scale",
+      "options": {
+        "set": "rest"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    }
+  ]
+}

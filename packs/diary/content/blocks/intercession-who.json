@@ -1,0 +1,64 @@
+{
+  "id": "intercession-who",
+  "title": "今天為誰",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "circle",
+      "label": "今天為這些人禱告",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "家人"
+        },
+        {
+          "id": "o2",
+          "label": "小組"
+        },
+        {
+          "id": "o3",
+          "label": "教會與牧者"
+        },
+        {
+          "id": "o4",
+          "label": "還沒信主的朋友"
+        },
+        {
+          "id": "o5",
+          "label": "生病的人"
+        },
+        {
+          "id": "o6",
+          "label": "同事／同學"
+        },
+        {
+          "id": "o7",
+          "label": "國家與社會"
+        },
+        {
+          "id": "o8",
+          "label": "宣教士"
+        },
+        {
+          "id": "o9",
+          "label": "我自己"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "items",
+      "label": "代禱事項",
+      "kind": "list",
+      "placeholder": "為（稱呼）求主…",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "hint": "別人的事只寫稱呼或代號。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    }
+  ]
+}

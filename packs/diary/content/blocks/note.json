@@ -1,0 +1,15 @@
+{
+  "id": "note",
+  "title": "補充",
+  "icon": "✎",
+  "color": "#22252a",
+  "step": "events",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "text",
+      "label": "內容",
+      "kind": "text"
+    }
+  ]
+}

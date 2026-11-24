@@ -1,0 +1,55 @@
+{
+  "id": "serving-review-next",
+  "title": "接下來",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "need",
+      "label": "我現在需要",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "休息一陣子"
+        },
+        {
+          "id": "o2",
+          "label": "裝備與學習"
+        },
+        {
+          "id": "o3",
+          "label": "多一個同工"
+        },
+        {
+          "id": "o4",
+          "label": "一句肯定"
+        },
+        {
+          "id": "o5",
+          "label": "有人為我禱告"
+        },
+        {
+          "id": "o6",
+          "label": "換個崗位"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "thank",
+      "label": "想謝謝的同工",
+      "kind": "short_text",
+      "hint": "只寫稱呼或代號。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "change",
+      "label": "下次想調整的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

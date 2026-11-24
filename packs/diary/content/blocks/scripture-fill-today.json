@@ -1,0 +1,53 @@
+{
+  "id": "scripture-fill-today",
+  "title": "今天",
+  "icon": "☀",
+  "color": "#2456b8",
+  "step": "events",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "today_line",
+      "label": "一天的樣子",
+      "kind": "fill",
+      "pattern": "今天最像我的一刻是 {}，最不像我的一刻是 {}。",
+      "ai_hint": "兩格：今天最像自己的一刻、最不像自己的一刻，用作者的話。"
+    },
+    {
+      "id": "mood",
+      "label": "今天的心情",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "peace",
+          "label": "平安"
+        },
+        {
+          "id": "joy",
+          "label": "喜樂"
+        },
+        {
+          "id": "tired",
+          "label": "疲累"
+        },
+        {
+          "id": "anxious",
+          "label": "焦慮"
+        },
+        {
+          "id": "thankful",
+          "label": "感恩"
+        },
+        {
+          "id": "numb",
+          "label": "麻木"
+        },
+        {
+          "id": "hopeful",
+          "label": "有盼望"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的心情；沒有對得上的就不選。"
+    }
+  ]
+}

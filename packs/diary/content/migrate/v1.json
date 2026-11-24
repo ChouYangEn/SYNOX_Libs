@@ -1,0 +1,2626 @@
+{
+  "become": {
+    "blocks": [
+      {
+        "section": "picture",
+        "block": "become-picture",
+        "look": {}
+      },
+      {
+        "section": "today",
+        "block": "become-today",
+        "look": {}
+      },
+      {
+        "section": "step",
+        "block": "become-step",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "admire": [
+        0,
+        "admire"
+      ],
+      "quality": [
+        0,
+        "quality"
+      ],
+      "sentence": [
+        0,
+        "sentence"
+      ],
+      "like": [
+        1,
+        "like"
+      ],
+      "unlike": [
+        1,
+        "unlike"
+      ],
+      "cost": [
+        1,
+        "cost"
+      ],
+      "practice": [
+        2,
+        "practice"
+      ],
+      "who": [
+        2,
+        "who"
+      ],
+      "howlong": [
+        2,
+        "howlong"
+      ]
+    },
+    "options": {}
+  },
+  "capsule": {
+    "blocks": [
+      {
+        "section": "one",
+        "block": "capsule-thing",
+        "look": {}
+      },
+      {
+        "section": "two",
+        "block": "capsule-thing",
+        "look": {
+          "title": "第二件事",
+          "icon": "②",
+          "color": "#1f7a4d",
+          "fields": {
+            "what": {
+              "hint": "今天只有一件也很好，這一段空著就好",
+              "ai_hint": "第二件事發生了什麼；日記裡沒有就整段留空。"
+            }
+          }
+        }
+      },
+      {
+        "section": "three",
+        "block": "capsule-thing",
+        "look": {
+          "title": "第三件事",
+          "icon": "③",
+          "color": "#b5623c",
+          "fields": {
+            "what": {
+              "ai_hint": "第三件事發生了什麼；日記裡沒有就整段留空。"
+            }
+          }
+        }
+      },
+      {
+        "section": "sum",
+        "block": "capsule-sum",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "a_what": [
+        0,
+        "what"
+      ],
+      "a_feel": [
+        0,
+        "feel"
+      ],
+      "a_learn": [
+        0,
+        "learn"
+      ],
+      "a_verse": [
+        0,
+        "verse"
+      ],
+      "a_verse_gain": [
+        0,
+        "verse_gain"
+      ],
+      "a_wisdom": [
+        0,
+        "wisdom"
+      ],
+      "a_wisdom_gain": [
+        0,
+        "wisdom_gain"
+      ],
+      "a_verdict": [
+        0,
+        "verdict"
+      ],
+      "b_what": [
+        1,
+        "what"
+      ],
+      "b_feel": [
+        1,
+        "feel"
+      ],
+      "b_learn": [
+        1,
+        "learn"
+      ],
+      "b_verse": [
+        1,
+        "verse"
+      ],
+      "b_verse_gain": [
+        1,
+        "verse_gain"
+      ],
+      "b_wisdom": [
+        1,
+        "wisdom"
+      ],
+      "b_wisdom_gain": [
+        1,
+        "wisdom_gain"
+      ],
+      "b_verdict": [
+        1,
+        "verdict"
+      ],
+      "c_what": [
+        2,
+        "what"
+      ],
+      "c_feel": [
+        2,
+        "feel"
+      ],
+      "c_learn": [
+        2,
+        "learn"
+      ],
+      "c_verse": [
+        2,
+        "verse"
+      ],
+      "c_verse_gain": [
+        2,
+        "verse_gain"
+      ],
+      "c_wisdom": [
+        2,
+        "wisdom"
+      ],
+      "c_wisdom_gain": [
+        2,
+        "wisdom_gain"
+      ],
+      "c_verdict": [
+        2,
+        "verdict"
+      ],
+      "biggest": [
+        3,
+        "biggest"
+      ],
+      "carry": [
+        3,
+        "carry"
+      ]
+    },
+    "options": {}
+  },
+  "customer-note": {
+    "blocks": [
+      {
+        "section": "who",
+        "block": "customer-note-who",
+        "look": {}
+      },
+      {
+        "section": "heard",
+        "block": "customer-note-heard",
+        "look": {}
+      },
+      {
+        "section": "me",
+        "block": "customer-note-me",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "alias": [
+        0,
+        "alias"
+      ],
+      "type": [
+        0,
+        "type"
+      ],
+      "now": [
+        1,
+        "now"
+      ],
+      "quotes": [
+        1,
+        "quotes"
+      ],
+      "pain": [
+        1,
+        "pain"
+      ],
+      "pay": [
+        1,
+        "pay"
+      ],
+      "surprise": [
+        1,
+        "surprise"
+      ],
+      "lead": [
+        2,
+        "lead"
+      ],
+      "follow": [
+        2,
+        "follow"
+      ]
+    },
+    "options": {}
+  },
+  "day-review": {
+    "blocks": [
+      {
+        "section": "events",
+        "block": "day-review-events",
+        "look": {}
+      },
+      {
+        "section": "feelings",
+        "block": "day-review-feelings",
+        "look": {}
+      },
+      {
+        "section": "takeaway",
+        "block": "day-review-takeaway",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "happened": [
+        0,
+        "happened"
+      ],
+      "biggest": [
+        0,
+        "biggest"
+      ],
+      "feel": [
+        1,
+        "feel"
+      ],
+      "why_feel": [
+        1,
+        "why_feel"
+      ],
+      "learned": [
+        2,
+        "learned"
+      ],
+      "tomorrow": [
+        2,
+        "tomorrow"
+      ]
+    },
+    "options": {}
+  },
+  "decision-log": {
+    "blocks": [
+      {
+        "section": "what",
+        "block": "decision-log-what",
+        "look": {}
+      },
+      {
+        "section": "know",
+        "block": "decision-log-know",
+        "look": {}
+      },
+      {
+        "section": "options",
+        "block": "decision-log-options",
+        "look": {}
+      },
+      {
+        "section": "expect",
+        "block": "decision-log-expect",
+        "look": {}
+      },
+      {
+        "section": "later",
+        "block": "decision-log-later",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "decision": [
+        0,
+        "decision"
+      ],
+      "affects": [
+        0,
+        "affects"
+      ],
+      "type": [
+        0,
+        "type"
+      ],
+      "deadline": [
+        0,
+        "deadline"
+      ],
+      "facts": [
+        1,
+        "facts"
+      ],
+      "unknown": [
+        1,
+        "unknown"
+      ],
+      "state": [
+        1,
+        "state"
+      ],
+      "considered": [
+        2,
+        "considered"
+      ],
+      "why": [
+        2,
+        "why"
+      ],
+      "cost": [
+        2,
+        "cost"
+      ],
+      "sunlight": [
+        2,
+        "sunlight"
+      ],
+      "expected": [
+        3,
+        "expected"
+      ],
+      "wrong_sign": [
+        3,
+        "wrong_sign"
+      ],
+      "confidence": [
+        3,
+        "confidence"
+      ],
+      "review_when": [
+        3,
+        "review_when"
+      ],
+      "outcome": [
+        4,
+        "outcome"
+      ],
+      "judgement": [
+        4,
+        "judgement"
+      ],
+      "lesson": [
+        4,
+        "lesson"
+      ]
+    },
+    "options": {}
+  },
+  "evening-review": {
+    "blocks": [
+      {
+        "section": "day",
+        "block": "evening-review-day",
+        "look": {}
+      },
+      {
+        "section": "close",
+        "block": "evening-review-close",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "score": [
+        0,
+        "score"
+      ],
+      "energy": [
+        0,
+        "energy"
+      ],
+      "care": [
+        0,
+        "care"
+      ],
+      "best": [
+        0,
+        "best"
+      ],
+      "letgo": [
+        1,
+        "letgo"
+      ],
+      "first": [
+        1,
+        "first"
+      ]
+    },
+    "options": {
+      "energy": {
+        "o1": "good",
+        "o2": "ok",
+        "o3": "empty"
+      }
+    }
+  },
+  "examen": {
+    "blocks": [
+      {
+        "section": "still",
+        "block": "examen-still",
+        "look": {}
+      },
+      {
+        "section": "light",
+        "block": "examen-light",
+        "look": {}
+      },
+      {
+        "section": "replay",
+        "block": "examen-replay",
+        "look": {}
+      },
+      {
+        "section": "confess",
+        "block": "examen-confess",
+        "look": {}
+      },
+      {
+        "section": "tomorrow",
+        "block": "examen-tomorrow",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "heart": [
+        0,
+        "heart"
+      ],
+      "given": [
+        0,
+        "given"
+      ],
+      "ask_light": [
+        1,
+        "ask_light"
+      ],
+      "alive": [
+        2,
+        "alive"
+      ],
+      "dry": [
+        2,
+        "dry"
+      ],
+      "where_god": [
+        2,
+        "where_god"
+      ],
+      "sorry": [
+        3,
+        "sorry"
+      ],
+      "hurt_someone": [
+        3,
+        "hurt_someone"
+      ],
+      "received": [
+        3,
+        "received"
+      ],
+      "one_thing": [
+        4,
+        "one_thing"
+      ],
+      "ask_for": [
+        4,
+        "ask_for"
+      ]
+    },
+    "options": {}
+  },
+  "experiment-log": {
+    "blocks": [
+      {
+        "section": "bet",
+        "block": "experiment-log-bet",
+        "look": {}
+      },
+      {
+        "section": "test",
+        "block": "experiment-log-test",
+        "look": {}
+      },
+      {
+        "section": "later",
+        "block": "experiment-log-later",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "line": [
+        0,
+        "line"
+      ],
+      "kind": [
+        0,
+        "kind"
+      ],
+      "sure": [
+        0,
+        "sure"
+      ],
+      "how": [
+        1,
+        "how"
+      ],
+      "pass": [
+        1,
+        "pass"
+      ],
+      "due": [
+        1,
+        "due"
+      ],
+      "result": [
+        2,
+        "result"
+      ],
+      "verdict": [
+        2,
+        "verdict"
+      ],
+      "next": [
+        2,
+        "next"
+      ],
+      "learn": [
+        2,
+        "learn"
+      ]
+    },
+    "options": {
+      "sure": {
+        "o1": "high",
+        "o2": "mid",
+        "o3": "low"
+      }
+    }
+  },
+  "feelings": {
+    "blocks": [
+      {
+        "section": "now",
+        "block": "feelings-now",
+        "look": {}
+      },
+      {
+        "section": "where",
+        "block": "feelings-where",
+        "look": {}
+      },
+      {
+        "section": "care",
+        "block": "feelings-care",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "core": [
+        0,
+        "core"
+      ],
+      "precise": [
+        0,
+        "precise"
+      ],
+      "level": [
+        0,
+        "level"
+      ],
+      "trigger": [
+        1,
+        "trigger"
+      ],
+      "familiar": [
+        1,
+        "familiar"
+      ],
+      "says": [
+        1,
+        "says"
+      ],
+      "helped": [
+        2,
+        "helped"
+      ],
+      "today": [
+        2,
+        "today"
+      ]
+    },
+    "options": {}
+  },
+  "founder-daily": {
+    "blocks": [
+      {
+        "section": "moved",
+        "block": "founder-daily-moved",
+        "look": {}
+      },
+      {
+        "section": "bet",
+        "block": "founder-daily-bet",
+        "look": {}
+      },
+      {
+        "section": "stuck",
+        "block": "founder-daily-stuck",
+        "look": {}
+      },
+      {
+        "section": "me",
+        "block": "founder-daily-me",
+        "look": {}
+      },
+      {
+        "section": "tomorrow",
+        "block": "founder-daily-tomorrow",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "shipped": [
+        0,
+        "shipped"
+      ],
+      "talked": [
+        0,
+        "talked"
+      ],
+      "heard": [
+        0,
+        "heard"
+      ],
+      "assumption": [
+        1,
+        "assumption"
+      ],
+      "evidence": [
+        1,
+        "evidence"
+      ],
+      "next_test": [
+        1,
+        "next_test"
+      ],
+      "blocker": [
+        2,
+        "blocker"
+      ],
+      "why_stuck": [
+        2,
+        "why_stuck"
+      ],
+      "ask": [
+        2,
+        "ask"
+      ],
+      "energy": [
+        3,
+        "energy"
+      ],
+      "state": [
+        3,
+        "state"
+      ],
+      "shortcut": [
+        3,
+        "shortcut"
+      ],
+      "treated": [
+        3,
+        "treated"
+      ],
+      "boundary": [
+        3,
+        "boundary"
+      ],
+      "one_thing": [
+        4,
+        "one_thing"
+      ],
+      "not_doing": [
+        4,
+        "not_doing"
+      ]
+    },
+    "options": {}
+  },
+  "founder-quick": {
+    "blocks": [
+      {
+        "section": "today",
+        "block": "founder-quick-today",
+        "look": {}
+      },
+      {
+        "section": "tomorrow",
+        "block": "founder-quick-tomorrow",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "main": [
+        0,
+        "main"
+      ],
+      "users": [
+        0,
+        "users"
+      ],
+      "time": [
+        0,
+        "time"
+      ],
+      "energy": [
+        0,
+        "energy"
+      ],
+      "stuck": [
+        0,
+        "stuck"
+      ],
+      "one": [
+        1,
+        "one"
+      ]
+    },
+    "options": {
+      "energy": {
+        "o1": "good",
+        "o2": "ok",
+        "o3": "empty"
+      }
+    }
+  },
+  "free-bullets": {
+    "blocks": [
+      {
+        "section": "notes",
+        "block": "notes-list",
+        "look": {
+          "title": "今天的片段",
+          "icon": "✳",
+          "fields": {
+            "notes": {
+              "ai_hint": "作者記下的片段，一則一行，照原文、不改寫。",
+              "placeholder": "＊ 今天…"
+            }
+          }
+        }
+      },
+      {
+        "section": "thanks",
+        "block": "thanks-list",
+        "look": {}
+      },
+      {
+        "section": "pray",
+        "block": "prayer-list",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "bullets": [
+        0,
+        "notes"
+      ],
+      "gratitude": [
+        1,
+        "gratitude"
+      ],
+      "prayer": [
+        2,
+        "prayer"
+      ]
+    },
+    "options": {}
+  },
+  "goal-check": {
+    "blocks": [
+      {
+        "section": "goal",
+        "block": "goal-check-goal",
+        "look": {}
+      },
+      {
+        "section": "block",
+        "block": "goal-check-block",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "goal-check-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "name": [
+        0,
+        "name"
+      ],
+      "progress": [
+        0,
+        "progress"
+      ],
+      "done": [
+        0,
+        "done"
+      ],
+      "why": [
+        1,
+        "why"
+      ],
+      "still": [
+        1,
+        "still"
+      ],
+      "step": [
+        2,
+        "step"
+      ],
+      "when": [
+        2,
+        "when"
+      ]
+    },
+    "options": {}
+  },
+  "gratitude": {
+    "blocks": [
+      {
+        "section": "list",
+        "block": "gratitude-list",
+        "look": {}
+      },
+      {
+        "section": "deeper",
+        "block": "gratitude-deeper",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "three": [
+        0,
+        "three"
+      ],
+      "person": [
+        0,
+        "person"
+      ],
+      "told": [
+        0,
+        "told"
+      ],
+      "taken": [
+        1,
+        "taken"
+      ],
+      "hard_good": [
+        1,
+        "hard_good"
+      ]
+    },
+    "options": {}
+  },
+  "hard-day": {
+    "blocks": [
+      {
+        "section": "what",
+        "block": "hard-day-what",
+        "look": {}
+      },
+      {
+        "section": "feel",
+        "block": "hard-day-feel",
+        "look": {}
+      },
+      {
+        "section": "sort",
+        "block": "hard-day-sort",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "hard-day-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "fact": [
+        0,
+        "fact"
+      ],
+      "story": [
+        0,
+        "story"
+      ],
+      "mood": [
+        1,
+        "mood"
+      ],
+      "body": [
+        1,
+        "body"
+      ],
+      "intensity": [
+        1,
+        "intensity"
+      ],
+      "mine": [
+        2,
+        "mine"
+      ],
+      "not_mine": [
+        2,
+        "not_mine"
+      ],
+      "need": [
+        2,
+        "need"
+      ],
+      "friend": [
+        3,
+        "friend"
+      ],
+      "step": [
+        3,
+        "step"
+      ],
+      "tell": [
+        3,
+        "tell"
+      ]
+    },
+    "options": {}
+  },
+  "intercession": {
+    "blocks": [
+      {
+        "section": "who",
+        "block": "intercession-who",
+        "look": {}
+      },
+      {
+        "section": "answered",
+        "block": "intercession-answered",
+        "look": {}
+      },
+      {
+        "section": "tell",
+        "block": "intercession-tell",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "circle": [
+        0,
+        "circle"
+      ],
+      "items": [
+        0,
+        "items"
+      ],
+      "yes": [
+        1,
+        "yes"
+      ],
+      "waiting": [
+        1,
+        "waiting"
+      ],
+      "heart": [
+        1,
+        "heart"
+      ],
+      "msg": [
+        2,
+        "msg"
+      ]
+    },
+    "options": {}
+  },
+  "jot": {
+    "blocks": [
+      {
+        "section": "notes",
+        "block": "notes-list",
+        "look": {}
+      },
+      {
+        "section": "word",
+        "block": "jot-word",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "notes": [
+        0,
+        "notes"
+      ],
+      "reflection": [
+        1,
+        "reflection"
+      ],
+      "verses": [
+        1,
+        "verses"
+      ]
+    },
+    "options": {}
+  },
+  "lament": {
+    "blocks": [
+      {
+        "section": "cry",
+        "block": "lament-cry",
+        "look": {}
+      },
+      {
+        "section": "tell",
+        "block": "lament-tell",
+        "look": {}
+      },
+      {
+        "section": "ask",
+        "block": "lament-ask",
+        "look": {}
+      },
+      {
+        "section": "trust",
+        "block": "lament-trust",
+        "look": {}
+      },
+      {
+        "section": "entrust",
+        "block": "lament-entrust",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "address": [
+        0,
+        "address"
+      ],
+      "how_long": [
+        0,
+        "how_long"
+      ],
+      "what": [
+        1,
+        "what"
+      ],
+      "feel": [
+        1,
+        "feel"
+      ],
+      "honest": [
+        1,
+        "honest"
+      ],
+      "petition": [
+        2,
+        "petition"
+      ],
+      "others": [
+        2,
+        "others"
+      ],
+      "remember": [
+        3,
+        "remember"
+      ],
+      "verse": [
+        3,
+        "verse"
+      ],
+      "still_true": [
+        3,
+        "still_true"
+      ],
+      "hand_over": [
+        4,
+        "hand_over"
+      ],
+      "next_small": [
+        4,
+        "next_small"
+      ]
+    },
+    "options": {}
+  },
+  "lectio": {
+    "blocks": [
+      {
+        "section": "read",
+        "block": "passage-line",
+        "look": {}
+      },
+      {
+        "section": "think",
+        "block": "lectio-think",
+        "look": {}
+      },
+      {
+        "section": "pray",
+        "block": "lectio-pray",
+        "look": {}
+      },
+      {
+        "section": "rest",
+        "block": "lectio-rest",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "passage": [
+        0,
+        "passage"
+      ],
+      "word": [
+        0,
+        "line"
+      ],
+      "why": [
+        1,
+        "why"
+      ],
+      "touch": [
+        1,
+        "touch"
+      ],
+      "line": [
+        2,
+        "line"
+      ],
+      "still": [
+        3,
+        "still"
+      ],
+      "after": [
+        3,
+        "after"
+      ]
+    },
+    "options": {}
+  },
+  "month-review": {
+    "blocks": [
+      {
+        "section": "look_back",
+        "block": "month-review-look-back",
+        "look": {}
+      },
+      {
+        "section": "change",
+        "block": "month-review-change",
+        "look": {}
+      },
+      {
+        "section": "people",
+        "block": "month-review-people",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "month-review-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "moments": [
+        0,
+        "moments"
+      ],
+      "hardest": [
+        0,
+        "hardest"
+      ],
+      "best": [
+        0,
+        "best"
+      ],
+      "now_can": [
+        1,
+        "now_can"
+      ],
+      "let_go": [
+        1,
+        "let_go"
+      ],
+      "still": [
+        1,
+        "still"
+      ],
+      "direction": [
+        1,
+        "direction"
+      ],
+      "thanks_to": [
+        2,
+        "thanks_to"
+      ],
+      "owe": [
+        2,
+        "owe"
+      ],
+      "one": [
+        3,
+        "one"
+      ],
+      "stop": [
+        3,
+        "stop"
+      ]
+    },
+    "options": {}
+  },
+  "mood-quick": {
+    "blocks": [
+      {
+        "section": "now",
+        "block": "mood-quick-now",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "score": [
+        0,
+        "score"
+      ],
+      "words": [
+        0,
+        "words"
+      ],
+      "body": [
+        0,
+        "body"
+      ],
+      "from": [
+        0,
+        "from"
+      ],
+      "need": [
+        0,
+        "need"
+      ]
+    },
+    "options": {}
+  },
+  "oia-study": {
+    "blocks": [
+      {
+        "section": "o",
+        "block": "oia-study-o",
+        "look": {}
+      },
+      {
+        "section": "i",
+        "block": "oia-study-i",
+        "look": {}
+      },
+      {
+        "section": "a",
+        "block": "oia-study-a",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "passage": [
+        0,
+        "passage"
+      ],
+      "genre": [
+        0,
+        "genre"
+      ],
+      "facts": [
+        0,
+        "facts"
+      ],
+      "keys": [
+        0,
+        "keys"
+      ],
+      "then": [
+        1,
+        "then"
+      ],
+      "unclear": [
+        1,
+        "unclear"
+      ],
+      "main": [
+        1,
+        "main"
+      ],
+      "speck": [
+        2,
+        "speck"
+      ],
+      "act": [
+        2,
+        "act"
+      ],
+      "tell": [
+        2,
+        "tell"
+      ]
+    },
+    "options": {}
+  },
+  "peaks-valleys": {
+    "blocks": [
+      {
+        "section": "high1",
+        "block": "peak",
+        "look": {}
+      },
+      {
+        "section": "low1",
+        "block": "valley",
+        "look": {}
+      },
+      {
+        "section": "high2",
+        "block": "peak",
+        "look": {
+          "title": "高峰 ②",
+          "fields": {
+            "what": {
+              "label": "還有一件開心的事",
+              "hint": "今天沒有第二件也沒關係，空著就好，輸出時不會出現",
+              "ai_hint": "第二件開心的事；日記裡只有一件就整段留空。"
+            },
+            "grace": {
+              "ai_hint": "這件事裡不是作者自己掙來的部分。"
+            },
+            "pride": {
+              "label": "這件事最可能讓我在哪裡看不起別人？",
+              "ai_hint": "作者察覺到可能看不起別人的地方；作者沒說就留空。"
+            }
+          }
+        }
+      },
+      {
+        "section": "low2",
+        "block": "valley",
+        "look": {
+          "title": "低谷 ②",
+          "fields": {
+            "what": {
+              "label": "還有一件難受的事",
+              "hint": "一樣，沒有就空著",
+              "ai_hint": "第二件難受的事；日記裡只有一件就整段留空。"
+            },
+            "trust": {
+              "ai_hint": "作者說信靠神具體要做什麼；作者沒說就留空。"
+            }
+          }
+        }
+      },
+      {
+        "section": "both",
+        "block": "peaks-valleys-both",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "h1_what": [
+        0,
+        "what"
+      ],
+      "h1_react": [
+        0,
+        "react"
+      ],
+      "h1_grace": [
+        0,
+        "grace"
+      ],
+      "h1_pride": [
+        0,
+        "pride"
+      ],
+      "h1_give": [
+        0,
+        "give"
+      ],
+      "l1_what": [
+        1,
+        "what"
+      ],
+      "l1_react": [
+        1,
+        "react"
+      ],
+      "l1_edge": [
+        1,
+        "edge"
+      ],
+      "l1_trust": [
+        1,
+        "trust"
+      ],
+      "l1_spare": [
+        1,
+        "spare"
+      ],
+      "h2_what": [
+        2,
+        "what"
+      ],
+      "h2_react": [
+        2,
+        "react"
+      ],
+      "h2_grace": [
+        2,
+        "grace"
+      ],
+      "h2_pride": [
+        2,
+        "pride"
+      ],
+      "h2_give": [
+        2,
+        "give"
+      ],
+      "l2_what": [
+        3,
+        "what"
+      ],
+      "l2_react": [
+        3,
+        "react"
+      ],
+      "l2_edge": [
+        3,
+        "edge"
+      ],
+      "l2_trust": [
+        3,
+        "trust"
+      ],
+      "l2_spare": [
+        3,
+        "spare"
+      ],
+      "same_lesson": [
+        4,
+        "same_lesson"
+      ],
+      "shape": [
+        4,
+        "shape"
+      ],
+      "one_line": [
+        4,
+        "one_line"
+      ]
+    },
+    "options": {}
+  },
+  "prayer-acts": {
+    "blocks": [
+      {
+        "section": "adore",
+        "block": "prayer-acts-adore",
+        "look": {}
+      },
+      {
+        "section": "confess",
+        "block": "prayer-acts-confess",
+        "look": {}
+      },
+      {
+        "section": "thanks",
+        "block": "thanks-list",
+        "look": {
+          "title": "感謝",
+          "fields": {
+            "gratitude": {
+              "label": "感謝神的事",
+              "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。",
+              "placeholder": "感謝神…"
+            }
+          }
+        }
+      },
+      {
+        "section": "ask",
+        "block": "prayer-acts-ask",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "attr": [
+        0,
+        "attr"
+      ],
+      "because": [
+        0,
+        "because"
+      ],
+      "sorry": [
+        1,
+        "sorry"
+      ],
+      "forgiven": [
+        1,
+        "forgiven"
+      ],
+      "list": [
+        2,
+        "gratitude"
+      ],
+      "me": [
+        3,
+        "me"
+      ],
+      "others": [
+        3,
+        "others"
+      ],
+      "time": [
+        3,
+        "time"
+      ]
+    },
+    "options": {
+      "forgiven": {
+        "o1": "yes",
+        "o2": "half",
+        "o3": "no"
+      }
+    }
+  },
+  "quick-checkin": {
+    "blocks": [
+      {
+        "section": "checks",
+        "block": "quick-checkin-checks",
+        "look": {}
+      },
+      {
+        "section": "thanks",
+        "block": "thanks-list",
+        "look": {
+          "title": "感恩",
+          "fields": {
+            "gratitude": {
+              "label": "兩件向神感恩的事",
+              "placeholder": "今天讓我想說謝謝的一件小事…",
+              "min_rows": 2
+            }
+          }
+        }
+      },
+      {
+        "section": "pray",
+        "block": "prayer-list",
+        "look": {
+          "title": "代禱",
+          "fields": {
+            "prayer": {
+              "label": "最緊急的代禱事項",
+              "placeholder": "求主…"
+            }
+          }
+        }
+      }
+    ],
+    "fields": {
+      "wake": [
+        0,
+        "wake"
+      ],
+      "work": [
+        0,
+        "work"
+      ],
+      "ask": [
+        0,
+        "ask"
+      ],
+      "people": [
+        0,
+        "people"
+      ],
+      "looking": [
+        0,
+        "looking"
+      ],
+      "gratitude": [
+        1,
+        "gratitude"
+      ],
+      "prayer": [
+        2,
+        "prayer"
+      ]
+    },
+    "options": {}
+  },
+  "repent-respond": {
+    "blocks": [
+      {
+        "section": "what",
+        "block": "repent-respond-what",
+        "look": {}
+      },
+      {
+        "section": "confess",
+        "block": "repent-respond-confess",
+        "look": {}
+      },
+      {
+        "section": "respond",
+        "block": "repent-respond-respond",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "fact": [
+        0,
+        "fact"
+      ],
+      "kind": [
+        0,
+        "kind"
+      ],
+      "want": [
+        0,
+        "want"
+      ],
+      "line": [
+        1,
+        "line"
+      ],
+      "forgiven": [
+        1,
+        "forgiven"
+      ],
+      "verse": [
+        1,
+        "verse"
+      ],
+      "hurt": [
+        2,
+        "hurt"
+      ],
+      "repair": [
+        2,
+        "repair"
+      ],
+      "step": [
+        2,
+        "step"
+      ]
+    },
+    "options": {
+      "forgiven": {
+        "o1": "yes",
+        "o2": "half",
+        "o3": "no"
+      }
+    }
+  },
+  "scripture-fill": {
+    "blocks": [
+      {
+        "section": "read",
+        "block": "scripture-fill-read",
+        "look": {}
+      },
+      {
+        "section": "today",
+        "block": "scripture-fill-today",
+        "look": {}
+      },
+      {
+        "section": "pray",
+        "block": "scripture-fill-pray",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "passage_line": [
+        0,
+        "passage_line"
+      ],
+      "about_god": [
+        0,
+        "about_god"
+      ],
+      "about_me": [
+        0,
+        "about_me"
+      ],
+      "today_line": [
+        1,
+        "today_line"
+      ],
+      "mood": [
+        1,
+        "mood"
+      ],
+      "prayer_line": [
+        2,
+        "prayer_line"
+      ],
+      "prayer": [
+        2,
+        "prayer"
+      ]
+    },
+    "options": {}
+  },
+  "sermon-notes": {
+    "blocks": [
+      {
+        "section": "info",
+        "block": "sermon-notes-info",
+        "look": {}
+      },
+      {
+        "section": "notes",
+        "block": "sermon-notes-notes",
+        "look": {}
+      },
+      {
+        "section": "respond",
+        "block": "sermon-notes-respond",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "meeting": [
+        0,
+        "meeting"
+      ],
+      "speaker": [
+        0,
+        "speaker"
+      ],
+      "title": [
+        0,
+        "title"
+      ],
+      "passage": [
+        0,
+        "passage"
+      ],
+      "outline": [
+        1,
+        "outline"
+      ],
+      "quote": [
+        1,
+        "quote"
+      ],
+      "ask": [
+        1,
+        "ask"
+      ],
+      "tome": [
+        2,
+        "tome"
+      ],
+      "kind": [
+        2,
+        "kind"
+      ],
+      "act": [
+        2,
+        "act"
+      ],
+      "share": [
+        2,
+        "share"
+      ]
+    },
+    "options": {}
+  },
+  "sermon-quick": {
+    "blocks": [
+      {
+        "section": "one",
+        "block": "sermon-quick-one",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "passage": [
+        0,
+        "passage"
+      ],
+      "quote": [
+        0,
+        "quote"
+      ],
+      "kind": [
+        0,
+        "kind"
+      ],
+      "act": [
+        0,
+        "act"
+      ]
+    },
+    "options": {}
+  },
+  "serving-review": {
+    "blocks": [
+      {
+        "section": "what",
+        "block": "serving-review-what",
+        "look": {}
+      },
+      {
+        "section": "heart",
+        "block": "serving-review-heart",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "serving-review-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "role": [
+        0,
+        "role"
+      ],
+      "saw": [
+        0,
+        "saw"
+      ],
+      "joy": [
+        1,
+        "joy"
+      ],
+      "forwhom": [
+        1,
+        "forwhom"
+      ],
+      "tired": [
+        1,
+        "tired"
+      ],
+      "need": [
+        2,
+        "need"
+      ],
+      "thank": [
+        2,
+        "thank"
+      ],
+      "change": [
+        2,
+        "change"
+      ]
+    },
+    "options": {}
+  },
+  "small-group": {
+    "blocks": [
+      {
+        "section": "me",
+        "block": "small-group-me",
+        "look": {}
+      },
+      {
+        "section": "word",
+        "block": "small-group-word",
+        "look": {}
+      },
+      {
+        "section": "pray",
+        "block": "small-group-pray",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "small-group-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "state": [
+        0,
+        "state"
+      ],
+      "good": [
+        0,
+        "good"
+      ],
+      "hard": [
+        0,
+        "hard"
+      ],
+      "open": [
+        0,
+        "open"
+      ],
+      "passage": [
+        1,
+        "passage"
+      ],
+      "mine": [
+        1,
+        "mine"
+      ],
+      "theirs": [
+        1,
+        "theirs"
+      ],
+      "my": [
+        2,
+        "my"
+      ],
+      "group": [
+        2,
+        "group"
+      ],
+      "act": [
+        3,
+        "act"
+      ],
+      "care": [
+        3,
+        "care"
+      ]
+    },
+    "options": {}
+  },
+  "soap-full": {
+    "blocks": [
+      {
+        "section": "back",
+        "block": "soap-full-back",
+        "look": {}
+      },
+      {
+        "section": "s",
+        "block": "soap-full-s",
+        "look": {}
+      },
+      {
+        "section": "o",
+        "block": "soap-full-o",
+        "look": {}
+      },
+      {
+        "section": "a",
+        "block": "soap-full-a",
+        "look": {}
+      },
+      {
+        "section": "p",
+        "block": "soap-full-p",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "yesterday": [
+        0,
+        "yesterday"
+      ],
+      "passage": [
+        1,
+        "passage"
+      ],
+      "copy": [
+        1,
+        "copy"
+      ],
+      "notice": [
+        2,
+        "notice"
+      ],
+      "god": [
+        2,
+        "god"
+      ],
+      "people": [
+        2,
+        "people"
+      ],
+      "tome": [
+        3,
+        "tome"
+      ],
+      "act": [
+        3,
+        "act"
+      ],
+      "by": [
+        3,
+        "by"
+      ],
+      "pray": [
+        4,
+        "pray"
+      ]
+    },
+    "options": {}
+  },
+  "soap-quick": {
+    "blocks": [
+      {
+        "section": "s",
+        "block": "passage-line",
+        "look": {
+          "title": "S 經文",
+          "fields": {
+            "line": {
+              "label": "最觸動我的一句",
+              "ai_hint": "照作者抄的那一句寫；沒有就留空，不要自己補經文。"
+            }
+          }
+        }
+      },
+      {
+        "section": "o",
+        "block": "soap-quick-o",
+        "look": {}
+      },
+      {
+        "section": "a",
+        "block": "soap-quick-a",
+        "look": {}
+      },
+      {
+        "section": "p",
+        "block": "soap-quick-p",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "passage": [
+        0,
+        "passage"
+      ],
+      "line": [
+        0,
+        "line"
+      ],
+      "about": [
+        1,
+        "about"
+      ],
+      "one": [
+        1,
+        "one"
+      ],
+      "respond": [
+        2,
+        "respond"
+      ],
+      "act": [
+        2,
+        "act"
+      ],
+      "pray": [
+        3,
+        "pray"
+      ]
+    },
+    "options": {}
+  },
+  "thanks-to-god": {
+    "blocks": [
+      {
+        "section": "where",
+        "block": "thanks-to-god-where",
+        "look": {}
+      },
+      {
+        "section": "pray",
+        "block": "thanks-to-god-pray",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "areas": [
+        0,
+        "areas"
+      ],
+      "three": [
+        0,
+        "three"
+      ],
+      "usual": [
+        0,
+        "usual"
+      ],
+      "line": [
+        1,
+        "line"
+      ]
+    },
+    "options": {}
+  },
+  "three-lines": {
+    "blocks": [
+      {
+        "section": "three",
+        "block": "three-lines-three",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "fact": [
+        0,
+        "fact"
+      ],
+      "feel": [
+        0,
+        "feel"
+      ],
+      "thanks": [
+        0,
+        "thanks"
+      ],
+      "overall": [
+        0,
+        "overall"
+      ]
+    },
+    "options": {}
+  },
+  "three-part": {
+    "blocks": [
+      {
+        "section": "reflect",
+        "block": "three-part-reflect",
+        "look": {}
+      },
+      {
+        "section": "devotion",
+        "block": "three-part-devotion",
+        "look": {}
+      },
+      {
+        "section": "pray",
+        "block": "three-part-pray",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "highlight": [
+        0,
+        "highlight"
+      ],
+      "learned": [
+        0,
+        "learned"
+      ],
+      "passage": [
+        1,
+        "passage"
+      ],
+      "observe": [
+        1,
+        "observe"
+      ],
+      "apply": [
+        1,
+        "apply"
+      ],
+      "prayer": [
+        2,
+        "prayer"
+      ],
+      "gratitude": [
+        2,
+        "gratitude"
+      ]
+    },
+    "options": {}
+  },
+  "verse-memory": {
+    "blocks": [
+      {
+        "section": "card",
+        "block": "verse-memory-card",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "ref": [
+        0,
+        "ref"
+      ],
+      "write": [
+        0,
+        "write"
+      ],
+      "level": [
+        0,
+        "level"
+      ],
+      "review": [
+        0,
+        "review"
+      ],
+      "use": [
+        0,
+        "use"
+      ]
+    },
+    "options": {}
+  },
+  "walk-with-jesus": {
+    "blocks": [
+      {
+        "section": "day",
+        "block": "walk-with-jesus-day",
+        "look": {}
+      },
+      {
+        "section": "word",
+        "block": "walk-with-jesus-word",
+        "look": {}
+      },
+      {
+        "section": "review",
+        "block": "walk-with-jesus-review",
+        "look": {}
+      },
+      {
+        "section": "thanks",
+        "block": "thanks-list",
+        "look": {
+          "fields": {
+            "gratitude": {
+              "label": "三件以上向神感恩的事",
+              "ai_hint": "感恩的事一件一行；只有一兩件就照實寫，不要湊滿三件。",
+              "placeholder": "感謝神…"
+            }
+          }
+        }
+      },
+      {
+        "section": "pray",
+        "block": "prayer-list",
+        "look": {
+          "fields": {
+            "prayer": {
+              "label": "今天最重要、最緊急的代禱",
+              "placeholder": "求主帶領…"
+            }
+          }
+        }
+      }
+    ],
+    "fields": {
+      "wake": [
+        0,
+        "wake"
+      ],
+      "meal": [
+        0,
+        "meal"
+      ],
+      "work": [
+        0,
+        "work"
+      ],
+      "commute": [
+        0,
+        "commute"
+      ],
+      "home": [
+        0,
+        "home"
+      ],
+      "meet": [
+        0,
+        "meet"
+      ],
+      "passage": [
+        1,
+        "passage"
+      ],
+      "meditation": [
+        1,
+        "meditation"
+      ],
+      "ask": [
+        1,
+        "ask"
+      ],
+      "obey": [
+        1,
+        "obey"
+      ],
+      "pleasing": [
+        2,
+        "pleasing"
+      ],
+      "displeasing": [
+        2,
+        "displeasing"
+      ],
+      "looking": [
+        2,
+        "looking"
+      ],
+      "gratitude": [
+        3,
+        "gratitude"
+      ],
+      "prayer": [
+        4,
+        "prayer"
+      ]
+    },
+    "options": {}
+  },
+  "week-review": {
+    "blocks": [
+      {
+        "section": "done",
+        "block": "week-review-done",
+        "look": {}
+      },
+      {
+        "section": "not_done",
+        "block": "week-review-not-done",
+        "look": {}
+      },
+      {
+        "section": "time",
+        "block": "week-review-time",
+        "look": {}
+      },
+      {
+        "section": "people_self",
+        "block": "week-review-people-self",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "week-review-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "wins": [
+        0,
+        "wins"
+      ],
+      "vs_plan": [
+        0,
+        "vs_plan"
+      ],
+      "undone": [
+        1,
+        "undone"
+      ],
+      "why": [
+        1,
+        "why"
+      ],
+      "drop": [
+        1,
+        "drop"
+      ],
+      "most": [
+        2,
+        "most"
+      ],
+      "worth": [
+        2,
+        "worth"
+      ],
+      "thief": [
+        2,
+        "thief"
+      ],
+      "good_to": [
+        3,
+        "good_to"
+      ],
+      "owe_time": [
+        3,
+        "owe_time"
+      ],
+      "rest": [
+        3,
+        "rest"
+      ],
+      "three": [
+        4,
+        "three"
+      ],
+      "first": [
+        4,
+        "first"
+      ]
+    },
+    "options": {}
+  },
+  "week-with-god": {
+    "blocks": [
+      {
+        "section": "habit",
+        "block": "week-with-god-habit",
+        "look": {}
+      },
+      {
+        "section": "heard",
+        "block": "week-with-god-heard",
+        "look": {}
+      },
+      {
+        "section": "people",
+        "block": "week-with-god-people",
+        "look": {}
+      },
+      {
+        "section": "next",
+        "block": "week-with-god-next",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "bible": [
+        0,
+        "bible"
+      ],
+      "prayer": [
+        0,
+        "prayer"
+      ],
+      "gather": [
+        0,
+        "gather"
+      ],
+      "rest": [
+        0,
+        "rest"
+      ],
+      "word": [
+        1,
+        "word"
+      ],
+      "answered": [
+        1,
+        "answered"
+      ],
+      "struggle": [
+        1,
+        "struggle"
+      ],
+      "reconcile": [
+        2,
+        "reconcile"
+      ],
+      "bless": [
+        2,
+        "bless"
+      ],
+      "plan": [
+        3,
+        "plan"
+      ],
+      "one": [
+        3,
+        "one"
+      ]
+    },
+    "options": {
+      "prayer": {
+        "o1": "good",
+        "o2": "ok",
+        "o3": "low"
+      },
+      "rest": {
+        "o1": "yes",
+        "o2": "barely",
+        "o3": "no"
+      }
+    }
+  },
+  "worry-sort": {
+    "blocks": [
+      {
+        "section": "dump",
+        "block": "worry-sort-dump",
+        "look": {}
+      },
+      {
+        "section": "split",
+        "block": "worry-sort-split",
+        "look": {}
+      },
+      {
+        "section": "test",
+        "block": "worry-sort-test",
+        "look": {}
+      },
+      {
+        "section": "do",
+        "block": "worry-sort-do",
+        "look": {}
+      }
+    ],
+    "fields": {
+      "worries": [
+        0,
+        "worries"
+      ],
+      "can": [
+        1,
+        "can"
+      ],
+      "cannot": [
+        1,
+        "cannot"
+      ],
+      "worst": [
+        2,
+        "worst"
+      ],
+      "survive": [
+        2,
+        "survive"
+      ],
+      "odds": [
+        2,
+        "odds"
+      ],
+      "evidence": [
+        2,
+        "evidence"
+      ],
+      "action": [
+        3,
+        "action"
+      ],
+      "when": [
+        3,
+        "when"
+      ],
+      "park": [
+        3,
+        "park"
+      ]
+    },
+    "options": {}
+  }
+}

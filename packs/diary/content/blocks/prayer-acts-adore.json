@@ -1,0 +1,56 @@
+{
+  "id": "prayer-acts-adore",
+  "title": "敬拜",
+  "icon": "✦",
+  "color": "#b5623c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "attr",
+      "label": "今天我想稱頌神的",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "信實"
+        },
+        {
+          "id": "o2",
+          "label": "慈愛"
+        },
+        {
+          "id": "o3",
+          "label": "聖潔"
+        },
+        {
+          "id": "o4",
+          "label": "全能"
+        },
+        {
+          "id": "o5",
+          "label": "公義"
+        },
+        {
+          "id": "o6",
+          "label": "憐憫"
+        },
+        {
+          "id": "o7",
+          "label": "供應"
+        },
+        {
+          "id": "o8",
+          "label": "同在"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "because",
+      "label": "因為",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

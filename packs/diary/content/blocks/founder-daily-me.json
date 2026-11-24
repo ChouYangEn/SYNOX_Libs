@@ -1,0 +1,62 @@
+{
+  "id": "founder-daily-me",
+  "title": "我這個人",
+  "icon": "◍",
+  "color": "#6b4c9a",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "energy",
+      "label": "今天的體力與心力",
+      "kind": "scale",
+      "options": {
+        "set": "energy"
+      },
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    },
+    {
+      "id": "state",
+      "label": "今天做決定的時候，我是冷靜的還是慌的？",
+      "kind": "short_text",
+      "color": "#6b4c9a",
+      "ai_hint": "做決定時是冷靜還是慌。"
+    },
+    {
+      "id": "shortcut",
+      "label": "今天有沒有為了推進，走了一條自己也覺得不太對的捷徑？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "寫下來，它就不會慢慢變成習慣",
+      "ai_hint": "作者承認走過、自己也覺得不太對的捷徑；沒提到就留空。"
+    },
+    {
+      "id": "treated",
+      "label": "今天誰因為我而過得辛苦？",
+      "kind": "short_text",
+      "hint": "同事、家人、客戶都算。趕進度的時候最容易忘記這一題",
+      "ai_hint": "今天誰因為作者過得辛苦；沒提到就留空。"
+    },
+    {
+      "id": "boundary",
+      "label": "今天有沒有好好吃飯、睡覺、跟家人說到話？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "yes",
+          "label": "有"
+        },
+        {
+          "id": "part",
+          "label": "部分"
+        },
+        {
+          "id": "no",
+          "label": "完全沒有"
+        }
+      ],
+      "hint": "公司會活很久，你也要",
+      "ai_hint": "作者提到吃飯、睡覺、家人才選。"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "founder-daily-tomorrow",
+  "title": "明天",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "one_thing",
+      "label": "明天最重要的一件事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "hint": "只准寫一件",
+      "ai_hint": "明天最重要的一件事，只寫一件。"
+    },
+    {
+      "id": "not_doing",
+      "label": "明天決定不做的事",
+      "kind": "short_text",
+      "color": "#5a6472",
+      "ai_hint": "明天決定不做的事。"
+    }
+  ]
+}

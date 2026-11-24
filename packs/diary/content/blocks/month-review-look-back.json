@@ -1,0 +1,31 @@
+{
+  "id": "month-review-look-back",
+  "title": "這個月",
+  "icon": "▤",
+  "color": "#5a6472",
+  "step": "review",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "moments",
+      "label": "記得起來的三個畫面",
+      "kind": "list",
+      "min_rows": 3,
+      "hint": "不用重要，是「記得起來」就好",
+      "ai_hint": "這個月記得起來的畫面，一件一行。"
+    },
+    {
+      "id": "hardest",
+      "label": "最難的一件事",
+      "kind": "short_text",
+      "ai_hint": "最難的一件事。"
+    },
+    {
+      "id": "best",
+      "label": "最好的一件事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "最好的一件事。"
+    }
+  ]
+}

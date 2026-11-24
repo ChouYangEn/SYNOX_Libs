@@ -1,0 +1,38 @@
+{
+  "id": "sermon-quick-one",
+  "title": "今天的信息",
+  "icon": "📖",
+  "color": "#1f7a4d",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "passage",
+      "label": "經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+    },
+    {
+      "id": "quote",
+      "label": "帶走的一句話",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "kind",
+      "label": "我要回應的是",
+      "kind": "multi_choice",
+      "options": {
+        "set": "sermon_response"
+      },
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "act",
+      "label": "這週做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

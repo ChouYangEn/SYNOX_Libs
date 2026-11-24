@@ -1,0 +1,23 @@
+{
+  "id": "week-with-god-people",
+  "title": "人",
+  "icon": "♢",
+  "color": "#6b4c9a",
+  "step": "people",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "reconcile",
+      "label": "有沒有該去和好、該回話的人",
+      "kind": "short_text",
+      "hint": "只寫稱呼或代號。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "bless",
+      "label": "這週我祝福了誰",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

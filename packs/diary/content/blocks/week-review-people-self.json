@@ -1,0 +1,33 @@
+{
+  "id": "week-review-people-self",
+  "title": "人與自己",
+  "icon": "♢",
+  "color": "#6b4c9a",
+  "step": "people",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "good_to",
+      "label": "這週我對誰好過？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "這週作者對誰好過。"
+    },
+    {
+      "id": "owe_time",
+      "label": "這週我虧欠了誰的時間？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "ai_hint": "這週虧欠了誰的時間；沒提到就留空。"
+    },
+    {
+      "id": "rest",
+      "label": "這週有休息到嗎",
+      "kind": "scale",
+      "options": {
+        "set": "rest"
+      },
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "valley",
+  "title": "低谷 ①",
+  "icon": "▼",
+  "color": "#2456b8",
+  "step": "events",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "what",
+      "label": "今天最讓我難受的一件事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "ai_hint": "今天最難受的一件事。"
+    },
+    {
+      "id": "react",
+      "label": "我的第一個反應是",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "flee",
+          "label": "想逃"
+        },
+        {
+          "id": "angry",
+          "label": "生氣"
+        },
+        {
+          "id": "blame_self",
+          "label": "自責"
+        },
+        {
+          "id": "talk",
+          "label": "想找人講"
+        },
+        {
+          "id": "mask",
+          "label": "裝沒事"
+        },
+        {
+          "id": "blame",
+          "label": "怪別人"
+        },
+        {
+          "id": "pray",
+          "label": "先禱告"
+        },
+        {
+          "id": "freeze",
+          "label": "整個人當機"
+        }
+      ],
+      "ai_hint": "從選項挑作者的第一個反應。"
+    },
+    {
+      "id": "edge",
+      "label": "這件事裡，哪些是我能決定的？哪些不是？",
+      "kind": "text",
+      "hint": "認出自己的界線，是敬畏的開始",
+      "ai_hint": "作者能決定的、不能決定的各是什麼。"
+    },
+    {
+      "id": "trust",
+      "label": "在這件事上，信靠神具體要做什麼？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "hint": "不是假裝沒事，是把不能決定的那一半交出去",
+      "ai_hint": "作者說信靠神具體要做什麼；作者沒說就留空，不要替作者寫屬靈答案。"
+    },
+    {
+      "id": "spare",
+      "label": "我可以怎麼讓身邊的人不必再踩一次同樣的坑？",
+      "kind": "short_text",
+      "hint": "痛過的人，是最好的護欄",
+      "ai_hint": "怎麼讓身邊的人不必踩同樣的坑。"
+    }
+  ]
+}

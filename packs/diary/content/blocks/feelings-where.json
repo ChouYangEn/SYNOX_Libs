@@ -1,0 +1,43 @@
+{
+  "id": "feelings-where",
+  "title": "從哪裡來",
+  "icon": "⌕",
+  "color": "#5a6472",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "trigger",
+      "label": "是什麼事之後開始的？",
+      "kind": "short_text",
+      "ai_hint": "是什麼事之後開始的，一句話。"
+    },
+    {
+      "id": "familiar",
+      "label": "這種感覺以前出現過嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "often",
+          "label": "常常"
+        },
+        {
+          "id": "sometimes",
+          "label": "偶爾"
+        },
+        {
+          "id": "first",
+          "label": "第一次"
+        }
+      ],
+      "ai_hint": "作者說了以前有沒有出現過才選。"
+    },
+    {
+      "id": "says",
+      "label": "它想告訴我什麼",
+      "kind": "fill",
+      "pattern": "這個情緒好像在說：我很在意 {} ，也很怕 {} 。",
+      "ai_hint": "兩格：這個情緒在說作者很在意什麼、很怕什麼。"
+    }
+  ]
+}

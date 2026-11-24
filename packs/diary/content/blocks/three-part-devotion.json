@@ -1,0 +1,31 @@
+{
+  "id": "three-part-devotion",
+  "title": "靈修",
+  "icon": "②",
+  "color": "#1f7a4d",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "passage",
+      "label": "經文進度",
+      "kind": "short_text",
+      "placeholder": "例：約伯記 33-34 章",
+      "ai_hint": "作者讀的經文出處或進度（例：腓 4、詩篇 23 篇）；沒讀經就留空。"
+    },
+    {
+      "id": "observe",
+      "label": "觀察：這段在說什麼",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "作者對那段經文的觀察；沒有就留空。"
+    },
+    {
+      "id": "apply",
+      "label": "應用：那我要怎麼做",
+      "kind": "text",
+      "color": "#c8322c",
+      "ai_hint": "作者說要怎麼做；沒有就留空，不要替作者想應用。"
+    }
+  ]
+}

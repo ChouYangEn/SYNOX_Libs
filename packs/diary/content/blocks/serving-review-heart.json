@@ -1,0 +1,90 @@
+{
+  "id": "serving-review-heart",
+  "title": "我的心",
+  "icon": "◍",
+  "color": "#6b4c9a",
+  "step": "feelings",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "joy",
+      "label": "服事時的心",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "o1",
+          "label": "喜樂"
+        },
+        {
+          "id": "o2",
+          "label": "普通"
+        },
+        {
+          "id": "o3",
+          "label": "枯乾"
+        }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "forwhom",
+      "label": "老實說，這次比較像",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "為主做的"
+        },
+        {
+          "id": "o2",
+          "label": "做給人看的"
+        },
+        {
+          "id": "o3",
+          "label": "只是習慣了"
+        },
+        {
+          "id": "o4",
+          "label": "說不清"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "tired",
+      "label": "累的話，是因為",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "事情太多"
+        },
+        {
+          "id": "o2",
+          "label": "人手不夠"
+        },
+        {
+          "id": "o3",
+          "label": "沒被看見"
+        },
+        {
+          "id": "o4",
+          "label": "同工之間有摩擦"
+        },
+        {
+          "id": "o5",
+          "label": "自己靈裡很乾"
+        },
+        {
+          "id": "o6",
+          "label": "身體撐不住"
+        },
+        {
+          "id": "o7",
+          "label": "不累"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "founder-daily-stuck",
+  "title": "卡住的地方",
+  "icon": "⚠",
+  "color": "#c8322c",
+  "step": "work",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "blocker",
+      "label": "現在最大的瓶頸",
+      "kind": "text",
+      "color": "#c8322c",
+      "ai_hint": "現在最大的瓶頸。"
+    },
+    {
+      "id": "why_stuck",
+      "label": "卡住是因為",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "howto",
+          "label": "不知道怎麼做"
+        },
+        {
+          "id": "time",
+          "label": "沒時間"
+        },
+        {
+          "id": "money",
+          "label": "沒錢"
+        },
+        {
+          "id": "waiting",
+          "label": "在等別人"
+        },
+        {
+          "id": "afraid",
+          "label": "怕做錯"
+        },
+        {
+          "id": "unwilling",
+          "label": "其實不想做"
+        },
+        {
+          "id": "unimportant",
+          "label": "其實沒那麼重要"
+        }
+      ],
+      "hint": "後面三個最誠實，也最有用",
+      "ai_hint": "從選項挑作者說的原因；後面幾個誠實的選項只照作者承認的選。"
+    },
+    {
+      "id": "ask",
+      "label": "誰可以幫我？我今天有沒有開口？",
+      "kind": "short_text",
+      "ai_hint": "誰可以幫作者、今天有沒有開口。"
+    }
+  ]
+}

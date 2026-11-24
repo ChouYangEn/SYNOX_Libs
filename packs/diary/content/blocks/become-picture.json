@@ -1,0 +1,98 @@
+{
+  "id": "become-picture",
+  "title": "那個人的樣子",
+  "icon": "✦",
+  "color": "#b5623c",
+  "step": "identity",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "admire",
+      "label": "我心裡有沒有一個這樣的人？",
+      "kind": "short_text",
+      "placeholder": "他叫什麼名字",
+      "hint": "身邊的人、書裡的人、聖經裡的人都可以",
+      "ai_hint": "作者心裡那個榜樣（人或描述）；沒提到就留空。"
+    },
+    {
+      "id": "quality",
+      "label": "我最想長成的樣子（挑兩三個就好）",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "honest",
+          "label": "誠實"
+        },
+        {
+          "id": "gentle",
+          "label": "溫柔"
+        },
+        {
+          "id": "brave",
+          "label": "勇敢"
+        },
+        {
+          "id": "patient",
+          "label": "有耐心"
+        },
+        {
+          "id": "faithful",
+          "label": "守信"
+        },
+        {
+          "id": "generous",
+          "label": "慷慨"
+        },
+        {
+          "id": "humble",
+          "label": "謙卑"
+        },
+        {
+          "id": "focused",
+          "label": "專注"
+        },
+        {
+          "id": "discipline",
+          "label": "自律"
+        },
+        {
+          "id": "humour",
+          "label": "幽默"
+        },
+        {
+          "id": "reliable",
+          "label": "可靠"
+        },
+        {
+          "id": "listener",
+          "label": "會聽人說話"
+        },
+        {
+          "id": "unhurried",
+          "label": "不慌不忙"
+        },
+        {
+          "id": "admit",
+          "label": "敢認錯"
+        },
+        {
+          "id": "curious",
+          "label": "對人好奇"
+        },
+        {
+          "id": "hopeful",
+          "label": "有盼望"
+        }
+      ],
+      "ai_hint": "從選項挑作者說想長成的樣子（兩三個）。"
+    },
+    {
+      "id": "sentence",
+      "label": "一句話說清楚",
+      "kind": "fill",
+      "pattern": "我想成為一個 {} 的人，因為 {} 。",
+      "hint": "這一句可以每天照抄，不用每天想新的",
+      "ai_hint": "兩格：想成為怎樣的人、為什麼。"
+    }
+  ]
+}

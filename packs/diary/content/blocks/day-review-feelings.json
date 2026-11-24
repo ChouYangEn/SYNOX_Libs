@@ -1,0 +1,69 @@
+{
+  "id": "day-review-feelings",
+  "title": "我怎麼了",
+  "icon": "②",
+  "color": "#6b4c9a",
+  "step": "feelings",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "feel",
+      "label": "最接近的幾個字（可複選）",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "calm",
+          "label": "平靜"
+        },
+        {
+          "id": "glad",
+          "label": "開心"
+        },
+        {
+          "id": "grateful",
+          "label": "感激"
+        },
+        {
+          "id": "proud",
+          "label": "有成就感"
+        },
+        {
+          "id": "tired",
+          "label": "疲累"
+        },
+        {
+          "id": "anxious",
+          "label": "焦慮"
+        },
+        {
+          "id": "sad",
+          "label": "難過"
+        },
+        {
+          "id": "angry",
+          "label": "生氣"
+        },
+        {
+          "id": "wronged",
+          "label": "委屈"
+        },
+        {
+          "id": "confused",
+          "label": "困惑"
+        },
+        {
+          "id": "numb",
+          "label": "說不上來"
+        }
+      ],
+      "ai_hint": "只照作者自己說出來的感受勾；沒說就不勾，不要替作者判斷。"
+    },
+    {
+      "id": "why_feel",
+      "label": "這個感覺從哪裡來",
+      "kind": "text",
+      "color": "#6b4c9a",
+      "ai_hint": "作者自己說到的原因；沒說就留空。"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "intercession-answered",
+  "title": "神的回應",
+  "icon": "🌱",
+  "color": "#1f7a4d",
+  "step": "gratitude",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "yes",
+      "label": "已經蒙應允的",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "color": "#1f7a4d",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "waiting",
+      "label": "還在等候的",
+      "kind": "list",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "heart",
+      "label": "等候裡我的心",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "o1",
+          "label": "平安"
+        },
+        {
+          "id": "o2",
+          "label": "有點急"
+        },
+        {
+          "id": "o3",
+          "label": "快放棄了"
+        }
+      ],
+      "hint": "照實勾。「快放棄了」也可以帶到主面前。",
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    }
+  ]
+}

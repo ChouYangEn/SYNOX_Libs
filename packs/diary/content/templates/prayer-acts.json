@@ -29,154 +29,26 @@
   "closing_label": "給主的話",
   "closing_hint": "今天想對主說的一段話。也可以換色。",
   "closing_placeholder": "親愛的主耶穌，今天…",
-  "sections": [
+  "blocks": [
     {
-      "id": "adore",
-      "title": "敬拜",
-      "color": "#b5623c",
-      "icon": "✦",
-      "fields": [
-        {
-          "id": "attr",
-          "label": "今天我想稱頌神的",
-          "kind": "multi_choice",
-          "options": [
-            {
-              "id": "o1",
-              "label": "信實"
-            },
-            {
-              "id": "o2",
-              "label": "慈愛"
-            },
-            {
-              "id": "o3",
-              "label": "聖潔"
-            },
-            {
-              "id": "o4",
-              "label": "全能"
-            },
-            {
-              "id": "o5",
-              "label": "公義"
-            },
-            {
-              "id": "o6",
-              "label": "憐憫"
-            },
-            {
-              "id": "o7",
-              "label": "供應"
-            },
-            {
-              "id": "o8",
-              "label": "同在"
-            }
-          ],
-          "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
-        },
-        {
-          "id": "because",
-          "label": "因為",
-          "kind": "short_text",
-          "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
-        }
-      ]
+      "use": "prayer-acts-adore"
     },
     {
-      "id": "confess",
-      "title": "認罪",
-      "color": "#c8322c",
-      "icon": "✝",
-      "fields": [
-        {
-          "id": "sorry",
-          "label": "想向主說對不起的事",
-          "kind": "text",
-          "hint": "看清楚就好，不用罵自己。",
-          "ai_hint": "只寫作者自己承認的；不要替作者判斷對錯。"
-        },
-        {
-          "id": "forgiven",
-          "label": "我領受主的赦免了嗎？",
-          "kind": "scale",
-          "options": [
-            {
-              "id": "o1",
-              "label": "領受了"
-            },
-            {
-              "id": "o2",
-              "label": "半信半疑"
-            },
-            {
-              "id": "o3",
-              "label": "還放不下"
-            }
-          ],
-          "ai_hint": "作者自己評價了才選；不要替作者打分數。"
-        }
-      ]
+      "use": "prayer-acts-confess"
     },
     {
-      "id": "thanks",
+      "use": "thanks-list",
       "title": "感謝",
-      "color": "#1f7a4d",
-      "icon": "🌱",
-      "fields": [
-        {
-          "id": "list",
+      "fields": {
+        "gratitude": {
           "label": "感謝神的事",
-          "kind": "list",
-          "placeholder": "感謝神…",
-          "min_rows": 3,
-          "color": "#1f7a4d",
-          "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+          "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。",
+          "placeholder": "感謝神…"
         }
-      ]
+      }
     },
     {
-      "id": "ask",
-      "title": "祈求",
-      "color": "#2456b8",
-      "icon": "🙏",
-      "fields": [
-        {
-          "id": "me",
-          "label": "為自己求",
-          "kind": "list",
-          "placeholder": "求主…",
-          "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
-        },
-        {
-          "id": "others",
-          "label": "為別人求",
-          "kind": "list",
-          "placeholder": "求主…",
-          "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
-        },
-        {
-          "id": "time",
-          "label": "今天禱告了多久",
-          "kind": "choice",
-          "options": [
-            {
-              "id": "o1",
-              "label": "五分鐘內"
-            },
-            {
-              "id": "o2",
-              "label": "十分鐘左右"
-            },
-            {
-              "id": "o3",
-              "label": "二十分鐘以上"
-            }
-          ],
-          "ai_hint": "只照作者自己說的選；沒提到就不選。"
-        }
-      ]
+      "use": "prayer-acts-ask"
     }
   ]
 }

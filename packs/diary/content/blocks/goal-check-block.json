@@ -1,0 +1,67 @@
+{
+  "id": "goal-check-block",
+  "title": "卡在哪",
+  "icon": "⚠",
+  "color": "#5a6472",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "why",
+      "label": "沒進展的話，是因為",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "目標太大"
+        },
+        {
+          "id": "o2",
+          "label": "沒排進行事曆"
+        },
+        {
+          "id": "o3",
+          "label": "被別的事插隊"
+        },
+        {
+          "id": "o4",
+          "label": "累了"
+        },
+        {
+          "id": "o5",
+          "label": "怕做不好"
+        },
+        {
+          "id": "o6",
+          "label": "其實不想做"
+        },
+        {
+          "id": "o7",
+          "label": "有進展，沒卡住"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "still",
+      "label": "這個目標現在還是我要的嗎",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "是"
+        },
+        {
+          "id": "o2",
+          "label": "要調整"
+        },
+        {
+          "id": "o3",
+          "label": "其實不是了"
+        }
+      ],
+      "hint": "放掉一個不再適合的目標，不算失敗。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    }
+  ]
+}

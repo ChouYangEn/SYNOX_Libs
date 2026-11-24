@@ -1,0 +1,26 @@
+{
+  "id": "small-group-pray",
+  "title": "彼此代禱",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "my",
+      "label": "我請大家代禱的",
+      "kind": "list",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "group",
+      "label": "組員的代禱事項",
+      "kind": "list",
+      "placeholder": "（稱呼）：…",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "hint": "只寫稱呼或代號；小組裡聽到的不外傳。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    }
+  ]
+}

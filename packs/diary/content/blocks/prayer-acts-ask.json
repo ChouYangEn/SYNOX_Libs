@@ -1,0 +1,44 @@
+{
+  "id": "prayer-acts-ask",
+  "title": "祈求",
+  "icon": "🙏",
+  "color": "#2456b8",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "me",
+      "label": "為自己求",
+      "kind": "list",
+      "placeholder": "求主…",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "others",
+      "label": "為別人求",
+      "kind": "list",
+      "placeholder": "求主…",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "time",
+      "label": "今天禱告了多久",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "五分鐘內"
+        },
+        {
+          "id": "o2",
+          "label": "十分鐘左右"
+        },
+        {
+          "id": "o3",
+          "label": "二十分鐘以上"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    }
+  ]
+}

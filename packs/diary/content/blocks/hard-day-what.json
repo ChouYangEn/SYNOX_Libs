@@ -1,0 +1,26 @@
+{
+  "id": "hard-day-what",
+  "title": "發生了什麼",
+  "icon": "▤",
+  "color": "#5a6472",
+  "step": "events",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "fact",
+      "label": "只寫事實",
+      "kind": "text",
+      "placeholder": "今天…",
+      "hint": "先不加解釋，像監視器拍到的那樣",
+      "ai_hint": "只寫發生的事實，拿掉形容詞與猜測。"
+    },
+    {
+      "id": "story",
+      "label": "我心裡對這件事的解讀是什麼？",
+      "kind": "text",
+      "color": "#6b4c9a",
+      "hint": "事實之外，我自己加上去的那一層",
+      "ai_hint": "作者自己加上去的解讀或擔心（例：「作者一定覺得我很差」）。"
+    }
+  ]
+}

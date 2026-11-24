@@ -1,0 +1,17 @@
+{
+  "id": "examen-light",
+  "title": "求光照",
+  "icon": "☀",
+  "color": "#2456b8",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "ask_light",
+      "label": "求主的眼光",
+      "kind": "fill",
+      "pattern": "主啊，求祢讓我用祢的眼睛，重看今天 {} 的那一段。",
+      "ai_hint": "一格：作者想在主面前重看的那一段（例：跟同事爭執）；沒有就留空。"
+    }
+  ]
+}

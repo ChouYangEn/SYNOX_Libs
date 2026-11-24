@@ -1,0 +1,42 @@
+{
+  "id": "soap-full-a",
+  "title": "A 應用",
+  "icon": "→",
+  "color": "#b5623c",
+  "step": "plan",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "tome",
+      "label": "這段話今天對我說什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+    },
+    {
+      "id": "act",
+      "label": "具體要做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "by",
+      "label": "什麼時候做",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "今天"
+        },
+        {
+          "id": "o2",
+          "label": "這一週"
+        },
+        {
+          "id": "o3",
+          "label": "要長期操練"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    }
+  ]
+}

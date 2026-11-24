@@ -1,0 +1,54 @@
+{
+  "id": "experiment-log-bet",
+  "title": "假設",
+  "icon": "◎",
+  "color": "#b5623c",
+  "step": "work",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "line",
+      "label": "一句話寫清楚",
+      "kind": "fill",
+      "pattern": "我相信 {} 會因為 {} 而 {}。",
+      "ai_hint": "三格：哪一群人、因為什麼、會做出什麼行為。"
+    },
+    {
+      "id": "kind",
+      "label": "這是關於",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "客群"
+        },
+        {
+          "id": "o2",
+          "label": "問題"
+        },
+        {
+          "id": "o3",
+          "label": "解法"
+        },
+        {
+          "id": "o4",
+          "label": "價格"
+        },
+        {
+          "id": "o5",
+          "label": "通路"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "sure",
+      "label": "我的把握",
+      "kind": "scale",
+      "options": {
+        "set": "confidence"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    }
+  ]
+}
