@@ -35,6 +35,7 @@ from .engine.card import render_document_svg
 from .engine.taxonomy import STYLES, categories, suggest
 from .engine.book import Book, EXPORT_FORMAT, is_export, recovery_template
 from .bridge.diary import Diary
+from .bridge import appwire
 
 _base_now = clock.now            # 原本的 datetime.now()（名字綁定）
 
@@ -400,3 +401,5 @@ def install(app, pack):
     kit.command(g, "setup_init", simple(Diary.setup_init, "preset", seed=False),
                 "挑起始題組：generic＝不談信仰的幾個、devotional＝靈修（只加不刪）", effect=WRITE,
                 fields=[Field("preset", "generic 或 devotional", required=True, choices=PRESETS)])
+
+    appwire.register(pack, book_of, locked)   # 把畫面（web.app）的讀與動作掛上（外殼；見 bridge/appwire.py）
