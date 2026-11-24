@@ -66,7 +66,7 @@ LOCAL_EXTRA_IMPORTS = {"calendar": ("secrets",),
 USB_KEYS_IMPORTS = ALLOWED_IMPORTS + ("base64", "usbtether")
 # workspace 多准的 import（都是標準函式庫、不連網、不開程式）：權杖、檔案類型、Unicode 正規化、型別
 WORKSPACE_IMPORTS = ALLOWED_IMPORTS + ("secrets", "stat", "unicodedata", "typing", "__future__")
-PACKAGE_LOCAL = ("calendar",)                      # 本機工具裡的多檔工具（pack.py 的相對 import 不看；其餘檔見 test_calendar_package_files）
+PACKAGE_LOCAL = ("calendar", "diary")              # 本機工具裡的多檔工具（pack.py 的相對 import 不看；其餘檔見 test_calendar_package_files／test_diary_package_files）
 # calendar 的 bridge/、engine/：純標準函式庫的邏輯（日期、正規表示式、雜湊、型別），不碰檔案、不連網、不開程式
 CALENDAR_IMPORTS = ("re", "datetime", "calendar", "hashlib", "typing", "__future__", "dataclasses")
 # 接外面服務的多准：requests、urllib.parse、編碼／雜湊／亂數、XML（CalDAV）、時區、型別、log
@@ -337,6 +337,35 @@ def test_calendar_package_files():
             if isinstance(n, ast.Call):
                 assert _call_name(n) not in ("open", "os.remove", "os.listdir", "eval", "exec", "compile", "__import__"), \
                     f"calendar/{rel}:{n.lineno}"
+
+
+def test_diary_package_files():
+    """日記 2026-11 起是多檔工具（pack.py＋engine/＋bridge/）：engine／bridge 只准標準函式庫的純邏輯，
+    不碰檔案、不連網、不開程式、不動態執行、不碰 pack.store／pack.path。碰檔案全集中在 pack.py
+    （Content 讀自己 pack 資料夾的 content/、_read_own／_write_own 處理使用者的檔，見上面
+    test_no_network_subprocess_exec_or_stray_files 的 diary 分支）。"""
+    sources = {rel: text for rel, text in python_sources("diary").items() if rel != "pack.py"}
+    assert {"engine/book.py", "bridge/diary.py"} <= set(sources), "找不到 engine/、bridge/"
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                mods = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                mods = [] if node.level else [node.module or ""]   # 自己資料夾的相對 import 不看
+            else:
+                continue
+            for mod in mods:
+                top = mod.split(".")[0]
+                assert top not in FORBIDDEN_IMPORTS, f"diary/{rel}: import {mod}"
+                assert top in DIARY_IMPORTS, f"diary/{rel}: unexpected import {mod}"
+        for pattern in FORBIDDEN_TEXT:
+            assert not re.search(pattern, text), f"diary/{rel}: {pattern}"
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call):
+                assert _call_name(n) not in ("open", "os.remove", "os.listdir", "os.makedirs",
+                                             "eval", "exec", "compile", "__import__"), f"diary/{rel}:{n.lineno}"
+        assert "pack.store" not in text and "pack.path" not in text, f"diary/{rel}: engine／bridge 不碰 pack 的存放區"
 
 
 def money_sources():
