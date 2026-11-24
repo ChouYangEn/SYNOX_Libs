@@ -123,6 +123,14 @@
       "status": "pass", "last_run": "2026-11-24", "last_result": "Windows, SYNOX dev: test_diary_app 3 passed; apps_common passed"
     },
     {
+      "id": "diary-app-editor",
+      "what": "② 編輯分頁＋web.app 掛上積木編輯那一批：14 個動作（block_rm=DANGER）各有同名同程度指令、17 個讀、apps.problems()=={}、meta 多了 pending/undo/write_seq、compose→answer_set→preview/show_source 端對端（tests/test_diary_app.py、test_apps_common.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_app.py", "tests/test_apps_common.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: test_diary_app 5 passed; apps_common 22 passed"
+    },
+    {
       "id": "diary-vocab",
       "what": "日記共用詞彙表（content/vocab.json、engine/vocab.py、vocab/vocab_add/vocab_rm 指令）：挑字數對、option_sets 有 8 組含 yes_no、加/拿掉一個詞會存進保管箱且馬上生效（tests/test_diary_vocab.py）",
       "run": ["python", "-m", "pytest", "-q", "tests/test_diary_vocab.py"],
