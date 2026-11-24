@@ -26,6 +26,7 @@ DB_SCHEMA = 2         # 主檔（日記）的版本：2＝一天一篇、積木�
 # ══════════════════════════════════════════════════════════════════════════
 
 MAX_EDIT_REVISIONS = 40
+MAX_UNDO = 20                            # 最近幾次寫入可以 undo（CONTRACT 2.3）
 SNAPSHOT_INTERVAL_SECONDS = 180
 KEEP_AUTOMATIC = 20
 ROLLING_INTERVAL = timedelta(hours=6)
@@ -62,7 +63,30 @@ _SAFE_BACKUP = re.compile(r"^[A-Za-z0-9._-]+$")
 
 def empty_db() -> dict:
     return {"schema": DB_SCHEMA, "entries": [], "revisions": [], "next_entry": 1, "next_revision": 1,
-            "entry_alias": {}}
+            "entry_alias": {}, "undo": [], "write_seq": 0}
+
+
+#: 編號定址（CONTRACT 6）：①..⑳，第 21 塊起寫成 (21)
+CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
+_FULL_DIGITS = "０１２３４５６７８９"
+
+
+def circled(i: int) -> str:
+    """1-based 位置 → 編號標記（CONTRACT 6）。"""
+    return CIRCLED[i - 1] if 1 <= i <= len(CIRCLED) else f"({i})"
+
+
+def parse_index(raw) -> int | None:
+    """`2`、`②`、`(21)`、`（21）`、全形數字 → 整數位置；看不懂回 None。"""
+    s = "".join(str(_FULL_DIGITS.index(c)) if c in _FULL_DIGITS else c for c in str(raw or "").strip())
+    if not s:
+        return None
+    if len(s) == 1 and s in CIRCLED:
+        return CIRCLED.index(s) + 1
+    s2 = s.strip("()（） 　")
+    if s2.isdigit():
+        return int(s2)
+    return None
 
 
 def empty_setup() -> dict:
@@ -629,6 +653,291 @@ class Book:
                "source_text": "", "created_at": stamp, "updated_at": stamp}
         self._rows().append(row)
         return row
+
+    # ══════════════════════════════════════════════════════════════════
+    # 積木編輯（Phase 3）：編號定址、實例增刪搬移、人名、undo（CONTRACT 5–7）
+    # ══════════════════════════════════════════════════════════════════
+    def visible_instances(self, row: dict) -> list:
+        """這一篇會印出來的實例（hidden 的不算）：編號①②③… 就是照這個順序（CONTRACT 6）。"""
+        return [i for i in (row.get("instances") or []) if not i.get("hidden")]
+
+    def block_step(self, block_id: str) -> str:
+        raw = self.get_block_raw(block_id)
+        if not isinstance(raw, dict):
+            return "events"
+        try:
+            return blocks_mod.block_meta(raw, self.vocab())["step"]
+        except (ValueError, DiaryError):
+            return "events"
+
+    def step_block_map(self) -> dict:
+        """{步驟 id: 預設放哪一塊積木 id}（詞彙表 steps[].block；CONTRACT 5.3）。"""
+        out = {}
+        for s in self.vocab().get("steps") or []:
+            sid, bid = str(s.get("id") or ""), str(s.get("block") or "")
+            if sid and bid:
+                out[sid] = bid
+        return out
+
+    def block_title_of(self, inst: dict) -> str:
+        """實例現在印出來的標題（look 覆寫優先，否則積木的標題）。"""
+        look = inst.get("look") or {}
+        if look.get("title"):
+            return str(look["title"])
+        sec = self.block_sections().get(inst.get("block"))
+        return sec.title if sec else str(inst.get("block") or "")
+
+    def inst_is_ai(self, inst: dict) -> bool:
+        if inst.get("author") in ("ai", "ai-edited"):
+            return True
+        return any(isinstance(m, dict) and m.get("author") == "ai"
+                   for m in (inst.get("marks") or {}).values())
+
+    def numbered_blocks(self, row: dict) -> list:
+        """每一塊的編號摘要（給回覆的「①感恩 ②發生的事…」與畫面的 data；CONTRACT 9.2）。"""
+        secs = self.block_sections()
+        out = []
+        for i, inst in enumerate(self.visible_instances(row), start=1):
+            sec = secs.get(inst.get("block"))
+            empty = self._block_empty(inst, sec) if sec else not (inst.get("answers") or {})
+            out.append({"no": i, "label": circled(i), "key": f"{inst.get('block')}#{inst.get('n', 1)}",
+                        "block": inst.get("block"), "title": self.block_title_of(inst),
+                        "author": inst.get("author") or "me", "ai": self.inst_is_ai(inst),
+                        "chars": self._inst_chars(inst, sec), "empty": empty})
+        return out
+
+    def numbered_text(self, row: dict) -> str:
+        """「①感恩事項 ②發生的事 ③代禱」（AI 整理的後面標「AI」；CONTRACT 9.2 第 3 段）。"""
+        parts = [f"{b['label']}{b['title']}" + ("（AI）" if b["ai"] else "")
+                 for b in self.numbered_blocks(row)]
+        return " ".join(parts) if parts else "（還沒有任何一塊）"
+
+    def _inst_chars(self, inst: dict, sec) -> int:
+        fk = {f.id: f.kind for f in sec.fields} if sec else {}
+        n = 0
+        for fid, val in (inst.get("answers") or {}).items():
+            if fk.get(fid) in TICK_KINDS:
+                continue
+            vals = val if isinstance(val, list) else [val]
+            n += sum(len([c for c in to_plain(str(v)) if not c.isspace()]) for v in vals)
+        return n
+
+    def _block_empty(self, inst: dict, sec) -> bool:
+        ans = inst.get("answers") or {}
+        return all(_is_blank(ans.get(f.id)) for f in sec.fields) if sec else not ans
+
+    def resolve_address(self, row: dict, no) -> tuple:
+        """編號／身分 → ("closing", None) 或 ("instance", inst)。找不到丟 DiaryError（附現在的編號清單）。"""
+        s = str(no or "").strip()
+        if s.lower() == "closing" or s == "結語":
+            return ("closing", None)
+        hint = "；現在是 " + self.numbered_text(row)
+        if "#" in s:
+            bid, _, nraw = s.partition("#")
+            try:
+                nn = int(str(nraw).strip())
+            except ValueError:
+                raise DiaryError(f"身分要寫成「積木id#第幾個」（收到：{no}）") from None
+            inst = next((i for i in (row.get("instances") or [])
+                         if i.get("block") == bid.strip() and int(i.get("n", 1)) == nn and not i.get("hidden")), None)
+            if inst is None:
+                raise DiaryError(f"找不到 {bid.strip()}#{nn}{hint}")
+            return ("instance", inst)
+        n = parse_index(s)
+        vis = self.visible_instances(row)
+        if n is None:
+            raise DiaryError(f"編號看不懂：{no}（寫 2、②、(21) 或 積木id#第幾個）{hint}")
+        if not 1 <= n <= len(vis):
+            raise DiaryError(f"找不到第 {n} 塊：這一天只有 {len(vis)} 塊{hint}")
+        return ("instance", vis[n - 1])
+
+    def resolve_field(self, inst: dict, field):
+        """題目 id，或 1、2…＝這一塊的第幾題 → TField。找不到丟 DiaryError。"""
+        sec = self.block_sections().get(inst.get("block"))
+        if sec is None or not sec.fields:
+            raise DiaryError(f"這一塊（{inst.get('block')}）沒有可以改的題目")
+        s = str(field or "").strip()
+        exact = next((f for f in sec.fields if f.id == s), None)
+        if exact is not None:
+            return exact
+        n = parse_index(s)
+        if n is None and s.isdigit():
+            n = int(s)
+        if n is not None and 1 <= n <= len(sec.fields):
+            return sec.fields[n - 1]
+        ids = "、".join(f.id for f in sec.fields)
+        raise DiaryError(f"這一塊沒有這一題：{field}（有：{ids}）")
+
+    def insert_instance(self, row: dict, block_id: str, *, at=None, look=None) -> dict:
+        """加一塊實例（配一個全篇唯一的 n），放在第 `at` 個（1-based，可視範圍；預設最後）。回那個實例。"""
+        insts = row.setdefault("instances", [])
+        n = max((int(x.get("n", 0)) for x in insts if x.get("block") == block_id), default=0) + 1
+        inst = {"block": block_id, "n": n, "answers": {}, "author": "me", "source": None}
+        if look:
+            inst["look"] = dict(look)
+        vis = self.visible_instances(row)
+        if at is None or at > len(vis):
+            insts.append(inst)
+        else:
+            anchor = vis[max(1, at) - 1]
+            insts.insert(insts.index(anchor), inst)
+        return inst
+
+    def visible_index(self, row: dict, inst: dict) -> int:
+        """實例在可視清單裡的 1-based 位置（搬動／回覆用）。"""
+        vis = self.visible_instances(row)
+        return next((i for i, x in enumerate(vis, start=1) if x is inst), len(vis))
+
+    def apply_people(self, text: str) -> tuple:
+        """照詞彙表 people 把聽錯的寫法換成對的寫法（CONTRACT 5.3）。回 (新字, [換成的名字])。"""
+        changed: list = []
+        pairs = []
+        for p in self.vocab().get("people") or []:
+            name = str(p.get("name") or "")
+            for a in p.get("aliases") or []:
+                if a and name:
+                    pairs.append((str(a), name))
+        pairs.sort(key=lambda x: -len(x[0]))
+        for alias, name in pairs:
+            if alias and alias != name and alias in text:
+                text = text.replace(alias, name)
+                if name not in changed:
+                    changed.append(name)
+        return text, changed
+
+    # ── undo（最近 20 次寫入之前的樣子；CONTRACT 2.3、7.3）─────────────
+    def _bump_seq(self) -> int:
+        self.db["write_seq"] = int(self.db.get("write_seq", 0)) + 1
+        return self.db["write_seq"]
+
+    def push_undo(self, entry_id: int, before) -> int:
+        """記一次寫入前的樣子（before＝那一篇的深拷貝；None＝這次寫入新建了這一篇）。只留最近 MAX_UNDO 次。"""
+        seq = self._bump_seq()
+        undo = self.db.setdefault("undo", [])
+        undo.append({"seq": seq, "entry_id": int(entry_id), "before": before, "at": _stamp()})
+        if len(undo) > MAX_UNDO:
+            del undo[:-MAX_UNDO]
+        self.touch_db()
+        return seq
+
+    def can_undo(self) -> bool:
+        return bool(self.db.get("undo"))
+
+    def undo_last(self) -> dict | None:
+        """把最近一次寫入還原（可以連按）。回 {entry_id, removed, row?}；沒得還原回 None。"""
+        undo = self.db.get("undo") or []
+        if not undo:
+            return None
+        rec = undo.pop()
+        self._bump_seq()
+        eid, before = int(rec["entry_id"]), rec.get("before")
+        cur = self._row(eid)
+        if before is None:
+            self.db["entries"] = [r for r in self._rows() if r["id"] != eid]
+            self.touch_db()
+            return {"entry_id": eid, "removed": True}
+        if cur is None:
+            self._rows().append(_clone(before))
+        else:
+            cur.clear()
+            cur.update(_clone(before))
+        self.touch_db()
+        return {"entry_id": eid, "removed": False, "row": self._row(eid)}
+
+    # ── compose 的擺放（CONTRACT 5.3；切段在 engine/segment.py）────────
+    def place_segments(self, row: dict, template_id: str, segments: list) -> dict:
+        """把切好的段落照 §5.3 放進這一篇的積木（已經放過的不再放）。回 {placed, people}。"""
+        secs = self.block_sections()
+        step_block = self.step_block_map()
+        # 哪些段已經放過（§5.3「已經放過的段落不會再放一次」）：記在這一篇上（notes-list 一塊收好幾段，
+        # 單一的 source 記不住，所以用這一份清單）。相容舊資料：沒有這份就用各實例的 source 補一次。
+        done = set(row.get("composed") or [])
+        if "composed" not in row:
+            done |= {inst.get("source") for inst in (row.get("instances") or []) if inst.get("source") is not None}
+        report = {"placed": [], "people": []}
+        for idx, seg in enumerate(segments):
+            if idx in done:
+                continue
+            step = seg.get("step") or "events"
+            text = seg.get("text") or ""
+            quotes = list(seg.get("quotes") or [])
+            if not text.strip() and quotes:
+                step, text, quotes = "quote", quotes[0], quotes[1:]
+            text, changed = self.apply_people(text)
+            for c in changed:
+                if c not in report["people"]:
+                    report["people"].append(c)
+            if step == "events":
+                inst = self._notes_instance(row, step_block)
+                self._append_line(inst, text, secs)
+                if inst.get("source") is None:        # 隨手記收好幾段：source 記第一段
+                    inst["source"] = idx
+            else:
+                inst = self._empty_block_for_step(row, step)
+                if inst is None:
+                    bid = step_block.get(step) or step_block.get("events") or "notes-list"
+                    inst = self.insert_instance(row, bid)
+                self._fill_first_field(inst, text, quotes, secs)
+                inst["source"] = idx
+            inst["author"] = "me"
+            done.add(idx)
+            report["placed"].append({"source": idx, "block": inst["block"], "n": inst["n"], "step": step})
+        row["composed"] = sorted(i for i in done if i is not None)
+        return report
+
+    def _notes_instance(self, row: dict, step_block: dict) -> dict:
+        bid = step_block.get("events") or "notes-list"
+        for inst in self.visible_instances(row):
+            if inst.get("block") == bid:
+                return inst
+        return self.insert_instance(row, bid)
+
+    def _empty_block_for_step(self, row: dict, step: str) -> dict | None:
+        secs = self.block_sections()
+        for inst in self.visible_instances(row):
+            if inst.get("source") is not None:
+                continue
+            if self.block_step(inst.get("block")) == step and self._block_empty(inst, secs.get(inst.get("block"))):
+                return inst
+        return None
+
+    def _first_field(self, sec):
+        return next((f for f in sec.fields if f.kind in _PLAIN_KINDS), None) if sec else None
+
+    def _append_line(self, inst: dict, text: str, secs: dict) -> None:
+        sec = secs.get(inst.get("block"))
+        f = self._first_field(sec)
+        if f is None or not text.strip():
+            return
+        ans = inst.setdefault("answers", {})
+        if f.kind == "list":
+            rows = list(ans.get(f.id) or [])
+            rows += [_rich(ln) for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
+            ans[f.id] = rows
+        else:
+            shaped, _ = _shape(f, text, "plain")
+            if shaped is not None:
+                ans[f.id] = shaped
+
+    def _fill_first_field(self, inst: dict, text: str, quotes: list, secs: dict) -> None:
+        sec = secs.get(inst.get("block"))
+        if sec is None:
+            return
+        ans = inst.setdefault("answers", {})
+        quote_field = next((f for f in sec.fields if f.id in ("passage", "verse", "quote", "line")
+                            and _is_blank(ans.get(f.id))), None)
+        if quotes and quote_field is not None:
+            shaped, _ = _shape(quote_field, quotes[0], "plain")
+            if shaped is not None:
+                ans[quote_field.id] = shaped
+            quotes = quotes[1:]
+        if quotes:
+            text = (text + "\n" + "\n".join("＞" + q for q in quotes)).strip()
+        f = self._first_field(sec)
+        if f is not None and text.strip() and _is_blank(ans.get(f.id)):
+            shaped, _ = _shape(f, text, "plain")
+            if shaped is not None:
+                ans[f.id] = shaped
 
     # ── 扁平 view（給 put 的合併邏輯讀）↔ 實例（寫回）─────────────────
     def _flat_view(self, row: dict, template_id: str) -> Entry:

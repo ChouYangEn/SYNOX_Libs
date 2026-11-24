@@ -91,6 +91,14 @@
       "status": "pending", "last_run": null, "last_result": null
     },
     {
+      "id": "diary-edit-cmds",
+      "what": "Phase 3A 積木編輯指令：compose 切段/擺放、answer_set、rewrite(留 original)、text_replace(超過5處不做)、undo、block_add/rm/move/repeat、color/emoji/theme/layout、show_source、編號定址、補寫別天/凌晨換日、完整情境(原文→compose→填→改②→換紙→匯出，AI≤1)、新指令危險程度註冊",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_edit.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "24 passed"
+    },
+    {
       "id": "diary-migrate-check-fake",
       "what": "日記搬家安全網在編出來的匯出檔上跑得完：5 篇一致、1 篇壞掉的預期內跳過（scripts/diary_migrate_check.py）",
       "run": ["python", "scripts/diary_migrate_check.py", "tests/fixtures/fdjw_export_fake.json"],
