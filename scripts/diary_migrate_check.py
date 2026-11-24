@@ -133,10 +133,18 @@ def check(document: dict, show_diff: bool = False) -> dict:
             src.append((i, None, f"{type(e).__name__}: {e}"))
 
     imp_book = M.Book(MemStore(), M.Content(CONTENT))
-    counts = imp_book.import_all(document, replace=False)       # pack 真正的匯入程式
+    counts = imp_book.import_all(document, replace=False)       # pack 真正的匯入程式（schema 2：一天一篇、積木實例）
     pool = {}
-    for e in imp_book.list_entries(limit=100_000):
-        pool.setdefault((e.entry_date.isoformat(), e.title, e.template_id), []).append(e)
+    for row in imp_book.list_days(limit=100_000):               # 現在回的是 schema 2 的 row（dict）
+        pool.setdefault((row.get("entry_date"), row.get("title", ""), row.get("template_id")), []).append(row)
+
+    def _flat_values(entry):
+        out = []
+        for v in (entry.answers or {}).values():
+            out.extend(str(x) for x in v) if isinstance(v, list) else out.append(str(v))
+        if entry.closing:
+            out.append(str(entry.closing))
+        return [v for v in out if v.strip()]
 
     results, seen = [], set()
     for i, entry, err in src:
@@ -157,10 +165,20 @@ def check(document: dict, show_diff: bool = False) -> dict:
             continue
         seen.add(key)
         got = mates.pop(0)
-        s_tpl = src_templates.get(entry.template_id) or src_book.get_template(entry.template_id) or M.recovery_template(entry)
-        i_tpl = imp_book.get_template(got.template_id) or M.recovery_template(got)
+        resolvable = entry.template_id in src_templates or src_book.get_template(entry.template_id) is not None
+        i_doc = imp_book.render_day(got)                         # 匯入那邊：吃實例清單畫
+        i_text = i_doc.to_plain_text()
+        if not resolvable:
+            # 題組已刪：降成純文字（§4.5），畫面跟 0.1.0 刻意不逐位元組一樣；只驗「內容有沒有留著」
+            missing = [v for v in _flat_values(entry) if v not in i_text]
+            res = {**label, "status": "EXPECTED_DEGRADE" if not missing else "DIFF"}
+            if missing:
+                res["detail"] = f"deleted-template entry lost content after degrade: {missing[:3]}"
+            results.append(res)
+            continue
+        s_tpl = src_templates.get(entry.template_id) or src_book.get_template(entry.template_id)
         s_out = render_all(M, src_book, entry, s_tpl)
-        i_out = render_all(M, imp_book, got, i_tpl)
+        i_out = {"text": i_text, "html": imp_book.render_html(i_doc), "svg": M.render_document_svg(i_doc)}
         bad = [k for k in ("text", "html", "svg") if s_out[k] != i_out[k]]
         res = {**label, "status": "DIFF" if bad else "MATCH",
                "outputs": {k: ("different" if k in bad else "same") for k in s_out}}
@@ -171,6 +189,7 @@ def check(document: dict, show_diff: bool = False) -> dict:
     return {"entries_in_file": len(rows), "import_counts": counts, "results": results,
             "matched": sum(r["status"] == "MATCH" for r in results),
             "diff": sum(r["status"] == "DIFF" for r in results),
+            "degraded": sum(r["status"] == "EXPECTED_DEGRADE" for r in results),
             "skipped_expected": sum(r["status"] == "SKIPPED_EXPECTED" for r in results)}
 
 
@@ -202,7 +221,8 @@ def main(argv=None) -> int:
             if r["status"] != "MATCH" and r.get("detail"):
                 print(f"      {r['detail']}")
         print(f"result: {report['matched']} matched, {report['diff']} differed, "
-              f"{report['skipped_expected']} skipped as expected (compared: plain text / HTML page / card SVG)")
+              f"{report['degraded']} degraded as expected, {report['skipped_expected']} skipped as expected "
+              f"(compared: plain text / HTML page / card SVG)")
     return 1 if report["diff"] else 0
 
 
