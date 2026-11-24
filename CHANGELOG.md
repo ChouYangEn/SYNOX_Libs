@@ -12,7 +12,10 @@
 - **`diary`（0.1.0-alpha）：積木／組合／實例的資料模型、內建內容、遷移邏輯（Phase 2A，仍是 alpha、尚未實機驗證）**：
   把寫死在 41 個題組裡的 135 個段落拆成 **127 個積木**（117 一對一、18 併成 7、外加 `note`／`quote`／`kept` 三個通用），題組改寫成 **41 個組合**（新格式：積木清單＋每用一次的覆寫＋整篇設定；選單、分類、`suggest` 原樣不變），凍結對照表 `content/migrate/v1.json` 記每個段落→積木、題目 id 改名、選項 id 對照（涵蓋 135 段落／379 題，一題不漏）。共用選項接成 `{"set": …}` 引用 2B 的詞彙表（33 題、8 組）。
   `engine/blocks.py`：積木／組合的載入、驗證（`{"set": id}` 走 2B 的 vocab hooks）、**展開回舊題組形狀**（`Content.templates()` 透明展開，所以 `build_document`／版型／卡片／`suggest` 完全不用改），以及 `entry_to_document`——**畫圖直接吃實例清單**。`engine/convert.py`：舊日記（schema 1，一天多篇、扁平答案）→ 新模型（一天一篇、積木實例）的確定性轉換（§4.3）、同一天多篇併成一篇（§4.4）、題組已刪／形狀不對降成純文字（§4.5）。
-  **逐位元組 parity**：內建 41 組合展開後的輸出與 0.1.0 逐位元組相同（`tests/test_diary_parity.py` 期望值一字未改）；另證實例畫法（`entry_to_document`）與扁平畫法 4 版型 × 多紙色逐位元組相同（`tests/test_diary_blocks.py`）。產生器 `scripts/gen_diary_blocks.py`（不發佈）從快照自動產生積木／組合／對照表並自我驗證。**尚未接上**：主檔存成實例（schema 2）、第一次打開時遷移、既有指令改吃實例、積木庫 CRUD 指令（留給後續與 3A）。
+  **逐位元組 parity**：內建 41 組合展開後的輸出與 0.1.0 逐位元組相同（`tests/test_diary_parity.py` 期望值一字未改）；另證實例畫法（`entry_to_document`）與扁平畫法 4 版型 × 多紙色逐位元組相同（`tests/test_diary_blocks.py`）。產生器 `scripts/gen_diary_blocks.py`（不發佈）從快照自動產生積木／組合／對照表並自我驗證。**尚未接上**：主檔存成實例（schema 2）、第一次打開時遷移、既有指令改吃實例（等擁有者點頭改寫 write-behavior 測試後再做）。
+- **`diary`（0.1.0-alpha）：積木庫指令 `blocks`（讀）／`block_save`／`block_delete`（DANGER）／`block_restore`（Phase 2A live，仍是 alpha）**：
+  只碰 `diary.setup` 的 `blocks`／`hidden_blocks`，不碰日記主檔、不動一天一篇模型，所以 `test_diary.py`／`test_diary_parity.py` 的期望值一字未改。
+  `blocks` 列出內建＋自己做的積木（可照 step／tag／關鍵字／只看自己做的篩，給 id＝看那一塊每一題）；`block_save` 存一塊自己的積木（整塊 JSON，`{"set": id}` 走 vocab 檢查），或 `from=` 複製一塊（內建的也行）成自己的；`block_delete` 刪自己的積木（內建的＝藏起來；還有日記或組合在用要 `force=yes`）；`block_restore` 把內建積木放回或還原成內建版本。建在 2A 的 `engine/blocks` 驗證原語上，供後續與 3A 的積木編輯指令使用。
 - **`diary`（0.1.0-alpha）：加上日記畫面（`web.app`）的外殼**（仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：三個大分頁（隨手寫／編輯／積木與設定）的骨架、
   深連結路由（`#jot`、`#editor`、`#blocks/…`）、設計稿 `docs/design/diary-ui/tokens.md` 的樣式變數；入口頁第一個 script 是共用元件 `/_synox/kit.js`。
   `web.app` 只宣告現在就有的指令（讀：`meta`、`settings`、`list`、`templates`…；動作：`title`、`switch`），新的 22 個指令是 Phase 2／3。
