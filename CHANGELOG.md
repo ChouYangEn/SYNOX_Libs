@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- **`diary`（0.1.0-alpha）：修掉積木實例跨組合相撞的資料毀損（Gate 2 P0）**：同一天分多次、用不同組合寫（或遷移時同一天多篇併成一篇）時，共用的積木 id（`notes-list` 在 jot 與 free-bullets、`thanks-list` 在 4 個組合、`prayer-list` 在 3 個）會讓 `put`／`overwrite`／`show`／`export` 打到別次寫入的那一塊，無聲蓋寫或讀不到。
+  現在每一塊實例記下它來自哪個組合（`inst["tpl"]`，畫圖不看它、不影響輸出與逐位元組 parity），定址改成「這個組合的第 k 個某積木 → 這一篇裡 `tpl==該組合` 的第 k 個（照文件順序）」；新寫入與遷移一致（同一天 jot 再 free-bullets＝兩塊獨立的 `notes-list`）。
+  匯入同一天多篇改走 §4.4 的 `merge_day`（不再 `instances.extend`），不再產生重複的 `(block, n)`、也不再掉第二篇的結語。遷移前也多備份一份設定檔（`diary.backup-<槽>-setup`，§4.1 第 2 點）。同一天重複用同一個組合：兩塊都留著、第一塊可定址（judge 認可的邊界）。
+  render／選單逐位元組 parity 一字未改。回歸測試：`tests/test_diary_merge_addressing.py`。
+
 ### Added
 - **`diary`（0.1.0-alpha）：主檔換成「一天一篇、積木實例」的 schema 2，第一次打開時遷移（Phase 2A live，仍是 alpha、尚未實機驗證）**：
   主檔的日記從「一天、一個題組一篇、扁平答案」（schema 1）換成**一天一篇、裡面是排好順序的積木實例**（CONTRACT 2.3）。
