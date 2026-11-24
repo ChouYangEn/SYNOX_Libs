@@ -147,9 +147,12 @@ class Book:
             self.touch_db()
             self.commit()
             return
-        # 1) 先整本備份（手動等級、名字帶 before-blocks）；寫不進去就不轉
+        # 1) 先整本備份（手動等級、名字帶 before-blocks）；設定檔（自己的題組在裡面）另存一份在旁邊（§4.1 第 2 點）；寫不進去就不轉
+        setup_before = _clone(self.setup)              # 轉之前的設定檔（還沒登記積木、還沒加 before-blocks 備份之前）
         try:
-            self.snapshot("before-blocks", manual=True)
+            info = self.snapshot("before-blocks", manual=True)
+            if info is not None:
+                self.store.save(setup_before, key=f"backup-{info['slot']}-setup")
             self.commit()
         except Exception as exc:                       # noqa: BLE001 保管箱寫入失敗
             raise DiaryError("還沒辦法升級日記本（備份寫不進去，請稍後再試）。") from exc
@@ -591,7 +594,11 @@ class Book:
             self.touch_setup()
 
     def _instances_for(self, row: dict, template_id: str, *, create: bool) -> tuple:
-        """回 (addr, [每一塊 section 的實例])。create=True 時缺的積木補上空的（照組合排）。"""
+        """回 (addr, [每一塊 section 的實例])。
+
+        定址照**來源組合**：這個組合第 k 個 `bid`，對到這一篇裡「`tpl==template_id` 且 `block==bid`」的第 k 個（照文件順序）——
+        不跟別次寫入（別的組合）同 id 的積木相撞。`n` 只是這一篇裡同 id 積木的唯一編號（CONTRACT 2.3 的身分），不拿來跨組合定址。
+        create=True 時缺的補上空的（stamp 這個組合的 `tpl`、配一個全篇唯一的 `n`）。"""
         addr = self._addressing(template_id)
         if addr is None:
             return None, []
@@ -600,9 +607,11 @@ class Book:
         row.setdefault("instances", [])
         targets = []
         for (bid, k, look) in addr["seq"]:
-            inst = next((x for x in row["instances"] if x.get("block") == bid and x.get("n") == k), None)
+            mine = [x for x in row["instances"] if x.get("block") == bid and x.get("tpl") == template_id]
+            inst = mine[k - 1] if len(mine) >= k else None
             if inst is None and create:
-                inst = {"block": bid, "n": k, "answers": {}, "author": "me", "source": None}
+                n = max((x.get("n", 0) for x in row["instances"] if x.get("block") == bid), default=0) + 1
+                inst = {"block": bid, "n": n, "tpl": template_id, "answers": {}, "author": "me", "source": None}
                 if look:
                     inst["look"] = look
                 row["instances"].append(inst)
@@ -1003,15 +1012,27 @@ class Book:
                 "templates": [template_dump(t) for t in self.all_templates()],
                 "layouts": layouts, "preferences": self.prefs()}
 
-    def _convert_schema1(self, raw: dict) -> dict:
-        """匯入時：一列 schema 1 的扁平日記 → schema 2 的 row（內建照對照、自己的題組照 user_template_map、刪掉的降純文字）。"""
+    def _entry_to_convert(self, raw: dict, fresh_id: int) -> dict:
+        """匯入的一列 → merge_day 吃的 convert-shape（date/template/instances…）。
+
+        schema 2（有 instances）直接搬；schema 1（扁平）照 §4 轉（內建照對照、自己的題組照 user_template_map、刪掉的降純文字）。"""
+        if isinstance(raw.get("instances"), list):
+            conv = {"id": fresh_id, "date": raw.get("entry_date"), "template": raw.get("template_id"),
+                    "title": raw.get("title", ""), "theme": raw.get("theme", "letterpress"),
+                    "layout": raw.get("layout", "letter"), "instances": _clone(raw["instances"]),
+                    "closing": raw.get("closing", ""), "closing_label": raw.get("closing_label", "給主的話"),
+                    "source_text": raw.get("source_text", ""),
+                    "created_at": raw.get("created_at") or _stamp(), "updated_at": raw.get("updated_at") or _stamp()}
+            if isinstance(raw.get("closing_mark"), dict):
+                conv["closing_mark"] = raw["closing_mark"]
+            return conv
         tid = raw.get("template_id")
         mig = self.content.migrate().get(tid)
         if mig is None and tid in (self.setup.get("templates") or {}):
             self._register_user_blocks(tid)
             mig, _b = convert_mod.user_template_map(tid, self.setup["templates"][tid])
         t = self.get_template(tid)
-        src = {"id": raw.get("id", 0), "entry_date": raw.get("entry_date"), "template_id": tid,
+        src = {"id": fresh_id, "entry_date": raw.get("entry_date"), "template_id": tid,
                "title": raw.get("title", ""), "theme": raw.get("theme", "letterpress"),
                "layout": raw.get("layout", "letter"), "answers": raw.get("answers") or {},
                "closing": raw.get("closing", ""), "field_colors": raw.get("field_colors") or {},
@@ -1019,22 +1040,29 @@ class Book:
                "created_at": raw.get("created_at") or _stamp(), "updated_at": raw.get("updated_at") or _stamp()}
         conv = convert_mod.convert_entry(src, mig, self.block_sections(),
                                          closing_label=(t.closing_label if t else "給主的話"))
-        return self._store_row(conv)
+        conv["id"] = fresh_id
+        return conv
 
-    def _import_schema2_row(self, day: date, raw: dict) -> None:
-        row = self.day_row(day)
-        if row is None:
-            row = self._new_row(day, str(raw.get("template_id") or ""))
-            for k in ("title", "theme", "layout", "closing", "closing_label", "closing_mark", "source_text",
-                      "merged_from"):
-                if raw.get(k) is not None:
-                    row[k] = _clone(raw[k])
-            row["instances"] = _clone(raw.get("instances") or [])
-            if raw.get("created_at"):
-                row["created_at"] = raw["created_at"]
+    def _row_to_convert(self, row: dict) -> dict:
+        out = _clone(row)
+        out["date"] = out.pop("entry_date", None)
+        out["template"] = out.pop("template_id", None)
+        return out
+
+    def _store_merged(self, existing_row: dict | None, merged: dict) -> None:
+        """merge_day 的結果（convert-shape）→ 存進主檔：有現成那一天就換掉它的內容（保留它的編號），沒有就新增；併掉的舊編號記進 entry_alias。"""
+        store = self._store_row(merged)
+        if existing_row is not None:
+            rid = existing_row["id"]
+            existing_row.clear()
+            existing_row.update(store)
+            existing_row["id"] = rid
+            surviving = rid
         else:
-            row["instances"].extend(_clone(raw.get("instances") or []))
-        row["updated_at"] = _stamp()
+            self._rows().append(store)
+            surviving = store["id"]
+        for old in merged.get("merged_from") or []:
+            self.db.setdefault("entry_alias", {})[str(old)] = surviving
         self.touch_db()
 
     def import_all(self, document: dict, *, replace: bool = False) -> dict:
@@ -1055,6 +1083,10 @@ class Book:
                 continue
             counts["templates"] += 1
         existing = {(r.get("entry_date"), r.get("title", ""), r.get("template_id")) for r in self.list_days(100_000)}
+        # 照日期分組，一天一篇：同一天的好幾篇照 §4.4 併成一篇（不是直接 extend，避免 (block,n) 相撞、也不丟結語）
+        groups: dict = {}
+        order: list = []
+        fresh = int(self.db["next_entry"])
         for raw in document.get("entries", []) or []:
             if not isinstance(raw, dict):
                 counts["skipped_entries"] += 1
@@ -1064,20 +1096,31 @@ class Book:
                 counts["skipped_entries"] += 1
                 continue
             try:
-                day = date.fromisoformat(str(raw["entry_date"]))
+                date.fromisoformat(str(raw["entry_date"]))
                 if not isinstance(raw.get("template_id"), str) or not raw["template_id"]:
                     raise ValueError("template_id")
-                if isinstance(raw.get("instances"), list):
-                    self._import_schema2_row(day, raw)                    # schema 2（實例）直接收
-                else:
-                    for k in ("answers", "field_colors", "provenance"):   # schema 1（扁平）照 §4 轉成實例
+                if not isinstance(raw.get("instances"), list):
+                    for k in ("answers", "field_colors", "provenance"):
                         if raw.get(k) is not None and not isinstance(raw[k], dict):
                             raise ValueError(k)
-                    self._import_schema2_row(day, self._convert_schema1(raw))
-                counts["entries"] += 1
-                existing.add(key)
+                conv = self._entry_to_convert(raw, fresh)
+                fresh += 1
             except (KeyError, ValueError, TypeError):
                 counts["skipped_entries"] += 1
+                continue
+            day_iso = raw["entry_date"]
+            if day_iso not in groups:
+                groups[day_iso] = []
+                order.append(day_iso)
+            groups[day_iso].append(conv)
+            counts["entries"] += 1
+            existing.add(key)
+        self.db["next_entry"] = fresh
+        for day_iso in order:
+            existing_row = self.day_row(date.fromisoformat(day_iso))
+            full = ([self._row_to_convert(existing_row)] if existing_row is not None else []) + groups[day_iso]
+            merged = convert_mod.merge_day(full) if len(full) > 1 else full[0]
+            self._store_merged(existing_row, merged)
         for layout in document.get("layouts", []) or []:
             lid = layout.get("id") if isinstance(layout, dict) else None
             if not lid or not _ID_RE.match(str(lid)) or not isinstance(layout.get("html"), str):

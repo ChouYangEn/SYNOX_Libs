@@ -7,15 +7,18 @@ AI 整理一律標明並附原文）、歷史版本、垃圾桶、整份備份�
 - 原本的 SQLite／data/ 資料夾 → SYNOX 保管箱（pack.store.of(user)，密文、伺服器版每人一份）；
 - 原本靠 pydantic／Jinja2 → 只用標準函式庫：題組照原本的 schema 自己檢查，版型用下面的「小 Jinja」（只收原本版型用到的語法）；
 - 原本 FastAPI 的網址與命令列 → /diary_* 指令（AI 的工具 diary__*）；檔案寫在使用者自己的資料夾、傳給他之後就刪。
+0.2.0 的積木模型（schema 2）已經是現役：題組拆成可重用的積木、題組變成「用哪幾塊、照什麼順序」的組合，
+**一天只有一篇**，裡面是排好順序的積木實例；第一次打開一本舊（schema 1）日記本時就地升級（先整本備份再轉，見 engine/convert.py、engine/book.py 的 _migrate_if_needed）。
+輸出（4 版型、卡片、選單、挑組合）跟 0.1.0 逐位元組一樣——內建 41 個組合展開回舊題組的形狀給畫圖用（engine/blocks.py），所以版型與卡片一個字都不用改。
 每個人的資料：
-  diary（主檔）  {"schema", "entries", "revisions", "next_entry", "next_revision"}＝原本的 journal.sqlite3
-  diary.setup     {"preferences", "templates", "layouts", "hidden_templates", "hidden_layouts", "seeded", "backups"}
-  diary.backup-<槽> 整份備份（原本 data/backups/*.sqlite3）
+  diary（主檔）  {"schema"（2）, "entries"（一天一篇、積木實例）, "revisions", "next_entry", "next_revision", "entry_alias"}
+  diary.setup     {"preferences", "templates"（組合）, "blocks"（自己做的積木）, "hidden_templates", "hidden_blocks", "layouts", "hidden_layouts", "seeded", "backups", "vocab"}
+  diary.backup-<槽>        整份備份；diary.backup-<槽>-setup  升級前的設定檔
 這個檔是整個工具的薄入口（pack.json python.package=true）：
-  engine/   不認識 SYNOX 的純邏輯（題組、文字、文件、卡片、小樣板、分類、設定、日記本）
-  bridge/   指令表（Diary）：一次指令 → 這個人的 Book ＋原本命令列的每個動作
+  engine/   不認識 SYNOX 的純邏輯（積木、組合、詞彙表、分類、文字、文件、卡片、小樣板、設定、日記本、遷移）
+  bridge/   指令表（Diary）：一次指令 → 這個人的 Book ＋每個動作；appwire 把讀與動作掛到畫面
   pack.py   install() 把指令掛到 SYNOX 上；檔案只寫在使用者自己的資料夾、傳完就刪。
-0.1.0 的單檔版本（3,970 行）在 git 歷史裡；這一步只搬不改，資料模型與輸出一字不差（積木模型是之後的 Phase 2）。
+0.1.0 的單檔版本在 git 歷史裡。積木編輯那幾個指令（compose、block_add…）是 Phase 3（3A）。
 """
 
 from __future__ import annotations

@@ -21,6 +21,9 @@
 
 ## 1. 目錄與檔案
 
+> **這張清單是 0.2.0 的目標樣子。** 現役的是其中的 Phase 1／2 部分；`engine/segment`（第 5 節切段）、`bridge/table.py`／`session.py` 是 Phase 4，還沒有；
+> 現役的 `bridge/` 是 `diary.py`（指令表）＋`appwire.py`（把讀與動作掛到畫面）。積木編輯那幾個指令（compose、block_add…）是 Phase 3（3A）。
+
 ```
 packs/diary/
   pack.json        宣告（契約檔；第 7、8 節的名字要跟它一模一樣）

@@ -153,6 +153,14 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-11-25",
       "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: 6 passed"
+    },
+    {
+      "id": "diary-merge-addressing",
+      "what": "Gate 2 P0 回歸：共用積木 id 跨組合定址不相撞（遷移合併日、純 schema-2 新寫入、v1 匯入同日併篇、同組合重複、遷移前備份設定檔）（tests/test_diary_merge_addressing.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_merge_addressing.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: 5 passed"
     }
   ]
 }
