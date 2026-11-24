@@ -1440,9 +1440,22 @@ def cell_name(ch, v=None):
     return own_name(ch)
 
 
+def chord_spell(ch, pc, key=None):
+    """在這個和弦裡怎麼寫音名：有調號照調號；根音寫成升記號（C#m7）就用升記號、降記號（Bbm）就用降記號；
+    其他照以根音為主音的調（D 用 F#、F 用 Bb）。"""
+    if key is not None:
+        return spell(pc, key)
+    txt = ch.get("root_txt") or spell(ch["root"])
+    if "#" in txt[1:] or "♯" in txt[1:]:
+        return SHARP[pc % 12]
+    if "b" in txt[1:] or "♭" in txt[1:]:
+        return FLAT[pc % 12]
+    return spell(pc, (ch["root"], ch["quality"] in MINORISH or ch["quality"] in DIMISH))
+
+
 def tone_names(ch, key=None):
-    """和弦的組成音（照調號拼）：'C E G B'。"""
-    return " ".join(spell(ch["root"] + iv, key) for iv in QUAL[ch["quality"]][2])
+    """和弦的組成音：'C E G B'（C#m7＝'C# E G# B'）。"""
+    return " ".join(chord_spell(ch, ch["root"] + iv, key) for iv in QUAL[ch["quality"]][2])
 
 
 # ── 最好按的按法、一個根音的全部、入門和弦、和弦進行 ─────────────────────────
@@ -1813,15 +1826,15 @@ def to_png(w, h, shapes, scale=PNG_SCALE):
     return cv.png()
 
 
-def string_notes(frets, key=None):
-    """每條弦彈到的音（第6弦→第1弦；不彈的是 None）。"""
-    return tuple(None if f is None else spell(STRING_PC[i] + f, key) for i, f in enumerate(frets))
+def string_notes(ch, frets, key=None):
+    """每條弦彈到的音（第6弦→第1弦；不彈的是 None），音名照這個和弦的寫法（chord_spell）。"""
+    return tuple(None if f is None else chord_spell(ch, STRING_PC[i] + f, key) for i, f in enumerate(frets))
 
 
 def diagram_cell(ch, v, footer=None, notes=False, key=None):
     """一個和弦＋它的一個按法 → sheet_shapes 的一格。名稱＝圖上畫的那個和弦（cell_name）；notes＝每條弦下面寫彈到的音。"""
     return {"name": cell_name(ch, v), "frets": tuple(v["frets"]), "fingers": tuple(v["fingers"] or ()),
-            "root": ch["root"], "footer": footer, "notes": string_notes(v["frets"], key) if notes else None}
+            "root": ch["root"], "footer": footer, "notes": string_notes(ch, v["frets"], key) if notes else None}
 
 
 def render_cells(cells, title=""):

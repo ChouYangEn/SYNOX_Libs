@@ -351,6 +351,10 @@ def test_tones_draws_the_notes_under_each_string(bot):
         assert f">{note}</text>" in svg
     bot.say(OWNER, "/chord_tones D/F#")
     assert ">F#</text>" in shots.sent[-1]["images"][0]["svg"]
+    bot.say(OWNER, "/chord_tones C#m7")                                      # 升記號的和弦用升記號寫（G#，不是 Ab）
+    out = shots.sent[-1]
+    assert out["caption"] == "🎵 C#m7：C# E G# B" and ">G#</text>" in out["images"][0]["svg"]
+    assert ">Ab</text>" not in out["images"][0]["svg"]
 
 
 def test_easy_picks_the_no_barre_voicing(bot, g):
