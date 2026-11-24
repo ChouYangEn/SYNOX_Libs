@@ -15,6 +15,7 @@ from .richtext import sanitize, to_plain
 from .document import Entry, RenderedDoc, THEMES, get_theme
 from .minijinja import doc_context, render_layout, theme_context
 from .prefs import DEFAULT_PALETTE, PREF_DEFAULTS, _check_prefs, clean_prefs, pref_defaults
+from . import vocab as vocab_mod
 
 SCHEMA = 1
 # ══════════════════════════════════════════════════════════════════════════
@@ -62,7 +63,7 @@ def empty_db() -> dict:
 
 def empty_setup() -> dict:
     return {"schema": SCHEMA, "preferences": {}, "templates": {}, "layouts": {}, "hidden_templates": [],
-            "hidden_layouts": [], "seeded": [], "backups": []}
+            "hidden_layouts": [], "seeded": [], "backups": [], "vocab": {}}
 
 
 def _plain_length(answers: dict, closing: str) -> int:
@@ -94,6 +95,7 @@ class Book:
         for k, v in empty_setup().items():
             self.setup.setdefault(k, v)
         self._db_dirty = self._setup_dirty = False
+        self._builtin_vocab = None
         if seed:
             self.install_seeds()
 
@@ -126,6 +128,65 @@ class Book:
         self.setup["preferences"] = prefs
         self.touch_setup()
         return prefs
+
+    # ── 詞彙表（內建在 content/vocab.json，自己加的、藏的在 setup['vocab']；第 2.4 節） ──
+    def builtin_vocab(self) -> dict:
+        """內建詞彙表（讀一次就快取，壞了就回空的一份，不讓整個工具掛掉）。"""
+        if self._builtin_vocab is None:
+            try:
+                self._builtin_vocab = vocab_mod.load_vocab(self.content.json("vocab.json", {}))
+            except ValueError:
+                self._builtin_vocab = vocab_mod.blank()
+        return self._builtin_vocab
+
+    def vocab(self) -> dict:
+        """內建＋自己加的（扣掉藏的）＝最終的詞彙表。"""
+        return vocab_mod.merge(self.builtin_vocab(), self.setup.get("vocab") or {})
+
+    def _in_use_sets(self) -> set:
+        """還有哪些 option_set 被題組／積木用 `{"set": id}` 引用（刪的時候要擋）。"""
+        return vocab_mod.referenced_set_ids(self.all_templates())
+
+    def check_set(self, set_id: str) -> str | None:
+        """`{"set": id}` 對不對得到詞彙表（給組合／積木存檔檢查用）。對得到回 None。"""
+        return vocab_mod.check_set(set_id, self.vocab())
+
+    def add_vocab(self, kind: str, value: str, alias: str = "") -> dict:
+        """加一個詞（存進 setup['vocab']['added']）。回 {"kind", "entry"}；不合丟 DiaryError。"""
+        try:
+            entry = vocab_mod.prepare_add(kind, value, alias, self.vocab())
+        except ValueError as e:
+            raise DiaryError(str(e)) from None
+        store = self.setup.setdefault("vocab", {})
+        added = store.setdefault("added", {}).setdefault(kind, [])
+        hidden = store.setdefault("hidden", {}).setdefault(kind, [])
+        key = vocab_mod._key_of(kind, entry)
+        # 如果這個詞原本被藏起來（內建的），加回來就是把它從 hidden 拿掉
+        hidden_keys = [str(h).lower() if kind == "pens" else str(h) for h in hidden]
+        if key in hidden_keys:
+            store["hidden"][kind] = [h for h, hk in zip(hidden, hidden_keys) if hk != key]
+        elif key not in {vocab_mod._key_of(kind, it) for it in added}:
+            added.append(entry)
+        self.touch_setup()
+        return {"kind": kind, "entry": entry}
+
+    def remove_vocab(self, kind: str, value: str) -> dict:
+        """拿掉一個詞：內建的→藏起來，自己加的→刪掉。回 plan_remove 的結果；不行丟 DiaryError。"""
+        try:
+            plan = vocab_mod.plan_remove(kind, value, self.builtin_vocab(), self.setup.get("vocab") or {},
+                                         self._in_use_sets())
+        except ValueError as e:
+            raise DiaryError(str(e)) from None
+        store = self.setup.setdefault("vocab", {})
+        if plan["action"] == "hide":
+            hidden = store.setdefault("hidden", {}).setdefault(kind, [])
+            if plan["key"] not in [str(h).lower() if kind == "pens" else str(h) for h in hidden]:
+                hidden.append(plan["key"])
+        else:
+            added = store.setdefault("added", {}).get(kind, [])
+            store["added"][kind] = [it for it in added if vocab_mod._key_of(kind, it) != plan["key"]]
+        self.touch_setup()
+        return plan
 
     # ── 內建題組：第一次用時「裝」哪些（原 install_seeds；只記哪些裝了、哪些刻意不裝） ──
     def preset_table(self) -> dict:

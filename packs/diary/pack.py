@@ -391,6 +391,18 @@ def install(app, pack):
                 fields=[Field("layout", "版型 id", required=True)])
     kit.command(g, "layout_restore", simple(Diary.layout_restore, "layout"), "把一個內建版型放回來", effect=WRITE,
                 fields=[Field("layout", "版型 id", required=True)])
+    kit.command(g, "vocab", simple(Diary.vocab, "kind"),
+                "詞彙表：心情、標籤、步驟、反思層級、選項組、墨水色、圖示、人名（給 kind 看那一類）",
+                fields=[Field("kind", "哪一類（moods、tags、steps、reflection、option_sets、pens、emoji、people；不給＝摘要）")])
+    kit.command(g, "vocab_add", simple(Diary.vocab_add, "kind", "value", "alias"),
+                "詞彙表加一個詞（心情、標籤、選項組、墨水色、圖示、人名）", effect=WRITE, positional=2, fields=[
+                    Field("kind", "哪一類（moods、tags、option_sets、pens、emoji、people）", required=True),
+                    Field("value", "要加的詞（people＝對的寫法；option_sets＝JSON；pens＝「#hex 名字」）", required=True),
+                    Field("alias", "people 專用：聽錯的寫法（逗號分開）")])
+    kit.command(g, "vocab_rm", simple(Diary.vocab_rm, "kind", "value"),
+                "詞彙表拿掉一個詞（內建的＝藏起來；還有積木在用的選項組不能拿）", effect=WRITE, fields=[
+                    Field("kind", "哪一類（moods、tags、option_sets、pens、emoji、people）", required=True),
+                    Field("value", "要拿掉的詞（pens＝#hex、option_sets＝id、people＝名字）", required=True)])
     kit.command(g, "settings", settings, "每一個設定：現在的值、預設、是什麼、怎麼寫",
                 fields=[Field("key", "只看這一個設定")])
     kit.command(g, "settings_set", simple(Diary.settings_set, "key", "value"),

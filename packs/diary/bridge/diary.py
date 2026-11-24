@@ -10,6 +10,7 @@ from dataclasses import field
 from datetime import date, timedelta
 
 from ..engine import clock
+from ..engine import vocab as vocab_mod
 from ..engine.errors import DiaryError
 from ..engine.templates import AUTHORS, DAY_WORDS, EXPORTS, FLOW_TOKENS, MERGES, PAPERS, REFLECTIONS, STRUCTURES, Template, _ID_RE, parse_template
 from ..engine.richtext import sanitize
@@ -181,6 +182,31 @@ class Diary:
         if not self.book.restore_layout(lid):
             raise DiaryError(f"{lid} 不是內建版型，沒有可以還原的版本。")
         return {"restored": lid}, f"放回了內建版型 {lid}"
+
+    # ── 詞彙表（第 2.4 節：心情、標籤、步驟、反思層級、選項組、墨水色、圖示、人名） ──
+    def vocab(self, kind: str = ""):
+        v = self.book.vocab()
+        kind = str(kind or "").strip()
+        if kind:
+            if kind not in vocab_mod.VOCAB_KINDS:
+                raise DiaryError(f"詞彙類別只能是：{'、'.join(vocab_mod.VOCAB_KINDS)}")
+            items = v.get(kind, [])
+            return {"kind": kind, "items": items}, _vocab_text(kind, items)
+        counts = vocab_mod.summary(v)
+        text = "詞彙表：" + "、".join(f"{k}（{counts[k]}）" for k in vocab_mod.VOCAB_KINDS)
+        return {"summary": counts, "vocab": v}, text
+
+    def vocab_add(self, kind: str, value: str, alias: str = ""):
+        kind = str(kind or "").strip()
+        res = self.book.add_vocab(kind, value, str(alias or ""))     # 不合會丟 DiaryError
+        name = _entry_name(kind, res["entry"])
+        return res, f"詞彙表加好了：{kind}「{name}」"
+
+    def vocab_rm(self, kind: str, value: str):
+        kind = str(kind or "").strip()
+        plan = self.book.remove_vocab(kind, str(value or ""))        # 不合會丟 DiaryError
+        verb = "藏起來了（內建的，/diary_vocab_add 可以加回來）" if plan["action"] == "hide" else "拿掉了"
+        return plan, f"詞彙表的 {kind}「{str(value).strip()}」{verb}"
 
     # ── 寫入（原 cmd_entry_put） ────────────────────────────────────
     def put(self, *, date_, template, payload_raw, merge="fill", fmt="plain", overwrite="", author="user",
@@ -654,3 +680,32 @@ class Diary:
         text = (f"🎨 {STYLES.get(style, STYLES['watercolor'])[0]}\n中文：{result['prompt_zh']}\n\nEnglish: {result['prompt_en']}\n\n"
                 f"不要：{result['negative_prompt']}")
         return result, text
+
+
+# ── 詞彙表：把一筆／一類整理成一句人話 ────────────────────────────────
+def _entry_name(kind: str, entry) -> str:
+    if kind == "pens":
+        return f"{entry['name']}（{entry['hex']}）"
+    if kind == "people":
+        extra = "；聽錯寫法：" + "、".join(entry["aliases"]) if entry.get("aliases") else ""
+        return entry["name"] + extra
+    if kind == "option_sets":
+        return f"{entry['id']}（{entry['label']}）：" + "、".join(o["label"] for o in entry["options"])
+    return str(entry)
+
+
+def _vocab_text(kind: str, items: list) -> str:
+    if not items:
+        return f"{kind}：（還沒有）"
+    if kind == "steps":
+        return "\n".join(f"{s['id']}（{s['label']}）→ {s['block'] or '（未指定積木）'}"
+                         + ("；＋" + "、".join(s["words"]) if s.get("words") else "") for s in items)
+    if kind == "reflection":
+        return "\n".join(f"{r['id']}（{r['label']}）" for r in items)
+    if kind == "option_sets":
+        return "\n".join(f"{s['id']}（{s['label']}）：" + "、".join(o["label"] for o in s["options"]) for s in items)
+    if kind == "pens":
+        return "、".join(f"{p['name']}（{p['hex']}）" for p in items)
+    if kind == "people":
+        return "、".join(p["name"] + ("／" + "、".join(p["aliases"]) if p.get("aliases") else "") for p in items)
+    return "、".join(str(x) for x in items)
