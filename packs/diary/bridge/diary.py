@@ -12,15 +12,16 @@ from datetime import date, timedelta
 from ..engine import clock
 from ..engine import vocab as vocab_mod
 from ..engine import blocks as blocks_mod
+from ..engine import segment as segment_mod
 from ..engine.errors import DiaryError
 from ..engine.templates import AUTHORS, DAY_WORDS, EXPORTS, FLOW_TOKENS, MERGES, PAPERS, REFLECTIONS, STRUCTURES, Template, _ID_RE, parse_template
-from ..engine.richtext import sanitize
+from ..engine.richtext import sanitize, to_plain
 from ..engine.document import Entry, THEMES, build_document
 from ..engine.card import render_document_svg
 from ..engine.minijinja import TemplateError
 from ..engine.taxonomy import STYLES, categories, check_filter_values, filter_templates, image_prompt, suggest
 from ..engine.prefs import DEFAULT_PALETTE, PREF_DEFAULTS, PREF_FIELDS, _UNSET, _check_prefs, pref_defaults
-from ..engine.book import SHIPPED_LAYOUT_IDS, Book, _Overwrite, _PLAIN_KINDS, _is_blank, _merge, _rich, _shape, _stamp, _summary, _template_json, entry_word_count, orphan_previews, recovery_template, sanitize_answers
+from ..engine.book import SHIPPED_LAYOUT_IDS, Book, _Overwrite, _PLAIN_KINDS, _clone, _is_blank, _merge, _rich, _shape, _stamp, _summary, _template_json, circled, entry_word_count, orphan_previews, parse_index, recovery_template, sanitize_answers
 
 class Diary:
     """一個人、一次指令：Book（他自己的資料）＋原本命令列的每個動作。"""
@@ -775,6 +776,503 @@ class Diary:
         text = (f"🎨 {STYLES.get(style, STYLES['watercolor'])[0]}\n中文：{result['prompt_zh']}\n\nEnglish: {result['prompt_en']}\n\n"
                 f"不要：{result['negative_prompt']}")
         return result, text
+
+    # ══════════════════════════════════════════════════════════════════
+    # 積木編輯（Phase 3；CONTRACT 5–7）：編號定址、一天一篇、改一題／一塊、分段、AI 整理、undo
+    # ══════════════════════════════════════════════════════════════════
+    def _day_note(self, row: dict) -> str:
+        """「記在 1 月 14 日（凌晨 4 點前算前一天）　#12」（CONTRACT 6 最後一點）。"""
+        d = date.fromisoformat(row["entry_date"])
+        note = f"記在 {d.month} 月 {d.day} 日"
+        h = self.book.prefs()["day_start_hour"]
+        if h and clock.now().hour < h:
+            note += f"（凌晨 {h} 點前算前一天）"
+        return f"{note}　#{row['id']}"
+
+    def _reply(self, row: dict, *, did: str, diff=None, warnings=None):
+        """每個會改日記的指令固定這幾段回覆（CONTRACT 9.2）。給畫面的 data 是同一件事的 dict。"""
+        blocks = self.book.numbered_blocks(row)
+        data = {"entry": {"id": row["id"], "date": row["entry_date"], "day_note": self._day_note(row)},
+                "blocks": blocks, "diff": diff or [], "warnings": warnings or [],
+                "write_seq": int(self.book.db.get("write_seq", 0)), "undo": self.book.can_undo()}
+        lines = [self._day_note(row), did, self.book.numbered_text(row)]
+        lines += ["⚠️ " + w for w in (warnings or [])]
+        return data, "\n".join(p for p in lines if p)
+
+    def _day_for_edit(self, date_, *, create=False, template=None):
+        """這一天那一篇（給編輯）。create=True：還沒有就開一篇空的。回 (row, before|None)。"""
+        day = self.day(date_ or "today")
+        row = self.book.day_row(day)
+        before = _clone(row) if row is not None else None
+        if row is None:
+            if not create:
+                raise DiaryError(f"{day.isoformat()} 還沒有日記（先用 /diary 記一句，或 /diary_compose 整理原文）")
+            tid = template or self.book.prefs()["template_id"] or "jot"
+            if self.book.get_template(tid) is None:
+                tid = "jot" if self.book.get_template("jot") else (self.book.all_templates()[0].id
+                                                                   if self.book.all_templates() else "jot")
+            row = self.book._new_row(day, tid)
+        return row, before
+
+    def _record(self, row: dict, before):
+        """寫完：需要就存一個歷史版本、記一次 undo、更新時間。"""
+        if before is not None and self.book._should_snapshot(before, self.book._row_chars(row)):
+            self.book._snapshot(before, "edit")
+        self.book.push_undo(row["id"], before)
+        row["updated_at"] = _stamp()
+        self.book.touch_db()
+
+    @staticmethod
+    def _clear(value) -> bool:
+        return str(value or "").strip() == "-"
+
+    def compose(self, *, date_=None, text="", template=None, pending=False):
+        """原文照規則分段、放進今天這一篇（CONTRACT 5.3；不叫模型）。text＝先接上這段話；pending＝標成等 AI 整理。"""
+        row, before = self._day_for_edit(date_, create=True, template=template)
+        created = before is None
+        text = str(text or "")
+        if text.strip():
+            old = row.get("source_text", "")
+            row["source_text"] = (old + "\n\n" + text.strip()).strip() if old.strip() else text.strip()
+        if template and self.book.get_template(template) is not None and (
+                not (row.get("instances")) or template != row.get("template_id")):
+            # 只在還沒有任何積木（新的一天）或真的要換組合時才鋪組合；重複 compose 同一組合不要動既有的塊
+            self.book.switch_entry(row["id"], template)     # 把組合的積木排好（空的）；原本的每一塊都留著
+            row = self.book.row_by_id(row["id"])
+        rules = self.book.content.json("suggest.json", {})
+        rules = rules if isinstance(rules, dict) else {}
+        seg = segment_mod.segment_text(row.get("source_text", ""), rules, self.book.vocab().get("steps") or [])
+        row["segments"] = seg["segments"]
+        tags = row.setdefault("tags", [])
+        for t in seg["tags"]:
+            if t not in tags:
+                tags.append(t)
+        report = self.book.place_segments(row, row.get("template_id"), seg["segments"])
+        row["pending"] = bool(pending)
+        self._record(row, before)
+        warns = []
+        if report["people"]:
+            warns.append("照詞彙表換了人名：" + "、".join(report["people"]))
+        verb = "新開一篇，" if created else ""
+        did = (f"{verb}照規則分成 {len(seg['segments'])} 段、放進 {len(report['placed'])} 塊"
+               + ("；標成等 AI 整理（到聊天說「整理今天的日記」）" if pending else ""))
+        return self._reply(row, did=did, warnings=warns)
+
+    def answer_set(self, *, no, field="", value="", date_=None, row=None, mode="replace", author="me"):
+        """改某一塊的某一題（或清單的某一行）。結語＝no=closing。CONTRACT 7.3。"""
+        r, before = self._day_for_edit(date_)
+        mode = str(mode or "replace").strip().lower()
+        if mode not in ("replace", "append"):
+            raise DiaryError("mode 只能是 replace 或 append")
+        author = str(author or "me").strip().lower()
+        if author not in ("me", "ai"):
+            raise DiaryError("author 只能是 me（作者的話）或 ai（AI 的措辭，會標記）")
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            old = r.get("closing", "")
+            if self._clear(value):
+                r["closing"] = ""
+                r.pop("closing_mark", None)
+            else:
+                new = _rich(str(value))
+                r["closing"] = sanitize(f"{old}<br><br>{new}") if (mode == "append" and old.strip()) else new
+                if author == "ai":
+                    r["closing_mark"] = {"author": "ai", "at": _stamp()}
+                else:
+                    r.pop("closing_mark", None)
+            diff = [{"no": "closing", "field": "text", "before": to_plain(old), "after": to_plain(r["closing"])}]
+            did = f"改了結語：「{to_plain(old)[:40]}」→「{to_plain(r['closing'])[:40]}」"
+            self._record(r, before)
+            return self._reply(r, did=did, diff=diff)
+        f = self.book.resolve_field(inst, field)
+        ans = inst.setdefault("answers", {})
+        old_val = ans.get(f.id)
+        warns = []
+        if author == "ai":
+            self._ensure_original(inst)
+        if f.kind == "list" and row:
+            ri = parse_index(row) or (int(row) if str(row).strip().isdigit() else None)
+            if ri is None or ri < 1:
+                raise DiaryError("row 要是行號（從 1 開始）")
+            rows = list(old_val or [])
+            if self._clear(value):
+                if ri <= len(rows):
+                    del rows[ri - 1]
+            elif ri <= len(rows):
+                rows[ri - 1] = _rich(str(value))
+            else:
+                rows.append(_rich(str(value)))
+            new_val = rows
+        elif self._clear(value):
+            new_val = [] if f.kind in ("list", "multi_choice", "fill") else ""
+        else:
+            shaped, why = _shape(f, value, "plain")
+            if shaped is None:
+                raise DiaryError(f"「{f.label}」{why or '沒有收到內容'}")
+            if why:
+                warns.append(why)
+            new_val = _merge(f, old_val, shaped, "append") if mode == "append" else shaped
+        ans[f.id] = new_val
+        if author == "ai":
+            inst.setdefault("marks", {})[f.id] = {"author": "ai", "at": _stamp()}
+            if inst.get("author") == "me":
+                inst["author"] = "ai-edited"
+        else:
+            (inst.get("marks") or {}).pop(f.id, None)
+        vno = self.book.visible_index(r, inst)
+        before_txt, after_txt = _preview_value(old_val), _preview_value(new_val)
+        d = {"no": vno, "field": f.id, "before": before_txt, "after": after_txt}
+        if row:
+            d["row"] = ri
+        did = f"{circled(vno)} 的「{f.label}」：「{before_txt[:40]}」→「{after_txt[:40]}」"
+        self._record(r, before)
+        return self._reply(r, did=did, diff=[d], warnings=warns)
+
+    def _ensure_original(self, inst: dict) -> None:
+        """AI 第一次動這一塊之前，把作者原本的答案留在 original（只存一次；CONTRACT 2.3）。"""
+        if "original" not in inst:
+            inst["original"] = {"answers": _clone(inst.get("answers") or {})}
+
+    def rewrite(self, *, no, answers_raw, date_=None, source=None):
+        """AI 把一塊整理好（CONTRACT 7.3）：標「AI 整理」、作者原本的留在 original、原文不動。"""
+        r, before = self._day_for_edit(date_)
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            raise DiaryError("結語請用 /diary_answer_set no=closing author=ai")
+        try:
+            data = json.loads(answers_raw)
+        except (ValueError, TypeError):
+            raise DiaryError('answers 要是 JSON：{"題目 id": 答案}') from None
+        if not isinstance(data, dict) or not data:
+            raise DiaryError('answers 要是 JSON：{"題目 id": 答案}')
+        sec = self.book.block_sections().get(inst.get("block"))
+        fmap = {f.id: f for f in sec.fields} if sec else {}
+        self._ensure_original(inst)
+        ans = inst.setdefault("answers", {})
+        applied, ignored = [], []
+        for fid, val in data.items():
+            f = fmap.get(str(fid))
+            if f is None:
+                ignored.append(str(fid))
+                continue
+            shaped, why = _shape(f, val, "plain")
+            if shaped is None:
+                continue
+            ans[f.id] = shaped
+            mk = {"author": "ai", "at": _stamp()}
+            if source:
+                mk["source"] = str(source)
+            inst.setdefault("marks", {})[f.id] = mk
+            applied.append(f.id)
+        if not applied:
+            raise DiaryError("沒有一題改得了（題目 id 對不上，或都是空的）")
+        if inst.get("author") == "me":
+            inst["author"] = "ai-edited"
+        r["pending"] = False
+        vno = self.book.visible_index(r, inst)
+        warns = [f"略過對不上的題目：{'、'.join(ignored)}"] if ignored else []
+        did = f"{circled(vno)}「{self.book.block_title_of(inst)}」整理好了（標「AI 整理」、作者原本的留著，/diary_show_source {vno} 看得到）"
+        self._record(r, before)
+        return self._reply(r, did=did, warnings=warns)
+
+    def text_replace(self, *, find, replace="", no="", scope="block", date_=None, dry=False):
+        """換字（CONTRACT 7.3）：scope block（要 no）／entry（整天）／source（原文）。超過 5 處不做。dry＝只看不改。"""
+        find = str(find or "")
+        if not find:
+            raise DiaryError("要給 find：想換掉的字")
+        replace = str(replace or "")
+        scope = str(scope or "block").strip().lower()
+        if scope not in ("block", "entry", "source"):
+            raise DiaryError("scope 只能是 block、entry、source")
+        r, before = self._day_for_edit(date_)
+        targets = self._replace_targets(r, scope, no)   # [(setter, label, text)]
+        total = sum(t[2].count(find) for t in targets)
+        if total == 0:
+            raise DiaryError(f"找不到「{find}」" + ("（這一塊裡）" if scope == "block" else "（這一天裡）"))
+        if total > 5:
+            raise DiaryError(f"「{find}」出現 {total} 次，超過 5 處：一塊一塊改（給 no），或用 /diary_overwrite 整塊換。")
+        diff = []
+        for setter, label, text in targets:
+            if find not in text:
+                continue
+            after = text.replace(find, replace)
+            if not dry:
+                setter(after)
+            diff.append({"no": label, "field": "text", "before": to_plain(text)[:80], "after": to_plain(after)[:80]})
+        verb = "（試算，沒有改）" if dry else ""
+        did = f"把「{find}」換成「{replace}」，共 {total} 處{verb}"
+        if dry:
+            data = {"entry": {"id": r["id"], "date": r["entry_date"], "day_note": self._day_note(r)},
+                    "blocks": self.book.numbered_blocks(r), "diff": diff, "warnings": [],
+                    "write_seq": int(self.book.db.get("write_seq", 0)), "undo": self.book.can_undo()}
+            return data, "\n".join([self._day_note(r), did, self.book.numbered_text(r)])
+        self._record(r, before)
+        return self._reply(r, did=did, diff=diff)
+
+    def _replace_targets(self, row: dict, scope: str, no) -> list:
+        """要換字的地方 → [(把新字寫回去的函式, 編號標記, 現在的字)]。"""
+        out = []
+        secs = self.book.block_sections()
+
+        def inst_targets(inst):
+            vno = self.book.visible_index(row, inst)
+            sec = secs.get(inst.get("block"))
+            ans = inst.setdefault("answers", {})
+            for f in (sec.fields if sec else []):
+                val = ans.get(f.id)
+                if isinstance(val, str):
+                    out.append((_set_str(ans, f.id), circled(vno), val))
+                elif isinstance(val, list):
+                    for i in range(len(val)):
+                        if isinstance(val[i], str):
+                            out.append((_set_list_item(val, i), circled(vno), val[i]))
+
+        if scope == "source":
+            out.append((_set_key(row, "source_text"), "原文", row.get("source_text", "")))
+            return out
+        if scope == "block":
+            kind, inst = self.book.resolve_address(row, no)
+            if kind == "closing":
+                out.append((_set_key(row, "closing"), "closing", row.get("closing", "")))
+            else:
+                inst_targets(inst)
+            return out
+        # entry：每一塊＋結語＋標題
+        for inst in self.book.visible_instances(row):
+            inst_targets(inst)
+        out.append((_set_key(row, "closing"), "closing", row.get("closing", "")))
+        out.append((_set_key(row, "title"), "title", row.get("title", "")))
+        return out
+
+    def undo(self):
+        """把最近一次對日記的寫入還原（CONTRACT 7.3；可以連按）。"""
+        res = self.book.undo_last()
+        if res is None:
+            raise DiaryError("沒有可以還原的寫入了。")
+        if res["removed"]:
+            data = {"entry": {"id": res["entry_id"]}, "blocks": [], "diff": [], "warnings": [],
+                    "write_seq": int(self.book.db.get("write_seq", 0)), "undo": self.book.can_undo()}
+            return data, f"還原了：#{res['entry_id']} 回到還沒建立之前（整篇收掉）。"
+        row = res["row"]
+        return self._reply(row, did=f"還原了上一次對 #{row['id']} 的寫入")
+
+    def block_add(self, *, block, date_=None, at=None, title=None, text=None):
+        """加一塊（CONTRACT 7.3）。block＝積木 id，或步驟名字（用那個步驟預設的那一塊）。"""
+        bid = str(block or "").strip()
+        if not bid:
+            raise DiaryError("要給 block：積木 id 或步驟名字")
+        if self.book.get_block_raw(bid) is None:
+            sb = self.book.step_block_map()
+            if bid in sb and self.book.get_block_raw(sb[bid]) is not None:
+                bid = sb[bid]
+            else:
+                raise DiaryError(f"找不到積木或步驟：{block}（/diary_blocks 看有哪些）")
+        row, before = self._day_for_edit(date_, create=True)
+        at_i = parse_index(at) if at not in (None, "") else None
+        if at_i is None and str(at or "").strip().isdigit():
+            at_i = int(str(at).strip())
+        look = {"title": str(title).strip()} if title and str(title).strip() else None
+        inst = self.book.insert_instance(row, bid, at=at_i, look=look)
+        if text and str(text).strip():
+            self.book._fill_first_field(inst, str(text).strip(), [], self.book.block_sections())
+        vno = self.book.visible_index(row, inst)
+        self._record(row, before)
+        return self._reply(row, did=f"加了一塊「{self.book.block_title_of(inst)}」，放在第 {vno}（{circled(vno)}）")
+
+    def block_rm(self, *, no, date_=None):
+        """把一塊從這一天拿掉（DANGER；undo／歷史版本救得回來）。"""
+        r, before = self._day_for_edit(date_)
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            raise DiaryError("結語不是積木，不能用 block_rm（要清空用 /diary_answer_set no=closing value=-）")
+        title = self.book.block_title_of(inst)
+        if before is not None:
+            self.book._snapshot(before, "edit")
+        r["instances"] = [x for x in r.get("instances") or [] if x is not inst]
+        self.book.push_undo(r["id"], before)
+        r["updated_at"] = _stamp()
+        self.book.touch_db()
+        return self._reply(r, did=f"拿掉了「{title}」（/diary_undo 救得回來）")
+
+    def block_move(self, *, no, to, date_=None):
+        """把一塊搬到第 to 個（CONTRACT 7.3）。"""
+        r, before = self._day_for_edit(date_)
+        to_i = parse_index(to) or (int(to) if str(to).strip().isdigit() else None)
+        if to_i is None or to_i < 1:
+            raise DiaryError("to 要是位置（1、②…）")
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            raise DiaryError("結語不能搬")
+        insts = r["instances"]
+        insts.remove(inst)
+        vis = self.book.visible_instances(r)
+        if to_i > len(vis):
+            insts.append(inst)
+        else:
+            insts.insert(insts.index(vis[to_i - 1]), inst)
+        vno = self.book.visible_index(r, inst)
+        self._record(r, before)
+        return self._reply(r, did=f"把「{self.book.block_title_of(inst)}」搬到第 {vno}（{circled(vno)}）")
+
+    def block_repeat(self, *, no, date_=None, count=1):
+        """在這一塊後面再放一個一樣的空積木（count 個，預設 1；CONTRACT 7.3）。"""
+        r, before = self._day_for_edit(date_)
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            raise DiaryError("結語不能重複")
+        try:
+            n = max(1, min(9, int(count or 1)))
+        except (ValueError, TypeError):
+            raise DiaryError("count 要是 1–9 的整數") from None
+        insts = r["instances"]
+        pos = insts.index(inst)
+        look = dict(inst.get("look") or {})
+        for k in range(n):
+            new_n = max((int(x.get("n", 0)) for x in insts if x.get("block") == inst["block"]), default=0) + 1
+            copy = {"block": inst["block"], "n": new_n, "answers": {}, "author": "me", "source": None}
+            if look:
+                copy["look"] = dict(look)
+            insts.insert(pos + 1 + k, copy)
+        self._record(r, before)
+        return self._reply(r, did=f"在「{self.book.block_title_of(inst)}」後面加了 {n} 塊一樣的空積木")
+
+    def color_set(self, *, no, color, field="", date_=None):
+        """換墨水色（CONTRACT 7.3）：給 field＝那一題，不給＝整塊主色。color 是 #hex 或墨水色的名字。"""
+        r, before = self._day_for_edit(date_)
+        hex_color = self._resolve_pen(color)
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            raise DiaryError("結語沒有單獨的墨水色")
+        if field and str(field).strip():
+            f = self.book.resolve_field(inst, field)
+            inst.setdefault("colors", {})[f.id] = hex_color
+            did = f"{circled(self.book.visible_index(r, inst))} 的「{f.label}」換成 {hex_color}"
+        else:
+            inst.setdefault("look", {})["color"] = hex_color
+            did = f"{circled(self.book.visible_index(r, inst))}「{self.book.block_title_of(inst)}」的主色換成 {hex_color}"
+        self._record(r, before)
+        return self._reply(r, did=did)
+
+    def _resolve_pen(self, color) -> str:
+        c = str(color or "").strip()
+        if re.fullmatch(r"#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6}", c):
+            return c.lower()
+        for p in self.book.vocab().get("pens") or []:
+            if str(p.get("name", "")).strip() == c:
+                return str(p["hex"]).lower()
+        names = "、".join(p["name"] for p in self.book.vocab().get("pens") or [])
+        raise DiaryError(f"顏色要是 #hex 或墨水色的名字（有：{names}）")
+
+    def emoji_set(self, *, no, emoji, date_=None):
+        """換一塊的圖示（-＝拿掉；CONTRACT 7.3）。"""
+        r, before = self._day_for_edit(date_)
+        kind, inst = self.book.resolve_address(r, no)
+        if kind == "closing":
+            raise DiaryError("結語沒有圖示")
+        e = str(emoji or "").strip()
+        if e == "-" or not e:
+            inst.setdefault("look", {})["icon"] = None
+            did = f"拿掉了「{self.book.block_title_of(inst)}」的圖示"
+        else:
+            inst.setdefault("look", {})["icon"] = e[:2]
+            did = f"「{self.book.block_title_of(inst)}」的圖示換成 {e[:2]}"
+        self._record(r, before)
+        return self._reply(r, did=did)
+
+    def theme_set(self, *, theme, date_=None):
+        """換這一天的紙張顏色（CONTRACT 7.3）。"""
+        theme = str(theme or "").strip()
+        if theme not in THEMES:
+            raise DiaryError(f"沒有這種紙張顏色：{theme}（{'／'.join(THEMES)}）")
+        r, before = self._day_for_edit(date_)
+        r["theme"] = theme
+        self._record(r, before)
+        return self._reply(r, did=f"紙張顏色換成「{theme}」")
+
+    def layout_set(self, *, layout, date_=None):
+        """換這一天的版型（CONTRACT 7.3）。"""
+        layout = str(layout or "").strip()
+        if not self.book.layout_exists(layout):
+            raise DiaryError(f"沒有這個版型：{layout}（/diary_layouts 看全部）")
+        r, before = self._day_for_edit(date_)
+        r["layout"] = layout
+        self._record(r, before)
+        return self._reply(r, did=f"版型換成「{layout}」")
+
+    def show_source(self, *, date_=None, no=""):
+        """原文（CONTRACT 7.3）：給 no＝那一塊來自哪一段、AI 整理前作者寫的是什麼；不給＝整天的原文（一段一個編號）。"""
+        day = self.day(date_ or "today")
+        row = self.book.day_row(day)
+        if row is None:
+            return {"date": day.isoformat(), "source_text": "", "segments": []}, f"{day.isoformat()} 還沒有原文。"
+        if no and str(no).strip():
+            kind, inst = self.book.resolve_address(row, no)
+            if kind == "closing":
+                return {"closing": row.get("closing", "")}, "結語沒有單獨的原文。"
+            src_idx = inst.get("source")
+            seg = (row.get("segments") or [])[src_idx] if isinstance(src_idx, int) and src_idx < len(row.get("segments") or []) else None
+            original = inst.get("original")
+            lines = [f"{circled(self.book.visible_index(row, inst))}「{self.book.block_title_of(inst)}」"]
+            lines.append("這一段的原文：" + (seg.get("text") if seg else "（不是從原文來的）"))
+            orig_text = ""
+            if isinstance(original, dict):
+                parts = []
+                for vals in (original.get("answers") or {}).values():
+                    vals = vals if isinstance(vals, list) else [vals]
+                    parts += [to_plain(str(v)) for v in vals if to_plain(str(v)).strip()]
+                orig_text = " / ".join(parts)
+                if orig_text:
+                    lines.append("AI 整理前作者寫的：" + orig_text)
+            return {"no": self.book.visible_index(row, inst), "block": inst.get("block"),
+                    "segment": seg, "original": original}, "\n".join(lines)
+        segs = row.get("segments") or []
+        text = "\n".join(f"{circled(i)} [{s.get('step', 'events')}] {s.get('text', '')}"
+                         for i, s in enumerate(segs, start=1)) if segs else (row.get("source_text", "") or "（還沒有原文）")
+        return {"date": day.isoformat(), "source_text": row.get("source_text", ""), "segments": segs}, \
+            f"{day.isoformat()} 的原文：\n{text}"
+
+    def preview(self, *, date_=None, layout=None, theme=None, numbers=None):
+        """排好的一頁（CONTRACT 7.3；聊天打它＝純文字版，每一塊帶編號）。"""
+        day = self.day(date_ or "today")
+        row = self.book.day_row(day)
+        if row is None:
+            return {"date": day.isoformat(), "blocks": [], "text": ""}, f"{day.isoformat()} 還沒有日記。"
+        doc = self.book.render_day(row, layout=layout or None, theme=theme or None)
+        show_no = str(numbers or "").strip().lower() not in ("no", "0", "false", "否")
+        blocks = self.book.numbered_blocks(row)
+        plain = doc.to_plain_text()
+        if show_no:
+            label = {b["title"]: b["label"] for b in blocks}
+            plain = re.sub(r"^## (.+)$", lambda m: f"## {label.get(m.group(1), '')}{m.group(1)}".rstrip(),
+                           plain, flags=re.M)
+        return {"date": day.isoformat(), "blocks": blocks, "layout": doc.layout, "theme": doc.theme,
+                "text": plain}, plain
+
+
+def _preview_value(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return " / ".join(to_plain(str(v)) for v in value if to_plain(str(v)).strip())
+    return to_plain(str(value))
+
+
+def _set_key(row: dict, key: str):
+    def setter(new):
+        row[key] = new
+    return setter
+
+
+def _set_str(ans: dict, fid: str):
+    def setter(new):
+        ans[fid] = new
+    return setter
+
+
+def _set_list_item(lst: list, i: int):
+    def setter(new):
+        lst[i] = new
+    return setter
 
 
 def _hidden_previews(row: dict) -> list:

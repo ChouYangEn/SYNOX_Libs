@@ -370,6 +370,68 @@ def install(app, pack):
         run(api, chat_id, user, lambda d: d.image_prompt(
             id=values.get("id"), date_=values.get("date"), template=values.get("template"), style=values.get("style")))
 
+    # ── 積木編輯（Phase 3；CONTRACT 5–7）──────────────────────────────
+    def compose(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.compose(
+            date_=values.get("date"), text=values.get("text", ""), template=values.get("template") or None,
+            pending=_yes(values.get("pending"))))
+
+    def answer_set(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.answer_set(
+            no=values.get("no"), field=values.get("field", ""), value=values.get("value", ""),
+            date_=values.get("date"), row=values.get("row") or None, mode=values.get("mode") or "replace",
+            author=values.get("author") or "me"))
+
+    def rewrite(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.rewrite(
+            no=values.get("no"), answers_raw=values.get("answers", ""), date_=values.get("date"),
+            source=values.get("source") or None))
+
+    def text_replace(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.text_replace(
+            find=values.get("find", ""), replace=values.get("replace", ""), no=values.get("no", ""),
+            scope=values.get("scope") or "block", date_=values.get("date"), dry=_yes(values.get("dry"))))
+
+    def undo_(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.undo())
+
+    def block_add(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.block_add(
+            block=values.get("block"), date_=values.get("date"), at=values.get("at") or None,
+            title=values.get("title") or None, text=values.get("text") or None))
+
+    def block_rm(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.block_rm(no=values.get("no"), date_=values.get("date")))
+
+    def block_move(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.block_move(no=values.get("no"), to=values.get("to"),
+                                                       date_=values.get("date")))
+
+    def block_repeat(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.block_repeat(no=values.get("no"), date_=values.get("date"),
+                                                        count=values.get("count") or 1))
+
+    def color_set(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.color_set(no=values.get("no"), color=values.get("color"),
+                                                     field=values.get("field", ""), date_=values.get("date")))
+
+    def emoji_set(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.emoji_set(no=values.get("no"), emoji=values.get("emoji"),
+                                                     date_=values.get("date")))
+
+    def theme_set(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.theme_set(theme=values.get("theme"), date_=values.get("date")))
+
+    def layout_set(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.layout_set(layout=values.get("layout"), date_=values.get("date")))
+
+    def show_source(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.show_source(date_=values.get("date"), no=values.get("no", "")))
+
+    def preview(api, chat_id, user, values):
+        run(api, chat_id, user, lambda d: d.preview(date_=values.get("date"), layout=values.get("layout"),
+                                                   theme=values.get("theme"), numbers=values.get("numbers")))
+
     date_field = Field("date", "哪一天（YYYY-MM-DD、today、yesterday）", required=True)
     tpl_field = Field("template", "題組 id（/diary_templates 看）", required=True)
 
@@ -496,5 +558,57 @@ def install(app, pack):
     kit.command(g, "setup_init", simple(Diary.setup_init, "preset", seed=False),
                 "挑起始題組：generic＝不談信仰的幾個、devotional＝靈修（只加不刪）", effect=WRITE,
                 fields=[Field("preset", "generic 或 devotional", required=True, choices=PRESETS)])
+
+    # ── 積木編輯指令（Phase 3；CONTRACT 7.3）──────────────────────────
+    date_opt = Field("date", "哪一天（YYYY-MM-DD、today、yesterday；不給＝今天，可補寫昨天）")
+    no_field = Field("no", "第幾塊（2、②、(21)，或 積木id#第幾個，或 closing）", required=True)
+    kit.command(g, "compose", compose, "把今天的原文照規則分成幾塊、放進這一篇（不呼叫模型）；pending=yes＝標成等 AI 整理",
+                effect=WRITE, positional=0, fields=[
+                    date_opt, Field("text", "先接上這段原文（選填）"),
+                    Field("template", "順便套這個組合（選填）"),
+                    Field("pending", "標成等 AI 整理（yes／no）")])
+    kit.command(g, "answer_set", answer_set, "改某一塊的某一題（或清單的某一行）；結語＝no=closing field=text",
+                effect=WRITE, positional=3, fields=[
+                    no_field, Field("field", "題目 id，或 1、2…＝第幾題", required=True),
+                    Field("value", "新的內容（- ＝清掉）", required=True), date_opt,
+                    Field("row", "清單的第幾行（從 1 開始）"),
+                    Field("mode", "replace（預設）或 append（接在後面）"),
+                    Field("author", "me（作者的話，預設）或 ai（AI 的措辭，會標記）")])
+    kit.command(g, "rewrite", rewrite, "AI 把一塊整理好：標「AI 整理」、作者原本的留著、原文不動", effect=WRITE,
+                positional=1, fields=[
+                    no_field, Field("answers", 'JSON：{"題目 id": 答案}', required=True), date_opt,
+                    Field("source", "這一塊對應原文的第幾段（選填）")])
+    kit.command(g, "text_replace", text_replace, "換字（一次最多 5 處）；scope block（要 no）／entry／source；dry=yes 只看不改",
+                effect=WRITE, positional=2, fields=[
+                    Field("find", "想換掉的字", required=True), Field("replace", "換成什麼（空＝刪掉）"),
+                    Field("no", "scope=block 時要給：第幾塊"), Field("scope", "block（預設）、entry、source"),
+                    date_opt, Field("dry", "只看不改（yes）")])
+    kit.command(g, "undo", undo_, "把最近一次對日記的寫入還原（可以連按，最多 20 次）", effect=WRITE)
+    kit.command(g, "block_add", block_add, "加一塊：block＝積木 id 或步驟名字；at＝放在第幾個；text＝順便寫進第一題",
+                effect=WRITE, positional=1, fields=[
+                    Field("block", "積木 id 或步驟名字（/diary_blocks 看）", required=True), date_opt,
+                    Field("at", "放在第幾個（預設最後）"), Field("title", "這一次用的標題（選填）"),
+                    Field("text", "順便寫進第一題（選填）")])
+    kit.command(g, "block_rm", block_rm, "把一塊從這一天拿掉（undo／歷史版本救得回來）", effect=DANGER,
+                positional=1, fields=[no_field, date_opt])
+    kit.command(g, "block_move", block_move, "把一塊搬到第 to 個", effect=WRITE, positional=2, fields=[
+                    no_field, Field("to", "搬到第幾個", required=True), date_opt])
+    kit.command(g, "block_repeat", block_repeat, "在這一塊後面再放一個一樣的空積木（count 個，預設 1）", effect=WRITE,
+                positional=1, fields=[no_field, date_opt, Field("count", "幾個（1–9，預設 1）", check=kit.positive_int)])
+    kit.command(g, "color_set", color_set, "換墨水色：給 field＝那一題，不給＝整塊主色；color 是 #hex 或墨水色的名字",
+                effect=WRITE, positional=2, fields=[
+                    no_field, Field("color", "#hex 或墨水色的名字", required=True),
+                    Field("field", "題目 id（不給＝整塊主色）"), date_opt])
+    kit.command(g, "emoji_set", emoji_set, "換一塊的圖示（-＝拿掉）", effect=WRITE, positional=2, fields=[
+                    no_field, Field("emoji", "圖示（一到兩個字元；-＝拿掉）", required=True), date_opt])
+    kit.command(g, "theme_set", theme_set, "換這一天的紙張顏色", effect=WRITE, positional=1, fields=[
+                    Field("theme", "紙張顏色（/diary_themes 看）", required=True), date_opt])
+    kit.command(g, "layout_set", layout_set, "換這一天的版型", effect=WRITE, positional=1, fields=[
+                    Field("layout", "版型 id（/diary_layouts 看）", required=True), date_opt])
+    kit.command(g, "show_source", show_source, "那一天的原文（一段一個編號）；給 no＝那一塊來自哪一段、AI 整理前作者寫的",
+                positional=0, fields=[date_opt, Field("no", "只看某一塊（2、②、積木id#第幾個）")])
+    kit.command(g, "preview", preview, "排好的一頁（純文字版，每一塊帶編號）", positional=0, fields=[
+                    date_opt, Field("layout", "版型（只這一次）"), Field("theme", "紙張顏色（只這一次）"),
+                    Field("numbers", "要不要顯示編號（yes／no）")], ai=False)
 
     appwire.register(pack, book_of, locked)   # 把畫面（web.app）的讀與動作掛上（外殼；見 bridge/appwire.py）
