@@ -85,6 +85,7 @@ def convert_entry(row: dict, migrate_entry: dict | None, block_sections: dict, *
             "author": "me", "source": None, "from": old_id,
         }]
         stats["degraded_entries"] = stats.get("degraded_entries", 0) + 1
+        _stamp_tpl(base)
         return base
 
     base["template"] = row.get("template_id")
@@ -153,7 +154,15 @@ def convert_entry(row: dict, migrate_entry: dict | None, block_sections: dict, *
                           "from": old_id, "hidden": True})
         stats["plain_text_fields"] = stats.get("plain_text_fields", 0) + len(lines)
     base["instances"] = instances
+    _stamp_tpl(base)
     return base
+
+
+def _stamp_tpl(entry: dict) -> None:
+    """每一塊實例記下它來自哪個組合（原本是哪一篇寫的）。給定址用（同一個積木 id 跨組合不會相撞）；畫圖不看它。"""
+    tpl = entry.get("template")
+    for inst in entry.get("instances") or []:
+        inst.setdefault("tpl", tpl)
 
 
 def _shape_ok(kind: str, val: Any, sec, fid: str) -> bool:
@@ -220,7 +229,7 @@ def merge_day(entries: list) -> dict:
             note = {"block": NOTE_BLOCK, "n": 0, "answers": {"text": e.get("closing")},
                     "look": {"title": e.get("closing_label") or "結語",
                              "fields": {"text": {"label": "結語"}}},
-                    "author": "me", "source": None, "from": int(e["id"])}
+                    "author": "me", "source": None, "from": int(e["id"]), "tpl": e.get("template")}
             cm = e.get("closing_mark")
             if isinstance(cm, dict):
                 note["marks"] = {"text": cm}
