@@ -12,12 +12,15 @@ from . import clock
 from .errors import DiaryError
 from .templates import PAPERS, Section, TField, TICK_KINDS, Template, _ID_RE, parse_template, template_dump
 from .richtext import sanitize, to_plain
-from .document import Entry, RenderedDoc, THEMES, get_theme
+from .document import Entry, RenderedDoc, THEMES, build_document, get_theme
 from .minijinja import doc_context, render_layout, theme_context
 from .prefs import DEFAULT_PALETTE, PREF_DEFAULTS, _check_prefs, clean_prefs, pref_defaults
 from . import vocab as vocab_mod
+from . import blocks as blocks_mod
+from . import convert as convert_mod
 
-SCHEMA = 1
+SCHEMA = 1            # setup 檔的版本（沒在用於遷移）
+DB_SCHEMA = 2         # 主檔（日記）的版本：2＝一天一篇、積木實例（CONTRACT 2.3）。schema 1 第一次打開時遷移（§4.1）
 # ══════════════════════════════════════════════════════════════════════════
 # 一個人的日記本（原 storage.py、backup.py、template_registry.py、layout_registry.py、seed_manager.py）
 # ══════════════════════════════════════════════════════════════════════════
@@ -58,12 +61,13 @@ _SAFE_BACKUP = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 def empty_db() -> dict:
-    return {"schema": SCHEMA, "entries": [], "revisions": [], "next_entry": 1, "next_revision": 1}
+    return {"schema": DB_SCHEMA, "entries": [], "revisions": [], "next_entry": 1, "next_revision": 1,
+            "entry_alias": {}}
 
 
 def empty_setup() -> dict:
     return {"schema": SCHEMA, "preferences": {}, "templates": {}, "layouts": {}, "hidden_templates": [],
-            "hidden_layouts": [], "seeded": [], "backups": [], "vocab": {}}
+            "hidden_layouts": [], "seeded": [], "backups": [], "vocab": {}, "blocks": {}, "hidden_blocks": []}
 
 
 def _plain_length(answers: dict, closing: str) -> int:
@@ -78,6 +82,22 @@ def _plain_length(answers: dict, closing: str) -> int:
 
 def _stamp() -> str:
     return clock.now().isoformat(timespec="seconds")
+
+
+def _clone(obj):
+    """深拷貝（只處理 JSON 可序列化的 row／dict，避免相依 copy 模組）。"""
+    return json.loads(json.dumps(obj, ensure_ascii=False))
+
+
+def _rename_val(value, mapping: dict):
+    """勾選題答案換選項 id（單選＝字串、複選＝清單）；mapping 空的就原樣回。"""
+    if not mapping:
+        return value
+    if isinstance(value, str):
+        return mapping.get(value, value)
+    if isinstance(value, list):
+        return [mapping.get(v, v) if isinstance(v, str) else v for v in value]
+    return value
 
 
 class Book:
@@ -96,6 +116,7 @@ class Book:
             self.setup.setdefault(k, v)
         self._db_dirty = self._setup_dirty = False
         self._builtin_vocab = None
+        self._migrate_if_needed()
         if seed:
             self.install_seeds()
 
@@ -112,6 +133,56 @@ class Book:
         if self._setup_dirty:
             self.store.save(self.setup, key="setup")
         self._db_dirty = self._setup_dirty = False
+
+    # ── 第一次打開時遷移（schema 1 → 2；§4.1）──────────────────────────
+    def _migrate_if_needed(self) -> None:
+        """主檔還是 schema 1 就地升級：先整本備份、再轉；備份寫不進去＝不轉。只做一次（schema 2 就跳過）。
+
+        轉換是確定性的、可逆的（靠那份備份還原）。只動記憶體裡的 self.db，轉完才 commit。"""
+        if self.db.get("schema") == DB_SCHEMA:
+            return
+        if not self.db.get("entries"):
+            self.db["schema"] = DB_SCHEMA
+            self.db.setdefault("entry_alias", {})
+            self.touch_db()
+            self.commit()
+            return
+        # 1) 先整本備份（手動等級、名字帶 before-blocks）；寫不進去就不轉
+        try:
+            self.snapshot("before-blocks", manual=True)
+            self.commit()
+        except Exception as exc:                       # noqa: BLE001 保管箱寫入失敗
+            raise DiaryError("還沒辦法升級日記本（備份寫不進去，請稍後再試）。") from exc
+        # 2) 自己存過的題組：各做一份對照，並把它的段落登記成自己的積木
+        user_maps: dict = {}
+        for tid, raw in (self.setup.get("templates") or {}).items():
+            mentry, blocks = convert_mod.user_template_map(tid, raw)
+            user_maps[tid] = mentry
+            for bid, braw in blocks.items():
+                self.setup.setdefault("blocks", {}).setdefault(bid, braw)
+        # 3) 記憶體裡全部轉完才存（中途出錯＝什麼都不動，維持 schema 1）
+        closing_labels = {t.id: t.closing_label for t in self.all_templates()}
+        result = convert_mod.migrate_db(self.db["entries"], self.content.migrate(), user_maps,
+                                        self.block_sections(), closing_labels=closing_labels)
+        self.db["entries"] = [self._store_row(r) for r in result["entries"]]
+        self.db["entry_alias"] = result["entry_alias"]
+        self.db["migration"] = {**result["stats"], "at": _stamp(), "from_schema": self.db.get("schema", 1)}
+        self.db["schema"] = DB_SCHEMA
+        self.db["next_entry"] = max([int(r["id"]) for r in self.db["entries"]] + [0]) + 1
+        self.touch_db()
+        self.touch_setup()
+        self.commit()
+
+    @staticmethod
+    def _store_row(conv: dict) -> dict:
+        """convert.py 的輸出（date／template 鍵）→ 主檔存檔用的 row（entry_date／template_id 鍵，跟 0.1.0 一樣）。"""
+        row = dict(conv)
+        row["entry_date"] = row.pop("date", None)
+        row["template_id"] = row.pop("template", None)
+        row.pop("from", None)
+        row.setdefault("created_at", _stamp())
+        row.setdefault("updated_at", _stamp())
+        return row
 
     # ── 設定 ────────────────────────────────────────────────────────
     def prefs(self) -> dict:
@@ -187,6 +258,98 @@ class Book:
             store["added"][kind] = [it for it in added if vocab_mod._key_of(kind, it) != plan["key"]]
         self.touch_setup()
         return plan
+
+    # ── 積木庫（內建在 content/blocks/，自己做的、藏的在 setup['blocks']／['hidden_blocks']；第 2.1 節） ──
+    def all_blocks_raw(self) -> dict:
+        """{積木 id: 原始 dict}：內建（扣掉藏的）＋自己做的（同 id 蓋過內建）。"""
+        hidden = set(self.setup.get("hidden_blocks") or [])
+        out = {bid: raw for bid, raw in self.content.blocks_raw().items() if bid not in hidden}
+        for bid, raw in (self.setup.get("blocks") or {}).items():
+            out[bid] = raw
+        return out
+
+    def get_block_raw(self, block_id):
+        return self.all_blocks_raw().get(str(block_id or "").strip())
+
+    def block_sections(self) -> dict:
+        """{積木 id: Section}（內建＋自己做的；畫圖、展開組合用）。壞掉的積木丟 DiaryError。"""
+        try:
+            return blocks_mod.load_blocks(self.all_blocks_raw(), self.vocab())
+        except ValueError as e:
+            raise DiaryError(str(e)) from None
+
+    def block_metas(self) -> list:
+        """每一塊的中介資料（給 blocks 讀用）；壞掉的積木跳過，不讓整個清單掛掉。"""
+        builtin = set(self.content.blocks_raw())
+        own = set(self.setup.get("blocks") or {})
+        metas = []
+        for bid, raw in self.all_blocks_raw().items():
+            try:
+                m = blocks_mod.block_meta(raw, self.vocab())
+            except (ValueError, DiaryError):
+                continue
+            m["fields"] = len(raw.get("fields") or [])
+            m["origin"] = "custom" if bid in own or bid not in builtin else "shipped"
+            metas.append(m)
+        metas.sort(key=lambda m: (m["origin"] != "shipped", m["id"]))
+        return metas
+
+    def save_block(self, raw) -> tuple:
+        """新增或修改自己的積木：驗證（連題目、`{"set": id}`）後存進 setup['blocks']；同 id 藏起來的內建積木會取消藏。
+
+        回 (block_meta, existed)；不合丟 DiaryError。"""
+        if not isinstance(raw, dict):
+            raise DiaryError("積木要是一個 JSON 物件")
+        try:
+            meta = blocks_mod.block_meta(raw, self.vocab())
+            blocks_mod.load_block(raw, self.vocab())          # 連題目一起驗（含 option {"set": id}）
+        except ValueError as e:
+            raise DiaryError(str(e)) from None
+        bid = meta["id"]
+        existed = bid in self.all_blocks_raw()
+        self.setup.setdefault("blocks", {})[bid] = raw
+        hb = self.setup.setdefault("hidden_blocks", [])
+        if bid in hb:
+            hb.remove(bid)
+        self.touch_setup()
+        return meta, existed
+
+    def block_usage(self, block_id: str) -> dict:
+        """這塊積木還有誰在用：日記的實例（schema 2 之後才有）、自己做的組合（有 blocks 清單的）。給刪之前擋。"""
+        bid = str(block_id or "")
+        entries = sum(1 for r in self._rows()
+                      for inst in (r.get("instances") or []) if inst.get("block") == bid)
+        composes = sum(1 for raw in (self.setup.get("templates") or {}).values()
+                       for ref in (raw.get("blocks") or []) if isinstance(ref, dict) and ref.get("use") == bid)
+        return {"entries": entries, "composes": composes}
+
+    def delete_block(self, block_id: str) -> dict:
+        """刪掉一塊自己的積木（內建的→藏起來）。回 {"id","action","builtin"}；找不到丟 DiaryError。"""
+        bid = str(block_id or "").strip()
+        if self.get_block_raw(bid) is None:
+            raise DiaryError(f"找不到積木：{bid}（/diary_blocks 看有哪些）")
+        builtin = bid in self.content.blocks_raw()
+        self.setup.setdefault("blocks", {}).pop(bid, None)
+        action = "drop"
+        if builtin:
+            hb = self.setup.setdefault("hidden_blocks", [])
+            if bid not in hb:
+                hb.append(bid)
+            action = "hide"
+        self.touch_setup()
+        return {"id": bid, "action": action, "builtin": builtin}
+
+    def restore_block(self, block_id: str) -> bool:
+        """把一塊內建積木放回（或還原成內建的版本）；只動那一塊，不碰日記。"""
+        bid = str(block_id or "").strip()
+        if bid not in self.content.blocks_raw():
+            return False
+        self.setup.setdefault("blocks", {}).pop(bid, None)
+        hb = self.setup.setdefault("hidden_blocks", [])
+        if bid in hb:
+            hb.remove(bid)
+        self.touch_setup()
+        return True
 
     # ── 內建題組：第一次用時「裝」哪些（原 install_seeds；只記哪些裝了、哪些刻意不裝） ──
     def preset_table(self) -> dict:
@@ -357,96 +520,306 @@ class Book:
                "gift_cover": bool(gift_cover), "gift_message": (gift_message or "").strip()}
         return render_layout(self.layout_source, f"{layout_id}.html.j2", ctx)
 
-    # ── 日記（原 storage.py） ───────────────────────────────────────
+    # ══════════════════════════════════════════════════════════════════
+    # 日記（schema 2：一天一篇、積木實例；CONTRACT 2.3、4）
+    # ──────────────────────────────────────────────────────────────────
+    # 主檔存的是「一天一篇」的 row：{id, entry_date, template_id, title, theme, layout, instances, closing,
+    # closing_label, closing_mark?, source_text?, merged_from?, created_at, updated_at}。
+    # put／put_ai／overwrite 的合併邏輯還是跑在「扁平 answers（舊題目 id）」上——get_entry_for 把這一天、這個組合
+    # 的那幾塊積木攤成扁平 view 給它讀，write_entry_for 把算完的結果寫回實例。這樣既是一天一篇、又重用久經測試的合併邏輯。
+    # 畫圖一律用 entry_to_document（吃實例清單，逐位元組跟 0.1.0 一樣）。
+    # ══════════════════════════════════════════════════════════════════
     def _rows(self) -> list:
         return self.db["entries"]
 
     def _row(self, entry_id: int) -> dict | None:
         return next((r for r in self._rows() if r["id"] == entry_id), None)
 
-    def get_entry(self, entry_id: int) -> Entry | None:
-        row = self._row(entry_id)
-        return Entry.from_row(row) if row else None
+    def row_by_id(self, entry_id: int) -> dict | None:
+        return self._row(entry_id)
 
-    def get_entry_for(self, day: date, template_id: str) -> Entry | None:
-        rows = [r for r in self._rows() if r["entry_date"] == day.isoformat() and r["template_id"] == template_id]
-        rows.sort(key=lambda r: (r["updated_at"], r["id"]), reverse=True)
-        return Entry.from_row(rows[0]) if rows else None
+    def day_row(self, day: date) -> dict | None:
+        """這一天那唯一的一篇（一天一篇）。"""
+        iso = day.isoformat() if hasattr(day, "isoformat") else str(day)
+        rows = [r for r in self._rows() if r.get("entry_date") == iso]
+        rows.sort(key=lambda r: r["id"])
+        return rows[0] if rows else None
 
-    def get_entry_by_date(self, day: date) -> Entry | None:
-        rows = [r for r in self._rows() if r["entry_date"] == day.isoformat()]
-        rows.sort(key=lambda r: (r["updated_at"], r["id"]), reverse=True)
-        return Entry.from_row(rows[0]) if rows else None
+    def list_days(self, limit: int = 100, offset: int = 0) -> list:
+        rows = sorted(self._rows(), key=lambda r: (r.get("entry_date"), r["id"]), reverse=True)
+        return rows[offset:offset + limit]
+
+    # 相容舊名字（現在回 row，不是扁平 Entry）
+    def list_entries(self, limit: int = 100, offset: int = 0) -> list:
+        return self.list_days(limit, offset)
 
     def list_entries_on(self, day: date) -> list:
-        rows = sorted((r for r in self._rows() if r["entry_date"] == day.isoformat()), key=lambda r: r["id"])
-        return [Entry.from_row(r) for r in rows]
+        row = self.day_row(day)
+        return [row] if row else []
 
-    def list_entries(self, limit: int = 100, offset: int = 0) -> list:
-        rows = sorted(self._rows(), key=lambda r: (r["entry_date"], r["id"]), reverse=True)
-        return [Entry.from_row(r) for r in rows[offset:offset + limit]]
+    # ── 組合 → 這一篇的哪幾塊（定址；CONTRACT 7.3）─────────────────────
+    def _addressing(self, template_id: str) -> dict | None:
+        """回 {"seq": [(積木 id, 第幾個, look)], "fields": {舊題目 id:[第幾塊,新題目 id]}, "options": {...}}。
 
-    def create_entry(self, *, entry_date: date, template_id: str, title="", theme="letterpress", layout="letter",
-                     answers=None, closing="", field_colors=None, provenance=None, created_at=None) -> Entry:
+        內建組合用 content/migrate/v1.json；自己存過的題組當場算（user_template_map）；都對不到回 None。"""
+        mig = self.content.migrate().get(template_id)
+        if mig is None:
+            raw = (self.setup.get("templates") or {}).get(template_id)
+            if raw is None:
+                return None
+            mig, _blocks = convert_mod.user_template_map(template_id, raw)
+        seq, counts = [], {}
+        for b in mig["blocks"]:
+            bid = b["block"]
+            counts[bid] = counts.get(bid, 0) + 1
+            seq.append((bid, counts[bid], b.get("look") or {}))
+        return {"seq": seq, "fields": mig.get("fields") or {}, "options": mig.get("options") or {}}
+
+    def _register_user_blocks(self, template_id: str) -> None:
+        if template_id in self.content.migrate():
+            return
+        raw = (self.setup.get("templates") or {}).get(template_id)
+        if raw is None:
+            return
+        _m, blocks = convert_mod.user_template_map(template_id, raw)
+        changed = False
+        for bid, braw in blocks.items():
+            if bid not in (self.setup.get("blocks") or {}):
+                self.setup.setdefault("blocks", {})[bid] = braw
+                changed = True
+        if changed:
+            self.touch_setup()
+
+    def _instances_for(self, row: dict, template_id: str, *, create: bool) -> tuple:
+        """回 (addr, [每一塊 section 的實例])。create=True 時缺的積木補上空的（照組合排）。"""
+        addr = self._addressing(template_id)
+        if addr is None:
+            return None, []
+        if create:
+            self._register_user_blocks(template_id)
+        row.setdefault("instances", [])
+        targets = []
+        for (bid, k, look) in addr["seq"]:
+            inst = next((x for x in row["instances"] if x.get("block") == bid and x.get("n") == k), None)
+            if inst is None and create:
+                inst = {"block": bid, "n": k, "answers": {}, "author": "me", "source": None}
+                if look:
+                    inst["look"] = look
+                row["instances"].append(inst)
+            targets.append(inst)
+        return addr, targets
+
+    def _new_row(self, day: date, template_id: str) -> dict:
         stamp = _stamp()
         entry_id = int(self.db["next_entry"])
         self.db["next_entry"] = entry_id + 1
-        row = {"id": entry_id, "entry_date": entry_date.isoformat(), "title": title, "template_id": template_id,
-               "theme": theme if theme in THEMES else "letterpress", "layout": layout or "letter",
-               "answers": answers or {}, "closing": closing or "", "field_colors": field_colors or {},
-               "provenance": provenance or {}, "created_at": created_at or stamp, "updated_at": stamp}
+        t = self.get_template(template_id)
+        row = {"id": entry_id, "entry_date": day.isoformat(), "template_id": template_id, "title": "",
+               "theme": (t.default_theme if t else "letterpress"), "layout": (t.default_layout if t else "letter"),
+               "instances": [], "closing": "", "closing_label": (t.closing_label if t else "給主的話"),
+               "source_text": "", "created_at": stamp, "updated_at": stamp}
         self._rows().append(row)
+        return row
+
+    # ── 扁平 view（給 put 的合併邏輯讀）↔ 實例（寫回）─────────────────
+    def _flat_view(self, row: dict, template_id: str) -> Entry:
+        addr = self._addressing(template_id)
+        answers, colors, marks = {}, {}, {}
+        if addr:
+            _a, targets = self._instances_for(row, template_id, create=False)
+            for old_fid, (i, new_fid) in addr["fields"].items():
+                inst = targets[i] if i < len(targets) else None
+                if not isinstance(inst, dict):
+                    continue
+                ans = inst.get("answers") or {}
+                if new_fid in ans:
+                    rev = {v: k for k, v in (addr["options"].get(old_fid) or {}).items()}
+                    answers[old_fid] = _rename_val(ans[new_fid], rev)
+                if new_fid in (inst.get("colors") or {}):
+                    colors[old_fid] = inst["colors"][new_fid]
+                mk = (inst.get("marks") or {}).get(new_fid)
+                if isinstance(mk, dict):
+                    marks[old_fid] = mk
+        cm = row.get("closing_mark")
+        if isinstance(cm, dict):
+            marks["closing"] = cm
+        prov = {"fields": marks}
+        if row.get("source_text"):
+            prov["source_text"] = row["source_text"]
+        return Entry.from_row({"id": row["id"], "entry_date": row["entry_date"], "template_id": template_id,
+                               "title": row.get("title", ""), "theme": row.get("theme", "letterpress"),
+                               "layout": row.get("layout", "letter"), "answers": answers, "closing": row.get("closing", ""),
+                               "field_colors": colors, "provenance": prov,
+                               "created_at": row["created_at"], "updated_at": row["updated_at"]})
+
+    def get_entry_for(self, day: date, template_id: str) -> Entry | None:
+        """這一天、照這個組合看到的扁平 Entry（舊題目 id）；沒有這一天＝None。給 put 讀現況。"""
+        row = self.day_row(day)
+        return self._flat_view(row, template_id) if row is not None else None
+
+    def write_entry_for(self, day: date, template_id: str, *, answers=None, closing=None, title=None,
+                        theme=None, layout=None, provenance=None) -> tuple:
+        """把這個組合的扁平答案／結語／標題寫進這一天那唯一的一篇（缺的積木補上；一天一篇）。回 (row, created)。"""
+        row = self.day_row(day)
+        created = row is None
+        if created:
+            row = self._new_row(day, template_id)
+        pre = None if created else _clone(row)
+        addr, targets = self._instances_for(row, template_id, create=True)
+        row["template_id"] = template_id
+        t = self.get_template(template_id)
+        if t is not None:
+            row.setdefault("closing_label", t.closing_label)
+        if answers is not None and addr is not None:
+            for old_fid, (i, new_fid) in addr["fields"].items():
+                inst = targets[i]
+                if old_fid in answers:
+                    val = _rename_val(answers[old_fid], addr["options"].get(old_fid) or {})
+                    inst.setdefault("answers", {})[new_fid] = val
+        marks = provenance.get("fields") if isinstance(provenance, dict) else None
+        if marks is not None and addr is not None:
+            for old_fid, (i, new_fid) in addr["fields"].items():
+                inst = targets[i]
+                mk = marks.get(old_fid)
+                if isinstance(mk, dict):
+                    inst.setdefault("marks", {})[new_fid] = mk
+                    inst["author"] = "ai"
+                else:
+                    (inst.get("marks") or {}).pop(new_fid, None)
+            cm = marks.get("closing")
+            if isinstance(cm, dict):
+                row["closing_mark"] = cm
+            src = provenance.get("source_text")
+            if src:
+                row["source_text"] = str(src)
+        if closing is not None:
+            row["closing"] = closing
+        if title is not None:
+            row["title"] = str(title)[:120]
+        if theme is not None and theme in THEMES:
+            row["theme"] = theme
+        if layout is not None:
+            row["layout"] = layout
+        if pre is not None and self._should_snapshot(pre, self._row_chars(row)):
+            self._snapshot(pre, "edit")
+        row["updated_at"] = _stamp()
         self.touch_db()
-        return Entry.from_row(row)
+        return row, created
+
+    def create_entry(self, *, entry_date: date, template_id: str, title="", theme="letterpress", layout="letter",
+                     answers=None, closing="", field_colors=None, provenance=None, created_at=None) -> Entry:
+        """相容舊的扁平 API（匯入、測試用）：把扁平答案寫進那一天那一篇（一天一篇，同一天就接上去）。"""
+        row, _created = self.write_entry_for(self.date_of(entry_date), template_id, answers=answers or {},
+                                             closing=closing or "", title=title or None,
+                                             theme=theme, layout=layout, provenance=provenance)
+        if created_at:
+            row["created_at"] = created_at
+            self.touch_db()
+        return self._flat_view(row, template_id)
+
+    @staticmethod
+    def date_of(value):
+        return value if isinstance(value, date) else date.fromisoformat(str(value))
+
+    def switch_entry(self, entry_id: int, template_id: str) -> dict | None:
+        """換組合（CONTRACT 7.2 switch）：照新組合的順序把它的積木排到前面、缺的補空的；原本的每一塊都留著（排在後面）。答案一個都不動。"""
+        row = self._row(entry_id)
+        if row is None:
+            return None
+        pre = _clone(row)
+        addr, targets = self._instances_for(row, template_id, create=True)
+        if addr is None:
+            return None
+        front_ids = {id(inst) for inst in targets}
+        rest = [inst for inst in row["instances"] if id(inst) not in front_ids]
+        for inst in targets:
+            inst.pop("hidden", None)                       # 回到新組合裡的積木：拿出來顯示
+        for inst in rest:
+            inst["hidden"] = True                          # 新組合沒有的：留著但不印（CONTRACT 2.3 的 hidden；換回去就出現）
+        row["instances"] = targets + rest
+        row["template_id"] = template_id
+        t = self.get_template(template_id)
+        if t is not None:
+            row["closing_label"] = t.closing_label
+        if self._should_snapshot(pre, self._row_chars(row)):
+            self._snapshot(pre, "edit")
+        row["updated_at"] = _stamp()
+        self.touch_db()
+        return row
+
+    # ── 畫圖（吃實例清單；題組已刪＝降成純文字 §4.5）───────────────────
+    def render_day(self, row: dict, *, layout=None, theme=None) -> RenderedDoc:
+        t = self.get_template(row.get("template_id"))
+        if t is None:
+            return self._recovery_doc(row, layout=layout, theme=theme)
+        norm = {**row, "date": row.get("entry_date"), "template": row.get("template_id")}
+        if layout:
+            norm["layout"] = layout
+        if theme:
+            norm["theme"] = theme
+        return blocks_mod.entry_to_document(norm, self.block_sections(), template_name=t.name,
+                                            closing_label=row.get("closing_label") or t.closing_label)
+
+    def _recovery_doc(self, row: dict, *, layout=None, theme=None) -> RenderedDoc:
+        answers: dict = {}
+        for inst in row.get("instances") or []:
+            if inst.get("hidden"):
+                continue
+            for fid, val in (inst.get("answers") or {}).items():
+                answers[f"{inst.get('block')}-{inst.get('n', 1)}-{fid}"] = val
+        e = Entry.from_row({"id": row["id"], "entry_date": row["entry_date"], "template_id": row.get("template_id") or "",
+                            "title": row.get("title", ""), "theme": theme or row.get("theme", "letterpress"),
+                            "layout": layout or row.get("layout", "letter"), "answers": answers,
+                            "closing": row.get("closing", ""), "field_colors": {}, "provenance": {},
+                            "created_at": row["created_at"], "updated_at": row["updated_at"]})
+        return build_document(e, recovery_template(e))
+
+    # ── 字數、歷史、垃圾桶（schema 2 的 row）────────────────────────────
+    def _row_chars(self, row: dict) -> int:
+        t = self.get_template(row.get("template_id"))
+        kinds = {f.id: f.kind for f in t.field_map().values()} if t else {}
+        n = len([c for c in to_plain(row.get("closing") or "") if not c.isspace()])
+        secs = self.block_sections()
+        for inst in row.get("instances") or []:
+            sec = secs.get(inst.get("block"))
+            fk = {f.id: f.kind for f in sec.fields} if sec else {}
+            for fid, val in (inst.get("answers") or {}).items():
+                if fk.get(fid) in TICK_KINDS:
+                    continue
+                if isinstance(val, list):
+                    n += sum(len([c for c in to_plain(str(v)) if not c.isspace()]) for v in val)
+                else:
+                    n += len([c for c in to_plain(str(val)) if not c.isspace()])
+        return n
+
+    def row_word_count(self, row: dict) -> int:
+        return self._row_chars(row)
 
     def _snapshot(self, row: dict, reason: str) -> None:
         rev_id = int(self.db["next_revision"])
         self.db["next_revision"] = rev_id + 1
         self.db["revisions"].append({
-            "id": rev_id, "entry_id": row["id"], "entry_date": row["entry_date"], "title": row["title"],
-            "template_id": row["template_id"], "theme": row["theme"], "layout": row["layout"],
-            "answers": row["answers"], "closing": row["closing"], "field_colors": row["field_colors"],
-            "provenance": row.get("provenance") or {},
-            "char_count": _plain_length(row["answers"], row["closing"]), "reason": reason, "created_at": _stamp()})
+            "id": rev_id, "entry_id": row["id"], "entry_date": row.get("entry_date"), "title": row.get("title", ""),
+            "template_id": row.get("template_id"), "char_count": self._row_chars(row), "reason": reason,
+            "created_at": _stamp(), "row": _clone(row)})
         edits = [r for r in self.db["revisions"] if r["reason"] == "edit" and r["entry_id"] == row["id"]]
         if len(edits) > MAX_EDIT_REVISIONS:
             drop = {r["id"] for r in sorted(edits, key=lambda r: r["id"], reverse=True)[MAX_EDIT_REVISIONS:]}
             self.db["revisions"] = [r for r in self.db["revisions"] if r["id"] not in drop]
         self.touch_db()
 
-    def _should_snapshot(self, row: dict, new_len: int) -> bool:
-        old_len = _plain_length(row["answers"], row["closing"])
+    def _should_snapshot(self, pre_row: dict, new_len: int) -> bool:
+        old_len = self._row_chars(pre_row)
         if old_len == 0:
             return False
         if new_len < old_len:
             return True
-        mine = [r for r in self.db["revisions"] if r["entry_id"] == row["id"]]
+        mine = [r for r in self.db["revisions"] if r["entry_id"] == pre_row["id"]]
         if not mine:
             return True
         last = max(mine, key=lambda r: r["id"])
         age = (clock.now() - datetime.fromisoformat(last["created_at"])).total_seconds()
         return age >= SNAPSHOT_INTERVAL_SECONDS
-
-    def update_entry(self, entry_id: int, updates: dict, expected_updated_at=None) -> Entry | None:
-        """updates：只放要改的欄位（entry_date 是 date、其他照存檔格式）。比 expected_updated_at 新就不寫（原 StaleWriteError）。"""
-        row = self._row(entry_id)
-        if row is None:
-            return None
-        if expected_updated_at is not None and expected_updated_at.replace(microsecond=0).isoformat() != \
-                datetime.fromisoformat(row["updated_at"]).replace(microsecond=0).isoformat():
-            raise DiaryError("這篇日記在別的地方被改過了（可能是另一個分頁）。請重新載入，避免蓋掉比較新的內容。")
-        clean = {k: v for k, v in updates.items() if v is not None}
-        if not clean:
-            return Entry.from_row(row)
-        if "entry_date" in clean:
-            clean["entry_date"] = clean["entry_date"].isoformat()
-        new_len = _plain_length(clean.get("answers", row["answers"]), clean.get("closing", row["closing"]))
-        if self._should_snapshot(row, new_len):
-            self._snapshot(row, "edit")
-        row.update(clean)
-        row["updated_at"] = _stamp()
-        self.touch_db()
-        return Entry.from_row(row)
 
     def delete_entry(self, entry_id: int) -> bool:
         row = self._row(entry_id)
@@ -460,7 +833,7 @@ class Book:
     def list_revisions(self, entry_id: int) -> list:
         keys = ("id", "entry_id", "entry_date", "title", "template_id", "char_count", "reason", "created_at")
         rows = sorted((r for r in self.db["revisions"] if r["entry_id"] == entry_id), key=lambda r: r["id"], reverse=True)
-        return [{k: r[k] for k in keys} for r in rows]
+        return [{k: r.get(k) for k in keys} for r in rows]
 
     def list_trash(self) -> list:
         live = {r["id"] for r in self._rows()}
@@ -470,29 +843,49 @@ class Book:
                 latest[r["entry_id"]] = r
         keys = ("id", "entry_id", "entry_date", "title", "template_id", "char_count", "created_at")
         rows = sorted((r for eid, r in latest.items() if eid not in live), key=lambda r: r["id"], reverse=True)
-        return [{k: r[k] for k in keys} for r in rows]
+        return [{k: r.get(k) for k in keys} for r in rows]
 
-    def restore_revision(self, revision_id: int) -> Entry | None:
+    def _rev_to_row(self, rev: dict) -> dict:
+        """一個歷史版本 → schema 2 的 row。新版本直接存了 row；舊格式（schema 1，扁平 answers）照 §4.6 當場轉。"""
+        if isinstance(rev.get("row"), dict):
+            return _clone(rev["row"])
+        old = {"id": rev["entry_id"], "entry_date": rev.get("entry_date"), "template_id": rev.get("template_id"),
+               "title": rev.get("title", ""), "theme": rev.get("theme", "letterpress"),
+               "layout": rev.get("layout", "letter"), "answers": rev.get("answers") or {},
+               "closing": rev.get("closing", ""), "field_colors": rev.get("field_colors") or {},
+               "provenance": rev.get("provenance") or {}, "created_at": rev.get("created_at"),
+               "updated_at": rev.get("created_at")}
+        tid = old["template_id"]
+        mentry = self._addressing(tid)
+        mig = self.content.migrate().get(tid)
+        if mig is None and tid in (self.setup.get("templates") or {}):
+            mig, _b = convert_mod.user_template_map(tid, self.setup["templates"][tid])
+        conv = convert_mod.convert_entry(old, mig, self.block_sections(),
+                                         closing_label=(self.get_template(tid).closing_label
+                                                        if self.get_template(tid) else "給主的話"))
+        return self._store_row(conv)
+
+    def restore_revision(self, revision_id: int) -> dict | None:
         rev = next((r for r in self.db["revisions"] if r["id"] == revision_id), None)
         if rev is None:
             return None
-        keys = ("entry_date", "title", "template_id", "theme", "layout", "answers", "closing", "field_colors",
-                "provenance")
+        restored = self._rev_to_row(rev)
         current = self._row(rev["entry_id"])
         if current is not None:
             self._snapshot(current, "restore")
-            for k in keys:
-                current[k] = rev[k]
+            current.clear()
+            current.update(restored)
+            current["id"] = rev["entry_id"]
             current["updated_at"] = _stamp()
         else:
-            row = {"id": rev["entry_id"], **{k: rev[k] for k in keys}, "created_at": rev["created_at"],
-                   "updated_at": _stamp()}
-            self._rows().append(row)
+            restored["id"] = rev["entry_id"]
+            restored["updated_at"] = _stamp()
+            self._rows().append(restored)
             self.db["next_entry"] = max(int(self.db["next_entry"]), rev["entry_id"] + 1)
         self.touch_db()
-        return self.get_entry(rev["entry_id"])
+        return self._row(rev["entry_id"])
 
-    def undelete_entry(self, entry_id: int) -> Entry | None:
+    def undelete_entry(self, entry_id: int) -> dict | None:
         revs = [r for r in self.db["revisions"] if r["entry_id"] == entry_id and r["reason"] == "delete"]
         if not revs or self._row(entry_id) is not None:
             return None
@@ -510,7 +903,25 @@ class Book:
         return {"entries": len(self._rows()), "revisions": len(self.db["revisions"]), "trash": len(self.list_trash())}
 
     def entries_using_template(self, template_id: str) -> int:
-        return sum(1 for r in self._rows() if r["template_id"] == template_id)
+        return sum(1 for r in self._rows() if r.get("template_id") == template_id)
+
+    def row_ai_fields(self, row: dict) -> list:
+        out = []
+        for inst in row.get("instances") or []:
+            for fid, mk in (inst.get("marks") or {}).items():
+                if isinstance(mk, dict) and mk.get("author") == "ai":
+                    out.append(f"{inst.get('block')}-{inst.get('n', 1)}-{fid}")
+        if isinstance(row.get("closing_mark"), dict) and row["closing_mark"].get("author") == "ai":
+            out.append("closing")
+        return sorted(out)
+
+    def row_summary(self, row: dict, template_name: str | None = None) -> dict:
+        t = self.get_template(row.get("template_id"))
+        return {"id": row["id"], "date": row.get("entry_date"), "template": row.get("template_id"),
+                "template_name": template_name or (t.name if t else row.get("template_id")),
+                "title": row.get("title", ""), "layout": row.get("layout", "letter"),
+                "theme": row.get("theme", "letterpress"), "chars": self._row_chars(row),
+                "ai_fields": self.row_ai_fields(row), "updated_at": row.get("updated_at")}
 
     # ── 整份備份（原 backup.py：data/backups/*.sqlite3 → 保管箱的 diary.backup-<槽>） ──
     def backups(self) -> list:
@@ -569,6 +980,7 @@ class Book:
         for k, v in empty_db().items():
             self.db.setdefault(k, v)
         self.touch_db()
+        self._migrate_if_needed()          # 還原的是舊格式（schema 1）的話，馬上轉（§4.6）
         return info
 
     def delete_backup(self, name: str) -> dict:
@@ -578,18 +990,52 @@ class Book:
         self.touch_setup()
         return info
 
-    # ── 匯出全部／匯入（原 backup.export_all／import_all） ─────────────
+    # ── 匯出全部／匯入（原 backup.export_all／import_all；schema 2 存實例）─
     def export_all(self) -> dict:
-        """「匯出全部」：format 是 EXPORT_FORMAT（舊程式匯出的檔，匯入時照 is_export 的規則也認得）。"""
+        """「匯出全部」：format 是 EXPORT_FORMAT。entries 是 schema 2 的 row（實例）；envelope version 仍是 1（匯入用結構認）。"""
         layouts = []
         for x in self.all_layouts():
             src = self.layout_source(f"{x['id']}.html.j2")
             meta = {k: x[k] for k in ("name", "description", "tags", "default_theme", "card_paper")}
             layouts.append({"id": x["id"], "html": src or "", "meta": meta})
         return {"format": EXPORT_FORMAT, "version": EXPORT_VERSION, "exported_at": _stamp(),
-                "entries": [e.to_row() for e in self.list_entries(limit=100_000)],
+                "entries": [_clone(r) for r in self.list_days(limit=100_000)],
                 "templates": [template_dump(t) for t in self.all_templates()],
                 "layouts": layouts, "preferences": self.prefs()}
+
+    def _convert_schema1(self, raw: dict) -> dict:
+        """匯入時：一列 schema 1 的扁平日記 → schema 2 的 row（內建照對照、自己的題組照 user_template_map、刪掉的降純文字）。"""
+        tid = raw.get("template_id")
+        mig = self.content.migrate().get(tid)
+        if mig is None and tid in (self.setup.get("templates") or {}):
+            self._register_user_blocks(tid)
+            mig, _b = convert_mod.user_template_map(tid, self.setup["templates"][tid])
+        t = self.get_template(tid)
+        src = {"id": raw.get("id", 0), "entry_date": raw.get("entry_date"), "template_id": tid,
+               "title": raw.get("title", ""), "theme": raw.get("theme", "letterpress"),
+               "layout": raw.get("layout", "letter"), "answers": raw.get("answers") or {},
+               "closing": raw.get("closing", ""), "field_colors": raw.get("field_colors") or {},
+               "provenance": raw.get("provenance") or {},
+               "created_at": raw.get("created_at") or _stamp(), "updated_at": raw.get("updated_at") or _stamp()}
+        conv = convert_mod.convert_entry(src, mig, self.block_sections(),
+                                         closing_label=(t.closing_label if t else "給主的話"))
+        return self._store_row(conv)
+
+    def _import_schema2_row(self, day: date, raw: dict) -> None:
+        row = self.day_row(day)
+        if row is None:
+            row = self._new_row(day, str(raw.get("template_id") or ""))
+            for k in ("title", "theme", "layout", "closing", "closing_label", "closing_mark", "source_text",
+                      "merged_from"):
+                if raw.get(k) is not None:
+                    row[k] = _clone(raw[k])
+            row["instances"] = _clone(raw.get("instances") or [])
+            if raw.get("created_at"):
+                row["created_at"] = raw["created_at"]
+        else:
+            row["instances"].extend(_clone(raw.get("instances") or []))
+        row["updated_at"] = _stamp()
+        self.touch_db()
 
     def import_all(self, document: dict, *, replace: bool = False) -> dict:
         if not is_export(document):
@@ -597,9 +1043,18 @@ class Book:
         self.snapshot("before-import")
         counts = {"entries": 0, "templates": 0, "layouts": 0, "skipped_entries": 0}
         if replace:
-            for entry in self.list_entries(limit=100_000):
-                self.delete_entry(entry.id)
-        existing = {(e.entry_date.isoformat(), e.title, e.template_id) for e in self.list_entries(limit=100_000)}
+            for r in list(self.list_days(limit=100_000)):
+                self.delete_entry(r["id"])
+        # 題組先匯入：這樣自己存過的題組的日記才找得到它的積木（schema 1 → 實例要靠對照）
+        for tpl in document.get("templates", []) or []:
+            if not isinstance(tpl, dict) or not tpl.get("id") or not _ID_RE.match(str(tpl.get("id"))):
+                continue
+            try:
+                self.save_template(parse_template(tpl))
+            except ValueError:
+                continue
+            counts["templates"] += 1
+        existing = {(r.get("entry_date"), r.get("title", ""), r.get("template_id")) for r in self.list_days(100_000)}
         for raw in document.get("entries", []) or []:
             if not isinstance(raw, dict):
                 counts["skipped_entries"] += 1
@@ -612,28 +1067,17 @@ class Book:
                 day = date.fromisoformat(str(raw["entry_date"]))
                 if not isinstance(raw.get("template_id"), str) or not raw["template_id"]:
                     raise ValueError("template_id")
-                for k in ("answers", "field_colors", "provenance"):
-                    if raw.get(k) is not None and not isinstance(raw[k], dict):
-                        raise ValueError(k)
-                created = raw.get("created_at")
-                created = datetime.fromisoformat(created).isoformat(timespec="seconds") if created else None
-                self.create_entry(entry_date=day, template_id=raw["template_id"], title=str(raw.get("title") or ""),
-                                  theme=str(raw.get("theme") or "letterpress"), layout=str(raw.get("layout") or "letter"),
-                                  answers=raw.get("answers") or {}, closing=str(raw.get("closing") or ""),
-                                  field_colors=raw.get("field_colors") or {}, provenance=raw.get("provenance") or {},
-                                  created_at=created)
+                if isinstance(raw.get("instances"), list):
+                    self._import_schema2_row(day, raw)                    # schema 2（實例）直接收
+                else:
+                    for k in ("answers", "field_colors", "provenance"):   # schema 1（扁平）照 §4 轉成實例
+                        if raw.get(k) is not None and not isinstance(raw[k], dict):
+                            raise ValueError(k)
+                    self._import_schema2_row(day, self._convert_schema1(raw))
                 counts["entries"] += 1
                 existing.add(key)
             except (KeyError, ValueError, TypeError):
                 counts["skipped_entries"] += 1
-        for tpl in document.get("templates", []) or []:
-            if not isinstance(tpl, dict) or not tpl.get("id") or not _ID_RE.match(str(tpl.get("id"))):
-                continue
-            try:
-                self.save_template(parse_template(tpl))
-            except ValueError:
-                continue
-            counts["templates"] += 1
         for layout in document.get("layouts", []) or []:
             lid = layout.get("id") if isinstance(layout, dict) else None
             if not lid or not _ID_RE.match(str(lid)) or not isinstance(layout.get("html"), str):

@@ -132,17 +132,19 @@ def test_jot_and_put(diary, owner):
     diary.say(owner, "/diary 晚上下雨")
     assert "現在 2 則" in diary.last(owner)
     rows = db(diary, owner)["entries"]
-    assert len(rows) == 1 and rows[0]["answers"]["notes"] == ["今天很好", "晚上下雨"]
+    # schema 2：一天一篇、積木實例（隨手記的 notes-list 的 notes 題）
+    assert len(rows) == 1 and rows[0]["instances"][0]["answers"]["notes"] == ["今天很好", "晚上下雨"]
     diary.say(owner, "/diary_put yesterday jot 昨天忘了記的事")
     assert "2026-11-01" in diary.last(owner)
+    # 同一天再寫別的組合：不開第二篇，積木接進今天這一篇（一天就是一篇、分多次組裝）
     diary.say(owner, '/diary_put 2026-11-02 three-lines answers={"answers": {"fact": "下雨", "nope": 1}, "title": "雨天"}')
     reply = diary.last(owner)
-    assert "新增了 2026-11-02 的「三行日記」" in reply and "1 題略過" in reply
+    assert "更新了 2026-11-02 的「三行日記」" in reply and "1 題略過" in reply
     diary.say(owner, "/diary_show")
     reply = diary.last(owner)
-    assert "今天很好" in reply and "雨天" in reply and "下雨" in reply
+    assert "今天很好" in reply and "雨天" in reply and "下雨" in reply    # 今天這一篇裡同時有隨手記與三行日記的積木
     diary.say(owner, "/diary_list")
-    assert diary.last(owner).count("2026-11-0") == 3
+    assert diary.last(owner).count("2026-11-0") == 2                   # 一天一篇：11-01、11-02 各一
 
 
 def test_put_ai_keeps_the_original_and_never_replaces_the_author(diary, owner):
@@ -163,7 +165,7 @@ def test_overwrite_only_the_named_question(diary, owner):
     diary.say(owner, '/diary_overwrite today three-lines feel user {"answers": {"fact": "不該換", "feel": "換了"}}')
     reply = diary.last(owner)
     assert "其中 1 題換掉了原本的答案" in reply and "1 題原本就有寫、沒有動" in reply
-    answers = db(diary, owner)["entries"][0]["answers"]
+    answers = db(diary, owner)["entries"][0]["instances"][0]["answers"]
     assert answers["fact"] == "一" and answers["feel"] == "換了"
     diary.say(owner, '/diary_overwrite today three-lines ghost user {"answers": {}}')
     assert "這個題組沒有：ghost" in diary.last(owner)
@@ -211,7 +213,7 @@ def test_a_shrinking_save_keeps_the_old_version(diary, owner):
     assert "版本 1" in reply and "改之前" in reply
     diary.say(owner, "/diary_restore 1")
     assert "放回了版本 1" in diary.last(owner)
-    assert db(diary, owner)["entries"][0]["answers"]["fact"] == "很長的一段原本的字"
+    assert db(diary, owner)["entries"][0]["instances"][0]["answers"]["fact"] == "很長的一段原本的字"
     diary.say(owner, "/diary_history 1")
     assert "還原之前" in diary.last(owner)
 
@@ -219,7 +221,7 @@ def test_a_shrinking_save_keeps_the_old_version(diary, owner):
 def test_tidy_only_removes_blank_entries(diary, owner):
     diary.say(owner, "/diary 有字")
     book = db(diary, owner)
-    book["entries"].append({**book["entries"][0], "id": 9, "answers": {}, "title": ""})
+    book["entries"].append({**book["entries"][0], "id": 9, "instances": [], "title": ""})   # schema 2：空的一篇＝沒有積木
     diary.packs["diary"].store.of(owner).save(book)
     diary.say(owner, "/diary_list")
     assert "空白" in diary.last(owner)
@@ -242,7 +244,7 @@ def test_backups(diary, owner):
     diary.say(owner, "/diary_rm 1")
     diary.say(owner, "/diary_backup_restore manual-journal-20261102-210000-manual")
     assert "還原成" in diary.last(owner)
-    assert db(diary, owner)["entries"][0]["answers"]["notes"] == ["第一則", "第二則"]
+    assert db(diary, owner)["entries"][0]["instances"][0]["answers"]["notes"] == ["第一則", "第二則"]
     diary.say(owner, "/diary_backups")
     assert "before-restore" in diary.last(owner)
     diary.say(owner, "/diary_backup_rm manual-journal-20261102-210000-manual")
@@ -360,9 +362,10 @@ def test_settings(diary, owner):
     assert db(diary, owner, "setup")["preferences"]["palette"] == [{"hex": "#aabbcc", "name": "淺"}]
     diary.say(owner, "/diary_settings_set layout ledger")
     diary.say(owner, "/diary_settings_set theme dawn")
-    diary.say(owner, '/diary_put today three-lines answers={"answers": {"fact": "x"}}')
-    row = next(r for r in db(diary, owner)["entries"] if r["template_id"] == "three-lines")
-    assert (row["layout"], row["theme"]) == ("ledger", "dawn")            # 新日記套用預設（use_as_default）
+    # 一天一篇：換日設定讓「今天」落在已存在的那一天，所以挑一個全新的日期來驗「新的一篇套用預設」
+    diary.say(owner, '/diary_put 2026-11-05 three-lines answers={"answers": {"fact": "x"}}')
+    row = next(r for r in db(diary, owner)["entries"] if r["entry_date"] == "2026-11-05")
+    assert (row["layout"], row["theme"]) == ("ledger", "dawn")            # 新的一天套用預設（use_as_default）
 
 
 # ── SYNOX：權限、每人一份、密文 ─────────────────────────────────────
@@ -498,5 +501,5 @@ def test_each_person_has_their_own_diary(synox_bot):
         with open(pack.store.of(77).file(key), "rb") as f:
             raw = f.read()
         assert "祕密".encode() not in raw
-    assert pack.store.of(78).load({})["entries"][0]["answers"]["notes"] == ["我的"]
+    assert pack.store.of(78).load({})["entries"][0]["instances"][0]["answers"]["notes"] == ["我的"]
     assert os.path.dirname(pack.store.of(77).file()) != os.path.dirname(pack.store.of(78).file())

@@ -274,17 +274,43 @@ def _chars(entry: dict) -> int:
     return n
 
 
-def migrate_db(entries: list, migrate_map: dict, user_template_maps: dict, block_sections: dict) -> dict:
+def user_template_map(tid: str, raw: dict) -> tuple:
+    """使用者自己存的題組（0.1.0 的 sections 格式）→ (對照表 entry, {積木 id: 積木 dict})（§4.2 的「自己存過的題組」那一條）。
+
+    每個段落變成他自己的一塊積木，id＝`<題組 id>-<段落 id>`，題目 id／選項／字樣全部不變（不改名、不抽選項組）。"""
+    m_blocks, m_fields = [], {}
+    blocks: dict = {}
+    for i, s in enumerate((raw or {}).get("sections") or []):
+        sid = str(s.get("id") or f"s{i}")
+        bid = f"{tid}-{sid}"
+        fields = []
+        for f in s.get("fields") or []:
+            nf = {k: v for k, v in dict(f).items() if not (k == "options" and not v)}   # 丟掉非勾選題的 options:[]
+            fields.append(nf)
+        blocks[bid] = {"id": bid, "title": s.get("title", sid), "icon": s.get("icon"),
+                       "color": s.get("color", "#2f3437"), "step": "events", "reflection": "none",
+                       "fields": fields}
+        m_blocks.append({"section": sid, "block": bid, "look": {}})
+        for f in s.get("fields") or []:
+            if isinstance(f, dict) and isinstance(f.get("id"), str):
+                m_fields[f["id"]] = [i, f["id"]]
+    return {"blocks": m_blocks, "fields": m_fields, "options": {}}, blocks
+
+
+def migrate_db(entries: list, migrate_map: dict, user_template_maps: dict, block_sections: dict,
+               closing_labels: dict | None = None) -> dict:
     """整本的 entries（schema 1 的 rows）→ schema 2（§4.1）。回 {"entries", "entry_alias", "stats"}。
 
-    `migrate_map`＝v1.json（內建題組）；`user_template_maps`＝{題組 id: 這個人自己存的對照}（這裡先只處理內建與「刪掉」）。
-    備份、要不要轉、寫檔都由呼叫端（Book）處理。"""
+    `migrate_map`＝v1.json（內建題組）；`user_template_maps`＝{題組 id: 自己存過的題組對照}（見 user_template_map）；
+    都對不到＝題組已刪 → 降成純文字（§4.5）。備份、要不要轉、寫檔都由呼叫端（Book）處理。"""
+    closing_labels = closing_labels or {}
     stats: dict = {"old_entries": len(entries), "degraded_entries": 0, "plain_text_fields": 0, "merged_days": 0}
     by_date: dict = {}
     for row in entries:
         tid = row.get("template_id")
-        mentry = migrate_map.get(tid) if tid in migrate_map else user_template_maps.get(tid)
-        conv = convert_entry(row, mentry, block_sections, degraded_stats=stats)
+        mentry = user_template_maps.get(tid) or migrate_map.get(tid)    # 自己存過的優先（§4.2）
+        conv = convert_entry(row, mentry, block_sections, closing_label=closing_labels.get(tid, "給主的話"),
+                             degraded_stats=stats)
         by_date.setdefault(row.get("entry_date"), []).append(conv)
     new_entries = []
     alias: dict = {}

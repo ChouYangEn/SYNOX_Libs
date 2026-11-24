@@ -5,6 +5,16 @@
 ## [Unreleased]
 
 ### Added
+- **`diary`（0.1.0-alpha）：主檔換成「一天一篇、積木實例」的 schema 2，第一次打開時遷移（Phase 2A live，仍是 alpha、尚未實機驗證）**：
+  主檔的日記從「一天、一個題組一篇、扁平答案」（schema 1）換成**一天一篇、裡面是排好順序的積木實例**（CONTRACT 2.3）。
+  一天就是一篇，分多次、用不同組合寫都組裝進今天這一篇；舊寫法（`put` 給題組＋舊題目 id）照凍結對照表 `v1.json` 定址到對的積木。
+  **第一次打開就遷移**（§4.1）：先整本備份（手動等級、名字帶 `before-blocks`）再轉，備份寫不進去就不轉、維持 schema 1；只轉一次（schema 2 就跳過）；
+  確定性、可逆（靠那份備份）。同一天的好幾篇併成一篇（§4.4，什麼都不丟：其他篇的結語變 `note`、舊編號進 `entry_alias`）；題組已刪或形狀不對的降成純文字（§4.5）。
+  既有指令改吃實例、行為不變：`put`／`put_ai`／`overwrite`（合併邏輯經「扁平 view ↔ 積木」轉接重用）、`show`／`list`／`export`／`image_prompt`（畫圖走 `entry_to_document`）、
+  `switch`（照新組合排、原本的積木留著、換回去就出現）、`history`／`restore`（歷史版本存整篇的 row；舊格式版本還原時才轉）、`tidy`、`backup_restore`（還原舊格式備份後馬上再轉）、`export_all`／`import`（匯出入實例；匯入舊格式照 §4 轉）。
+  日期可指定、可補寫過去（`put`／`jot` 的 `date` 收 today／yesterday／YYYY-MM-DD，照 `day_start_hour` 換日）；細緻的日期挑選 UI 指令留給 3A。
+  **render／選單逐位元組 parity 一字未改**（`test_renders_match_the_original`、`test_suggest_and_categories…`、`test_original_templates…` 原封不動）；
+  只改了寫入行為測試（`test_diary.py` 的扁平／一天多篇斷言、`test_diary_parity.py` 的 write 測試、`test_tidy` 的空篇建構）成一天一篇的模型。遷移與來回安全網：`tests/test_diary_migrate_open.py`、`scripts/diary_migrate_check.py`（改成積木模型）。**還沒做**（3A）：`compose`、`block_add`／`rm`／`move`／`repeat`、`answer_set`、`text_replace`、`rewrite`、`undo`、`color_set`、`emoji_set`、`show_source`、編號定址。
 - **`diary`（0.1.0-alpha）：改寫給 AI 的手冊成情境式，並加上 `pack.json` 的 `agent` 區塊**：`SKILL.md` 改成一頁情境總表（常用 12 工具、`＋ ＞ ＃` 輸入格式、折進 10 條鐵則、隱私），細節拆成 `skills/` 九章（write／edit／danger／blocks／fill／source／output／dates／legacy，照 CONTRACT 第 10 節）；`agent` 區塊（`index`／`triggers`／`topics`／`provides`）讓 SYNOX 只在對話談到日記時載入。指令名一律對 CONTRACT 第 7 節，未實作的新指令由 Phase 2／3 補。
 - **`diary`（0.1.0-alpha）：加上共用詞彙表（`content/vocab.json`、`engine/vocab.py`）與 `vocab`／`vocab_add`／`vocab_rm` 指令**（Phase 2 基礎建設；仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：
   從內建 41 個題組挖出大家共用的字——17 個步驟（跟 `FLOW_TOKENS` 同一份，各帶預設積木）、4 個反思層級、8 組共用選項組（含 `yes_no`，各有穩定 id）、51 個心情、62 個標籤、內建六色墨水、題組用到的圖示，外加一個初始為空、使用者可加的 `people`。
@@ -12,7 +22,10 @@
 - **`diary`（0.1.0-alpha）：積木／組合／實例的資料模型、內建內容、遷移邏輯（Phase 2A，仍是 alpha、尚未實機驗證）**：
   把寫死在 41 個題組裡的 135 個段落拆成 **127 個積木**（117 一對一、18 併成 7、外加 `note`／`quote`／`kept` 三個通用），題組改寫成 **41 個組合**（新格式：積木清單＋每用一次的覆寫＋整篇設定；選單、分類、`suggest` 原樣不變），凍結對照表 `content/migrate/v1.json` 記每個段落→積木、題目 id 改名、選項 id 對照（涵蓋 135 段落／379 題，一題不漏）。共用選項接成 `{"set": …}` 引用 2B 的詞彙表（33 題、8 組）。
   `engine/blocks.py`：積木／組合的載入、驗證（`{"set": id}` 走 2B 的 vocab hooks）、**展開回舊題組形狀**（`Content.templates()` 透明展開，所以 `build_document`／版型／卡片／`suggest` 完全不用改），以及 `entry_to_document`——**畫圖直接吃實例清單**。`engine/convert.py`：舊日記（schema 1，一天多篇、扁平答案）→ 新模型（一天一篇、積木實例）的確定性轉換（§4.3）、同一天多篇併成一篇（§4.4）、題組已刪／形狀不對降成純文字（§4.5）。
-  **逐位元組 parity**：內建 41 組合展開後的輸出與 0.1.0 逐位元組相同（`tests/test_diary_parity.py` 期望值一字未改）；另證實例畫法（`entry_to_document`）與扁平畫法 4 版型 × 多紙色逐位元組相同（`tests/test_diary_blocks.py`）。產生器 `scripts/gen_diary_blocks.py`（不發佈）從快照自動產生積木／組合／對照表並自我驗證。**尚未接上**：主檔存成實例（schema 2）、第一次打開時遷移、既有指令改吃實例、積木庫 CRUD 指令（留給後續與 3A）。
+  **逐位元組 parity**：內建 41 組合展開後的輸出與 0.1.0 逐位元組相同（`tests/test_diary_parity.py` 期望值一字未改）；另證實例畫法（`entry_to_document`）與扁平畫法 4 版型 × 多紙色逐位元組相同（`tests/test_diary_blocks.py`）。產生器 `scripts/gen_diary_blocks.py`（不發佈）從快照自動產生積木／組合／對照表並自我驗證。**尚未接上**：主檔存成實例（schema 2）、第一次打開時遷移、既有指令改吃實例（等擁有者點頭改寫 write-behavior 測試後再做）。
+- **`diary`（0.1.0-alpha）：積木庫指令 `blocks`（讀）／`block_save`／`block_delete`（DANGER）／`block_restore`（Phase 2A live，仍是 alpha）**：
+  只碰 `diary.setup` 的 `blocks`／`hidden_blocks`，不碰日記主檔、不動一天一篇模型，所以 `test_diary.py`／`test_diary_parity.py` 的期望值一字未改。
+  `blocks` 列出內建＋自己做的積木（可照 step／tag／關鍵字／只看自己做的篩，給 id＝看那一塊每一題）；`block_save` 存一塊自己的積木（整塊 JSON，`{"set": id}` 走 vocab 檢查），或 `from=` 複製一塊（內建的也行）成自己的；`block_delete` 刪自己的積木（內建的＝藏起來；還有日記或組合在用要 `force=yes`）；`block_restore` 把內建積木放回或還原成內建版本。建在 2A 的 `engine/blocks` 驗證原語上，供後續與 3A 的積木編輯指令使用。
 - **`diary`（0.1.0-alpha）：加上日記畫面（`web.app`）的外殼**（仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：三個大分頁（隨手寫／編輯／積木與設定）的骨架、
   深連結路由（`#jot`、`#editor`、`#blocks/…`）、設計稿 `docs/design/diary-ui/tokens.md` 的樣式變數；入口頁第一個 script 是共用元件 `/_synox/kit.js`。
   `web.app` 只宣告現在就有的指令（讀：`meta`、`settings`、`list`、`templates`…；動作：`title`、`switch`），新的 22 個指令是 Phase 2／3。
