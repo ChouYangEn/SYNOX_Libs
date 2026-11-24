@@ -105,6 +105,14 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-11-23",
       "status": "pending", "last_run": null, "last_result": null
+    },
+    {
+      "id": "diary-app-shell",
+      "what": "日記畫面外殼（web.app）：這個 app 沒有 problems、讀讀得通（settings／meta 回資料）、title／switch 動作走得通（tests/test_diary_app.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_app.py", "tests/test_apps_common.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-24",
+      "status": "pass", "last_run": "2026-11-24", "last_result": "Windows, SYNOX dev: test_diary_app 3 passed; apps_common passed"
     }
   ]
 }
