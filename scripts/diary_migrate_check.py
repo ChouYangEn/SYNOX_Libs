@@ -26,7 +26,7 @@ import importlib.util
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -37,11 +37,15 @@ CONTENT = os.path.join(os.path.dirname(HERE), "packs", "diary", "content")
 
 
 def load_pack():
-    """照 SYNOX loader 的方式載入 packs/diary/pack.py（不寫 .pyc）。"""
+    """照 SYNOX loader 的方式載入 packs/diary（pack.json python.package=true：pack.py 是薄入口，用相對 import 找 engine/、bridge/）：
+    以套件載入（submodule_search_locations 指到工具資料夾、先放進 sys.modules 再執行），不寫 .pyc。"""
     _synox.ensure()
-    spec = importlib.util.spec_from_file_location("synoxlibs_diary_migrate_check", PACK_FILE)
+    name = "synoxlibs_diary_migrate_check"
+    for stale in [n for n in sys.modules if n == name or n.startswith(name + ".")]:
+        del sys.modules[stale]
+    spec = importlib.util.spec_from_file_location(name, PACK_FILE, submodule_search_locations=[os.path.dirname(PACK_FILE)])
     module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
+    sys.modules[name] = module
     before = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     try:
@@ -80,7 +84,7 @@ def source_entry(M, raw, index):
     """匯出檔的一列 → Entry；讀不懂就丟例外（跟 pack 匯入「讀不懂就跳過」同一個標準）。"""
     if not isinstance(raw, dict):
         raise ValueError("row is not an object")
-    day = M.date.fromisoformat(str(raw["entry_date"]))
+    day = date.fromisoformat(str(raw["entry_date"]))
     if not isinstance(raw.get("template_id"), str) or not raw["template_id"]:
         raise ValueError("template_id")
     for k in ("answers", "field_colors", "provenance"):
