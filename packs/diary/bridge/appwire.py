@@ -4,8 +4,12 @@
 - 畫面的「讀」＝同名唯讀指令回的那一包資料（只有 `meta` 是畫面專用的，見 CONTRACT.md 8.1）；
 - 畫面的「動作」＝同名、同危險程度的指令。
 
-這一版是**外殼**：只掛現在就有的那些指令——0.1.0 的讀，以及 `title`、`switch` 兩個會寫入的動作。
-新的 22 個指令（compose、answer_set、block_* …）是 Phase 2／3，還不存在，所以不掛。
+Phase 3（3A）：除了 0.1.0 的讀與 `title`、`switch`，再掛上積木編輯那一批——
+- 讀：`show_source`、`preview`、`blocks`、`vocab`（都有同名的唯讀指令）；
+- 動作：`compose`、`answer_set`、`text_replace`、`undo`、`block_add`、`block_rm`（DANGER）、
+  `block_move`、`block_repeat`、`color_set`、`emoji_set`、`theme_set`、`layout_set`（都有同名、同程度的指令）。
+畫面的 `meta` 讀也一併補上積木編輯會用到的 `write_seq`（指令維護的那一個）、今天有沒有等 AI 整理的（`pending`）、
+有沒有可以 `undo` 的（CONTRACT.md 8.1）。各分頁內容（① 隨手寫、③ 積木與設定的填寫）另由其它 Phase 3 分頁負責。
 
 隔離照 CONTRACT.md 9.4：開這個人的日記本、持鎖、存檔都由入口（pack.py）給的 `book_of`／`locked`
 兩個函式做；這個橋接檔不碰保管箱、不碰檔案，也沒有模組層級的可變狀態（只有函式與常數表）。
@@ -75,11 +79,26 @@ def _opt(params, name):
     return v if v not in (None, "") else None
 
 
+def _bool(params, name):
+    """yes／true／1／是／要 ＝ True（CONTRACT 9.1）。字串以外的值直接 bool()。"""
+    v = params.get(name)
+    if isinstance(v, str):
+        return v.strip().lower() in ("yes", "true", "1", "是", "要", "y", "on", "好")
+    return bool(v)
+
+
 def _meta(d, params):
-    """畫面專用的讀（不是指令）：寫入序號與今天是哪一天。外殼版本只回這兩樣。"""
+    """畫面專用的讀（不是指令；CONTRACT 8.1）：寫入序號、今天是哪一天、幾點換日、
+    今天有沒有等 AI 整理的（pending）、有沒有可以 undo 的。寫入序號用指令維護的那一個
+    （engine/book.py 的 write_seq：每次對日記的寫入都 +1），畫面照它判斷要不要重畫。"""
     db = d.book.db
-    seq = int(db.get("next_entry", 1)) + int(db.get("next_revision", 1))
-    return {"write_seq": seq, "today": d.day("today").isoformat()}
+    today = d.day("today")
+    row = d.book.day_row(today)
+    return {"write_seq": int(db.get("write_seq", 0)),
+            "today": today.isoformat(),
+            "day_start_hour": int(d.book.prefs().get("day_start_hour", 0) or 0),
+            "pending": bool(row.get("pending")) if row else False,
+            "undo": d.book.can_undo()}
 
 
 # 畫面的讀：名字 → 怎麼從 Diary 拿那一包資料。除了 meta，每一個都有同名、現在就有的唯讀指令。
@@ -98,10 +117,37 @@ _READS = {
     "trash": lambda d, p: d.trash(),
     "backups": lambda d, p: d.backups(),
     "setup": lambda d, p: d.setup_status(),
+    # Phase 3：編輯分頁用的讀（都有同名的唯讀指令，CONTRACT 7.3、8.1）
+    "show_source": lambda d, p: d.show_source(date_=_opt(p, "date"), no=_str(p, "no")),
+    "preview": lambda d, p: d.preview(date_=_opt(p, "date"), layout=_opt(p, "layout"),
+                                      theme=_opt(p, "theme"), numbers=_opt(p, "numbers")),
+    "blocks": lambda d, p: d.blocks(block=_str(p, "block"), step=_str(p, "step"), tag=_str(p, "tag"),
+                                    q=_str(p, "q"), own=_str(p, "own")),
+    "vocab": lambda d, p: d.vocab(_str(p, "kind")),
 }
 
-# 畫面的動作：名字 → Diary 的那個動作。這一版只有 title、switch 兩個會寫入的（都是現在就有的指令）。
+# 畫面的動作：名字 → Diary 的那個動作（同名、同危險程度的指令）。block_rm 是 DANGER（CONTRACT 8.2）。
 _ACTIONS = {
     "title": lambda d, v: d.set_title(_str(v, "id"), _str(v, "title")),
     "switch": lambda d, v: d.switch(_str(v, "id"), _str(v, "template")),
+    # Phase 3：編輯分頁的動作（CONTRACT 7.3）
+    "compose": lambda d, v: d.compose(date_=_opt(v, "date"), text=_str(v, "text"),
+                                      template=_opt(v, "template"), pending=_bool(v, "pending")),
+    "answer_set": lambda d, v: d.answer_set(no=_str(v, "no"), field=_str(v, "field"), value=_str(v, "value"),
+                                            date_=_opt(v, "date"), row=_opt(v, "row"),
+                                            mode=_str(v, "mode"), author=_str(v, "author")),
+    "text_replace": lambda d, v: d.text_replace(find=_str(v, "find"), replace=_str(v, "replace"),
+                                                no=_str(v, "no"), scope=_str(v, "scope"),
+                                                date_=_opt(v, "date"), dry=_bool(v, "dry")),
+    "undo": lambda d, v: d.undo(),
+    "block_add": lambda d, v: d.block_add(block=_str(v, "block"), date_=_opt(v, "date"), at=_opt(v, "at"),
+                                          title=_opt(v, "title"), text=_opt(v, "text")),
+    "block_rm": lambda d, v: d.block_rm(no=_str(v, "no"), date_=_opt(v, "date")),
+    "block_move": lambda d, v: d.block_move(no=_str(v, "no"), to=_str(v, "to"), date_=_opt(v, "date")),
+    "block_repeat": lambda d, v: d.block_repeat(no=_str(v, "no"), date_=_opt(v, "date"), count=_int(v, "count", 1)),
+    "color_set": lambda d, v: d.color_set(no=_str(v, "no"), color=_str(v, "color"),
+                                          field=_str(v, "field"), date_=_opt(v, "date")),
+    "emoji_set": lambda d, v: d.emoji_set(no=_str(v, "no"), emoji=_str(v, "emoji"), date_=_opt(v, "date")),
+    "theme_set": lambda d, v: d.theme_set(theme=_str(v, "theme"), date_=_opt(v, "date")),
+    "layout_set": lambda d, v: d.layout_set(layout=_str(v, "layout"), date_=_opt(v, "date")),
 }
