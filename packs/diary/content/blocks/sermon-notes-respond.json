@@ -1,0 +1,37 @@
+{
+  "id": "sermon-notes-respond",
+  "title": "我的回應",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "reflection",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "tome",
+      "label": "今天這篇信息對我說什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+    },
+    {
+      "id": "kind",
+      "label": "我要回應的是",
+      "kind": "multi_choice",
+      "options": {
+        "set": "sermon_response"
+      },
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "act",
+      "label": "這週具體做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "share",
+      "label": "想把這篇信息分享給誰",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

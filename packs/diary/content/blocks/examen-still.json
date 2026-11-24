@@ -1,0 +1,40 @@
+{
+  "id": "examen-still",
+  "title": "先安靜",
+  "icon": "✧",
+  "color": "#b5623c",
+  "step": "feelings",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "heart",
+      "label": "此刻我的心",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "quiet",
+          "label": "安靜"
+        },
+        {
+          "id": "restless",
+          "label": "有點浮動"
+        },
+        {
+          "id": "noisy",
+          "label": "很亂"
+        }
+      ],
+      "hint": "不用先整理好才來",
+      "ai_hint": "作者描述了此刻的心（安靜／浮動／很亂）才選。"
+    },
+    {
+      "id": "given",
+      "label": "先謝恩：今天有什麼是白白得來的？",
+      "kind": "list",
+      "placeholder": "謝謝主…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "今天白白得來的恩典，一件一行。"
+    }
+  ]
+}

@@ -27,6 +27,8 @@ from isdtelekit.core.registry import DANGER, WRITE, Field
 from synox.packs import kit
 
 from .engine import clock
+from .engine import blocks as blocks_mod
+from .engine import vocab as vocab_mod
 from .engine.errors import DiaryError
 from .engine.templates import (AUTHORS, EXPORTS, FORMATS, MERGES, PAPERS, PRESETS, REFLECTIONS, STRUCTURES,
                                parse_template)
@@ -62,6 +64,10 @@ class Content:
         self.folder = folder
         self._text: dict = {}
         self._templates = None
+        self._blocks_raw = None
+        self._block_sections = None
+        self._migrate = None
+        self._vocab_eff = None
 
     def text(self, rel: str) -> str | None:
         if rel not in self._text:
@@ -79,18 +85,62 @@ class Content:
         except OSError:
             return []
 
+    def vocab_eff(self) -> dict:
+        """內建詞彙表（合併後的；內建內容不帶使用者自己加的，所以 merge 空的即可）。給積木解 `{"set": id}`。"""
+        if self._vocab_eff is None:
+            self._vocab_eff = vocab_mod.merge(vocab_mod.load_vocab(self.json("vocab.json", {})), {})
+        return self._vocab_eff
+
+    def blocks_raw(self) -> dict:
+        """{積木 id: 原始 dict}（內建積木；壞掉的跳過）。"""
+        if self._blocks_raw is None:
+            found = {}
+            for name in self.listing("blocks"):
+                if not name.endswith(".json"):
+                    continue
+                try:
+                    raw = json.loads(self.text(f"blocks/{name}") or "")
+                    raw.setdefault("id", name[:-5])
+                    blocks_mod.block_meta(raw, self.vocab_eff())
+                except ValueError:
+                    continue
+                found[raw["id"]] = raw
+            self._blocks_raw = found
+        return self._blocks_raw
+
+    def block_sections(self) -> dict:
+        """{積木 id: Section}（load_blocks 的結果；給組合展開用）。"""
+        if self._block_sections is None:
+            self._block_sections = blocks_mod.load_blocks(self.blocks_raw(), self.vocab_eff())
+        return self._block_sections
+
+    def migrate(self) -> dict:
+        """凍結的對照表 content/migrate/v1.json（組合展開回原本段落／題目 id 用）。"""
+        if self._migrate is None:
+            self._migrate = self.json("migrate/v1.json", {})
+        return self._migrate
+
     def templates(self) -> dict:
-        """{id: 原始 dict}（內建題組；壞掉的跳過）。"""
+        """{id: 舊題組形狀的 dict}（內建組合，展開回有 `sections` 的形狀給畫圖用；壞掉的跳過）。
+
+        內建的 `content/templates/*.json` 是**組合**（新格式，CONTRACT 2.2）：用 blocks＋凍結對照表 v1.json 展開回
+        0.1.0 的題組，逐位元組一樣（gen_diary_blocks.py 驗證過）。這樣下游（all_templates、get_template、畫圖、suggest）
+        完全不用改。舊格式（有 `sections`、沒 `blocks`）的檔照原樣收，相容分享出去的舊題組 JSON。"""
         if self._templates is None:
             found = {}
+            sections = self.block_sections()
+            veff = self.vocab_eff()
+            migrate = self.migrate()
             for name in self.listing("templates"):
                 if not name.endswith(".json"):
                     continue
                 try:
                     raw = json.loads(self.text(f"templates/{name}") or "")
                     raw.setdefault("id", name[:-5])
+                    if "blocks" in raw and "sections" not in raw:
+                        raw = blocks_mod.expand_to_template_dict(raw, sections, veff, migrate.get(raw["id"]))
                     parse_template(raw)
-                except ValueError:
+                except (ValueError, KeyError):
                     continue
                 found[raw["id"]] = raw
             self._templates = found

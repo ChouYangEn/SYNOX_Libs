@@ -1,0 +1,17 @@
+{
+  "id": "thanks-to-god-pray",
+  "title": "說出來",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "line",
+      "label": "一句感謝",
+      "kind": "fill",
+      "pattern": "主啊，謝謝祢 {}。",
+      "ai_hint": "一格：謝謝主什麼。"
+    }
+  ]
+}

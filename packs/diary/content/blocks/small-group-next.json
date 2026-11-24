@@ -1,0 +1,22 @@
+{
+  "id": "small-group-next",
+  "title": "這一週",
+  "icon": "→",
+  "color": "#b5623c",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "act",
+      "label": "這週要做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "care",
+      "label": "這週要主動關心誰",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

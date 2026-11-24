@@ -1,0 +1,61 @@
+{
+  "id": "week-review-not-done",
+  "title": "沒做到的",
+  "icon": "○",
+  "color": "#c8322c",
+  "step": "review",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "undone",
+      "label": "原本要做、沒做的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "ai_hint": "原本要做、沒做的，一件一行。"
+    },
+    {
+      "id": "why",
+      "label": "主要原因",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "bigger",
+          "label": "事情比想的大"
+        },
+        {
+          "id": "interrupt",
+          "label": "被別的事插隊"
+        },
+        {
+          "id": "delay",
+          "label": "拖延"
+        },
+        {
+          "id": "waiting",
+          "label": "在等別人"
+        },
+        {
+          "id": "health",
+          "label": "身體不舒服"
+        },
+        {
+          "id": "overbook",
+          "label": "一開始就排太滿"
+        },
+        {
+          "id": "unimportant",
+          "label": "其實不重要"
+        }
+      ],
+      "ai_hint": "從選項挑作者說的主要原因。"
+    },
+    {
+      "id": "drop",
+      "label": "其中哪一件，其實可以直接刪掉？",
+      "kind": "short_text",
+      "hint": "刪掉也是一種完成",
+      "ai_hint": "其中可以直接刪掉的那一件。"
+    }
+  ]
+}

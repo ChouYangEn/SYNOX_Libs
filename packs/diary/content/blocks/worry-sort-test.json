@@ -1,0 +1,50 @@
+{
+  "id": "worry-sort-test",
+  "title": "拿出來看一看",
+  "icon": "⌕",
+  "color": "#22252a",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "worst",
+      "label": "最擔心的那一件，最壞會怎樣？",
+      "kind": "text",
+      "hint": "說出來通常沒有想像中大",
+      "ai_hint": "最擔心那一件最壞會怎樣（作者說的）。"
+    },
+    {
+      "id": "survive",
+      "label": "真的發生了，我會怎麼撐過去？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "真的發生作者會怎麼撐過去；作者沒說就留空。"
+    },
+    {
+      "id": "odds",
+      "label": "老實說，發生的機率",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "likely",
+          "label": "很可能"
+        },
+        {
+          "id": "maybe",
+          "label": "說不準"
+        },
+        {
+          "id": "unlikely",
+          "label": "其實不太可能"
+        }
+      ],
+      "ai_hint": "作者自己評估了機率才選。"
+    },
+    {
+      "id": "evidence",
+      "label": "有什麼證據支持它會發生？有什麼證據反過來？",
+      "kind": "text",
+      "ai_hint": "支持與反對的證據（作者提到的）。"
+    }
+  ]
+}

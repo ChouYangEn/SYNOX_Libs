@@ -1,0 +1,24 @@
+{
+  "id": "scripture-fill-pray",
+  "title": "禱告",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "prayer_line",
+      "label": "今天的禱告",
+      "kind": "fill",
+      "pattern": "主啊，求祢 {}，也謝謝祢 {}。",
+      "ai_hint": "兩格：求主什麼、謝謝主什麼。"
+    },
+    {
+      "id": "prayer",
+      "label": "其他代禱",
+      "kind": "list",
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+    }
+  ]
+}

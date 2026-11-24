@@ -1,0 +1,14 @@
+{
+  "id": "kept",
+  "title": "保留下來的內容",
+  "color": "#6b675e",
+  "step": "events",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "items",
+      "label": "內容",
+      "kind": "list"
+    }
+  ]
+}

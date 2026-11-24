@@ -1,0 +1,25 @@
+{
+  "id": "week-review-next",
+  "title": "下一週",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "three",
+      "label": "下週只做三件事的話",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "下週只做的三件事，一件一行。"
+    },
+    {
+      "id": "first",
+      "label": "星期一早上第一件做的事",
+      "kind": "short_text",
+      "hint": "先寫好，星期一就不用想",
+      "ai_hint": "星期一早上第一件做的事。"
+    }
+  ]
+}

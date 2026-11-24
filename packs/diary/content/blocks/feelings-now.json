@@ -1,0 +1,126 @@
+{
+  "id": "feelings-now",
+  "title": "此刻",
+  "icon": "◍",
+  "color": "#6b4c9a",
+  "step": "feelings",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "core",
+      "label": "最接近的幾個字（可複選）",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "joy",
+          "label": "喜悅"
+        },
+        {
+          "id": "calm",
+          "label": "平靜"
+        },
+        {
+          "id": "content",
+          "label": "滿足"
+        },
+        {
+          "id": "grateful",
+          "label": "感激"
+        },
+        {
+          "id": "hopeful",
+          "label": "期待"
+        },
+        {
+          "id": "sad",
+          "label": "難過"
+        },
+        {
+          "id": "loss",
+          "label": "失落"
+        },
+        {
+          "id": "lonely",
+          "label": "孤單"
+        },
+        {
+          "id": "angry",
+          "label": "生氣"
+        },
+        {
+          "id": "irritated",
+          "label": "煩躁"
+        },
+        {
+          "id": "wronged",
+          "label": "委屈"
+        },
+        {
+          "id": "anxious",
+          "label": "焦慮"
+        },
+        {
+          "id": "afraid",
+          "label": "害怕"
+        },
+        {
+          "id": "shame",
+          "label": "羞愧"
+        },
+        {
+          "id": "guilt",
+          "label": "內疚"
+        },
+        {
+          "id": "envy",
+          "label": "羨慕／嫉妒"
+        },
+        {
+          "id": "tired",
+          "label": "疲累"
+        },
+        {
+          "id": "numb",
+          "label": "麻木"
+        },
+        {
+          "id": "excited",
+          "label": "興奮"
+        },
+        {
+          "id": "nervous",
+          "label": "緊張"
+        }
+      ],
+      "ai_hint": "從選項挑最接近作者描述的（最多四個）。"
+    },
+    {
+      "id": "precise",
+      "label": "如果只能用一個更準的詞，是哪個？",
+      "kind": "short_text",
+      "color": "#6b4c9a",
+      "hint": "叫得越準，越好照顧",
+      "ai_hint": "一個更準的情緒詞，最好是作者自己的字。"
+    },
+    {
+      "id": "level",
+      "label": "強度",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "high",
+          "label": "很強"
+        },
+        {
+          "id": "mid",
+          "label": "中等"
+        },
+        {
+          "id": "low",
+          "label": "淡淡的"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "experiment-log-test",
+  "title": "怎麼驗",
+  "icon": "⌥",
+  "color": "#2456b8",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "how",
+      "label": "最便宜的驗證方法",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "pass",
+      "label": "看到什麼數字或行為，才算成立",
+      "kind": "short_text",
+      "hint": "先寫好，結果出來才不會自己騙自己。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "due",
+      "label": "什麼時候看結果",
+      "kind": "short_text",
+      "placeholder": "例：兩週後的週五",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "quick-checkin-checks",
+  "title": "今天與主同行",
+  "icon": "✓",
+  "color": "#2456b8",
+  "step": "checkin",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "wake",
+      "label": "起床的時候想起主嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到起床時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "work",
+      "label": "工作／上課的時候想過主嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到工作或上課時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "ask",
+      "label": "有沒有問過主：「主啊，我當怎麼做？」",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到為某件事想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "people",
+      "label": "與人相處時想起主嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到與人相處時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "looking",
+      "label": "今天仰望主的時間",
+      "kind": "scale",
+      "options": {
+        "set": "enough"
+      },
+      "ai_hint": "作者自己評價了今天親近主的時間才選；不要替作者打分數。"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "soap-quick-a",
+  "title": "A 應用",
+  "icon": "→",
+  "color": "#b5623c",
+  "step": "plan",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "respond",
+      "label": "我要回應的是",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "要順服的事"
+        },
+        {
+          "id": "o2",
+          "label": "要停下來的事"
+        },
+        {
+          "id": "o3",
+          "label": "要相信的應許"
+        },
+        {
+          "id": "o4",
+          "label": "要感謝的事"
+        },
+        {
+          "id": "o5",
+          "label": "要去和好的人"
+        },
+        {
+          "id": "o6",
+          "label": "要分享給人"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "act",
+      "label": "今天具體做的一件事",
+      "kind": "short_text",
+      "hint": "越小越好，今天做得到的。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

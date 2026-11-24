@@ -1,0 +1,33 @@
+{
+  "id": "founder-daily-moved",
+  "title": "今天推進了什麼",
+  "icon": "▶",
+  "color": "#2f7d86",
+  "step": "work",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "shipped",
+      "label": "真的完成、交出去的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#2f7d86",
+      "hint": "不是「做了」，是「完成了」",
+      "ai_hint": "真的完成、交出去的，一件一行；「做了」但沒完成的不算。"
+    },
+    {
+      "id": "talked",
+      "label": "今天跟幾個使用者／客戶說到話？",
+      "kind": "short_text",
+      "ai_hint": "跟幾個使用者／客戶說到話（數字或一句話）。"
+    },
+    {
+      "id": "heard",
+      "label": "從他們身上聽到最刺耳的一句話",
+      "kind": "text",
+      "color": "#c8322c",
+      "hint": "刺耳的通常最有用",
+      "ai_hint": "從他們身上聽到最刺耳的一句話。"
+    }
+  ]
+}

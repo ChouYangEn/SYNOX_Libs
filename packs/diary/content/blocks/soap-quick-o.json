@@ -1,0 +1,52 @@
+{
+  "id": "soap-quick-o",
+  "title": "O 觀察",
+  "icon": "🔍",
+  "color": "#2456b8",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "about",
+      "label": "這段經文主要在講",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "神是怎樣的神"
+        },
+        {
+          "id": "o2",
+          "label": "一個應許"
+        },
+        {
+          "id": "o3",
+          "label": "一個命令"
+        },
+        {
+          "id": "o4",
+          "label": "一個警告"
+        },
+        {
+          "id": "o5",
+          "label": "一個榜樣"
+        },
+        {
+          "id": "o6",
+          "label": "一個禱告"
+        },
+        {
+          "id": "o7",
+          "label": "安慰與盼望"
+        }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+    },
+    {
+      "id": "one",
+      "label": "用一句話說這段在講什麼",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

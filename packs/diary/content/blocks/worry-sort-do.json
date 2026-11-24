@@ -1,0 +1,31 @@
+{
+  "id": "worry-sort-do",
+  "title": "今天要做的",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "action",
+      "label": "能讓我安心一點的一個動作",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "能讓作者安心一點的一個動作。"
+    },
+    {
+      "id": "when",
+      "label": "什麼時候做",
+      "kind": "short_text",
+      "ai_hint": "什麼時候做。"
+    },
+    {
+      "id": "park",
+      "label": "其他的先寄放",
+      "kind": "fill",
+      "pattern": "其他的事，我先放到 {} 再想。",
+      "hint": "給擔心一個回來的時間，它比較願意先走",
+      "ai_hint": "一格：其他擔心先放到什麼時候再想（例：週五晚上）。"
+    }
+  ]
+}

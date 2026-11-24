@@ -1,0 +1,33 @@
+{
+  "id": "become-today",
+  "title": "今天呢",
+  "icon": "☀",
+  "color": "#2456b8",
+  "step": "events",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "like",
+      "label": "今天哪一刻，我像那個人？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "hint": "再小都算，一句話、一個忍住",
+      "ai_hint": "今天像那個人的一刻。"
+    },
+    {
+      "id": "unlike",
+      "label": "今天哪一刻，我離他最遠？",
+      "kind": "text",
+      "color": "#2456b8",
+      "hint": "看清楚就好，不用罵自己",
+      "ai_hint": "今天離那個人最遠的一刻；照實寫，不加評語。"
+    },
+    {
+      "id": "cost",
+      "label": "當時如果要做對的選擇，我要付出什麼？",
+      "kind": "short_text",
+      "hint": "多半是面子、時間，或一句不好說的話",
+      "ai_hint": "當時要做對的選擇得付出什麼。"
+    }
+  ]
+}

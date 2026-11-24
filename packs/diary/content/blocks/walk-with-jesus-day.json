@@ -1,0 +1,64 @@
+{
+  "id": "walk-with-jesus-day",
+  "title": "這一天",
+  "icon": "☀",
+  "color": "#2456b8",
+  "step": "checkin",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "wake",
+      "label": "起床的時候想起主了嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到起床時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "meal",
+      "label": "吃飯的時候想起主了嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到吃飯時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "work",
+      "label": "開始工作／課業的時候想起主了嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到開始工作或課業時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "commute",
+      "label": "在車上、通勤的時候想起主了嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到通勤、在車上時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "home",
+      "label": "在家裡有想起主嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到在家裡想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    },
+    {
+      "id": "meet",
+      "label": "與人見面交流時想起主嗎？",
+      "kind": "choice",
+      "options": {
+        "set": "yes_no"
+      },
+      "ai_hint": "日記裡提到與人見面時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+    }
+  ]
+}

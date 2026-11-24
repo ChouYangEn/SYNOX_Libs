@@ -1,0 +1,38 @@
+{
+  "id": "week-review-done",
+  "title": "這一週做完的",
+  "icon": "✓",
+  "color": "#2f7d86",
+  "step": "review",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "wins",
+      "label": "完成的事",
+      "kind": "list",
+      "min_rows": 4,
+      "color": "#2f7d86",
+      "ai_hint": "這一週完成的事，一件一行。"
+    },
+    {
+      "id": "vs_plan",
+      "label": "跟週一的計畫比起來",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "most",
+          "label": "差不多做到"
+        },
+        {
+          "id": "half",
+          "label": "做了一半"
+        },
+        {
+          "id": "off",
+          "label": "幾乎沒照計畫"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    }
+  ]
+}

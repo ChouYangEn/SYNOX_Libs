@@ -1,0 +1,25 @@
+{
+  "id": "capsule-sum",
+  "title": "收起來",
+  "icon": "✦",
+  "color": "#22252a",
+  "step": "plan",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "biggest",
+      "label": "今天收穫最大的一個學習",
+      "kind": "short_text",
+      "color": "#b5623c",
+      "hint": "只能挑一個",
+      "ai_hint": "今天最大的一個學習，只挑一個。"
+    },
+    {
+      "id": "carry",
+      "label": "明天要帶走的一句話",
+      "kind": "short_text",
+      "hint": "經文、別人的話、自己想出來的都可以",
+      "ai_hint": "明天要帶走的一句話。"
+    }
+  ]
+}

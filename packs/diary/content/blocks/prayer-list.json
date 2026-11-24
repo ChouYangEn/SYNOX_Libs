@@ -1,0 +1,18 @@
+{
+  "id": "prayer-list",
+  "title": "代禱事項",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "prayer",
+      "label": "代禱",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+    }
+  ]
+}

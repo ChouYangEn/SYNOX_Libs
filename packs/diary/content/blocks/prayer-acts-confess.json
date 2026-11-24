@@ -1,0 +1,26 @@
+{
+  "id": "prayer-acts-confess",
+  "title": "認罪",
+  "icon": "✝",
+  "color": "#c8322c",
+  "step": "confession",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "sorry",
+      "label": "想向主說對不起的事",
+      "kind": "text",
+      "hint": "看清楚就好，不用罵自己。",
+      "ai_hint": "只寫作者自己承認的；不要替作者判斷對錯。"
+    },
+    {
+      "id": "forgiven",
+      "label": "我領受主的赦免了嗎？",
+      "kind": "scale",
+      "options": {
+        "set": "received"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    }
+  ]
+}

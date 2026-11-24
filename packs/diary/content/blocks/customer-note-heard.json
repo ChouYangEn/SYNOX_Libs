@@ -1,0 +1,56 @@
+{
+  "id": "customer-note-heard",
+  "title": "聽到的",
+  "icon": "✎",
+  "color": "#2f7d86",
+  "step": "quote",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "now",
+      "label": "他現在怎麼解決這個問題",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+    },
+    {
+      "id": "quotes",
+      "label": "他的原話",
+      "kind": "list",
+      "min_rows": 2,
+      "hint": "照他說的寫，不要翻成我想聽的。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "pain",
+      "label": "他最痛的一點",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "pay",
+      "label": "他願意為此付錢或花時間嗎",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "o1",
+          "label": "明顯願意"
+        },
+        {
+          "id": "o2",
+          "label": "說不準"
+        },
+        {
+          "id": "o3",
+          "label": "不願意"
+        }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "surprise",
+      "label": "讓我意外的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

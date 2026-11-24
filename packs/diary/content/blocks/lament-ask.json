@@ -1,0 +1,25 @@
+{
+  "id": "lament-ask",
+  "title": "求告",
+  "icon": "🙏",
+  "color": "#2456b8",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "petition",
+      "label": "求主為我做的事",
+      "kind": "list",
+      "placeholder": "求祢…",
+      "min_rows": 3,
+      "color": "#2456b8",
+      "ai_hint": "求主為作者做的事，一件一行。"
+    },
+    {
+      "id": "others",
+      "label": "這件事裡，我也為誰求？",
+      "kind": "list",
+      "ai_hint": "作者也為誰求，一件一行。"
+    }
+  ]
+}

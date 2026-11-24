@@ -1,0 +1,46 @@
+{
+  "id": "gratitude-list",
+  "title": "今天的感恩",
+  "icon": "♡",
+  "color": "#1f7a4d",
+  "step": "gratitude",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "three",
+      "label": "三件",
+      "kind": "list",
+      "placeholder": "謝謝…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "hint": "越小越好，越具體越好",
+      "ai_hint": "三件感謝的小事，一件一行，越具體越好；不到三件就照實寫。"
+    },
+    {
+      "id": "person",
+      "label": "今天有誰讓我的一天好過一點？",
+      "kind": "short_text",
+      "ai_hint": "今天讓作者好過一點的人。"
+    },
+    {
+      "id": "told",
+      "label": "有跟他說嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "yes",
+          "label": "說了"
+        },
+        {
+          "id": "not_yet",
+          "label": "還沒"
+        },
+        {
+          "id": "cannot",
+          "label": "不方便說"
+        }
+      ],
+      "ai_hint": "作者說了有沒有跟對方說才選。"
+    }
+  ]
+}

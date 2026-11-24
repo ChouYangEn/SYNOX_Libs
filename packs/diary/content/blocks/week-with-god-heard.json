@@ -1,0 +1,30 @@
+{
+  "id": "week-with-god-heard",
+  "title": "神與我",
+  "icon": "📖",
+  "color": "#1f7a4d",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "word",
+      "label": "這週最清楚的一句話（經文或提醒）",
+      "kind": "short_text",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+    },
+    {
+      "id": "answered",
+      "label": "蒙應允、要感謝的事",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "color": "#1f7a4d",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "struggle",
+      "label": "這週一直在掙扎的事",
+      "kind": "text",
+      "ai_hint": "只寫作者自己承認的；不要替作者判斷對錯。"
+    }
+  ]
+}

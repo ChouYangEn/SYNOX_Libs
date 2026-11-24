@@ -1,0 +1,118 @@
+{
+  "id": "hard-day-feel",
+  "title": "我的感覺",
+  "icon": "◍",
+  "color": "#6b4c9a",
+  "step": "feelings",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "mood",
+      "label": "現在的感覺（可複選）",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "sad",
+          "label": "難過"
+        },
+        {
+          "id": "angry",
+          "label": "生氣"
+        },
+        {
+          "id": "anxious",
+          "label": "焦慮"
+        },
+        {
+          "id": "afraid",
+          "label": "害怕"
+        },
+        {
+          "id": "shame",
+          "label": "羞愧"
+        },
+        {
+          "id": "wronged",
+          "label": "委屈"
+        },
+        {
+          "id": "alone",
+          "label": "孤單"
+        },
+        {
+          "id": "tired",
+          "label": "疲累"
+        },
+        {
+          "id": "numb",
+          "label": "麻木"
+        },
+        {
+          "id": "relief",
+          "label": "鬆一口氣"
+        }
+      ],
+      "ai_hint": "從選項挑作者說出的感覺。"
+    },
+    {
+      "id": "body",
+      "label": "身體哪裡有感覺？",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "chest",
+          "label": "胸口悶"
+        },
+        {
+          "id": "neck",
+          "label": "肩頸緊"
+        },
+        {
+          "id": "stomach",
+          "label": "胃不舒服"
+        },
+        {
+          "id": "head",
+          "label": "頭痛"
+        },
+        {
+          "id": "breath",
+          "label": "喘不過氣"
+        },
+        {
+          "id": "weak",
+          "label": "沒力氣"
+        },
+        {
+          "id": "sleep",
+          "label": "睡不著"
+        },
+        {
+          "id": "none",
+          "label": "沒有特別"
+        }
+      ],
+      "ai_hint": "作者提到身體的感覺才選；沒提到就不選。"
+    },
+    {
+      "id": "intensity",
+      "label": "現在的強度",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "high",
+          "label": "快撐不住"
+        },
+        {
+          "id": "mid",
+          "label": "很重"
+        },
+        {
+          "id": "low",
+          "label": "還撐得住"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    }
+  ]
+}

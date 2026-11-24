@@ -1,0 +1,24 @@
+{
+  "id": "day-review-takeaway",
+  "title": "我帶走什麼",
+  "icon": "③",
+  "color": "#1f7a4d",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "learned",
+      "label": "今天學到、或看見自己的一件事",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "作者自己說到的體會；作者沒說就留空，不要替作者下結論。"
+    },
+    {
+      "id": "tomorrow",
+      "label": "明天想試的一件小事",
+      "kind": "short_text",
+      "placeholder": "明天…",
+      "ai_hint": "作者說要做的事，一句話；沒有就留空。"
+    }
+  ]
+}

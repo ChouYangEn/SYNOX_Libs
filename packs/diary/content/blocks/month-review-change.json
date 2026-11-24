@@ -1,0 +1,51 @@
+{
+  "id": "month-review-change",
+  "title": "我變了什麼",
+  "icon": "✦",
+  "color": "#b5623c",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "now_can",
+      "label": "這個月之後我做得到、上個月做不到的事",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "這個月之後做得到、上個月做不到的事。"
+    },
+    {
+      "id": "let_go",
+      "label": "有什麼是我終於放下了的？",
+      "kind": "text",
+      "ai_hint": "終於放下的事；沒提到就留空。"
+    },
+    {
+      "id": "still",
+      "label": "有什麼是我還在原地打轉的？",
+      "kind": "text",
+      "color": "#5a6472",
+      "hint": "寫下來就好，這個月不用解決它",
+      "ai_hint": "還在原地打轉的事；照實寫，不用替作者解決。"
+    },
+    {
+      "id": "direction",
+      "label": "整體來說，我有往想成為的那個人靠近嗎？",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "closer",
+          "label": "有"
+        },
+        {
+          "id": "same",
+          "label": "差不多"
+        },
+        {
+          "id": "back",
+          "label": "退了一點"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    }
+  ]
+}

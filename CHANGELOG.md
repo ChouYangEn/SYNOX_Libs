@@ -9,6 +9,10 @@
 - **`diary`（0.1.0-alpha）：加上共用詞彙表（`content/vocab.json`、`engine/vocab.py`）與 `vocab`／`vocab_add`／`vocab_rm` 指令**（Phase 2 基礎建設；仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：
   從內建 41 個題組挖出大家共用的字——17 個步驟（跟 `FLOW_TOKENS` 同一份，各帶預設積木）、4 個反思層級、8 組共用選項組（含 `yes_no`，各有穩定 id）、51 個心情、62 個標籤、內建六色墨水、題組用到的圖示，外加一個初始為空、使用者可加的 `people`。
   `engine/vocab.py` 純標準函式庫（載入、驗證、合併、`{"set": id}` 的檢查與解析機制），不碰檔案、不碰保管箱；使用者自己加／藏的存在 `diary.setup` 的 `vocab`（經 Book）。積木（Phase 2 的 2A）會把選項接成 `{"set": …}` 再照這份檢查。不動既有題組內容與輸出（逐字 parity 不變）。
+- **`diary`（0.1.0-alpha）：積木／組合／實例的資料模型、內建內容、遷移邏輯（Phase 2A，仍是 alpha、尚未實機驗證）**：
+  把寫死在 41 個題組裡的 135 個段落拆成 **127 個積木**（117 一對一、18 併成 7、外加 `note`／`quote`／`kept` 三個通用），題組改寫成 **41 個組合**（新格式：積木清單＋每用一次的覆寫＋整篇設定；選單、分類、`suggest` 原樣不變），凍結對照表 `content/migrate/v1.json` 記每個段落→積木、題目 id 改名、選項 id 對照（涵蓋 135 段落／379 題，一題不漏）。共用選項接成 `{"set": …}` 引用 2B 的詞彙表（33 題、8 組）。
+  `engine/blocks.py`：積木／組合的載入、驗證（`{"set": id}` 走 2B 的 vocab hooks）、**展開回舊題組形狀**（`Content.templates()` 透明展開，所以 `build_document`／版型／卡片／`suggest` 完全不用改），以及 `entry_to_document`——**畫圖直接吃實例清單**。`engine/convert.py`：舊日記（schema 1，一天多篇、扁平答案）→ 新模型（一天一篇、積木實例）的確定性轉換（§4.3）、同一天多篇併成一篇（§4.4）、題組已刪／形狀不對降成純文字（§4.5）。
+  **逐位元組 parity**：內建 41 組合展開後的輸出與 0.1.0 逐位元組相同（`tests/test_diary_parity.py` 期望值一字未改）；另證實例畫法（`entry_to_document`）與扁平畫法 4 版型 × 多紙色逐位元組相同（`tests/test_diary_blocks.py`）。產生器 `scripts/gen_diary_blocks.py`（不發佈）從快照自動產生積木／組合／對照表並自我驗證。**尚未接上**：主檔存成實例（schema 2）、第一次打開時遷移、既有指令改吃實例、積木庫 CRUD 指令（留給後續與 3A）。
 - **`diary`（0.1.0-alpha）：加上日記畫面（`web.app`）的外殼**（仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：三個大分頁（隨手寫／編輯／積木與設定）的骨架、
   深連結路由（`#jot`、`#editor`、`#blocks/…`）、設計稿 `docs/design/diary-ui/tokens.md` 的樣式變數；入口頁第一個 script 是共用元件 `/_synox/kit.js`。
   `web.app` 只宣告現在就有的指令（讀：`meta`、`settings`、`list`、`templates`…；動作：`title`、`switch`），新的 22 個指令是 Phase 2／3。

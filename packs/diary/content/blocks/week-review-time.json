@@ -1,0 +1,43 @@
+{
+  "id": "week-review-time",
+  "title": "時間花在哪",
+  "icon": "◷",
+  "color": "#5a6472",
+  "step": "review",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "most",
+      "label": "花最多時間的一件事",
+      "kind": "short_text",
+      "ai_hint": "花最多時間的一件事。"
+    },
+    {
+      "id": "worth",
+      "label": "值得嗎",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "yes",
+          "label": "值得"
+        },
+        {
+          "id": "meh",
+          "label": "還好"
+        },
+        {
+          "id": "no",
+          "label": "不值得"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    },
+    {
+      "id": "thief",
+      "label": "這週最大的時間小偷",
+      "kind": "short_text",
+      "color": "#5a6472",
+      "ai_hint": "這週最大的時間小偷。"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "goal-check-goal",
+  "title": "這個目標",
+  "icon": "◎",
+  "color": "#b5623c",
+  "step": "review",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "name",
+      "label": "我在看的目標",
+      "kind": "short_text",
+      "placeholder": "例：三個月內養成晨間運動",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "progress",
+      "label": "目前進度（1 剛開始 – 5 快完成）",
+      "kind": "scale",
+      "options": {
+        "set": "score_1_5"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "done",
+      "label": "這段時間實際做了的",
+      "kind": "list",
+      "min_rows": 2,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    }
+  ]
+}

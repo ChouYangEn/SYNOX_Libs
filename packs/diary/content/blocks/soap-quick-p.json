@@ -1,0 +1,17 @@
+{
+  "id": "soap-quick-p",
+  "title": "P 禱告",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "pray",
+      "label": "一句禱告",
+      "kind": "fill",
+      "pattern": "主啊，謝謝祢 {}，求祢幫助我 {}。",
+      "ai_hint": "兩格：謝謝主什麼、求主幫助什麼。"
+    }
+  ]
+}

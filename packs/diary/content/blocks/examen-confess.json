@@ -1,0 +1,33 @@
+{
+  "id": "examen-confess",
+  "title": "認罪與領受赦免",
+  "icon": "✝",
+  "color": "#c8322c",
+  "step": "confession",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "sorry",
+      "label": "今天想向主說對不起的事",
+      "kind": "text",
+      "placeholder": "主啊，我…",
+      "ai_hint": "作者自己說想向主認的錯；不要替作者認罪。"
+    },
+    {
+      "id": "hurt_someone",
+      "label": "有沒有誰因為我今天的話或行為受了傷？",
+      "kind": "short_text",
+      "ai_hint": "作者提到可能因作者受傷的人與事；沒提到就留空。"
+    },
+    {
+      "id": "received",
+      "label": "我領受主的赦免了嗎？",
+      "kind": "scale",
+      "options": {
+        "set": "received"
+      },
+      "hint": "赦免是主給的，不是我掙來的",
+      "ai_hint": "作者表達了對赦免的感受才選。"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "customer-note-who",
+  "title": "這個人",
+  "icon": "▤",
+  "color": "#5a6472",
+  "step": "people",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "alias",
+      "label": "對象",
+      "kind": "short_text",
+      "placeholder": "例：客戶 A（代號）",
+      "hint": "只寫代號，不寫真名與聯絡方式。",
+      "ai_hint": "只寫代號或角色；不要寫出真實姓名與聯絡方式。"
+    },
+    {
+      "id": "type",
+      "label": "他是",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "現有客戶"
+        },
+        {
+          "id": "o2",
+          "label": "潛在客戶"
+        },
+        {
+          "id": "o3",
+          "label": "流失的客戶"
+        },
+        {
+          "id": "o4",
+          "label": "不是目標客群"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    }
+  ]
+}

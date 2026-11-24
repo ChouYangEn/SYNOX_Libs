@@ -1,0 +1,29 @@
+{
+  "id": "soap-full-o",
+  "title": "O 觀察",
+  "icon": "🔍",
+  "color": "#2456b8",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "notice",
+      "label": "我注意到的（人、事、重複的字、轉折）",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "god",
+      "label": "關於神，這段說了什麼",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "people",
+      "label": "關於人，這段說了什麼",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

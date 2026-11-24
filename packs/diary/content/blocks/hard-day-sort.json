@@ -1,0 +1,61 @@
+{
+  "id": "hard-day-sort",
+  "title": "分一分",
+  "icon": "⌥",
+  "color": "#2456b8",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "mine",
+      "label": "這件事裡，哪一部分真的是我的責任？",
+      "kind": "text",
+      "color": "#2456b8",
+      "ai_hint": "作者認為真的是自己責任的部分。"
+    },
+    {
+      "id": "not_mine",
+      "label": "哪一部分不是我能決定的？",
+      "kind": "text",
+      "color": "#5a6472",
+      "hint": "寫出來，就可以先擱著",
+      "ai_hint": "不是作者能決定的部分。"
+    },
+    {
+      "id": "need",
+      "label": "我現在需要的是",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "sleep",
+          "label": "睡一覺"
+        },
+        {
+          "id": "listen",
+          "label": "有人聽我說"
+        },
+        {
+          "id": "alone",
+          "label": "一個人靜一下"
+        },
+        {
+          "id": "eat",
+          "label": "好好吃頓飯"
+        },
+        {
+          "id": "sorry",
+          "label": "道歉或被道歉"
+        },
+        {
+          "id": "finish",
+          "label": "把事情做完"
+        },
+        {
+          "id": "nothing",
+          "label": "什麼都不做"
+        }
+      ],
+      "ai_hint": "從選項挑作者說需要的。"
+    }
+  ]
+}

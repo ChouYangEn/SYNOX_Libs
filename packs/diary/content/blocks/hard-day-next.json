@@ -1,0 +1,45 @@
+{
+  "id": "hard-day-next",
+  "title": "接下來",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "friend",
+      "label": "換個位置想",
+      "kind": "fill",
+      "pattern": "如果最好的朋友遇到這件事，我會對他說：「{}」",
+      "hint": "我們對朋友通常比對自己好",
+      "ai_hint": "一格：作者會對遇到同樣事的朋友說的話；作者沒寫就留空，不要替作者寫安慰。"
+    },
+    {
+      "id": "step",
+      "label": "今天結束前，我還做得到的一件小事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "今天結束前還做得到的一件小事。"
+    },
+    {
+      "id": "tell",
+      "label": "要不要讓誰知道？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "yes",
+          "label": "要"
+        },
+        {
+          "id": "later",
+          "label": "再想想"
+        },
+        {
+          "id": "no",
+          "label": "先不用"
+        }
+      ],
+      "ai_hint": "作者說了要不要讓誰知道才選。"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "decision-log-later",
+  "title": "事後回來寫",
+  "icon": "⟲",
+  "color": "#1f7a4d",
+  "step": "review",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "outcome",
+      "label": "後來怎麼了",
+      "kind": "text",
+      "hint": "回來的時候再填",
+      "ai_hint": "事後回來才寫：當天整理時一律留空。"
+    },
+    {
+      "id": "judgement",
+      "label": "決定本身是好的嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "good",
+          "label": "是"
+        },
+        {
+          "id": "bad",
+          "label": "不是"
+        },
+        {
+          "id": "unclear",
+          "label": "說不準"
+        }
+      ],
+      "hint": "跟結果分開看——好決定也可能碰上壞運氣",
+      "ai_hint": "事後回來才寫：當天整理時一律不選。"
+    },
+    {
+      "id": "lesson",
+      "label": "下次我要改的一件事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "事後回來才寫：當天整理時一律留空。"
+    }
+  ]
+}

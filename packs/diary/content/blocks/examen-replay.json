@@ -1,0 +1,33 @@
+{
+  "id": "examen-replay",
+  "title": "回看這一天",
+  "icon": "⟲",
+  "color": "#22252a",
+  "step": "reflection",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "alive",
+      "label": "哪一刻我最有生命力、最感到被愛？",
+      "kind": "text",
+      "placeholder": "今天…",
+      "hint": "很小的一刻也算",
+      "ai_hint": "作者最有生命力、覺得被愛的一刻。"
+    },
+    {
+      "id": "dry",
+      "label": "哪一刻我最枯乾、最想逃？",
+      "kind": "text",
+      "placeholder": "今天…",
+      "ai_hint": "作者最枯乾、最想逃的一刻。"
+    },
+    {
+      "id": "where_god",
+      "label": "回頭看，主當時在哪裡？",
+      "kind": "text",
+      "color": "#2456b8",
+      "hint": "當下常常看不見，回頭看才看得見",
+      "ai_hint": "作者回頭看見主在哪裡；作者沒說就留空，不要替作者回答。"
+    }
+  ]
+}

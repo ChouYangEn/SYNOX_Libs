@@ -1,0 +1,16 @@
+{
+  "id": "founder-quick-tomorrow",
+  "title": "明天",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "one",
+      "label": "明天最重要的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

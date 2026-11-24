@@ -1,0 +1,18 @@
+{
+  "id": "notes-list",
+  "title": "今天記下的",
+  "icon": "✎",
+  "color": "#22252a",
+  "step": "events",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "notes",
+      "label": "一則一則記下來",
+      "kind": "list",
+      "placeholder": "想到什麼就寫…",
+      "min_rows": 3,
+      "ai_hint": "作者傳進來的原文，一則一行：照原文、不改寫、不刪減、不合併。"
+    }
+  ]
+}

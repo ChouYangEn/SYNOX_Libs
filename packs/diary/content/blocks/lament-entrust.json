@@ -1,0 +1,24 @@
+{
+  "id": "lament-entrust",
+  "title": "交託",
+  "icon": "🕊",
+  "color": "#b5623c",
+  "step": "trust",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "hand_over",
+      "label": "放手",
+      "kind": "fill",
+      "pattern": "主啊，我把 {} 交在祢手上；今天我自己只做 {} 。",
+      "ai_hint": "兩格：交在主手上的事、今天作者自己只做的事。"
+    },
+    {
+      "id": "next_small",
+      "label": "今天還做得到的一件小事",
+      "kind": "short_text",
+      "hint": "吃飯、睡覺、打一通電話，都算",
+      "ai_hint": "今天還做得到的一件小事。"
+    }
+  ]
+}

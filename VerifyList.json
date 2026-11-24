@@ -121,6 +121,22 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-11-24",
       "status": "pending", "last_run": null, "last_result": null
+    },
+    {
+      "id": "diary-blocks",
+      "what": "Phase 2A 積木／組合／實例：127 積木（124+3）、41 組合展開回舊題組都過 parse、對照表涵蓋 135 段落/379 題；實例畫法（entry_to_document）與扁平畫法 4 版型逐位元組相同；遷移 lossless、多篇併一篇、題組已刪/形狀不對降純文字（tests/test_diary_blocks.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_blocks.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: 49 passed"
+    },
+    {
+      "id": "diary-gen-blocks-check",
+      "what": "產生器自我驗證：從原始 41 題組快照重算積木／組合／對照表，展開後的輸出與原題組逐位元組相同（scripts/gen_diary_blocks.py --check，不寫檔）",
+      "run": ["python", "scripts/gen_diary_blocks.py", "--check"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0；最後一行『render 全部逐位元組一致』",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "blocks=127 composes=41 migrate=41; render 全部逐位元組一致"
     }
   ]
 }

@@ -1,0 +1,53 @@
+{
+  "id": "three-lines-three",
+  "title": "今天三行",
+  "icon": "✎",
+  "color": "#22252a",
+  "step": "events",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "fact",
+      "label": "今天發生的一件事",
+      "kind": "short_text",
+      "placeholder": "今天…",
+      "ai_hint": "今天的一件事，一句話。"
+    },
+    {
+      "id": "feel",
+      "label": "我的感覺",
+      "kind": "short_text",
+      "placeholder": "我覺得…",
+      "color": "#6b4c9a",
+      "ai_hint": "作者的感覺，一句話。"
+    },
+    {
+      "id": "thanks",
+      "label": "謝謝的一件事",
+      "kind": "short_text",
+      "placeholder": "謝謝…",
+      "color": "#1f7a4d",
+      "ai_hint": "一件謝謝的事；沒提到就留空。"
+    },
+    {
+      "id": "overall",
+      "label": "今天整體",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "good",
+          "label": "好"
+        },
+        {
+          "id": "ok",
+          "label": "普通"
+        },
+        {
+          "id": "bad",
+          "label": "不好"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    }
+  ]
+}

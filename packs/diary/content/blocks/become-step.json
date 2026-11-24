@@ -1,0 +1,44 @@
+{
+  "id": "become-step",
+  "title": "往前一步",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "practice",
+      "label": "明天可以練習的一件具體小事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "hint": "具體到明天一看就知道要做什麼",
+      "ai_hint": "明天可以練習的一件具體小事。"
+    },
+    {
+      "id": "who",
+      "label": "誰會因為我變成這樣，日子好過一點？",
+      "kind": "short_text",
+      "ai_hint": "誰會因此好過一點。"
+    },
+    {
+      "id": "howlong",
+      "label": "這件事我打算練多久？",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "tomorrow",
+          "label": "明天"
+        },
+        {
+          "id": "week",
+          "label": "這一週"
+        },
+        {
+          "id": "month",
+          "label": "這個月"
+        }
+      ],
+      "ai_hint": "作者說了打算練多久才選。"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "oia-study-o",
+  "title": "觀察：寫了什麼",
+  "icon": "①",
+  "color": "#2456b8",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "passage",
+      "label": "經文範圍",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+    },
+    {
+      "id": "genre",
+      "label": "這是哪一種文體",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "敘事"
+        },
+        {
+          "id": "o2",
+          "label": "詩歌"
+        },
+        {
+          "id": "o3",
+          "label": "智慧書"
+        },
+        {
+          "id": "o4",
+          "label": "律法"
+        },
+        {
+          "id": "o5",
+          "label": "先知書"
+        },
+        {
+          "id": "o6",
+          "label": "福音書"
+        },
+        {
+          "id": "o7",
+          "label": "書信"
+        },
+        {
+          "id": "o8",
+          "label": "啟示文學"
+        }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    },
+    {
+      "id": "facts",
+      "label": "看到的事實（誰、何時、何地、做了什麼）",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+    },
+    {
+      "id": "keys",
+      "label": "重複或關鍵的字詞",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    }
+  ]
+}

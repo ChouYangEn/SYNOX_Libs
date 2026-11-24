@@ -1,0 +1,24 @@
+{
+  "id": "month-review-next",
+  "title": "下個月",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "one",
+      "label": "下個月只做好一件事的話，是哪一件？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "下個月只做好一件事的話是哪一件。"
+    },
+    {
+      "id": "stop",
+      "label": "下個月想停掉的一件事",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "ai_hint": "下個月想停掉的一件事。"
+    }
+  ]
+}

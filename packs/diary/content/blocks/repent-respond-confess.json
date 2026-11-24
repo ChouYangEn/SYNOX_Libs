@@ -1,0 +1,33 @@
+{
+  "id": "repent-respond-confess",
+  "title": "認罪",
+  "icon": "✝",
+  "color": "#c8322c",
+  "step": "confession",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "line",
+      "label": "向主承認",
+      "kind": "fill",
+      "pattern": "主啊，我得罪了祢，我 {}。求祢赦免我。",
+      "ai_hint": "一格：作者自己承認的事。"
+    },
+    {
+      "id": "forgiven",
+      "label": "我領受主的赦免了嗎？",
+      "kind": "scale",
+      "options": {
+        "set": "received"
+      },
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "verse",
+      "label": "扶住我的一句經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+    }
+  ]
+}

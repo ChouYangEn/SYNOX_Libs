@@ -1,0 +1,44 @@
+{
+  "id": "peaks-valleys-both",
+  "title": "合起來看",
+  "icon": "✦",
+  "color": "#22252a",
+  "step": "reflection",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "same_lesson",
+      "label": "今天的高和低放在一起，它們在教我同一件什麼事？",
+      "kind": "text",
+      "hint": "高處和低處常常在講同一句話",
+      "ai_hint": "高和低放在一起在教作者的同一件事；作者沒說就留空。"
+    },
+    {
+      "id": "shape",
+      "label": "今天這一天，讓我更像還是更不像我想成為的那個人？",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "closer",
+          "label": "更像"
+        },
+        {
+          "id": "same",
+          "label": "差不多"
+        },
+        {
+          "id": "further",
+          "label": "更不像"
+        }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+    },
+    {
+      "id": "one_line",
+      "label": "明天想記得的一句話",
+      "kind": "short_text",
+      "color": "#b5623c",
+      "ai_hint": "明天想記得的一句話。"
+    }
+  ]
+}

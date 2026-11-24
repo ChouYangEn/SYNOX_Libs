@@ -1,0 +1,18 @@
+{
+  "id": "thanks-list",
+  "title": "感恩事項",
+  "icon": "🌱",
+  "color": "#1f7a4d",
+  "step": "gratitude",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "gratitude",
+      "label": "感恩",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "作者明白感謝的事，一件一行、用作者的話；沒有就留空，不要硬湊。"
+    }
+  ]
+}

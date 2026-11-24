@@ -1,0 +1,24 @@
+{
+  "id": "passage-line",
+  "title": "讀",
+  "icon": "📖",
+  "color": "#1f7a4d",
+  "step": "scripture",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "passage",
+      "label": "今天的經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+    },
+    {
+      "id": "line",
+      "label": "把我停住的一個字或一句話",
+      "kind": "short_text",
+      "hint": "慢慢讀兩三遍，哪裡停住就是哪裡。",
+      "ai_hint": "照作者寫的那個字或那句抄；沒有就留空。"
+    }
+  ]
+}

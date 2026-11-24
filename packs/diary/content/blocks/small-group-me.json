@@ -1,0 +1,63 @@
+{
+  "id": "small-group-me",
+  "title": "我這一週",
+  "icon": "☀",
+  "color": "#2456b8",
+  "step": "checkin",
+  "reflection": "none",
+  "fields": [
+    {
+      "id": "state",
+      "label": "這週整體",
+      "kind": "scale",
+      "options": [
+        {
+          "id": "o1",
+          "label": "不錯"
+        },
+        {
+          "id": "o2",
+          "label": "普通"
+        },
+        {
+          "id": "o3",
+          "label": "很辛苦"
+        }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+    },
+    {
+      "id": "good",
+      "label": "一件開心的事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "hard",
+      "label": "一件難的事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+    },
+    {
+      "id": "open",
+      "label": "今天我願意分享到多深",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "o1",
+          "label": "都可以說"
+        },
+        {
+          "id": "o2",
+          "label": "說一部分"
+        },
+        {
+          "id": "o3",
+          "label": "今天想多聽"
+        }
+      ],
+      "hint": "沒有標準答案，想多聽也很好。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+    }
+  ]
+}

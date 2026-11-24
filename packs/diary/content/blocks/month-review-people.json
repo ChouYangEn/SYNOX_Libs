@@ -1,0 +1,26 @@
+{
+  "id": "month-review-people",
+  "title": "人",
+  "icon": "♢",
+  "color": "#2456b8",
+  "step": "people",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "thanks_to",
+      "label": "這個月要謝謝的人",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "這個月要謝謝的人，一位一行（用作者的稱呼）。"
+    },
+    {
+      "id": "owe",
+      "label": "有沒有誰，我還欠一句話？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "一句對不起、一句謝謝，或一句我很想你",
+      "ai_hint": "還欠誰一句話；沒提到就留空。"
+    }
+  ]
+}

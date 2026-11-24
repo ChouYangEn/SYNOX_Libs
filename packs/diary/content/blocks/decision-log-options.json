@@ -1,0 +1,39 @@
+{
+  "id": "decision-log-options",
+  "title": "選項",
+  "icon": "⌥",
+  "color": "#2456b8",
+  "step": "decision",
+  "reflection": "reflection",
+  "fields": [
+    {
+      "id": "considered",
+      "label": "認真考慮過的做法",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#2456b8",
+      "ai_hint": "認真考慮過的做法，一個一行。"
+    },
+    {
+      "id": "why",
+      "label": "為什麼選這個，不選其他的",
+      "kind": "text",
+      "ai_hint": "為什麼選這個、不選其他的。"
+    },
+    {
+      "id": "cost",
+      "label": "選了它，我放棄了什麼",
+      "kind": "short_text",
+      "color": "#5a6472",
+      "ai_hint": "選了它放棄了什麼。"
+    },
+    {
+      "id": "sunlight",
+      "label": "這個決定裡，有沒有哪一部分是我不希望被人知道的？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "如果有，那裡通常就是要再想一次的地方",
+      "ai_hint": "不希望被人知道的部分；作者沒提就留空。"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "lectio-pray",
+  "title": "禱告",
+  "icon": "🕊",
+  "color": "#c8322c",
+  "step": "prayer",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "line",
+      "label": "回應主",
+      "kind": "fill",
+      "pattern": "主啊，祢藉這句話讓我看見 {}，我想對祢說 {}。",
+      "ai_hint": "兩格：看見什麼、想對主說什麼。"
+    }
+  ]
+}

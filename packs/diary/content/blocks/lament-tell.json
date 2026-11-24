@@ -1,0 +1,71 @@
+{
+  "id": "lament-tell",
+  "title": "訴說",
+  "icon": "🌧",
+  "color": "#6b4c9a",
+  "step": "events",
+  "reflection": "devotional",
+  "fields": [
+    {
+      "id": "what",
+      "label": "發生了什麼事？照實說就好",
+      "kind": "text",
+      "placeholder": "我…",
+      "min_rows": 3,
+      "ai_hint": "發生的事，照實寫，保留作者的用字。"
+    },
+    {
+      "id": "feel",
+      "label": "此刻的感覺（可複選）",
+      "kind": "multi_choice",
+      "options": [
+        {
+          "id": "sad",
+          "label": "難過"
+        },
+        {
+          "id": "angry",
+          "label": "生氣"
+        },
+        {
+          "id": "afraid",
+          "label": "害怕"
+        },
+        {
+          "id": "shame",
+          "label": "羞愧"
+        },
+        {
+          "id": "alone",
+          "label": "孤單"
+        },
+        {
+          "id": "powerless",
+          "label": "無力"
+        },
+        {
+          "id": "numb",
+          "label": "麻木"
+        },
+        {
+          "id": "betrayed",
+          "label": "被辜負"
+        },
+        {
+          "id": "unknown",
+          "label": "說不上來"
+        }
+      ],
+      "ai_hint": "從選項挑作者說出的感覺；說不清楚就選「說不上來」。"
+    },
+    {
+      "id": "honest",
+      "label": "有沒有想對主說、卻覺得不該說的話？",
+      "kind": "text",
+      "placeholder": "主啊，我不明白為什麼…",
+      "color": "#6b4c9a",
+      "hint": "詩篇裡也有「祢為什麼丟棄我」",
+      "ai_hint": "作者想對主說卻覺得不該說的話：照原文保留，不要淡化、修飾或改成禱告詞。"
+    }
+  ]
+}

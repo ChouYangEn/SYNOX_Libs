@@ -1,0 +1,23 @@
+{
+  "id": "examen-tomorrow",
+  "title": "交給明天",
+  "icon": "→",
+  "color": "#1f7a4d",
+  "step": "plan",
+  "reflection": "prayer",
+  "fields": [
+    {
+      "id": "one_thing",
+      "label": "明天最想和主一起做好的一件事",
+      "kind": "short_text",
+      "ai_hint": "明天最想和主一起做好的一件事。"
+    },
+    {
+      "id": "ask_for",
+      "label": "明天的祈求",
+      "kind": "fill",
+      "pattern": "主啊，明天求祢給我 {} ，讓我能 {} 。",
+      "ai_hint": "兩格：求主給作者什麼、讓作者能做什麼。"
+    }
+  ]
+}
