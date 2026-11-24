@@ -1,14 +1,14 @@
 """🎸 吉他和弦：查和弦、貼一份譜直接移調、Capo 建議、分散和弦 TAB、一個調裡有哪些和弦、一格一小節的小節譜。
 
-指令（群組 chord）：
-  /chord <和弦…> [說明]   和弦圖（圖片）＋一行按法（Am7、D/F#、Bb，一次可以好幾個）；單一個可以翻其他按法
-  /chord_info <和弦…>     完整說明：每根手指、組成音、提醒、其他按法
+指令（群組 chord）：會回和弦的指令都只給圖（和弦圖＋名稱＋短標籤「開放／橫按／簡易」），不附按法文字說明。
+  /chord <和弦…> [組成音]  和弦圖（Am7、D/F#、Bb、C7(omit5)、C13，一次可以好幾個）；單一個可以翻其他按法
+  /chord_info <和弦…>     一個和弦的全部按法排成一張圖，每條弦下面寫彈到的音
   /chord_alt <和弦> [N]   第 N 種按法的和弦圖
   /chord_easy <和弦…>     最好按（不用大橫按）的按法
-  /chord_tones <和弦…>    組成音與音程、每條弦彈到的音
-  /chord_all <根音>       一個根音的常用和弦（C、Cm、C7…）排成一張圖
+  /chord_tones <和弦…>    組成音：每條弦下面寫彈到的音的和弦圖
+  /chord_all <根音> [更多] 一個根音的常用和弦（C、Cm、C7…）排成一張圖；「更多」＝延伸和弦
   /chord_basic            入門先練的 8 個開放和弦
-  /chord_change <A> <B>   從 A 換到 B 每根手指怎麼動
+  /chord_change <A> <B>   從 A 換到 B：兩個和弦圖並排，附難度與不用動的手指
   /chord_strum [刷法]      節奏刷法
   /chord_prog <調> [進行]  一個調的常見和弦進行（附和弦圖）
   /chord_tp <移法> <譜>    整份譜移調（+2、-3、G→A、到 A）；譜可以是「和弦在上、歌詞在下」或 [C] 夾在歌詞裡
@@ -17,7 +17,8 @@
   /chord_key <調>          這個調裡的和弦與常見進行
   /chord_chart [移法] <進行> 整理成一格一小節的小節譜（| C | G D/F# |、C G Am F、AI 看照片填的 JSON）
 
-樂理與按法的資料從「吉他和弦全書」（羊ㄣ出品）搬來；組成音都由程式逐弦算過（tests/test_guitar.py）。
+按法資料（CHORD_ROWS）由 scripts/guitar_chords.py 從調查資料集（docs/research/20261125-guitar-chord-*）產生：
+基本 21 種＋延伸 11 種＋斜線和弦＋省略音和弦，每條按法都逐弦驗算過（tests/test_guitar.py 再驗一次）。
 只記兩樣東西：最後一次貼的譜、最後一份小節譜（pack.store.of(user)，保管箱），讓「/chord_tp +1」不用再貼一次、
 面板的「小節譜」分頁看得到。不連網、不碰檔案。
 """
@@ -119,9 +120,51 @@ QUAL = {
     "aug": ("aug", "增三和弦", (0, 4, 8)),
     "mmaj7": ("mM7", "小大七和弦", (0, 3, 7, 11)),
     "5": ("5", "強力和弦", (0, 7)),
+    # 延伸和弦（「更多」）
+    "11": ("11", "屬十一和弦", (0, 4, 7, 10, 2, 5)),
+    "m11": ("m11", "小十一和弦", (0, 3, 7, 10, 2, 5)),
+    "13": ("13", "屬十三和弦", (0, 4, 7, 10, 2, 9)),
+    "7b9": ("7b9", "屬七降九和弦", (0, 4, 7, 10, 1)),
+    "7#9": ("7#9", "屬七升九和弦", (0, 4, 7, 10, 3)),
+    "7b5": ("7b5", "屬七降五和弦", (0, 4, 6, 10)),
+    "7#5": ("7#5", "屬七升五和弦", (0, 4, 8, 10)),
+    "69": ("6/9", "六九和弦", (0, 4, 7, 9, 2)),
+    "maj7#11": ("maj7#11", "大七升十一和弦", (0, 4, 7, 11, 6)),
+    "maj13": ("maj13", "大十三和弦", (0, 4, 7, 11, 2, 9)),
+    "9sus4": ("9sus4", "屬九掛四和弦", (0, 5, 7, 10, 2)),
+    # 省略音和弦：只有查這個名稱時才出現（不進 /chord_all）
+    "(omit3)": ("(omit3)", "省略三音（＝強力和弦）", (0, 7)),
+    "7(omit5)": ("7(omit5)", "屬七和弦省略五音", (0, 4, 10)),
+    "7(omit3)": ("7(omit3)", "屬七和弦省略三音", (0, 7, 10)),
+    "m7(omit5)": ("m7(omit5)", "小七和弦省略五音", (0, 3, 10)),
+    "maj7(omit5)": ("maj7(omit5)", "大七和弦省略五音", (0, 4, 11)),
+    "maj7(omit3)": ("maj7(omit3)", "大七和弦省略三音", (0, 7, 11)),
+    "add9(omit3)": ("add9(omit3)", "加九和弦省略三音（＝sus2）", (0, 2, 7)),
+    "6(omit5)": ("6(omit5)", "大六和弦省略五音", (0, 4, 9)),
+    "9(omit5)": ("9(omit5)", "屬九和弦省略五音", (0, 4, 10, 2)),
+    "m9(omit5)": ("m9(omit5)", "小九和弦省略五音", (0, 3, 10, 2)),
+    "maj9(omit5)": ("maj9(omit5)", "大九和弦省略五音", (0, 4, 11, 2)),
+    "13(omit9)": ("13(omit9)", "屬十三和弦省略九音", (0, 4, 7, 10, 9)),
+    "13(omit5)": ("13(omit5)", "屬十三和弦省略五音", (0, 4, 10, 2, 9)),
+    "11(omit3)": ("11(omit3)", "屬十一和弦省略三音", (0, 7, 10, 2, 5)),
 }
 QUAL_ORDER = ("major", "minor", "7", "m7", "maj7", "sus2", "sus4", "add9", "6", "m6", "9", "m9", "maj9", "7sus4",
               "madd9", "dim", "dim7", "m7b5", "aug", "mmaj7", "5")
+EXTENDED_ORDER = ("11", "m11", "13", "7b9", "7#9", "7b5", "7#5", "69", "maj7#11", "maj13", "9sus4")
+OMIT_ORDER = ("7(omit5)", "7(omit3)", "m7(omit5)", "maj7(omit5)", "maj7(omit3)", "6(omit5)", "9(omit5)", "m9(omit5)",
+              "maj9(omit5)", "13(omit9)", "13(omit5)", "11(omit3)", "(omit3)", "add9(omit3)")
+# 一定要響的音（半音）；沒列的＝和弦的每個音，只有完全五度可以省（_must）。ANY_OF：每一組至少要有一個。
+# 跟調查的驗算器（docs/research/20261125-guitar-chord-build.py）同一套規則。
+MUST = {
+    "11": (0, 10, 5), "m11": (0, 3, 10, 5), "13": (0, 4, 10, 9), "7b9": (0, 4, 10, 1), "7#9": (0, 4, 10, 3),
+    "7b5": (0, 4, 6, 10), "7#5": (0, 4, 8, 10), "69": (0, 4, 9, 2), "maj7#11": (0, 4, 11, 6), "maj13": (0, 4, 11, 9),
+    "9sus4": (0, 5, 10, 2),
+    "(omit3)": (0, 7), "7(omit5)": (0, 4, 10), "7(omit3)": (0, 7, 10), "m7(omit5)": (0, 3, 10),
+    "maj7(omit5)": (0, 4, 11), "maj7(omit3)": (0, 7, 11), "add9(omit3)": (0, 2, 7), "6(omit5)": (0, 4, 9),
+    "9(omit5)": (0, 4, 10, 2), "m9(omit5)": (0, 3, 10, 2), "maj9(omit5)": (0, 4, 11, 2), "13(omit9)": (0, 4, 10, 9),
+    "13(omit5)": (0, 4, 10, 9), "11(omit3)": (0, 10, 5),
+}
+ANY_OF = {"11": ((4, 2),)}
 TONE_NAME = {0: "根音", 2: "九音", 3: "三音", 4: "三音", 5: "四音", 6: "降五音", 7: "五音", 8: "升五音", 9: "六音",
              10: "七音", 11: "大七音"}
 MINORISH = frozenset(("minor", "m7", "m6", "m9", "madd9", "mmaj7"))
@@ -135,12 +178,36 @@ SUFFIX_EXACT = {
     "6": "6", "m6": "m6", "min6": "m6", "-6": "m6",
     "9": "9", "m9": "m9", "min9": "m9", "-9": "m9", "maj9": "maj9", "M9": "maj9", "Δ9": "maj9",
     "add9": "add9", "add2": "add9", "2": "sus2", "madd9": "madd9", "madd2": "madd9", "m2": "madd9", "-add9": "madd9",
-    "sus2": "sus2", "sus4": "sus4", "sus": "sus4", "4": "sus4", "7sus4": "7sus4", "7sus": "7sus4", "9sus4": "7sus4",
+    # 「2」＝sus2、「4」＝sus4（譜上最常見的意思；add9 請寫 add9／add2）
+    "sus2": "sus2", "sus4": "sus4", "sus": "sus4", "4": "sus4", "7sus4": "7sus4", "7sus": "7sus4",
+    "9sus4": "9sus4", "9sus": "9sus4",
     "dim": "dim", "°": "dim", "dim7": "dim7", "°7": "dim7",
     "m7b5": "m7b5", "m7-5": "m7b5", "ø": "m7b5", "ø7": "m7b5", "min7b5": "m7b5", "-7b5": "m7b5",
     "aug": "aug", "+": "aug", "+5": "aug", "#5": "aug", "aug5": "aug",
     "mmaj7": "mmaj7", "mM7": "mmaj7", "m(maj7)": "mmaj7", "minmaj7": "mmaj7", "-maj7": "mmaj7", "mΔ7": "mmaj7",
     "5": "5",
+    "11": "11", "dom11": "11", "m11": "m11", "min11": "m11", "-11": "m11", "13": "13", "dom13": "13",
+    "7b9": "7b9", "7-9": "7b9", "7#9": "7#9", "7+9": "7#9",
+    "7b5": "7b5", "7-5": "7b5", "7#11": "7b5", "7+11": "7b5",
+    "7#5": "7#5", "7+5": "7#5", "7+": "7#5", "aug7": "7#5", "+7": "7#5",
+    "69": "69", "6/9": "69", "6add9": "69",
+    "maj7#11": "maj7#11", "M7#11": "maj7#11", "maj7+11": "maj7#11", "Δ7#11": "maj7#11", "Δ#11": "maj7#11",
+    "maj13": "maj13", "M13": "maj13", "Δ13": "maj13",
+    # 省略音：(omit3) 就是強力和弦、add9(omit3) 就是 sus2（同一組音），直接當別名
+    "(omit3)": "5", "omit3": "5", "(no3)": "5", "no3": "5", "add9(omit3)": "sus2", "add9omit3": "sus2",
+    # 省略音和弦：X(omitN)、XomitN、X(noN)、XnoN
+    "7(omit5)": "7(omit5)", "7omit5": "7(omit5)", "7(no5)": "7(omit5)", "7no5": "7(omit5)",
+    "7(omit3)": "7(omit3)", "7omit3": "7(omit3)", "7(no3)": "7(omit3)", "7no3": "7(omit3)",
+    "m7(omit5)": "m7(omit5)", "m7omit5": "m7(omit5)", "m7(no5)": "m7(omit5)", "m7no5": "m7(omit5)",
+    "maj7(omit5)": "maj7(omit5)", "maj7omit5": "maj7(omit5)", "maj7(no5)": "maj7(omit5)", "maj7no5": "maj7(omit5)",
+    "maj7(omit3)": "maj7(omit3)", "maj7omit3": "maj7(omit3)", "maj7(no3)": "maj7(omit3)", "maj7no3": "maj7(omit3)",
+    "6(omit5)": "6(omit5)", "6omit5": "6(omit5)", "6(no5)": "6(omit5)", "6no5": "6(omit5)",
+    "9(omit5)": "9(omit5)", "9omit5": "9(omit5)", "9(no5)": "9(omit5)", "9no5": "9(omit5)",
+    "m9(omit5)": "m9(omit5)", "m9omit5": "m9(omit5)", "m9(no5)": "m9(omit5)", "m9no5": "m9(omit5)",
+    "maj9(omit5)": "maj9(omit5)", "maj9omit5": "maj9(omit5)", "maj9(no5)": "maj9(omit5)", "maj9no5": "maj9(omit5)",
+    "13(omit9)": "13(omit9)", "13omit9": "13(omit9)", "13(no9)": "13(omit9)", "13no9": "13(omit9)",
+    "13(omit5)": "13(omit5)", "13omit5": "13(omit5)", "13(no5)": "13(omit5)", "13no5": "13(omit5)",
+    "11(omit3)": "11(omit3)", "11omit3": "11(omit3)", "11(no3)": "11(omit3)", "11no3": "11(omit3)",
 }
 SUFFIX_OK = re.compile(r"^(?:maj|Maj|ma|min|mi|dom|sus|add|alt|aug|dim|omit|no|m|M|j|Δ|°|ø|-|\+|[0-9]|b|#|♭|♯|\(|\)|,)*$")
 CHORD_RE = re.compile(r"^([A-G])([#♯b♭]?)(.*?)(?:/([A-G][#♯b♭]?))?$")
@@ -173,9 +240,9 @@ def parse_chord(text):
     if not m:
         return None
     letter, acc, sfx, bass = m.groups()
-    if not SUFFIX_OK.match(sfx):
+    if not SUFFIX_OK.match(sfx.replace("6/9", "69")):          # 6/9 和弦的斜線不是低音
         return None
-    norm = sfx.replace("♭", "b").replace("♯", "#")
+    norm = sfx.replace("♭", "b").replace("♯", "#").replace("6/9", "69")
     flat = norm.replace("(", "").replace(")", "")
     quality = SUFFIX_EXACT.get(norm) or SUFFIX_EXACT.get(flat)
     approx = False
@@ -286,170 +353,828 @@ def std_name(root, quality, bass=None, key=None):
     return name + ("/" + spell(bass, key) if bass is not None and bass != root else "")
 
 
-# ── 按法資料（從「吉他和弦全書」搬來；frets＝第6弦→第1弦，None＝不彈） ──────────────
+# ── 按法資料（frets＝第6弦→第1弦，None＝不彈） ───────────────────────────────────────
+# 來源：docs/research/20261125-guitar-chord-voicings.json（每條都逐弦驗算過）＋舊版收錄的常用按法（同樣重新驗算）。
+# 一般和弦的最低音一定是根音；最低音不是根音的（四弦 Bm、一指 G…）收在斜線和弦（Bm/F#、G/D）。
+# 格式見 scripts/guitar_chords.py；tests/test_guitar.py 逐條重新驗算。
 
-OPEN = {
-    "C_major": ((None, 3, 2, 0, 1, 0), (None, 3, 2, 0, 1, 0)),
-    "D_major": ((None, None, 0, 2, 3, 2), (None, None, 0, 1, 3, 2)),
-    "E_major": ((0, 2, 2, 1, 0, 0), (0, 2, 3, 1, 0, 0)),
-    "G_major": ((3, 2, 0, 0, 0, 3), (2, 1, 0, 0, 0, 3)),
-    "A_major": ((None, 0, 2, 2, 2, 0), (None, 0, 1, 2, 3, 0)),
-    "E_minor": ((0, 2, 2, 0, 0, 0), (0, 2, 3, 0, 0, 0)),
-    "A_minor": ((None, 0, 2, 2, 1, 0), (None, 0, 2, 3, 1, 0)),
-    "D_minor": ((None, None, 0, 2, 3, 1), (None, None, 0, 2, 3, 1)),
-    "A_7": ((None, 0, 2, 0, 2, 0), (None, 0, 1, 0, 2, 0)),
-    "B_7": ((None, 2, 1, 2, 0, 2), (None, 2, 1, 3, 0, 4)),
-    "C_7": ((None, 3, 2, 3, 1, 0), (None, 3, 2, 4, 1, 0)),
-    "D_7": ((None, None, 0, 2, 1, 2), (None, None, 0, 2, 1, 3)),
-    "E_7": ((0, 2, 0, 1, 0, 0), (0, 2, 0, 1, 0, 0)),
-    "G_7": ((3, 2, 0, 0, 0, 1), (3, 2, 0, 0, 0, 1)),
-    "A_m7": ((None, 0, 2, 0, 1, 0), (None, 0, 2, 0, 1, 0)),
-    "E_m7": ((0, 2, 0, 0, 0, 0), (0, 2, 0, 0, 0, 0)),
-    "D_m7": ((None, None, 0, 2, 1, 1), (None, None, 0, 2, 1, 1)),
-    "B_m7": ((None, 2, 0, 2, 0, 2), (None, 1, 0, 2, 0, 3)),
-    "C_maj7": ((None, 3, 2, 0, 0, 0), (None, 3, 2, 0, 0, 0)),
-    "F_maj7": ((None, None, 3, 2, 1, 0), (None, None, 3, 2, 1, 0)),
-    "D_maj7": ((None, None, 0, 2, 2, 2), (None, None, 0, 1, 1, 1)),
-    "E_maj7": ((0, 2, 1, 1, 0, 0), (0, 2, 1, 1, 0, 0)),
-    "G_maj7": ((3, 2, 0, 0, 0, 2), (3, 1, 0, 0, 0, 2)),
-    "A_maj7": ((None, 0, 2, 1, 2, 0), (None, 0, 2, 1, 3, 0)),
-    "C_sus2": ((None, 3, 0, 0, 3, 3), (None, 2, 0, 0, 3, 4)),
-    "C_sus4": ((None, 3, 3, 0, 1, 1), (None, 2, 3, 0, 1, 1)),
-    "C_add9": ((None, 3, 2, 0, 3, 0), (None, 3, 2, 0, 4, 0)),
-    "D_sus2": ((None, None, 0, 2, 3, 0), (None, None, 0, 1, 2, 0)),
-    "D_sus4": ((None, None, 0, 2, 3, 3), (None, None, 0, 1, 3, 3)),
-    "D_add9": ((None, 5, 4, 2, 3, 0), (None, 4, 3, 1, 2, 0)),
-    "E_sus4": ((0, 2, 2, 2, 0, 0), (0, 3, 3, 3, 0, 0)),
-    "G_sus4": ((3, 3, 0, 0, 1, 3), (3, 3, 0, 0, 1, 4)),
-    "G_add9": ((3, 0, 0, 2, 0, 3), (2, 0, 0, 1, 0, 3)),
-    "A_sus2": ((None, 0, 2, 2, 0, 0), (None, 0, 1, 1, 0, 0)),
-    "A_sus4": ((None, 0, 2, 2, 3, 0), (None, 0, 1, 1, 3, 0)),
-    "A_add9": ((None, 0, 2, 4, 2, 0), (None, 0, 1, 4, 2, 0)),
-    # 以下是這個工具多收的常見開放按法
-    "A_6": ((None, 0, 2, 2, 2, 2), (None, 0, 1, 1, 1, 1)),
-    "E_9": ((0, 2, 0, 1, 0, 2), (0, 2, 0, 1, 0, 3)),
-    "C_9": ((None, 3, 2, 3, 3, 3), (None, 2, 1, 3, 3, 3)),
-    "E_m9": ((0, 2, 0, 0, 0, 2), (0, 2, 0, 0, 0, 3)),
-    "A_7sus4": ((None, 0, 2, 0, 3, 0), (None, 0, 2, 0, 3, 0)),
-    "D_7sus4": ((None, None, 0, 2, 1, 3), (None, None, 0, 2, 1, 4)),
-    "E_7sus4": ((0, 2, 0, 2, 0, 0), (0, 2, 0, 3, 0, 0)),
-}
-# 同一個和弦常見的幾種按法（第 0 個＝預設）
-ALT = {
-    "G_major": (
-        ("2-1-3 指法（三指 G）", (3, 2, 0, 0, 0, 3), (2, 1, 0, 0, 0, 3), "手的位置跟 D 一樣，G↔D、G↔Em 換得最順。"),
-        ("3-2-4 指法（三指 G）", (3, 2, 0, 0, 0, 3), (3, 2, 0, 0, 0, 4), "空出食指，G↔C 換得最快。"),
-        ("四指 G（320033）", (3, 2, 0, 0, 3, 3), (2, 1, 0, 0, 3, 4), "聲音飽滿，常搭 Cadd9、Em7、D/F#。"),
-    ),
-    "C_major": (
-        ("標準 C", (None, 3, 2, 0, 1, 0), (None, 3, 2, 0, 1, 0), "最常見的 C。"),
-        ("C（小指加按第1弦第3格）", (None, 3, 2, 0, 1, 3), (None, 3, 2, 0, 1, 4), "第1弦多一個 G，跟四指 G 換得很順。"),
-    ),
-    "E_7": (
-        ("標準 E7", (0, 2, 0, 1, 0, 0), (0, 2, 0, 1, 0, 0), "兩根手指就好。"),
-        ("飽滿版 E7（022130）", (0, 2, 2, 1, 3, 0), (0, 2, 3, 1, 4, 0), "多按兩個音，聲音更厚。"),
-    ),
-    "F_major": (
-        ("大橫按（完整）", (1, 3, 3, 2, 1, 1), (1, 3, 4, 2, 1, 1), "六條弦都響，最飽滿，但最難按。"),
-        ("四弦 F（簡易）", (None, None, 3, 2, 1, 1), (None, None, 3, 2, 1, 1), "只彈第1～4弦，食指壓兩條弦，初學最常用。"),
-    ),
-    "B_minor": (
-        ("大橫按（完整）", (None, 2, 4, 4, 3, 2), (None, 1, 3, 4, 2, 1), "五條弦都響，最飽滿。"),
-        ("四弦 Bm（簡易）", (None, None, 4, 4, 3, 2), (None, None, 4, 3, 2, 1), "只彈第1～4弦，最低音變成 F#。"),
-    ),
-}
-# 不用大橫按的簡易按法（每個都由 analyze() 檢查組成音）
-EASY = {
-    "F_major": ((None, None, 3, 2, 1, 1), (None, None, 3, 2, 1, 1), "食指同時壓第1、2弦第1格，比大橫按輕鬆很多。"),
-    "B_minor": ((None, None, 4, 4, 3, 2), (None, None, 4, 3, 2, 1), "四根手指各按一格，像爬樓梯；第5、6弦不要彈。"),
-    "B_major": ((None, None, 4, 4, 4, 2), (None, None, 2, 3, 4, 1),
-                "中指、無名指、小指壓第4格，食指壓第1弦第2格；最低音是 F#（五度），不是根音 B。"),
-    "A#_major": ((None, None, 3, 3, 3, 1), (None, None, 2, 3, 4, 1),
-                 "跟簡易 B 同一個手型，往琴頭移一格；最低音是 F（五度），不是根音 Bb。"),
-    "F#_minor": ((None, None, 4, 2, 2, 2), (None, None, 3, 1, 1, 1), "食指橫壓第1～3弦第2格，無名指壓第4弦第4格。"),
-    "F_minor": ((None, None, 3, 1, 1, 1), (None, None, 3, 1, 1, 1), "跟簡易 F#m 同一個手型，往琴頭移一格。"),
-    "G_minor": ((None, None, 5, 3, 3, 3), (None, None, 3, 1, 1, 1), "跟簡易 F#m 同一個手型，往琴身移一格。"),
-    "C_minor": ((None, None, 5, 5, 4, 3), (None, None, 4, 3, 2, 1),
-                "跟簡易 Bm 同一個手型，往琴身移一格；最低音是 G（五度），不是根音 C。"),
-}
-# 同一個和弦的第二種簡易按法（「吉他和弦全書」的簡易和弦表；最低音不是根音的，標籤寫低音）
-EASY_MORE = {
-    "B_minor": ((None, None, 0, 4, 3, 2), (None, None, 0, 3, 2, 1), "簡易・空弦版（低音 D）",
-                "第4弦改用空弦，只要三根手指；代價是最低音變成 D。"),
-    "G_major": ((None, None, 0, 0, 0, 3), (None, None, 0, 0, 0, 3), "一指簡易（低音 D）",
-                "只要一根手指的 G，適合剛入門；第5、6弦不要彈，最低音變成 D。"),
-}
-# 可以移動的手型：根音在第6弦（E 型）／第5弦（A 型），數字是「離根音那一格」幾格（可以是負的）
-E_SHAPE = {
-    "major": ((0, 2, 2, 1, 0, 0), (1, 3, 4, 2, 1, 1)),
-    "minor": ((0, 2, 2, 0, 0, 0), (1, 3, 4, 1, 1, 1)),
-    "7": ((0, 2, 0, 1, 0, 0), (1, 3, 1, 2, 1, 1)),
-    "m7": ((0, 2, 0, 0, 0, 0), (1, 3, 1, 1, 1, 1)),
-    "maj7": ((0, 2, 1, 1, 0, 0), (1, 4, 2, 3, 1, 1)),
-    "sus4": ((0, 2, 2, 2, 0, 0), (1, 2, 3, 4, 1, 1)),
-    "7sus4": ((0, 2, 0, 2, 0, 0), (1, 3, 1, 4, 1, 1)),
-    "9": ((0, 2, 0, 1, 0, 2), (1, 3, 1, 2, 1, 4)),
-    "m9": ((0, 2, 0, 0, 0, 2), (1, 3, 1, 1, 1, 4)),
-    "m6": ((0, 2, 2, 0, 2, 0), (1, 2, 3, 1, 4, 1)),
-    "5": ((0, 2, 2, None, None, None), (1, 3, 4, None, None, None)),
-    "dim7": ((0, None, -1, 0, -1, None), (2, None, 1, 3, 1, None)),
-    "m7b5": ((0, None, 0, 0, -1, None), (2, None, 3, 4, 1, None)),
-}
-A_SHAPE = {
-    "major": ((None, 0, 2, 2, 2, 0), (None, 1, 3, 3, 3, 1)),
-    "minor": ((None, 0, 2, 2, 1, 0), (None, 1, 3, 4, 2, 1)),
-    "7": ((None, 0, 2, 0, 2, 0), (None, 1, 3, 1, 4, 1)),
-    "m7": ((None, 0, 2, 0, 1, 0), (None, 1, 3, 1, 2, 1)),
-    "maj7": ((None, 0, 2, 1, 2, 0), (None, 1, 3, 2, 4, 1)),
-    "6": ((None, 0, 2, 2, 2, 2), (None, 1, 3, 3, 3, 3)),
-    "m6": ((None, 0, 2, 2, 1, 2), (None, 1, 3, 3, 2, 4)),
-    "sus2": ((None, 0, 2, 2, 0, 0), (None, 1, 3, 4, 1, 1)),
-    "sus4": ((None, 0, 2, 2, 3, 0), (None, 1, 2, 3, 4, 1)),
-    "7sus4": ((None, 0, 2, 0, 3, 0), (None, 1, 3, 1, 4, 1)),
-    # add9／madd9 的 A 型（x 0 2 4 2 0）要跨 5 格，移到別的把位按不到：不收（開放的 Aadd9 在 OPEN；其他的交給 search()，
-    # 一律四格以內）
-    "9": ((None, 0, -1, 0, 0, 0), (None, 2, 1, 3, 3, 3)),
-    "m9": ((None, 0, -2, 0, 0, 0), (None, 2, 1, 3, 3, 3)),
-    "maj9": ((None, 0, -1, 1, 0, None), (None, 2, 1, 4, 3, None)),
-    "mmaj7": ((None, 0, 2, 1, 1, 0), (None, 1, 4, 2, 3, 1)),
-    "dim": ((None, 0, 1, 2, 1, None), (None, 1, 2, 4, 3, None)),
-    # dim7：最常教的 x3424x 型（中指根音、無名指、食指、小指）；m7b5：x3434x 型的 1-3-2-4
-    "dim7": ((None, 0, 1, -1, 1, None), (None, 2, 3, 1, 4, None)),
-    "m7b5": ((None, 0, 1, 0, 1, None), (None, 1, 3, 2, 4, None)),
-    "aug": ((None, 0, 3, 2, 2, 1), (None, 1, 4, 3, 3, 2)),
-    "5": ((None, 0, 2, 2, None, None), (None, 1, 3, 4, None, None)),
-}
-SLASH = (
-    ("C/E", (0, 3, 2, 0, 1, 0), (0, 3, 2, 0, 1, 0), "第6弦空弦 E 一起刷，很順的過門和弦。"),
-    ("C/G", (3, 3, 2, 0, 1, 0), (3, 4, 2, 0, 1, 0), "C 和弦、低音換成 G。"),
-    ("G/B", (None, 2, 0, 0, 0, 3), (None, 1, 0, 0, 0, 3), "常接在 C 或 Em 前後，讓低音平順移動。"),
-    ("G/D", (None, None, 0, 0, 0, 3), (None, None, 0, 0, 0, 3), "第6、5弦都不彈，最低音是 D。"),
-    ("D/F#", (2, None, 0, 2, 3, 2), (1, None, 0, 2, 4, 3), "卡農進行裡 D 接 G 前常見的過渡和弦。"),
-    ("F/A", (None, 0, 3, 2, 1, 1), (None, 0, 3, 2, 1, 1), "不用大橫按的 F，低音用 A。"),
-    ("Am/G", (3, None, 2, 2, 1, 0), (4, None, 2, 3, 1, 0), "Am–Am/G–F 這種下行低音常用。"),
-    ("Em/B", (None, 2, 2, 0, 0, 0), (None, 1, 1, 0, 0, 0), "Em 拿掉第6弦，B 當最低音。"),
-    ("Em/G", (3, None, 2, 0, 0, 0), (3, None, 2, 0, 0, 0), "C → G/B → Am → Em/G → F 這種下行低音。"),
-    ("Dm7/G", (3, None, 0, 2, 1, 1), (3, None, 0, 2, 1, 1), "聽起來像 G7sus4，常放在回到 C 之前。"),
-    ("F/G", (3, None, 3, 2, 1, 1), (3, None, 4, 2, 1, 1), "比 G 柔和，常用在副歌前。"),
-    ("Fmaj7/G", (3, None, 3, 2, 1, 0), (3, None, 4, 2, 1, 0), "第1弦空弦，聲音更透明。"),
-    ("Am/F#", (2, None, 2, 2, 1, 0), (2, None, 3, 4, 1, 0), "Am → Am/G → Am/F# → F 的下行低音。"),
-    ("E/G#", (4, None, 2, 1, 0, 0), (4, None, 2, 1, 0, 0), "常放在 Am 前面：G# 往上一格就到 A。"),
-    ("A/C#", (None, 4, 2, 2, 2, None), (None, 4, 1, 1, 1, None), "常放在 D 前面；第1弦不要彈。"),
-    ("D/C", (None, 3, 0, 2, 3, 2), (None, 4, 0, 1, 3, 2), "D → D/C → G/B 的下行低音。"),
-    ("G/F#", (2, None, 0, 0, 0, 3), (2, None, 0, 0, 0, 3), "G → G/F# → Em 的下行低音。"),
-    ("G/F", (1, None, 0, 0, 0, 3), (1, None, 0, 0, 0, 3), "常放在 C/E 前面（G → G/F → C/E）。"),
-    ("C/B", (None, 2, 2, 0, 1, 0), (None, 2, 3, 0, 1, 0), "C → C/B → Am 的下行低音。"),
-    ("Dm/C", (None, 3, 0, 2, 3, 1), (None, 4, 0, 2, 3, 1), "Dm → Dm/C → G/B 的下行低音。"),
-    ("F/C", (None, 3, 3, 2, 1, 1), (None, 3, 4, 2, 1, 1), "接在 C 後面，低音不用動。"),
-    ("D/A", (None, 0, 0, 2, 3, 2), (None, 0, 0, 1, 3, 2), "連第5弦空弦一起彈，聲音比較厚。"),
-    ("Em/D", (None, None, 0, 0, 0, 0), (None, None, 0, 0, 0, 0), "只彈第1～4弦空弦，Em → Em/D → C。"),
-    ("A/E", (0, 0, 2, 2, 2, 0), (0, 0, 1, 2, 3, 0), "連第6弦空弦一起刷，更飽滿。"),
+# >>> 按法資料（scripts/guitar_chords.py 產生；不要手改）
+CHORD_ROWS = (
+    'C|major||b|x32010x32010oc x32013x32014ol x35553x12341bt 8aa988134211bt',
+    'C|minor||b|x35543x13421bc 8aa888134111bt',
+    'C|7||b|x32310x32410oc x35353x13141bt 8a8988131211bt',
+    'C|m7||b|x35343x13121bt 8a8888131111bt',
+    'C|maj7||b|x32000x21000oc x35453x13241bt 8a9988142311bt',
+    'C|6||b|x35555x12222bt 8aa9a8133241bt',
+    'C|m6||b|x35545x13324bt 8aa8a8123141bt',
+    'C|9||b|x32333x21333bc 8a898a131214bt',
+    'C|m9||b|x31333x21333bt 8a888a131114bt',
+    'C|maj9||b|x3243xx2143xet 8a998a132214bt',
+    'C|add9||b|x32030x21030oc x3203xx2103xot',
+    'C|madd9||b|x30043x10032os x31x33x21x34es 8aa88a123114bt',
+    'C|sus2||b|x30033x10023oc x35533x13411bt',
+    'C|sus4||b|x33011x34012oc x35563x12341bt 8aaa88123411bt',
+    'C|7sus4||b|x35363x13141bt 8a8a88131411bt',
+    'C|dim||b|x3454xx1243xet 86x87x31x42xes xxa878xx4213es',
+    'C|dim7||b|x3424xx2314xet 89a8a8123141bs xxababxx1324es',
+    'C|m7b5||b|x3434xx1324xet 898878242213bs xxabbbxx1234es',
+    'C|aug||b|x36554x14332bt 8ba998143221bt',
+    'C|mmaj7||b|x35443x14231bt 8a9888132111bt',
+    'C|5||b|x355xxx134xxet 8aaxxx134xxxet',
+    'C|11||e|x33310x23410os x33333x11111bs 888988111211bs',
+    'C|m11||e|x30341x20341os x33343x11121bs 888886222221bs',
+    'C|13||e|x35355x12134bs 858555314111bs 8a89a8131241bt',
+    'C|7b9||e|x32320x31420os x32323x21314bs 8a8989141213bt',
+    'C|7#9||e|x31310x31420os x32343x21343bs 8aa9bb133244bt',
+    'C|7b5||e|x343x0x132x0os x323x2x314x2es xxabbcxx1234es',
+    'C|7#5||e|x323x4x213x4es 8x65564x2113bs 8b8998141231bt',
+    'C|69||e|x30210x30210os x32233x21134bs 877788211134bs',
+    'C|maj7#11||e|x34000x12000os x34453x12341bs 899987244431bs',
+    'C|maj13||e|x30200x20100os x35455x13244bs 877787211131bs',
+    'C|major|E|s|032010032010sl xx2010xx2010ss x7555xx3111xss',
+    'C|major|G|s|332010342010sl 335553112341ss xx5553xx2341ss',
+    'C|major|Bb|s|x12010x13020ss x12x13x13x24ss 675556241113ss',
+    'C|major|B|s|x22010x23010sl x22x13x23x14ss 775557231114ss',
+    'C|major|D|s|xx0010xx0010ss x55553x22221ss aaa98a333214ss',
+    'C|minor|Eb|s|xx1013xx1023ss x6554xx4231xss baacxx3124xxss',
+    'C|minor|G|s|33101x34102xss xx5543xx3421sl 335543113421ss',
+    'C|minor|Bb|s|x11013x12034ss x11313x11314ss 668888113333ss',
+    'C|minor|B|s|x21013x31024ss x21x13x31x24ss xx9888xx2111ss',
+    'C|minor|A|s|x01013x01023ss 565545242213ss xx7888xx1234ss',
+    'C|7|E|s|012010013020ss xx2313xx2314ss x75556x31112ss',
+    'C|7|G|s|312010413020ss 335353113141ss xx5556xx1112ss',
+    'C|7|Bb|s|x12010x13020ss x12x13x13x24ss 675556241113ss',
+    'C|m7|Eb|s|xx1313xx1324ss x68888x12222ss',
+    'C|m7|G|s|31101x41203xss 335343113121ss xx5546xx2314ss',
+    'C|m7|Bb|s|x11013x12034ss x11313x11314ss 668888113333ss',
+    'C|m7|F|s|111013111023ss 111313111314ss x88888x11111ss',
+    'C|maj7|E|s|032000021000ss x75557x31114ss caaccc312444ss',
+    'C|maj7|G|s|332000231000ss 335453113241ss xx5557xx1113ss',
+    'C|maj7|D|s|xx0410xx0410ss x55557x11113ss aaaccc111234ss',
+    'C|(omit3)||o|x3x013x3x014os x355x3x134x2es',
+    'C|7(omit5)||o|x32310x32410os x3231xx3241xes 8789xx2134xxes',
+    'C|7(omit3)||o|x353x3x142x3es',
+    'C|m7(omit5)||o|x3131xx3142xes',
+    'C|maj7(omit5)||o|x32400x21300os x324xxx213xxes 8799xx2134xxes',
+    'C|maj7(omit3)||o|x3x003x1x002os x354x3x143x2es',
+    'C|add9(omit3)||o|x30013x30014os x35533x13411bs 8aax8a133x24bs',
+    'C|6(omit5)||o|x32210x42310os x3221xx4231xes xxa9a8xx3241es',
+    'C|9(omit5)||o|x30310x30410os x3233xx2134xes xxa9baxx2143es',
+    'C|m9(omit5)||o|x3034xx1023xos x3133xx2134xes 8687xx3142xxes',
+    'C|maj9(omit5)||o|x30400x10200os x3243xx2143xes',
+    'C|13(omit9)||o|x35355x12134bs 8a89a8131241bs',
+    'C|13(omit5)||o|x3x355x1x234es 8777x63222x1bs',
+    'C|11(omit3)||o|x30311x30412os x33333x11111bs 888a88111311bs',
+    'C#|major||b|x46664x12341bt 9bba99134211bt',
+    'C#|minor||b|x46654x13421bt 9bb999134111bt',
+    'C#|7||b|x46464x13141bt 9b9a99131211bt',
+    'C#|m7||b|x46454x13121bt 9b9999131111bt',
+    'C#|maj7||b|x46564x13241bt 9baa99142311bt',
+    'C#|6||b|x46666x12222bt 9bbab9133241bt',
+    'C#|m6||b|x46656x13324bt 9bb9b9123141bt',
+    'C#|9||b|x43444x21333bt 9b9a9b131214bt',
+    'C#|m9||b|x42444x21333bt 9b999b131114bt',
+    'C#|maj9||b|x4354xx2143xet 9baa9b132214bt',
+    'C#|add9||b|x4314xx3214xet 98x89x31x24xes xxba9bxx3214es',
+    'C#|madd9||b|x42x44x21x34es 9bb99b123114bt xxb99bxx3124es',
+    'C#|sus2||b|x4112xx4123xes x46644x13411bt 9bbx9b133x24bs',
+    'C#|sus4||b|x46674x12341bt 9bbb99123411bt',
+    'C#|7sus4||b|x46474x13141bt 9b9b99131411bt',
+    'C#|dim||b|x4565xx1243xet 97x98x31x42xes xxb989xx4213es',
+    'C#|dim7||b|x4535xx2314xet 9ab9b9123141bs xxbcbcxx1324es',
+    'C#|m7b5||b|x4545xx1324xet 9a9989242213bs xxbcccxx1234es',
+    'C#|aug||b|x47665x14332bt 9cbaa9143221bt',
+    'C#|mmaj7||b|x46554x14231bt 9ba999132111bt',
+    'C#|5||b|x466xxx134xxet 9bbxxx134xxxet',
+    'C#|11||e|x44444x11111bs 999a99111211bs',
+    'C#|m11||e|x44454x11121bs 999997222221bs',
+    'C#|13||e|x46466x12134bs 969666314111bs 9b9ab9131241bt',
+    'C#|7b9||e|x43434x21314bs 9b9a9a141213bt xxbacaxx3142es',
+    'C#|7#9||e|x43454x21343bs 9bbacc133244bt xxbaccxx2134es',
+    'C#|7b5||e|x434x3x314x2es',
+    'C#|7#5||e|x434x5x213x4es 9x76674x2113bs 9c9aa9141231bt',
+    'C#|69||e|x43344x21134bs 988899211134bs',
+    'C#|maj7#11||e|x45564x12341bs 9aaa98244431bs',
+    'C#|maj13||e|x46566x13244bs 988898211131bs',
+    'C#|major|F|s|xx3121xx4132ss',
+    'C#|major|Ab|s|446664112341ss xx6664xx2341ss',
+    'C#|major|B|s|x2312xx2413xss 786667241113ss',
+    'C#|major|C|s|x3312xx3412xss 886668231114ss',
+    'C#|major|Eb|s|xx1121xx1121ss x66664x22221ss',
+    'C#|minor|E|s|0x21200x2130ss xx2120xx2130ss x7665xx4231xss',
+    'C#|minor|Ab|s|446654113421ss xx6654xx3421ss',
+    'C#|minor|B|s|x22120x23140ss x22424x11314ss 779999113333ss',
+    'C#|minor|C|s|x32120x42130ss x3212xx4213xss xxa999xx2111ss',
+    'C#|minor|Bb|s|x12120x13240ss x1212xx1324xss 676656242213ss',
+    'C#|7|F|s|123121124131ss xx3424xx2314ss',
+    'C#|7|Ab|s|446464113141ss xx6667xx1112ss',
+    'C#|7|B|s|x2312xx2413xss 786667241113ss',
+    'C#|m7|E|s|022120023140ss xx2424xx1324ss x79999x12222ss',
+    'C#|m7|Ab|s|446454113121ss xx6657xx2314ss',
+    'C#|m7|B|s|x22120x23140ss x22424x11314ss 779999113333ss',
+    'C#|m7|F#|s|222120222130ss 222424111314ss x99999x11111ss',
+    'C#|maj7|F|s|133121134121ss x86668x31114ss',
+    'C#|maj7|Ab|s|446564113241ss xx6668xx1113ss',
+    'C#|maj7|Eb|s|x66668x11113ss bbaax94423x1ss',
+    'C#|(omit3)||o|x466x4x134x2es',
+    'C#|7(omit5)||o|x4342xx3241xes 989axx2134xxes',
+    'C#|7(omit3)||o|x4x424x2x314es',
+    'C#|m7(omit5)||o|x4242xx3142xes',
+    'C#|maj7(omit5)||o|x435xxx213xxes 98aaxx2134xxes',
+    'C#|maj7(omit3)||o|x465x4x143x2es',
+    'C#|add9(omit3)||o|x46644x13411bs 9bbx9b133x24bs',
+    'C#|6(omit5)||o|x4332xx4231xes xxbab9xx3241es',
+    'C#|9(omit5)||o|x4344xx2134xes xxbacbxx2143es',
+    'C#|m9(omit5)||o|x4244xx2134xes 9798xx3142xxes',
+    'C#|maj9(omit5)||o|x4354xx2143xes',
+    'C#|13(omit9)||o|x46466x12134bs 9b9ab9131241bs',
+    'C#|13(omit5)||o|x4x466x1x234es 9888x73222x1bs',
+    'C#|11(omit3)||o|x44444x11111bs 999b99111311bs',
+    'D|major||b|xx0232xx0132oc x57775x12341bt',
+    'D|minor||b|xx0231xx0231oc x57765x13421bt',
+    'D|7||b|xx0212xx0213oc x57575x13141bt',
+    'D|m7||b|xx0211xx0312oc x57565x13121bt',
+    'D|maj7||b|xx0222xx0111oc x57675x13241bt',
+    'D|6||b|xx0202xx0102ot x57777x12222bt',
+    'D|m6||b|xx0201xx0201ot x57767x13324bt',
+    'D|9||b|x54555x21333bt a77778411112bs acabac131214bs',
+    'D|m9||b|x53555x21333bt a7aaaa314444bs acaaac131114bs',
+    'D|maj9||b|x5465xx2143xet a9b9a9214131bs',
+    'D|add9||b|x54230x43120oc x5425xx3214xet',
+    'D|madd9||b|x53x55x21x34es xxcaacxx3124es',
+    'D|sus2||b|xx0230xx0120oc x57755x13411bt',
+    'D|sus4||b|xx0233xx0123oc x57785x12341bt',
+    'D|7sus4||b|xx0213xx0213oc x57585x13141bt',
+    'D|dim||b|xx0131xx0132ot x5676xx1243xet',
+    'D|dim7||b|xx0101xx0102os x5646xx2314xet abcaca123141bs',
+    'D|m7b5||b|xx0111xx0111ot x5656xx1324xet',
+    'D|aug||b|xx0332xx0231os x58776x14332bt a9xbbx21x34xes',
+    'D|mmaj7||b|xx0221xx0231os x57665x14231bt acbaaa132111bs',
+    'D|5||b|xx023xxx012xot x577xxx134xxet',
+    'D|11||e|xx0010xx0010os x55555x11111bs aaabaa111211bs',
+    'D|m11||e|xx0011xx0012os x55565x11121bs aaaaa8222221bs',
+    'D|13||e|xx0412xx0412os x57577x12134bs a999a8322241bs',
+    'D|7b9||e|x54545x21314bs acabab141213bs',
+    'D|7#9||e|x54565x21343bs a9aaaa213333bs',
+    'D|7b5||e|xx0112xx0123os x545x4x314x2es',
+    'D|7#5||e|xx0312xx0312os x545x6x213x4es a9axbx213x4xes',
+    'D|69||e|x54455x21134bs a999aa211134bs',
+    'D|maj7#11||e|xx0122xx0123os x56675x12341bs abbba9244431bs',
+    'D|maj13||e|xx0422xx0312os x57677x13244bs a999a9211131bs',
+    'D|major|F#|s|2x02321x0243sl 200232100243ss xx4232xx4132ss',
+    'D|major|A|s|x00232x00132sl 557775112341ss xx7775xx2341ss',
+    'D|major|C|s|x30232x30142sl x30212x40213ss x3423xx2413xss 897778241113ss',
+    'D|major|C#|s|x40222x30111ss x4423xx3412xss 997779231114ss',
+    'D|major|E|s|000232000132ss xx2232xx1121ss x77775x22221ss',
+    'D|minor|F|s|100231100342ss 1x323x1x324xss xx3231xx3241ss',
+    'D|minor|A|s|x00231x00231ss 557765113421ss xx7765xx3421ss',
+    'D|minor|C|s|x30231x30241sl x30211x40312ss x33535x11314ss 88aaaa113333ss',
+    'D|minor|C#|s|x40221x40231ss x4323xx4213xss xxbaaaxx2111ss',
+    'D|minor|B|s|x20201x20301ss x2323xx1324xss 787767242213ss',
+    'D|7|F#|s|200212200314ss 234232124131ss xx4535xx2314ss',
+    'D|7|A|s|x00212x00213ss 557575113141ss xx7778xx1112ss',
+    'D|7|C|s|x30212x40213ss x3423xx2413xss 897778241113ss',
+    'D|m7|F|s|100211100423ss 13x23x13x24xss xx3535xx1324ss',
+    'D|m7|A|s|x00211x00312ss 533535211314ss xx7768xx2314ss',
+    'D|m7|C|s|x30211x40312ss x33535x11314ss 88aaaa113333ss',
+    'D|m7|G|s|3x02114x0312sl 300011300012ss 333535111314ss xaaaaax11111ss',
+    'D|maj7|F#|s|200222100234ss 244232134121ss x97779x31114ss',
+    'D|maj7|A|s|x00222x00111ss 557675113241ss xx7779xx1113ss',
+    'D|maj7|E|s|000222000111ss x77779x11113ss ccbbxa4423x1ss',
+    'D|(omit3)||o|x577x5x134x2es',
+    'D|7(omit5)||o|x5453xx3241xes a9abxx2134xxes',
+    'D|7(omit3)||o|x5x535x2x314es',
+    'D|m7(omit5)||o|x5353xx3142xes',
+    'D|maj7(omit5)||o|x546xxx213xxes a9bbxx2134xxes',
+    'D|maj7(omit3)||o|x576x5x143x2es',
+    'D|add9(omit3)||o|xx0230xx0120os x5223xx4123xes x57755x13411bs',
+    'D|6(omit5)||o|xx0402xx0301os x5443xx4231xes xxcbcaxx3241es',
+    'D|9(omit5)||o|x5455xx2134xes a9a9x83242x1bs',
+    'D|m9(omit5)||o|x5355xx2134xes a8a9xx3142xxes',
+    'D|maj9(omit5)||o|x5465xx2143xes',
+    'D|13(omit9)||o|xx0412xx0412os x57577x12134bs acabca131241bs',
+    'D|13(omit5)||o|xx0412xx0412os x5x577x1x234es a999x83222x1bs',
+    'D|11(omit3)||o|xx0010xx0010os x55555x11111bs aaacaa111311bs',
+    'Eb|major||b|xx1343xx1243et x68886x12341bt',
+    'Eb|minor||b|xx1342xx1342et x68876x13421bt',
+    'Eb|7||b|xx1323xx1324et x68686x13141bt',
+    'Eb|m7||b|xx1322xx1423et x68676x13121bt',
+    'Eb|maj7||b|xx1333xx1234et x68786x13241bt',
+    'Eb|6||b|xx1313xx1324et x68888x12222bt',
+    'Eb|m6||b|xx1312xx1423et x68878x13324bt',
+    'Eb|9||b|xx1021xx1032os x65666x21333bt',
+    'Eb|m9||b|x64666x21333bt',
+    'Eb|maj9||b|xx1031xx1032os x6576xx2143xet bacaba214131bs',
+    'Eb|add9||b|x6536xx3214xet baxabx31x24xes',
+    'Eb|madd9||b|x64x66x21x34es b9xabx31x24xes',
+    'Eb|sus2||b|xx1341xx1342et x68866x13411bt',
+    'Eb|sus4||b|xx1344xx1234et x68896x12341bt',
+    'Eb|7sus4||b|xx1324xx1324et x68696x13141bt',
+    'Eb|dim||b|xx1242xx1243et x6787xx1243xet',
+    'Eb|dim7||b|xx1212xx1324es x6757xx2314xet b9axax412x3xes',
+    'Eb|m7b5||b|xx1222xx1234et x6767xx1324xet',
+    'Eb|aug||b|xx1003xx1003os x69887x14332bt baxccx21x34xes',
+    'Eb|mmaj7||b|xx1332xx1342es x68776x14231bt',
+    'Eb|5||b|xx134xxx134xet x688xxx134xxet',
+    'Eb|11||e|xx1121xx1121es x66666x11111bs',
+    'Eb|m11||e|xx1122xx1234es x66676x11121bs',
+    'Eb|13||e|x68688x12134bs baaab9322241bs',
+    'Eb|7b9||e|xx1020xx1020os x65656x21314bs bax9b932x141bs',
+    'Eb|7#9||e|xx1022xx1023os x65676x21343bs babbbb213333bs',
+    'Eb|7b5||e|xx1223xx1234es x656x5x314x2es',
+    'Eb|7#5||e|xx1423xx1423es x656x7x213x4es',
+    'Eb|69||e|xx1011xx1023os x65566x21134bs baaabb211134bs',
+    'Eb|maj7#11||e|xx1233xx1234es x67786x12341bs',
+    'Eb|maj13||e|x68788x13244bs baaaba211131bs',
+    'Eb|major|G|s|3110x33120x4ss xx5343xx4132ss',
+    'Eb|major|Bb|s|x110x3x120x3ss x113x3x123x4ss xx8886xx2341ss',
+    'Eb|major|C#|s|x4534xx2413xss 9a8889241113ss',
+    'Eb|major|D|s|x5534xx3412xss aa888a231114ss',
+    'Eb|major|F|s|1110x11230x4ss xx3343xx1121ss x88886x22221ss',
+    'Eb|minor|F#|s|2113xx3124xxss xx4342xx3241ss',
+    'Eb|minor|Bb|s|x113x2x124x3ss xx8876xx3421ss',
+    'Eb|minor|C#|s|x4434xx2314xss 99bbbb113333ss',
+    'Eb|minor|D|s|x5434xx4213xss xxcbbbxx2111ss',
+    'Eb|minor|C|s|x313x2x314x2ss 898878242213ss',
+    'Eb|7|G|s|31102x41203xss 345343124131ss xx5646xx2314ss',
+    'Eb|7|Bb|s|x11023x12034ss x11x23x12x34ss 668686113141ss',
+    'Eb|7|C#|s|x4534xx2413xss 9a8889241113ss',
+    'Eb|m7|F#|s|211x2x312x4xss xx4646xx1324ss',
+    'Eb|m7|Bb|s|x11x22x12x34ss 644646211314ss',
+    'Eb|m7|C#|s|x4434xx2314xss 99bbbb113333ss',
+    'Eb|m7|Ab|s|444646111314ss xbbbbbx11111ss',
+    'Eb|maj7|G|s|31103x31204xss 311333312444ss xa888ax31114ss',
+    'Eb|maj7|Bb|s|x11033x12034ss x11333x11234ss 668786113241ss',
+    'Eb|maj7|F|s|111031111032ss 111333111234ss x8888ax11113ss',
+    'Eb|(omit3)||o|x6x346x3x124es x688x6x134x2es',
+    'Eb|7(omit5)||o|xx1023xx1023os x6564xx3241xes babcxx2134xxes',
+    'Eb|7(omit3)||o|x6x646x2x314es',
+    'Eb|m7(omit5)||o|x6464xx3142xes',
+    'Eb|maj7(omit5)||o|xx1033xx1034os x657xxx213xxes baccxx2134xxes',
+    'Eb|maj7(omit3)||o|x6x336x3x114bs x687x6x143x2es',
+    'Eb|add9(omit3)||o|xx1341xx1342es x68866x13411bs',
+    'Eb|6(omit5)||o|xx1013xx1023os x6554xx4231xes baacxx3124xxes',
+    'Eb|9(omit5)||o|xx1021xx1032os x6566xx2134xes babax93242x1bs',
+    'Eb|m9(omit5)||o|x6466xx2134xes b9baxx3142xxes',
+    'Eb|maj9(omit5)||o|xx1031xx1032os x6576xx2143xes',
+    'Eb|13(omit9)||o|x68688x12134bs baaxb9322x41bs',
+    'Eb|13(omit5)||o|x6x688x1x234es baaax93222x1bs',
+    'Eb|11(omit3)||o|xx1121xx1121es x66666x11111bs',
+    'E|major||b|022100023100oc xx2454xx1243et x79997x12341bt',
+    'E|minor||b|022000012000oc xx2453xx1342et x79987x13421bt',
+    'E|7||b|020100020100oc 022130023140ol xx2434xx1324et x79797x13141bt',
+    'E|m7||b|020000010000oc xx2433xx1423et x79787x13121bt',
+    'E|maj7||b|021100031200oc xx2444xx1234et x79897x13241bt',
+    'E|6||b|022120023140ot xx2424xx1324et x79999x12222bt',
+    'E|m6||b|022020012030ot xx2423xx1423et x79989x13324bt',
+    'E|9||b|020102020103oc x76777x21333bt',
+    'E|m9||b|020002010002oc x75777x21333bt',
+    'E|maj9||b|021102031204ot x7687xx2143xet',
+    'E|add9||b|022102023104os x7647xx3214xet cbxbcx31x24xes',
+    'E|madd9||b|022002012003ot xx2002xx1002os x75x77x21x34es',
+    'E|sus2||b|xx2452xx1342et x79977x13411bt',
+    'E|sus4||b|022200011100oc xx2455xx1234et x799a7x12341bt',
+    'E|7sus4||b|020200010200oc xx2435xx1324et x797a7x13141bt',
+    'E|dim||b|xx2353xx1243et x7898xx1243xet',
+    'E|dim7||b|012020012030os x7868xx2314xet cabxbx412x3xes',
+    'E|m7b5||b|xx2333xx1234et x7878xx1324xet',
+    'E|aug||b|032110043120ot x7a998x14332bt',
+    'E|mmaj7||b|021000021000ot x79887x14231bt',
+    'E|5||b|022xxx012xxxot xx245xxx134xet x799xxx134xxet',
+    'E|11||e|000100000100os 000404000102os x77777x11111bs',
+    'E|m11||e|000000000000os 000003000001os x77787x11121bs',
+    'E|13||e|020120020130ot 040404010203os x79799x12134bs',
+    'E|7b9||e|020101030102ot xx2131xx3142es x76767x21314bs',
+    'E|7#9||e|022133023144ot 0x00040x0001os x76787x21343bs',
+    'E|7b5||e|010130010230os xx2334xx1234es x767x6x314x2es',
+    'E|7#5||e|030110030120ot xx2534xx1423es x767x8x213x4es',
+    'E|69||e|02x12202x134os 044404012304os x76677x21134bs',
+    'E|maj7#11||e|011100011100os xx2344xx1234es x78897x12341bs',
+    'E|maj13||e|021120031240os 044444011111os x79899x13244bs',
+    'E|major|Ab|s|4x21004x2100sl 422400312400ss 4224xx3124xxss xx6454xx4132ss',
+    'E|major|B|s|x22100x23100ss x224x4x123x4ss xx9997xx2341ss',
+    'E|major|D|s|xx0100xx0100ss x5645xx2413xss ab999a241113ss',
+    'E|major|Eb|s|xx1100xx1200ss x6645xx3412xss bb999b231114ss',
+    'E|major|F#|s|222100234100ss xx4454xx1121ss x99997x22221ss',
+    'E|minor|G|s|3x20002x1000sl 322000312000ss 3224xx3124xxss xx5453xx3241ss',
+    'E|minor|B|s|x22000x12000sl x224x3x124x3ss xx9987xx3421ss',
+    'E|minor|D|s|xx0000xx0000sl xx0030xx0010ss x5x453x3x241ss',
+    'E|minor|Eb|s|xx1000xx1000ss x6545xx4213xss ba99xx4312xxss',
+    'E|minor|C#|s|x42000x31000ss x424x3x314x2ss 9a9989242213ss',
+    'E|7|Ab|s|420400310400ss 456454124131ss xx6757xx2314ss',
+    'E|7|B|s|x20100x20100ss x2213xx2314xss 779797113141ss',
+    'E|7|D|s|xx0100xx0100ss x5645xx2413xss ab999a241113ss',
+    'E|m7|G|s|320000210000ss 322x3x312x4xss xx5757xx1324ss',
+    'E|m7|B|s|x20000x10000ss x22x33x12x34ss 755757211314ss',
+    'E|m7|D|s|xx0000xx0000ss xx0030xx0010ss x5x453x3x241ss',
+    'E|m7|A|s|x00000x00000ss x00030x00010ss 555453333241ss',
+    'E|maj7|Ab|s|422x40312x40ss 422444312444ss xb999bx31114ss',
+    'E|maj7|B|s|x21100x31200ss x22444x11234ss 779897113241ss',
+    'E|maj7|F#|s|221100341200ss 222444111234ss x9999bx11113ss',
+    'E|(omit3)||o|022400012300os xx2400xx1300os x799x7x134x2es',
+    'E|7(omit5)||o|0x01300x0130os xx2130xx2130os x7675xx3241xes',
+    'E|7(omit3)||o|020400010300os xx2430xx1320os x7x757x2x314es',
+    'E|m7(omit5)||o|xx2030xx1020os 0x00300x0010os x7575xx3142xes',
+    'E|maj7(omit5)||o|0x11400x1240os xx2140xx2140os x768xxx213xxes',
+    'E|maj7(omit3)||o|022440012340os xx2440xx1340os x798x7x143x2es',
+    'E|add9(omit3)||o|024400013400os xx2402xx1302os x79977x13411bs',
+    'E|6(omit5)||o|0x21200x2130os xx2120xx2130os x7665xx4231xes',
+    'E|9(omit5)||o|0x01320x0132os xx2132xx2143es x7677xx2134xes',
+    'E|m9(omit5)||o|0x00320x0021os xx2032xx1032os x7577xx2134xes',
+    'E|maj9(omit5)||o|0x41400x3140os xx2142xx2143es x7687xx2143xes',
+    'E|13(omit9)||o|020120020130os 040404010203os x79799x12134bs',
+    'E|13(omit5)||o|0x01200x0120os x7x799x1x234es cbbbxa3222x1bs',
+    'E|11(omit3)||o|000200000100os xx2230xx1230os x77777x11111bs',
+    'F|major||b|133211134211bc xx3211xx4312ec x8aaa8x12341bt',
+    'F|minor||b|133111134111bc xx3111xx3111el xx3564xx1342et x8aa98x13421bt',
+    'F|7||b|131211131211bc xx3545xx1324et x8a8a8x13141bt',
+    'F|m7||b|131111131111bt xx3544xx1423et x8a898x13121bt',
+    'F|maj7||b|xx3210xx3210oc 132211142311bt xx3555xx1234et',
+    'F|6||b|133231133241bt xx3535xx1324et x8aaaax12222bt',
+    'F|m6||b|133131123141bt xx3534xx1423et x8aa9ax13324bt',
+    'F|9||b|131213131214bt x87888x21333bt',
+    'F|m9||b|131113131114bt x86888x21333bt',
+    'F|maj9||b|132213132214bt x8798xx2143xet',
+    'F|add9||b|103011104023os 1332x31332x4bs x8758xx3214xet',
+    'F|madd9||b|133113123114bt xx3113xx3124es x86x88x21x34es',
+    'F|sus2||b|xx3563xx1342et x8aa88x13411bt',
+    'F|sus4||b|133311123411bt xx3566xx1234et x8aab8x12341bt',
+    'F|7sus4||b|131311131411bt xx3546xx1324et x8a8b8x13141bt',
+    'F|dim||b|xx3464xx1243et x89a9xx1243xet',
+    'F|dim7||b|120101140203os 123131123141bs x8979xx2314xet',
+    'F|m7b5||b|xx3444xx1234et x8989xx1324xet',
+    'F|aug||b|143221143221bt x8baa9x14332bt',
+    'F|mmaj7||b|132111132111bt x8a998x14231bt',
+    'F|5||b|133xxx134xxxet xx356xxx134xet x8aaxxx134xxet',
+    'F|11||e|101311102322os 111211111211bs xx3343xx1121es',
+    'F|m11||e|111111111111bs xx3344xx1234es',
+    'F|13||e|101031102043os 131231131241bt x8a8aax12134bs',
+    'F|7b9||e|101x12102x34os 131212141213bt x87878x21314bs',
+    'F|7#9||e|101111102222os 133244133244bt x87898x21343bs',
+    'F|7b5||e|101201102403os xx3445xx1234es',
+    'F|7#5||e|10122x10234xos 141221141231bt x878x9x213x4es',
+    'F|69||e|100011100023os 13x23313x244bs xx3233xx2134es',
+    'F|maj7#11||e|132200142300os xx3200xx2100os 122211123411bs',
+    'F|maj13||e|100010100020os xx3230xx2130os 13223x13224xbs',
+    'F|major|A|s|x03211x04312sl 5335xx3124xxss xx7565xx4132ss',
+    'F|major|C|s|x33211x34211sl x3321xx3421xss xxaaa8xx2341ss',
+    'F|major|Eb|s|xx1211xx1211ss x6756xx2413xss',
+    'F|major|E|s|003210003210ss xx2211xx3412ss x7756xx3412xss',
+    'F|major|G|s|303011304012ss 3x32113x4211sl 333211333211ss xx5565xx1121ss',
+    'F|minor|Ab|s|4335xx3124xxss xx6564xx3241ss',
+    'F|minor|C|s|x33111x34111ss xxaa98xx3421ss',
+    'F|minor|Eb|s|xx1111xx1111ss x6x564x3x241ss',
+    'F|minor|E|s|033110034120ss xx2111xx2111ss x7656xx4213xss',
+    'F|minor|D|s|xx0111xx0111ss x535x4x314x2ss abaa9a242213ss',
+    'F|7|A|s|x01211x01211ss 567565124131ss xx7868xx2314ss',
+    'F|7|C|s|x31211x31211ss 88a8a8113141ss',
+    'F|7|Eb|s|xx1211xx1211ss x6756xx2413xss',
+    'F|m7|Ab|s|433x4x312x4xss xx6868xx1324ss',
+    'F|m7|C|s|x31111x31111ss 866868211314ss',
+    'F|m7|Eb|s|xx1111xx1111ss x6x564x3x241ss',
+    'F|m7|Bb|s|x11111x11111ss 666564333241ss',
+    'F|maj7|A|s|x03210x03210ss 533555312444ss xcaaacx31114ss',
+    'F|maj7|C|s|x33210x34210ss x33555x11234ss 88a9a8113241ss',
+    'F|maj7|G|s|3x32103x4210sl 303010304010ss 333555111234ss xaaaacx11113ss',
+    'F|(omit3)||o|x8aax8x134x2es',
+    'F|7(omit5)||o|1012x11024x3os xx3241xx3241es x8786xx3241xes',
+    'F|7(omit3)||o|x8x868x2x314es',
+    'F|m7(omit5)||o|xx3141xx3142es x8686xx3142xes',
+    'F|maj7(omit5)||o|1022x01023x0os 1x22xx1x23xxes xx3255xx2134es',
+    'F|maj7(omit3)||o|132x10143x20os x8a9x8x143x2es',
+    'F|add9(omit3)||o|xx3011xx3012os 13301x13402xos 133x13133x24bs',
+    'F|6(omit5)||o|100231100342os 1x323x1x324xes xx3231xx3241es',
+    'F|9(omit5)||o|1010x11020x3os xx3243xx2143es x8788xx2134xes',
+    'F|m9(omit5)||o|xx3143xx2143es x8688xx2134xes',
+    'F|maj9(omit5)||o|1020x01020x0os xx3253xx2143es x8798xx2143xes',
+    'F|13(omit9)||o|10123x10234xos 131231131241bs x8a8aax12134bs',
+    'F|13(omit5)||o|101031102043os x8x8aax1x234es',
+    'F|11(omit3)||o|111013111023os 111311111311bs xx3343xx1121es',
+    'F#|major||b|244322134211bt xx4676xx1243et x9bbb9x12341bt',
+    'F#|minor||b|244222134111bc xx4222xx3111el xx4675xx1342et x9bba9x13421bt',
+    'F#|7||b|242322131211bt xx4656xx1324et x9b9b9x13141bt',
+    'F#|m7||b|242222131111bt xx4655xx1423et x9b9a9x13121bt',
+    'F#|maj7||b|243322142311bt xx4666xx1234et x9bab9x13241bt',
+    'F#|6||b|244342133241bt xx4646xx1324et x9bbbbx12222bt',
+    'F#|m6||b|244242123141bt xx4645xx1423et x9bbabx13324bt',
+    'F#|9||b|242324131214bt x98999x21333bt',
+    'F#|m9||b|242224131114bt x97999x21333bt',
+    'F#|maj9||b|243324132214bt x98a9xx2143xet',
+    'F#|add9||b|21x12x31x24xes xx4324xx3214es x9869xx3214xet',
+    'F#|madd9||b|20x12220x134os 244224123114bt x97x99x21x34es',
+    'F#|sus2||b|xx4674xx1342et x9bb99x13411bt',
+    'F#|sus4||b|244422123411bt xx4677xx1234et x9bbc9x12341bt',
+    'F#|7sus4||b|242422131411bt xx4657xx1324et x9b9c9x13141bt',
+    'F#|dim||b|xx4575xx1243et x9abaxx1243xet',
+    'F#|dim7||b|20121x30142xos 234242123141bs x9a8axx2314xet',
+    'F#|m7b5||b|xx4555xx1234et x9a9axx1324xet',
+    'F#|aug||b|254332143221bt x9cbbax14332bt',
+    'F#|mmaj7||b|243222132111bt x9baa9x14231bt',
+    'F#|5||b|244xxx134xxxet xx467xxx134xet x9bbxxx134xxet',
+    'F#|11||e|212100314200os 222322111211bs xx4454xx1121es',
+    'F#|m11||e|202100203100os 222222111111bs xx4455xx1234es',
+    'F#|13||e|211120211130os 242342131241bt x9b9bbx12134bs',
+    'F#|7b9||e|212020213040os 242323141213bt x98989x21314bs',
+    'F#|7#9||e|202320102430os 244355133244bt x989a9x21343bs',
+    'F#|7b5||e|212x10314x20os xx4556xx1234es',
+    'F#|7#5||e|210330210340os 252332141231bt x989xax213x4es',
+    'F#|69||e|211122211134bs xx4344xx2134es',
+    'F#|maj7#11||e|233321244431bs xx4566xx1234es',
+    'F#|maj13||e|211121211131bs x9babbx13244bs',
+    'F#|major|Bb|s|x1x322x1x423ss xx8676xx4132ss',
+    'F#|major|C#|s|x4432xx3421xss xxbbb9xx2341ss',
+    'F#|major|E|s|012322012322ss xx2322xx1211ss x7867xx2413xss',
+    'F#|major|F|s|xx3322xx3412ss x8867xx3412xss',
+    'F#|major|Ab|s|444322333211ss xx6676xx1121ss',
+    'F#|minor|A|s|x0x222x0x111ss 5446xx3124xxss xx7675xx3241ss',
+    'F#|minor|C#|s|x44222x34111ss xxbba9xx3421ss',
+    'F#|minor|E|s|002222001111ss xx2222xx1111ss x7x675x3x241ss',
+    'F#|minor|F|s|103222103222ss 1x32221x3222ss xx3222xx2111ss',
+    'F#|minor|Eb|s|xx1222xx1234ss x646x5x314x2ss',
+    'F#|7|Bb|s|x12322x12322ss 678676124131ss',
+    'F#|7|C#|s|x42322x31211ss 99b9b9113141ss',
+    'F#|7|E|s|012322012322ss xx2322xx1211ss x7867xx2413xss',
+    'F#|m7|A|s|x02222x01111ss 544x5x312x4xss xx7979xx1324ss',
+    'F#|m7|C#|s|x42222x31111ss 977979211314ss',
+    'F#|m7|E|s|002222001111ss xx2222xx1111ss x7x675x3x241ss',
+    'F#|m7|B|s|x22202x12304ss x22222x11111ss 777675333241ss',
+    'F#|maj7|Bb|s|x13x22x14x23ss 644666312444ss',
+    'F#|maj7|C#|s|x433x2x423x1ss 99bab9113241ss',
+    'F#|maj7|Ab|s|414121314121ss 444666111234ss',
+    'F#|(omit3)||o|x9bbx9x134x2es',
+    'F#|7(omit5)||o|2123x02134x0os 2123xx2134xxes x9897xx3241xes',
+    'F#|7(omit3)||o|x9x979x2x314es',
+    'F#|m7(omit5)||o|2022x01023x0os xx4252xx3142es x9797xx3142xes',
+    'F#|maj7(omit5)||o|2133xx2134xxes xx4366xx2134es',
+    'F#|maj7(omit3)||o|x9bax9x143x2es',
+    'F#|add9(omit3)||o|244x24133x24bs x9bb99x13411bs',
+    'F#|6(omit5)||o|2113xx3124xxes xx4342xx3241es',
+    'F#|9(omit5)||o|2121x03142x0os 2121xx3142xxes xx4354xx2143es',
+    'F#|m9(omit5)||o|2021x02031x0os xx4254xx2143es x9799xx2134xes',
+    'F#|maj9(omit5)||o|x98a9xx2143xes',
+    'F#|13(omit9)||o|211x20312x40os 242342131241bs x9b9bbx12134bs',
+    'F#|13(omit5)||o|2111x02111x0os x9x9bbx1x234es',
+    'F#|11(omit3)||o|222100234100os 222422111311bs xx4454xx1121es',
+    'G|major||b|320003210003oc 320033210034ol 355433134211bt xx5787xx1243et',
+    'G|minor||b|355333134111bc xx5333xx3111el xx5786xx1342et',
+    'G|7||b|320001320001oc 353433131211bt xx5767xx1324et',
+    'G|m7||b|353333131111bt xx5766xx1423et',
+    'G|maj7||b|320002310002oc 354433142311bt xx5777xx1234et',
+    'G|6||b|355453133241bt xx5757xx1324et',
+    'G|m6||b|355353123141bt xx5756xx1423et',
+    'G|9||b|353435131214bt xa9aaax21333bt',
+    'G|m9||b|353335131114bt xa8aaax21333bt',
+    'G|maj9||b|354435132214bt xa9baxx2143xet',
+    'G|add9||b|300203200103oc xa97axx3214xet',
+    'G|madd9||b|300333100234os 355335123114bt xa8xaax21x34es',
+    'G|sus2||b|300033100023os 355x35133x24bs xx5785xx1342et',
+    'G|sus4||b|330013230014oc 355533123411bt xx5788xx1234et',
+    'G|7sus4||b|353533131411bt xx5768xx1324et',
+    'G|dim||b|31x02331x024os xx5686xx1243et',
+    'G|dim7||b|312020412030os 345353123141bs xab9bxx2314xet',
+    'G|m7b5||b|31302x31402xos 343323242213bs xx5666xx1234et',
+    'G|aug||b|321003321004os 365443143221bt xa988xx4312xes',
+    'G|mmaj7||b|310032310042os 354333132111bt xacbbxx1423xes',
+    'G|5||b|355xxx134xxxet xx578xxx134xet',
+    'G|11||e|300011300012os 333433111211bs xx5565xx1121es',
+    'G|m11||e|300311300412os 333333111111bs xx5566xx1234es',
+    'G|13||e|303000102000os 353453131241bt xacaccx12134bs',
+    'G|7b9||e|320101430102os 353434141213bt xa9a9ax21314bs',
+    'G|7#9||e|310001310002os 355466133244bt xa9abax21343bs',
+    'G|7b5||e|343003142003os xx5667xx1234es',
+    'G|7#5||e|321001431002os 363443141231bt xa9axbx213x4es',
+    'G|69||e|300000100000os 322233211134bs xx5455xx2134es',
+    'G|maj7#11||e|340002230001os 344432244431bs xx5677xx1234es',
+    'G|maj13||e|304000102000os 322232211131bs xacbccx13244bs',
+    'G|major|B|s|x20003x10002sl x2000xx1000xss x2x433x1x423ss xx9787xx4132ss',
+    'G|major|D|s|xx0003xx0001sl x5543xx3421xss xxcccaxx2341ss',
+    'G|major|F|s|1x00031x0003sl 12000x12000xss xx3433xx1211ss',
+    'G|major|F#|s|2x00031x0002sl 22000x12000xss 224x33114x23ss xx4433xx3412ss',
+    'G|major|A|s|x0000xx0000xss x00003x00001ss 555433333211ss',
+    'G|minor|Bb|s|x10033x10034ss x1x333x1x234ss xx8786xx3241ss',
+    'G|minor|D|s|xx0333xx0111ss x55333x34111ss xxccbaxx3421ss',
+    'G|minor|F|s|110031120043ss 113333113333ss xx3333xx1111ss',
+    'G|minor|F#|s|210032210043ss 21x33321x333ss xx4333xx2111ss',
+    'G|minor|E|s|010030010030ss xx2333xx1234ss x757x6x314x2ss',
+    'G|7|B|s|x20001x20001ss x23433x12322ss 789787124131ss',
+    'G|7|D|s|xx0001xx0001ss x53433x31211ss aacaca113141ss',
+    'G|7|F|s|12000x12000xss xx3433xx1211ss',
+    'G|m7|Bb|s|x10031x10032ss x13333x12222ss xx8a8axx1324ss',
+    'G|m7|D|s|x53333x31111ss a88a8a211314ss',
+    'G|m7|F|s|110031120043ss 113333113333ss xx3333xx1111ss',
+    'G|m7|C|s|x33333x11111ss 888786333241ss',
+    'G|maj7|B|s|x20002x10002ss x24x33x14x23ss 755777312444ss',
+    'G|maj7|D|s|xx0002xx0001ss x544x3x423x1ss aacbca113241ss',
+    'G|maj7|A|s|x00002x00001ss 525232314121ss 555777111234ss',
+    'G|(omit3)||o|3x00331x0023os xaccxax134x2es',
+    'G|7(omit5)||o|323001324001os 3234xx2134xxes xa9a8xx3241xes',
+    'G|7(omit3)||o|3x00313x0041os xaxa8ax2x314es',
+    'G|m7(omit5)||o|3130x13140x2os xa8a8xx3142xes',
+    'G|maj7(omit5)||o|324002314002os 3244xx2134xxes xx5477xx2134es',
+    'G|maj7(omit3)||o|3x00322x0031os xacbxax143x2es',
+    'G|add9(omit3)||o|300033100023os 355x35133x24bs xaccaax13411bs',
+    'G|6(omit5)||o|322000312000os 3224xx3124xxes xx5453xx3241es',
+    'G|9(omit5)||o|303001304001os 3232xx3142xxes xx5465xx2143es',
+    'G|m9(omit5)||o|3033x12034x1os 3132xx3142xxes xa8aaxx2134xes',
+    'G|maj9(omit5)||o|304002203001os xa9baxx2143xes',
+    'G|13(omit9)||o|323000213000os 353453131241bs xacaccx12134bs',
+    'G|13(omit5)||o|303000102000os 3222x13222x1bs xaxaccx1x234es',
+    'G|11(omit3)||o|300011300012os 333533111311bs xx5565xx1121es',
+    'Ab|major||b|466544134211bt xx6898xx1243et',
+    'Ab|minor||b|466444134111bt xx6897xx1342et',
+    'Ab|7||b|464544131211bt xx6878xx1324et',
+    'Ab|m7||b|464444131111bt xx6877xx1423et',
+    'Ab|maj7||b|465544142311bt xx6888xx1234et',
+    'Ab|6||b|466564133241bt xx6868xx1324et',
+    'Ab|m6||b|466464123141bt xx6867xx1423et',
+    'Ab|9||b|464546131214bt xx6576xx2143es xbabbbx21333bs',
+    'Ab|m9||b|464446131114bt xb9bbbx21333bt',
+    'Ab|maj9||b|411113411113bs 465546132214bt xbacbbx21433bs',
+    'Ab|add9||b|43x34x31x24xes xx6546xx3214es xba8bxx3214xet',
+    'Ab|madd9||b|466446123114bt xx6446xx3124es xb9xbbx21x34es',
+    'Ab|sus2||b|xx6344xx4123es 466x46133x24bs xx6896xx1342et',
+    'Ab|sus4||b|466644123411bt xx6899xx1234et',
+    'Ab|7sus4||b|464644131411bt xx6879xx1324et',
+    'Ab|dim||b|42x43x31x42xes xx6797xx1243et xb9x9ax41x23es',
+    'Ab|dim7||b|456464123141bs xx6767xx1324es',
+    'Ab|m7b5||b|454434242213bs xx6777xx1234et xb9bxax314x2es',
+    'Ab|aug||b|476554143221bt xx6554xx4231es xba99xx4312xes',
+    'Ab|mmaj7||b|465444132111bt xx6887xx1342es xbxccbx1x342es',
+    'Ab|5||b|466xxx134xxxet xx689xxx134xet',
+    'Ab|11||e|444544111211bs xx6676xx1121es',
+    'Ab|m11||e|444444111111bs xx6677xx1234es',
+    'Ab|13||e|414111314111bs 464564131241bt',
+    'Ab|7b9||e|464545141213bt xx6575xx3142es xbababx21314bs',
+    'Ab|7#9||e|466577133244bt xx6577xx2134es xbabcbx21343bs',
+    'Ab|7b5||e|434x3x314x2xes xx6778xx1234es',
+    'Ab|7#5||e|474554141231bt xx6978xx1423es xbabxcx213x4es',
+    'Ab|69||e|433344211134bs xx6566xx2134es',
+    'Ab|maj7#11||e|455543244431bs xx6788xx1234es',
+    'Ab|maj13||e|433343211131bs xx6563xx3241es',
+    'Ab|major|C|s|x3111xx3111xss xxa898xx4132ss',
+    'Ab|major|Eb|s|x6654xx3421xss bbax9x342x1xss',
+    'Ab|major|F#|s|231112241113ss xx4544xx1211ss',
+    'Ab|major|G|s|331113231114ss xx5544xx3412ss',
+    'Ab|major|Bb|s|x1111xx1111xss 666544333211ss',
+    'Ab|minor|B|s|x2110xx3120xss x2x444x1x234ss xx9897xx3241ss',
+    'Ab|minor|Eb|s|x66444x34111ss bb9x9x341x2xss',
+    'Ab|minor|F#|s|22110x34120xss 224444113333ss xx4444xx1111ss',
+    'Ab|minor|G|s|32110x43120xss 32x44421x333ss xx5444xx2111ss',
+    'Ab|minor|F|s|12110x12110xss xx3444xx1234ss',
+    'Ab|7|C|s|x31112x31112ss 89a898124131ss',
+    'Ab|7|Eb|s|xx1112xx1112ss x64544x31211ss',
+    'Ab|7|F#|s|231112241113ss xx4544xx1211ss',
+    'Ab|m7|B|s|x21102x31204ss x24444x12222ss xx9b9bxx1324ss',
+    'Ab|m7|Eb|s|xx1102xx1203ss x64444x31111ss b99b9b211314ss',
+    'Ab|m7|F#|s|22110x34120xss 224444113333ss xx4444xx1111ss',
+    'Ab|m7|C#|s|x44444x11111ss 999897333241ss',
+    'Ab|maj7|C|s|x31113x31114ss 866888312444ss',
+    'Ab|maj7|Eb|s|xx1113xx1113ss x655x4x423x1ss',
+    'Ab|maj7|Bb|s|x11113x11113ss 666888111234ss',
+    'Ab|(omit3)||o|xbx89bx3x124es',
+    'Ab|7(omit5)||o|4345xx2134xxes xbab9xx3241xes',
+    'Ab|7(omit3)||o|xbxb9bx2x314es',
+    'Ab|m7(omit5)||o|xb9b9xx3142xes',
+    'Ab|maj7(omit5)||o|4355xx2134xxes xx6588xx2134es',
+    'Ab|maj7(omit3)||o|4x11433x1142bs',
+    'Ab|add9(omit3)||o|xx6344xx4123es 466x46133x24bs',
+    'Ab|6(omit5)||o|4335xx3124xxes xx6564xx3241es',
+    'Ab|9(omit5)||o|4343xx3142xxes xx6576xx2143es',
+    'Ab|m9(omit5)||o|4243xx3142xxes xb9bbxx2134xes',
+    'Ab|maj9(omit5)||o|xbacbxx2143xes',
+    'Ab|13(omit9)||o|434111324111bs 464564131241bs',
+    'Ab|13(omit5)||o|4333x23222x1bs',
+    'Ab|11(omit3)||o|444644111311bs xx6676xx1121es',
+    'A|major||b|x02220x01110oc 577655134211bt xx79a9xx1243et',
+    'A|minor||b|x02210x02310oc 577555134111bt xx79a8xx1342et',
+    'A|7||b|x02020x01020oc 575655131211bt xx7989xx1324et',
+    'A|m7||b|x02010x02010oc 575555131111bt xx7988xx1423et',
+    'A|maj7||b|x02120x02130oc 576655142311bt xx7999xx1234et',
+    'A|6||b|x02222x01111oc 577675133241bt xx7979xx1324et',
+    'A|m6||b|x02212x02314ot 577575123141bt xx7978xx1423et',
+    'A|9||b|x02423x01423ot 575657131214bt',
+    'A|m9||b|x02413x02413os 575557131114bt xcacccx21333bs',
+    'A|maj9||b|x02424x01324os 522224411113bs 576657132214bt',
+    'A|add9||b|x02420x01320oc xcb9cxx3214xet',
+    'A|madd9||b|x02410x02410os 577557123114bt xcaxccx21x34es',
+    'A|sus2||b|x02200x01200oc xx79a7xx1342et',
+    'A|sus4||b|x02230x01230oc 577755123411bt xx79aaxx1234et',
+    'A|7sus4||b|x02030x01020oc 575755131411bt xx798axx1324et',
+    'A|dim||b|x0121xx0132xot xx78a8xx1243et',
+    'A|dim7||b|x01212x01324os 567575123141bs xx7878xx1324es',
+    'A|m7b5||b|x0101xx0102xot xx7888xx1234et',
+    'A|aug||b|x03221x04231ot 587665143221bt',
+    'A|mmaj7||b|x02110x03120ot 576555132111bt',
+    'A|5||b|x022xxx012xxot 577xxx134xxxet xx79axxx134xet',
+    'A|11||e|x00000x00000os x00003x00001os 555655111211bs',
+    'A|m11||e|x00010x00010os 555553222221bs xx7788xx1234es',
+    'A|13||e|x04020x03010os 525222314111bs 575675131241bt',
+    'A|7b9||e|x02323x01324os 575656141213bt xcbcbcx21314bs',
+    'A|7#9||e|532223421113bs 577688133244bt xx7688xx2134es',
+    'A|7b5||e|x01023x01023os xx7889xx1234es',
+    'A|7#5||e|x03021x03021os 5x32234x2113bs 585665141231bt',
+    'A|69||e|x04420x03410os 544455211134bs xx7677xx2134es',
+    'A|maj7#11||e|x01120x01230os 566654244431bs xx7899xx1234es',
+    'A|maj13||e|x02122x02134os 544454211131bs xx7674xx3241es',
+    'A|major|C#|s|x42220x31110ss x4222xx3111xsl xxb9a9xx4132ss',
+    'A|major|E|s|002220001110sl xx2220xx1110ss x7765xx3421xss',
+    'A|major|G|s|302020301020ss 342223241113ss xx5655xx1211ss',
+    'A|major|Ab|s|402220301110ss 442224231114ss xx6655xx3412ss',
+    'A|major|B|s|x22220x11110ss x2222xx1111xss 777655333211ss',
+    'A|minor|C|s|x32210x42310ss x3221xx4231xss xxa9a8xx3241ss',
+    'A|minor|E|s|002210002310ss xx2210xx2310ss x77555x34111ss',
+    'A|minor|G|s|3x22104x2310sl 302010302010ss 335555113333ss xx5555xx1111ss',
+    'A|minor|Ab|s|4322x04312x0ss 43x55521x333ss xx6555xx2111ss',
+    'A|minor|F#|s|2x22102x3410sl 202210203410ss 232212242213ss xx4555xx1234ss',
+    'A|7|C#|s|x42223x31112ss 9ab9a9124131ss',
+    'A|7|E|s|002020001020ss xx2223xx1112ss x75655x31211ss',
+    'A|7|G|s|302020301020ss 342223241113ss xx5655xx1211ss',
+    'A|m7|C|s|x35555x12222ss xxacacxx1324ss',
+    'A|m7|E|s|002010002010ss xx2213xx2314ss x75555x31111ss',
+    'A|m7|G|s|302010302010ss 335555113333ss xx5555xx1111ss',
+    'A|m7|D|s|xx0213xx0213ss x55555x11111ss aaa9a8333241ss',
+    'A|maj7|C#|s|x42224x31114ss 977999312444ss',
+    'A|maj7|E|s|002120002130ss xx2224xx1113ss x766x5x423x1ss',
+    'A|maj7|B|s|x22224x11113ss 777999111234ss',
+    'A|(omit3)||o|x022x0x012x0os xcx9acx3x124es',
+    'A|7(omit5)||o|x0x023x0x012os 5456xx2134xxes xcbcaxx3241xes',
+    'A|7(omit3)||o|x020x0x010x0os xcxcacx2x314es',
+    'A|m7(omit5)||o|x0x013x0x013os xcacaxx3142xes',
+    'A|maj7(omit5)||o|x0x224x0x123os 5466xx2134xxes xx7699xx2134es',
+    'A|maj7(omit3)||o|x021x0x021x0os 5x22543x1142bs',
+    'A|add9(omit3)||o|x02200x01200os xx7455xx4123es 577x57133x24bs',
+    'A|6(omit5)||o|x04222x03111os 5446xx3124xxes xx7675xx3241es',
+    'A|9(omit5)||o|x0x423x0x312os 5454x33242x1bs xx7687xx2143es',
+    'A|m9(omit5)||o|x0x413x0x413os 5354xx3142xxes xcaccxx2134xes',
+    'A|maj9(omit5)||o|x0x424x0x314os xx7697xx2143es',
+    'A|13(omit9)||o|x04020x03010os 545222324111bs 575675131241bs',
+    'A|13(omit5)||o|x04022x03012os 5444x33222x1bs',
+    'A|11(omit3)||o|x00000x00000os x00030x00010os 555755111311bs',
+    'Bb|major||b|x13331x12341bt 688766134211bt xx8abaxx1243et',
+    'Bb|minor||b|x13321x13421bt 688666134111bt xx8ab9xx1342et',
+    'Bb|7||b|x13131x13141bt 686766131211bt xx8a9axx1324et',
+    'Bb|m7||b|x13121x13121bt 686666131111bt xx8a99xx1423et',
+    'Bb|maj7||b|x13231x13241bt 687766142311bt xx8aaaxx1234et',
+    'Bb|6||b|x13333x12222bt 688786133241bt xx8a8axx1324et',
+    'Bb|m6||b|x13323x13324bt 688686123141bt xx8a89xx1423et',
+    'Bb|9||b|x10111x10234ot 686768131214bt',
+    'Bb|m9||b|636666314444bs 686668131114bt xx8698xx2143es',
+    'Bb|maj9||b|x1021xx1032xot 687768132214bt',
+    'Bb|add9||b|x10311x10423os 65x56x31x24xes xx8768xx3214es',
+    'Bb|madd9||b|63x66631x444bs 688668123114bt xx8668xx3124es',
+    'Bb|sus2||b|x13311x13411bt xx8ab8xx1342et',
+    'Bb|sus4||b|x13341x12341bt 688866123411bt xx8abbxx1234et',
+    'Bb|7sus4||b|x13141x13141bt 686866131411bt xx8a9bxx1324et',
+    'Bb|dim||b|x1232xx1243xet xx89b9xx1243et',
+    'Bb|dim7||b|x1202xx1203xot x12x23x12x34es 678686123141bs',
+    'Bb|m7b5||b|x1212xx1324xet xx8999xx1234et',
+    'Bb|aug||b|x14332x14332bt 698776143221bt',
+    'Bb|mmaj7||b|x13221x14231bt 687666132111bt',
+    'Bb|5||b|x133xxx134xxet 688xxx134xxxet xx8abxxx134xet',
+    'Bb|11||e|x11111x11111bs 666766111211bs',
+    'Bb|m11||e|x11121x11121bs 666664222221bs',
+    'Bb|13||e|x10113x10234os x13133x12134bs 686786131241bt',
+    'Bb|7b9||e|x10101x10203os x13434x12324bs 686767141213bt',
+    'Bb|7#9||e|x10121x10243os 643334421113bs 688799133244bt',
+    'Bb|7b5||e|x10130x10230os x1213xx1324xes xx899axx1234es',
+    'Bb|7#5||e|x10132x10243os x1x132x1x243es 696776141231bt',
+    'Bb|69||e|x10011x10023os 655566211134bs xx8788xx2134es',
+    'Bb|maj7#11||e|x13230x13240os x12231x12341bs 677765244431bs',
+    'Bb|maj13||e|x10213x10324os x13233x13244bs 655565211131bs',
+    'Bb|major|D|s|xx0331xx0341ss x5333xx3111xss xxcabaxx4132ss',
+    'Bb|major|F|s|11033x12034xss xx3331xx2341sl 113331112341ss',
+    'Bb|major|Ab|s|453334241113ss xx6766xx1211ss',
+    'Bb|major|A|s|x00331x00341ss 553335231114ss xx7766xx3412ss',
+    'Bb|major|C|s|x30311x30412ss x33331x22221ss 888766333211ss',
+    'Bb|minor|C#|s|x4332xx4231xss xxbab9xx3241ss',
+    'Bb|minor|F|s|113321113421ss xx3321xx3421ss',
+    'Bb|minor|Ab|s|446666113333ss xx6666xx1111ss',
+    'Bb|minor|A|s|x03321x03421ss 5433xx4312xxss xx7666xx2111ss',
+    'Bb|minor|G|s|31302x31402xss 343323242213ss xx5666xx1234ss',
+    'Bb|7|D|s|x53334x31112ss abcaba124131ss',
+    'Bb|7|F|s|11013x12034xss 113131113141ss xx3334xx1112ss',
+    'Bb|7|Ab|s|453334241113ss xx6766xx1211ss',
+    'Bb|m7|C#|s|x46666x12222ss 988x9x312x4xss',
+    'Bb|m7|F|s|113121113121ss xx3324xx2314ss',
+    'Bb|m7|Ab|s|446666113333ss xx6666xx1111ss',
+    'Bb|m7|Eb|s|x66666x11111ss bbbab9333241ss',
+    'Bb|maj7|D|s|x53335x31114ss a88aaa312444ss',
+    'Bb|maj7|F|s|100331100342ss 113231113241ss xx3335xx1113ss',
+    'Bb|maj7|C|s|x33335x11113ss 888aaa111234ss',
+    'Bb|(omit3)||o|x133x1x134x2es',
+    'Bb|7(omit5)||o|x1013xx1023xos x1x13xx1x23xes 6567xx2134xxes',
+    'Bb|7(omit3)||o|x131x1x142x3es',
+    'Bb|m7(omit5)||o|x1x12xx1x23xes',
+    'Bb|maj7(omit5)||o|x1023xx1023xos x1x23xx1x23xes 6577xx2134xxes',
+    'Bb|maj7(omit3)||o|x132x1x143x2es',
+    'Bb|add9(omit3)||o|x13311x13411bs 688x68133x24bs',
+    'Bb|6(omit5)||o|x10033x10034os x1x333x1x234es xx8786xx3241es',
+    'Bb|9(omit5)||o|x1011xx1023xos 6565x43242x1bs xx8798xx2143es',
+    'Bb|m9(omit5)||o|6465xx3142xxes xx8698xx2143es',
+    'Bb|maj9(omit5)||o|x1021xx1032xos xx87a8xx2143es',
+    'Bb|13(omit9)||o|x10133x10234os x13133x12134bs 686786131241bs',
+    'Bb|13(omit5)||o|x10113x10234os x1x133x1x234es 6555x43222x1bs',
+    'Bb|11(omit3)||o|x11111x11111bs 666866111311bs',
+    'B|major||b|x24442x12341bc 799877134211bt xx9bcbxx1243et',
+    'B|minor||b|x24432x13421bc 799777134111bt xx9bcaxx1342et',
+    'B|7||b|x21202x21304oc x24242x13141bt 797877131211bt',
+    'B|m7||b|x20202x10203oc x24232x13121bt 797777131111bt',
+    'B|maj7||b|x24342x13241bt 798877142311bt xx9bbbxx1234et',
+    'B|6||b|x24444x12222bt 799897133241bt xx9b9bxx1324et',
+    'B|m6||b|x24434x13324bt 799797123141bt xx9b9axx1423et',
+    'B|9||b|x21222x21333bt 797879131214bt',
+    'B|m9||b|x20222x10234ot 797779131114bt',
+    'B|maj9||b|x2132xx2143xet 798879132214bt',
+    'B|add9||b|x21x22x21x34es xx9879xx3214es',
+    'B|madd9||b|x20x22x10x23os 74x77731x444bs 799779123114bt',
+    'B|sus2||b|x24422x13411bt xx9bc9xx1342et',
+    'B|sus4||b|x24452x12341bt 799977123411bt xx9bccxx1234et',
+    'B|7sus4||b|x24252x13141bt 797977131411bt xx9bacxx1324et',
+    'B|dim||b|x2343xx1243xet xx9acaxx1243et',
+    'B|dim7||b|x20101x30102os x2313xx2314xet 789797123141bs',
+    'B|m7b5||b|x2323xx1324xet xx9aaaxx1234et',
+    'B|aug||b|x25443x14332bt 7a9887143221bt',
+    'B|mmaj7||b|x24332x14231bt 798777132111bt',
+    'B|5||b|x244xxx134xxet 799xxx134xxxet xx9bcxxx134xet',
+    'B|11||e|x21200x21300os x22222x11111bs 777877111211bs',
+    'B|m11||e|x20200x10200os x22232x11121bs 777775222221bs',
+    'B|13||e|x24244x12134bs 747444314111bs 797897131241bt',
+    'B|7b9||e|x21212x21314bs 797878141213bt xx98a8xx3142es',
+    'B|7#9||e|x21232x21343bs 7998aa133244bt xx98aaxx2134es',
+    'B|7b5||e|x21201x31402os x212x1x314x2es xx9aabxx1234es',
+    'B|7#5||e|x21203x21304os x212x3x213x4es 7a7887141231bt',
+    'B|69||e|x21122x21134bs 766677211134bs',
+    'B|maj7#11||e|x21301x31402os x23342x12341bs 788876244431bs',
+    'B|maj13||e|x24344x13244bs 766676211131bs',
+    'B|major|Eb|s|x6444xx3111xss b99bxx3124xxss',
+    'B|major|F#|s|221x02231x04ss xx4442xx2341sl 224442112341ss',
+    'B|major|A|s|x01202x01203ss 564445241113ss xx7877xx1211ss',
+    'B|major|Bb|s|x11302x12403ss 664446231114ss xx8877xx3412ss',
+    'B|major|C#|s|x44442x22221ss 999877333211ss',
+    'B|minor|D|s|xx0432xx0321sl x5443xx4231xss xxcbcaxx3241ss',
+    'B|minor|F#|s|220x02120x03ss xx4432xx3421sl 224432113421ss',
+    'B|minor|A|s|x00202x00102ss 557777113333ss xx7777xx1111ss',
+    'B|minor|Bb|s|x10302x10302ss 6544xx4312xxss xx8777xx2111ss',
+    'B|minor|Ab|s|454434242213ss xx6777xx1234ss',
+    'B|7|Eb|s|xx1202xx1203ss x64445x31112ss b99xax412x3xss',
+    'B|7|F#|s|201202201304ss 224242113141ss xx4445xx1112ss',
+    'B|7|A|s|x01202x01203ss 564445241113ss xx7877xx1211ss',
+    'B|m7|D|s|xx0202xx0102ss x57777x12222ss a99xax312x4xss',
+    'B|m7|F#|s|200202100203ss 224232113121ss xx4435xx2314ss',
+    'B|m7|A|s|x00202x00102ss 557777113333ss xx7777xx1111ss',
+    'B|m7|E|s|000200000100ss x77777x11111ss cccbca333241ss',
+    'B|maj7|Eb|s|xx1302xx1302ss x64446x31114ss b99bbb312444ss',
+    'B|maj7|F#|s|21130x31240xss 224342113241ss xx4446xx1113ss',
+    'B|maj7|C#|s|x44446x11113ss 999bbb111234ss',
+    'B|(omit3)||o|x244x2x134x2es',
+    'B|7(omit5)||o|x2120xx2130xos x212xxx213xxes 7678xx2134xxes',
+    'B|7(omit3)||o|x2x202x1x203os x242x2x142x3es',
+    'B|m7(omit5)||o|x2020xx1020xos x2x23xx1x23xes',
+    'B|maj7(omit5)||o|x2130xx2130xos x213xxx213xxes 7688xx2134xxes',
+    'B|maj7(omit3)||o|x2x302x1x302os x243x2x143x2es',
+    'B|add9(omit3)||o|x24422x13411bs 799x79133x24bs',
+    'B|6(omit5)||o|x2110xx3120xos x2x444x1x234es xx9897xx3241es',
+    'B|9(omit5)||o|x2122xx2134xes xx98a9xx2143es',
+    'B|m9(omit5)||o|x2022xx1023xos 7576xx3142xxes xx97a9xx2143es',
+    'B|maj9(omit5)||o|x2132xx2143xes',
+    'B|13(omit9)||o|x24244x12134bs 797897131241bs',
+    'B|13(omit5)||o|x2x244x1x234es 7666x53222x1bs',
+    'B|11(omit3)||o|x22200x11100os x22222x11111bs 777977111311bs',
+    'C|9sus4||e|x30311x30412os x33333x11111bs 888786333241bs',
+    'C#|9sus4||e|x44444x11111bs 999897333241bs',
+    'D|9sus4||e|xx0010xx0010os x55555x11111bs aaa9a8333241bs',
+    'Eb|9sus4||e|xx1121xx1121es x66666x11111bs',
+    'E|9sus4||e|000202000102os xx2232xx1121es x77777x11111bs',
+    'F|9sus4||e|111013111023os 111313111314bs xx3343xx1121es',
+    'F#|9sus4||e|222100234100os 222424111314bs xx4454xx1121es',
+    'G|9sus4||e|300011300012os 333535111314bs xx5565xx1121es',
+    'Ab|9sus4||e|444646111314bs xx6676xx1121es',
+    'A|9sus4||e|x00000x00000os x00003x00001os 555453333241bs',
+    'Bb|9sus4||e|x11111x11111bs 666564333241bs',
+    'B|9sus4||e|x22220x11110os x22222x11111bs 777675333241bs',
 )
-SIMPLIFIABLE = frozenset(("major", "minor", "7", "m7", "maj7"))
+# <<< 按法資料
+
+FRET_CODE = "0123456789abcdefghij"
+KIND_CODE = {"o": "open", "b": "barre", "e": "easy", "s": "slash"}
+SOURCE_CODE = {"c": "curated-seed", "t": "shape-template", "s": "search", "l": "legacy"}
+TIER_CODE = {"b": "basic", "e": "extended", "s": "slash", "o": "omit"}
+SHOWN_SEARCH = 2            # 搜尋排出來的按法：圖片只給前 2 條，其他的【待實測】（資料裡有、/data 也有）
+KIND_LABEL = {"open": "開放", "barre": "橫按", "easy": "簡易"}
 
 
-def _key(root, quality):
-    return f"{SHARP[root % 12]}_{quality}"
+def _decode(tok):
+    return {"frets": tuple(None if c == "x" else FRET_CODE.index(c) for c in tok[:6]),
+            "fingers": tuple(None if c == "x" else int(c) for c in tok[6:12]),
+            "kind": KIND_CODE[tok[12]], "source": SOURCE_CODE[tok[13]]}
+
+
+def all_chords():
+    """資料裡的每個和弦：((根音, 種類, 低音或 None), (層, (按法, …)))。每次都解出新的（模組層級不放會變的東西）。"""
+    for row in CHORD_ROWS:
+        root, quality, bass, tier, vs = row.split("|")
+        yield (note_pc(root), quality, note_pc(bass) if bass else None), (TIER_CODE[tier],
+                                                                           tuple(_decode(t) for t in vs.split()))
 
 
 def tones_of(frets):
@@ -457,8 +1182,25 @@ def tones_of(frets):
     return [(STRING_PC[i] + f) % 12 for i, f in enumerate(frets) if f is not None]
 
 
+def _must(root, quality, bass=None):
+    """一定要有的音：MUST 有寫的照寫的；其他＝和弦的每個音，只有完全五度可以省（吉他上常省）；強力和弦就是根音＋五度；
+    斜線和弦再加低音。"""
+    ivs = QUAL[quality][2]
+    if quality in MUST:
+        must = {(root + iv) % 12 for iv in MUST[quality]}
+    else:
+        must = {(root + iv) % 12 for iv in ivs if iv != 7 or len(ivs) <= 2}
+    if bass is not None:
+        must.add(bass % 12)
+    return must
+
+
+def _any_of_ok(root, quality, got):
+    return all({(root + iv) % 12 for iv in group} & set(got) for group in ANY_OF.get(quality, ()))
+
+
 def analyze(root, quality, frets, bass=None):
-    """這個按法彈出來是不是這個和弦：每個音都在和弦裡、根音和三音（掛留＝四音／二音）都在、最低音對。"""
+    """這個按法彈出來是不是這個和弦：每個音都在和弦裡、該有的音都在、最低音對（斜線和弦＝低音）。"""
     want = set((root + iv) % 12 for iv in QUAL[quality][2])
     got = tones_of(frets)
     if not got:
@@ -468,7 +1210,7 @@ def analyze(root, quality, frets, bass=None):
     low_ok = lowest == (bass if bass is not None else root) % 12
     if bass is not None:
         want.add(bass % 12)
-    return set(got) <= want and must <= set(got) and low_ok
+    return set(got) <= want and must <= set(got) and low_ok and _any_of_ok(root, quality, got)
 
 
 def _spread(order, low, first):
@@ -540,143 +1282,66 @@ def span_of(frets):
     return max(pressed) - min(pressed) + 1 if pressed else 0
 
 
-STRETCH_TIP = "要撐開 4 格（手小的可以只彈上面幾條弦，或換別的按法）"
+def _is_barre(fingers):
+    return any(k and sum(1 for x in fingers if x == k) > 1 for k in set(fingers))
 
 
-def _shape_voicings(root, quality):
-    out = []
-    for string, table, name in ((0, E_SHAPE, "E 型"), (1, A_SHAPE, "A 型")):
-        if quality not in table:
-            continue
-        rel, fin = table[quality]
-        base = (root - STRING_PC[string]) % 12
-        for r in (base, base + 12):
-            low = min(x for x in rel if x is not None)
-            if r + low < 0 or r + max(x for x in rel if x is not None) > 15:
+def short_label(v):
+    """圖說上的短標籤：開放／橫按／簡易（斜線和弦照手型判斷）。"""
+    if v["kind"] in KIND_LABEL:
+        return KIND_LABEL[v["kind"]]
+    pressed = [f for f in v["frets"] if f]
+    if 0 in v["frets"] and (not pressed or max(pressed) <= 5):
+        return "開放"
+    return "橫按" if _is_barre(v["fingers"]) else "簡易"
+
+
+def _shown(vs):
+    """圖片 UI 給看的：教科書／手型／舊版收錄的全部，搜尋排出來的只給前 SHOWN_SEARCH 條。"""
+    out, n = [], 0
+    for v in vs:
+        if v["source"] == "search":
+            n += 1
+            if n > SHOWN_SEARCH:
                 continue
-            frets = tuple(None if x is None else x + r for x in rel)
-            if r == 0 or 0 in frets:                       # 滑到第 0 格：有空弦，不能照範本的橫按手指
-                fingers = fresh_fingers(frets)
-                label = "開放把位"
-            else:
-                fingers = fin
-                label = f"{name}・第 {r + low} 格" + ("橫按" if fin.count(1) >= 2 and low == 0 else "")
-            if fingers is None:
-                continue
-            out.append({"frets": frets, "fingers": tuple(fingers), "label": label, "kind": "open" if r == 0 else "barre"})
-            break
-    return sorted(out, key=lambda v: min([f for f in v["frets"] if f] or [0]))
-
-
-def voicings(root, quality, bass=None):
-    """這個和弦的按法，最推薦的在前。每個 {frets, fingers, label, kind, tip}；kind：open／barre／easy／slash／approx。"""
-    root %= 12
-    if bass is not None and bass % 12 != root:
-        return slash_voicings(root, quality, bass % 12)
-    out = []
-    k = _key(root, quality)
-    if k in ALT:
-        for label, frets, fingers, tip in ALT[k]:
-            kind = "easy" if "簡易" in label else ("barre" if 1 in fingers and fingers.count(1) >= 2 and 0 not in frets
-                                                    else "open")
-            out.append({"frets": frets, "fingers": fingers, "label": label, "kind": kind, "tip": tip})
-    elif OPEN.get(k):
-        frets, fingers = OPEN[k]
-        out.append({"frets": frets, "fingers": fingers, "label": "開放把位", "kind": "open", "tip": ""})
-    for v in _shape_voicings(root, quality):
-        v.setdefault("tip", "")
         out.append(v)
-    if quality not in SIMPLIFIABLE and quality != "5" and not any(v["kind"] == "open" for v in out):
-        for v in search(root, quality, windows=range(0, 3), limit=8):
-            if max(f or 0 for f in v["frets"]) <= 5:
-                barre = sum(1 for k in v["fingers"] if k == 1) >= 2
-                out.insert(0, dict(v, label="開放把位（自動）" if 0 in v["frets"] else "低把位（自動）",
-                                   kind="barre" if barre else "open", tip="照規則自動排出來的：音一定對，手指是建議。"))
-                break
-    has_open = any(v["kind"] == "open" for v in out)
-    if not has_open and k in EASY:
-        frets, fingers, tip = EASY[k]
-        out.insert(1 if out else 0, {"frets": frets, "fingers": fingers, "label": "簡易（不用大橫按）", "kind": "easy",
-                                     "tip": tip})
-    elif not has_open and quality in SIMPLIFIABLE and out:
-        easy = _auto_easy(root, quality, out[0])
-        if easy:
-            out.insert(1, easy)
-    if k in EASY_MORE:
-        frets, fingers, label, tip = EASY_MORE[k]
-        out.append({"frets": frets, "fingers": fingers, "label": label, "kind": "easy", "tip": tip})
-    if not out:                                     # 範本都按不到（例如 add9 的高把位）：在整個指板上找四格以內的
-        for v in search(root, quality, limit=2):
-            barre = sum(1 for f in v["fingers"] if f == 1) >= 2
-            out.append(dict(v, label="自動排的按法", kind="barre" if barre else "open",
-                            tip="照規則自動排出來的：音一定對，手指是建議。"))
-    seen, uniq = set(), []
-    for v in out:
-        if span_of(v["frets"]) >= 4 and STRETCH_TIP not in (v.get("tip") or ""):
-            v = dict(v, tip=((v.get("tip") or "") + ("；" if v.get("tip") else "") + STRETCH_TIP))
-        if v["frets"] in seen or not analyze(root, quality, v["frets"]) and v["kind"] != "easy":
-            continue
-        if v["kind"] == "easy" and not _easy_ok(root, quality, v["frets"]):
-            continue
-        seen.add(v["frets"])
-        uniq.append(v)
-    return uniq
-
-
-def _easy_ok(root, quality, frets):
-    """簡易按法可以讓最低音不是根音（例如四弦 Bm 最低是 F#），但和弦的音都要在、根音三音要在。"""
-    want = set((root + iv) % 12 for iv in QUAL[quality][2])
-    got = set(tones_of(frets))
-    must = _must(root, quality)
-    return got <= want and must <= got and len(tones_of(frets)) >= 3
-
-
-def _auto_easy(root, quality, base):
-    """橫按的和弦拿掉低音弦（只彈第1～4弦），看剩下的音還是不是同一個和弦。"""
-    for drop in (2, 3):
-        frets = tuple(None if i < drop else f for i, f in enumerate(base["frets"]))
-        if sum(f is not None for f in frets) < 3 or frets == base["frets"]:
-            continue
-        if not _easy_ok(root, quality, frets):
-            continue
-        fingers = fresh_fingers(frets)
-        if fingers is None:
-            continue
-        lowest = tones_of(frets)[0]
-        tip = "只彈第1～4弦" if drop == 2 else "只彈第1～3弦"
-        if lowest != root:
-            tip += f"；最低音變成 {spell(lowest)}，聽起來比較輕"
-        return {"frets": frets, "fingers": fingers, "label": "簡易（拿掉低音弦）", "kind": "easy", "tip": tip}
-    return None
-
-
-def slash_voicings(root, quality, bass):
-    """斜線和弦 X/Y：先找收錄的，再自動組（把比低音粗的弦悶掉，在第6、5、4弦找低音），最後退回「彈 X、低音換 Y」。"""
-    out = []
-    for name, frets, fingers, tip in SLASH:
-        ch = parse_chord(name)
-        if ch["root"] == root and ch["quality"] == quality and ch["bass"] == bass:
-            out.append({"frets": frets, "fingers": fingers, "label": "常用斜線和弦", "kind": "slash", "tip": tip})
-    gen = _generate_slash(root, quality, bass)
-    if gen and all(gen["frets"] != v["frets"] for v in out):
-        out.append(gen)
-    if not out:
-        base = voicings(root, quality)
-        if base:
-            v = dict(base[0])
-            v.update(kind="approx", label="先彈原本的和弦",
-                     tip=f"這個組合不好按：先彈 {std_name(root, quality)}，最低音改彈 {spell(bass)}（或乾脆省略低音）。")
-            out.append(v)
     return out
 
 
-def _must(root, quality, bass=None):
-    """一定要有的音：和弦的每個音，只有完全五度可以省（吉他上常省）；強力和弦就是根音＋五度；斜線和弦再加低音。"""
-    ivs = QUAL[quality][2]
-    must = {(root + iv) % 12 for iv in ivs if iv != 7 or len(ivs) <= 2}
-    if bass is not None:
-        must.add(bass % 12)
-    return must
+def chord_row(root, quality, bass=None):
+    """資料裡的一個和弦：(層, 按法) 或 None。"""
+    root %= 12
+    if bass is not None and bass % 12 == root:
+        bass = None
+    head = f"{NEUTRAL[root]}|{quality}|{'' if bass is None else NEUTRAL[bass % 12]}|"
+    for row in CHORD_ROWS:
+        if row.startswith(head):
+            tier, vs = row[len(head):].split("|")
+            return TIER_CODE[tier], tuple(_decode(t) for t in vs.split())
+    return None
+
+
+def voicings(root, quality, bass=None, everything=False):
+    """這個和弦的按法，最推薦的在前。每個 {frets, fingers, kind, source, label}；
+    kind：open／barre／easy／slash（資料裡的）、approx（斜線和弦找不到：先彈原本的和弦）。
+    資料裡沒有的（例如 C/F#、C9sus4）照規則在指板上找（source＝auto，音一定對）。everything＝連【待實測】的也給。"""
+    root %= 12
+    if bass is not None and bass % 12 == root:
+        bass = None
+    row = chord_row(root, quality, bass)
+    if row:
+        vs = row[1] if everything else _shown(row[1])
+        return [dict(v, label=short_label(v)) for v in vs]
+    out = []
+    for v in search(root, quality, bass, limit=2):
+        kind = "slash" if bass is not None else ("barre" if _is_barre(v["fingers"]) else
+                                                 "open" if 0 in v["frets"] else "easy")
+        out.append(dict(v, kind=kind, source="auto", label="自動"))
+    if not out and bass is not None:
+        base = voicings(root, quality)
+        if base:
+            out.append(dict(base[0], kind="approx", source="approx", label=f"先彈 {std_name(root, quality)}"))
+    return out
 
 
 def search(root, quality, bass=None, windows=range(0, 10), limit=3):
@@ -707,12 +1372,14 @@ def search(root, quality, bass=None, windows=range(0, 10), limit=3):
                     if i == 6:
                         frets = tuple([None] * s + [bf] + acc)
                         sounding = [f for f in frets if f is not None]
-                        if len(sounding) < (3 if small else 4) or not must <= set(tones_of(frets)):
+                        got = tones_of(frets)
+                        if len(sounding) < max(3 if small else 4, len(must)) or not must <= set(got) \
+                                or not _any_of_ok(root, quality, got):
                             return
                         if acc and acc[-1] is None and muted > 1:
                             return
                         fingers = fresh_fingers(frets)
-                        if fingers is None:
+                        if fingers is None or stretched(frets, fingers):
                             return
                         pressed = [f for f in frets if f]
                         n_fing = len({k for k in fingers if k})
@@ -721,8 +1388,9 @@ def search(root, quality, bass=None, windows=range(0, 10), limit=3):
                         pressed_idx = [k for k, f in enumerate(frets) if f]
                         between = sum(1 for k in sounding_idx if frets[k] == 0 and pressed_idx
                                       and min(pressed_idx) < k < max(pressed_idx))
-                        score = (1.5 if span_of(frets) >= 4 else 0) + between * 1.5 - frets.count(0) * 0.3 + n_fing + (2 if barre else 0) + (min(pressed) * 0.6 if pressed and min(pressed) > 3 else 0) \
-                            + (6 - len(sounding)) * 0.8 + muted * 1.5 + (0.5 if (root + 7) % 12 not in tones_of(frets)
+                        score = (1.5 if span_of(frets) >= 4 else 0) + between * 1.5 - frets.count(0) * 0.3 + n_fing \
+                            + (2 if barre else 0) + (min(pressed) * 0.6 if pressed and min(pressed) > 3 else 0) \
+                            + (6 - len(sounding)) * 0.8 + muted * 1.5 + (0.5 if (root + 7) % 12 not in got
                                                                         and 7 in QUAL[quality][2] else 0)
                         if frets not in found or score < found[frets][0]:
                             found[frets] = (score, fingers)
@@ -736,14 +1404,6 @@ def search(root, quality, bass=None, windows=range(0, 10), limit=3):
                 walk(s + 1, [], 0)
     best = sorted(found.items(), key=lambda kv: kv[1][0])[:limit]
     return [{"frets": frets, "fingers": fingers} for frets, (score, fingers) in best]
-
-
-def _generate_slash(root, quality, bass):
-    found = search(root, quality, bass, limit=1)
-    if not found:
-        return None
-    return {"frets": found[0]["frets"], "fingers": found[0]["fingers"], "label": "自動組合", "kind": "slash",
-            "tip": "照規則自動排出來的：音一定對，手指是建議。"}
 
 
 def difficulty(ch, shift=0):
@@ -761,119 +1421,58 @@ def difficulty(ch, shift=0):
     return 3
 
 
-# ── 和弦圖（文字） ────────────────────────────────────────────────────────────
-
 def frets_text(frets):
+    """'x 0 2 2 1 0'（第6弦→第1弦）：只給經 AI 呼叫、或 channel 不收圖時的備用文字。"""
     return " ".join("x" if f is None else str(f) for f in frets)
 
 
-def start_text(frets):
-    i = next((i for i, f in enumerate(frets) if f is not None), None)
-    if i is None:
-        return ""
-    muted = [str(6 - j) for j, f in enumerate(frets) if f is None]
-    head = f"從第{6 - i}弦開始彈"
-    inner = [m for m in muted if int(m) < 6 - i]
-    return head + (f"（第{'、'.join(inner)}弦不要響）" if inner else "")
+def short_line(ch, v):
+    """備用文字的一行（AI 看不到圖、channel 不收圖時）：名稱、按法、短標籤。"""
+    return f"{cell_name(ch, v)}：{frets_text(v['frets'])}（{v['label']}）"
 
 
-def finger_lines(frets, fingers):
-    lines = []
-    for i in range(6):
-        f = frets[i]
-        if f is None or f == 0:
-            continue
-        k = fingers[i] if fingers and fingers[i] is not None else 0
-        lines.append(f"第{6 - i}弦 第{f}格（{FINGER[k] if k else '按'}）{spell(STRING_PC[i] + f)}")
-    barre = [i for i in range(6) if fingers and fingers[i] == 1 and frets[i]]
-    if len(barre) >= 2:
-        lines.insert(0, f"食指橫按第{frets[barre[0]]}格（第{6 - barre[-1]}～{6 - barre[0]}弦）")
-        lines = [ln for ln in lines if "（食指）" not in ln]
-    return lines
-
-
-def describe(ch, key=None, full=True):
-    """一個和弦的說明：按法、從哪條弦開始、手指、組成音、其他按法。"""
-    root, q, bass = ch["root"], ch["quality"], ch["bass"]
-    name = own_name(ch)
-    vs = voicings(root, q, bass)
-    head = f"🎸 {name}（{QUAL[q][1]}{'／' + '低音 ' + spell(bass, key) if bass is not None else ''}）"
+def cell_name(ch, v=None):
+    """圖上寫的名稱＝圖上畫的那個和弦：平常照使用者寫的；用近似的（C7b13 先用 C7、找不到斜線按法先彈原和弦）寫實際畫的。"""
+    if v is not None and v.get("kind") == "approx":
+        return std_name(ch["root"], ch["quality"])
     if ch.get("approx"):
-        head += f"\n（{ch['suffix']} 先用 {std_name(root, q, bass, key)} 的按法；延伸音可以省略）"
-    if not vs:
-        return head + "\n找不到好按的按法。"
-    v = vs[0]
-    lines = [head, f"按法：{frets_text(v['frets'])}（第6弦→第1弦）· {v['label']}", start_text(v["frets"])]
-    if full:
-        lines += ["・" + ln for ln in finger_lines(v["frets"], v["fingers"])]
-        ivs = QUAL[q][2]
-        lines.append("組成音：" + "、".join(f"{spell(root + iv, key)}（{TONE_NAME.get(iv, '')}）" for iv in ivs))
-    if v.get("tip"):
-        lines.append("💡 " + v["tip"])
-    others = vs[1:4]
-    if others:
-        lines.append("其他按法：" + "；".join(f"{o['label']} {frets_text(o['frets'])}" for o in others))
-    return "\n".join(x for x in lines if x)
+        return std_name(ch["root"], ch["quality"], ch["bass"])
+    return own_name(ch)
 
 
-def describe_short(ch, key=None):
-    vs = voicings(ch["root"], ch["quality"], ch["bass"])
-    name = own_name(ch)
-    if not vs:
-        return f"{name}：找不到好按的按法"
-    v = vs[0]
-    extra = ""
-    easy = next((o for o in vs[1:] if o["kind"] == "easy"), None)
-    if v["kind"] == "barre" and easy:
-        extra = f" · 簡易：{frets_text(easy['frets'])}"
-    return f"{name}：{frets_text(v['frets'])}（{v['label']}）{extra}{approx_note(ch)}"
+def tone_names(ch, key=None):
+    """和弦的組成音（照調號拼）：'C E G B'。"""
+    return " ".join(spell(ch["root"] + iv, key) for iv in QUAL[ch["quality"]][2])
 
 
-# ── 組成音與音程、最好按的按法、一個根音的全部、入門和弦、和弦進行 ─────────────────────────
-
-INTERVAL_NAME = {0: "根音", 1: "小二度", 2: "大二度（九音）", 3: "小三度", 4: "大三度", 5: "完全四度", 6: "減五度",
-                 7: "完全五度", 8: "增五度", 9: "大六度", 10: "小七度", 11: "大七度"}
-
-
-def interval_name(quality, iv):
-    """半音數 → 音程名稱；減七和弦的 9 個半音是「減七度」，不是大六度。"""
-    if quality == "dim7" and iv == 9:
-        return "減七度"
-    return INTERVAL_NAME[iv % 12]
-
-
-def tones_text(ch, key=None):
-    """組成音＋音程，和第一個按法每條弦彈到的音（第6弦→第1弦）。"""
-    root, q, bass = ch["root"], ch["quality"], ch["bass"]
-    lines = [f"🎵 {own_name(ch)}（{QUAL[q][1]}）{approx_note(ch)}"]
-    lines += [f"・{spell(root + iv, key)}：{interval_name(q, iv)}" for iv in QUAL[q][2]]
-    if bass is not None and (bass - root) % 12 not in QUAL[q][2]:
-        lines.append(f"・{spell(bass, key)}：低音（不在和弦裡，外加的）")
-    elif bass is not None:
-        lines.append(f"・低音彈 {spell(bass, key)}（和弦裡的音，轉位）")
-    vs = voicings(root, q, bass)
-    if vs:
-        v = vs[0]
-        per = [f"{STRING_NAME[i]}（{6 - i} 弦）" + ("不彈" if f is None else spell(STRING_PC[i] + f, key))
-               for i, f in enumerate(v["frets"])]
-        lines.append(f"按 {frets_text(v['frets'])} 時每條弦：" + "、".join(per))
-    return "\n".join(lines)
-
+# ── 最好按的按法、一個根音的全部、入門和弦、和弦進行 ─────────────────────────
 
 def easiest(ch):
-    """最好按的那個按法：開放 → 簡易 → 有空弦的斜線 → 第一個。"""
+    """最好按的那個按法：開放 → 低把位（第 5 格以內）的簡易 → 有空弦的斜線 → 第一個。"""
     vs = voicings(ch["root"], ch["quality"], ch["bass"])
     if not vs:
         return None
-    for want in ("open", "easy"):
-        got = next((v for v in vs if v["kind"] == want), None)
-        if got:
-            return got
+    got = next((v for v in vs if v["kind"] == "open"), None) or next(
+        (v for v in vs if v["kind"] == "easy" and max(f or 0 for f in v["frets"]) <= 5), None)
+    if got:
+        return got
     return next((v for v in vs if v["kind"] == "slash" and 0 in v["frets"]), vs[0])
+
+
+def no_barre_slash(ch):
+    """要橫按的和弦，有沒有低音換成五音的斜線和弦（四弦 Bm＝Bm/F#）可以不用橫按：回那個和弦的名稱或 None。"""
+    if ch["bass"] is not None:
+        return None
+    fifth = (ch["root"] + 7) % 12
+    row = chord_row(ch["root"], ch["quality"], fifth)
+    if row and any(not _is_barre(v["fingers"]) and max(f or 0 for f in v["frets"]) <= 5 for v in _shown(row[1])):
+        return std_name(ch["root"], ch["quality"], fifth)
+    return None
 
 
 ALL_QUALITIES = ("major", "minor", "7", "m7", "maj7", "sus2", "sus4", "add9")
 BASIC = ("C", "G", "Am", "Em", "D", "A", "E", "Dm")      # 入門先練的開放和弦（「吉他和弦全書」入門和弦）
+SLASH_COMMON = (3, 4, 7, 10)                             # 圖片 UI 列出來的斜線和弦：低音是三音、五音、降七音
 
 
 def find_progression(key, pick):
@@ -942,10 +1541,17 @@ def base_fret(frets):
     return min(pressed)
 
 
-def diagram_shapes(name, frets, fingers, root=None, x0=0.0, y0=0.0, footer=None):
+def name_size(name):
+    """和弦名稱的字級：長的名稱（Cmaj7(omit5)）縮小，才不會超出這一格。"""
+    return 18 if len(name) <= 8 else max(10, int(18 * 8 / len(name)))
+
+
+def diagram_shapes(name, frets, fingers, root=None, x0=0.0, y0=0.0, footer=None, notes=None):
     """一張和弦圖的圖元（座標以 CELL_W×CELL_H 為一格，x0／y0 是這格的左上角）。
     ("rect", x, y, w, h, 顏色)、("seg", x1, y1, x2, y2, 線寬, 顏色)（圓頭線段）、("circle", cx, cy, r, 填色或 None, 邊色, 邊寬)、
-    ("text", x, y（基線）, 字, 字級, 顏色, 對齊 start／middle／end, 粗體)。"""
+    ("text", x, y（基線）, 字, 字級, 顏色, 對齊 start／middle／end, 粗體)。
+    圖上只有圖：名稱、弦、格、點、手指編號。notes＝每條弦彈到的音（6 個，None＝不彈），寫在每條弦正下方；
+    footer＝圖下面置中的一行（ASCII；沒給就不寫，有 notes 時不寫）。"""
     if not fingers or not any(fingers):
         fingers = fresh_fingers(frets) or [None] * 6
     base = base_fret(frets)
@@ -953,7 +1559,7 @@ def diagram_shapes(name, frets, fingers, root=None, x0=0.0, y0=0.0, footer=None)
     sx = [gx + i * STRING_GAP for i in range(6)]
     bottom = gy + FRETS_SHOWN * FRET_GAP
     shapes = [("rect", x0 + 3, y0 + 3, CELL_W - 6, CELL_H - 6, CARD),
-              ("text", x0 + CELL_W / 2, y0 + 27, name, 18, INK, "middle", True)]
+              ("text", x0 + CELL_W / 2, y0 + 27, name, name_size(name), INK, "middle", True)]
     for i in range(6):
         shapes.append(("rect", sx[i] - 0.6, gy, 1.2, bottom - gy, LINE))
     for k in range(FRETS_SHOWN + 1):
@@ -1001,13 +1607,19 @@ def diagram_shapes(name, frets, fingers, root=None, x0=0.0, y0=0.0, footer=None)
             if fingers[i]:
                 shapes.append(("text", sx[i], y + 3.6, str(fingers[i]), 10, "#FFFFFF", "middle", True))
     shapes += labels                                   # 橫按的手指編號畫在根音的圈上面
-    shapes.append(("text", x0 + CELL_W / 2, bottom + 22, footer if footer is not None else frets_text(frets), 12,
-                   INK_SOFT, "middle", False))
+    if notes:
+        for i in range(6):
+            if notes[i]:
+                shapes.append(("text", sx[i], bottom + 18, notes[i], 9, ROOT_DOT if is_root(i, frets[i]) else INK,
+                               "middle", True))
+    elif footer:
+        shapes.append(("text", x0 + CELL_W / 2, bottom + 22, footer, 12, INK_SOFT, "middle", False))
     return shapes
 
 
 def sheet_shapes(cells, per_row=6):
-    """好幾張圖排成一張（一列最多 per_row 張）。cells：[{"name", "frets", "fingers", "root", "footer"}]。回 (寬, 高, 圖元)。"""
+    """好幾張圖排成一張（一列最多 per_row 張）。cells：[{"name", "frets", "fingers", "root", "footer", "notes"}]。
+    回 (寬, 高, 圖元)。"""
     cells = list(cells)[:MAX_DIAGRAMS * 2]
     cols = max(1, min(per_row, len(cells)))
     rows = max(1, -(-len(cells) // cols))
@@ -1015,7 +1627,7 @@ def sheet_shapes(cells, per_row=6):
     shapes = [("rect", 0, 0, w, h, PAPER)]
     for n, c in enumerate(cells):
         shapes += diagram_shapes(c["name"], c["frets"], c.get("fingers"), c.get("root"),
-                                 (n % cols) * CELL_W, (n // cols) * CELL_H, c.get("footer"))
+                                 (n % cols) * CELL_W, (n // cols) * CELL_H, c.get("footer"), c.get("notes"))
     return w, h, shapes
 
 
@@ -1070,6 +1682,7 @@ FONT = {
     'j': "...#.|.....|..##.|...#.|...#.|#..#.|.##..", 'm': ".....|.....|##.#.|#.#.#|#.#.#|#...#|#...#",
     'n': ".....|.....|#.##.|##..#|#...#|#...#|#...#", 'o': ".....|.....|.###.|#...#|#...#|#...#|.###.",
     'r': ".....|.....|#.##.|##..#|#....|#....|#....", 's': ".....|.....|.####|#....|.###.|....#|####.",
+    't': ".#...|.#...|###..|.#...|.#...|.#..#|..##.",
     'u': ".....|.....|#...#|#...#|#...#|#..##|.##.#", 'x': ".....|.....|#...#|.#.#.|..#..|.#.#.|#...#",
     '#': ".#.#.|.#.#.|#####|.#.#.|#####|.#.#.|.#.#.", '/': "....#|....#|...#.|..#..|.#...|#....|#....",
     '(': "...#.|..#..|.#...|.#...|.#...|..#..|...#.", ')': ".#...|..#..|...#.|...#.|...#.|..#..|.#...",
@@ -1200,10 +1813,15 @@ def to_png(w, h, shapes, scale=PNG_SCALE):
     return cv.png()
 
 
-def diagram_cell(ch, v, footer=None):
-    """一個和弦＋它的一個按法 → sheet_shapes 的一格。名稱照使用者寫的（own_name）。"""
-    return {"name": own_name(ch), "frets": tuple(v["frets"]), "fingers": tuple(v["fingers"] or ()),
-            "root": ch["root"], "footer": footer}
+def string_notes(frets, key=None):
+    """每條弦彈到的音（第6弦→第1弦；不彈的是 None）。"""
+    return tuple(None if f is None else spell(STRING_PC[i] + f, key) for i, f in enumerate(frets))
+
+
+def diagram_cell(ch, v, footer=None, notes=False, key=None):
+    """一個和弦＋它的一個按法 → sheet_shapes 的一格。名稱＝圖上畫的那個和弦（cell_name）；notes＝每條弦下面寫彈到的音。"""
+    return {"name": cell_name(ch, v), "frets": tuple(v["frets"]), "fingers": tuple(v["fingers"] or ()),
+            "root": ch["root"], "footer": footer, "notes": string_notes(v["frets"], key) if notes else None}
 
 
 def render_cells(cells, title=""):
@@ -1236,42 +1854,40 @@ def resolve_chords(text):
 
 
 def approx_note(ch):
+    """用近似種類時的一句（C7b13 → 先用 C7）；不是近似回空字串。"""
     if not ch.get("approx"):
         return ""
-    return f"（{ch['suffix']} 先用 {std_name(ch['root'], ch['quality'], ch['bass'])} 的按法；延伸音可以省略）"
+    return f"（{own_name(ch)} 先用 {std_name(ch['root'], ch['quality'], ch['bass'])}）"
 
 
 def page_caption(ch, vs, i):
-    """一個按法的圖說：名稱、第幾個／共幾個、標籤、一行按法、提醒。"""
+    """一個按法的圖說：名稱＋短標籤（＋第幾個／共幾個）。不寫按法文字、手指、提醒——都在圖上。"""
     v = vs[i]
-    lines = [f"🎸 {own_name(ch)}　{frets_text(v['frets'])}",
-             f"{i + 1}／{len(vs)} {v['label']}（第6弦→第1弦，x＝不彈）", approx_note(ch)]
-    if v.get("tip"):
-        lines.append("💡 " + v["tip"])
-    return "\n".join(x for x in lines if x)
+    count = f"　{i + 1}／{len(vs)}" if len(vs) > 1 else ""
+    return f"🎸 {own_name(ch)} · {v['label']}{count}{approx_note(ch)}"
 
 
 def pager_markup(ch, i, n):
-    """‹ 上一個／下一個 › 換按法（同一則訊息換圖）＋📖 說明。"""
+    """‹ 上一個／下一個 › 換按法（同一則訊息換圖）＋🎵 組成音（每條弦的音畫在圖上）。"""
     name = own_name(ch)
     rows = []
     if n > 1:
         rows.append([{"text": "‹ 上一個", "callback_data": f"{CB_PREFIX}v:{(i - 1) % n}:{name}"},
                      {"text": f"{i + 1}／{n}", "callback_data": f"{CB_PREFIX}v:{i}:{name}"},
                      {"text": "下一個 ›", "callback_data": f"{CB_PREFIX}v:{(i + 1) % n}:{name}"}])
-    rows.append([{"text": "📖 說明", "callback_data": f"{CB_PREFIX}i:{name}"}])
+    rows.append([{"text": "🎵 組成音", "callback_data": f"{CB_PREFIX}i:{name}"}])
     return {"inline_keyboard": rows}
 
 
 def multi_markup(chords):
-    """好幾個和弦：每個有別的按法的，一顆「X 換按法」（另開一則可以翻頁的）；最後一顆「📖 說明」。"""
+    """好幾個和弦：每個有別的按法的，一顆「X 換按法」（另開一則可以翻頁的）；最後一顆「🎵 組成音」。"""
     buttons = []
     for ch in chords[:MAX_DIAGRAMS]:
         if len(voicings(ch["root"], ch["quality"], ch["bass"])) > 1:
             buttons.append({"text": f"{own_name(ch)} 換按法", "callback_data": f"{CB_PREFIX}o:{own_name(ch)}"})
     rows = _chunks_of(buttons, 3)
     names = " ".join(own_name(c) for c in chords[:MAX_DIAGRAMS])
-    rows.append([{"text": "📖 說明", "callback_data": f"{CB_PREFIX}i:{names}"[:200]}])
+    rows.append([{"text": "🎵 組成音", "callback_data": f"{CB_PREFIX}i:{names}"[:200]}])
     return {"inline_keyboard": rows}
 
 
@@ -1649,14 +2265,14 @@ def analyze_change(a_name, a, b_name, b):
 
 
 def change_text(a_name, a, b_name, b):
+    """換和弦的圖說：只留難度、不用動的手指、整個手型平移（兩個和弦的按法都在圖上）。"""
     r = analyze_change(a_name, a, b_name, b)
-    lines = [f"🎸 換和弦：{a_name} → {b_name}　難度：{r['level']}",
-             f"{a_name} {frets_text(a['frets'])} → {b_name} {frets_text(b['frets'])}"]
+    stay = [text.split("不要動")[0] for st, text in r["rows"] if st == "不動"]
+    lines = [f"🎸 {a_name} → {b_name}　難度：{r['level']}"]
     if r["shift"]:
-        lines.append("✨ " + r["shift"] + "——只要記住一個手型，整隻手一起移。")
-    lines += [f"・〔{st}〕{text}" for st, text in r["rows"]]
-    lines.append("👉 " + r["bass"])
-    lines.append("練習：只練這兩個和弦，每個刷 4 下就換，來回 1 分鐘；順了再改成每個 2 下、1 下。")
+        lines.append("✨ " + r["shift"])
+    if stay:
+        lines.append("不要動：" + "、".join(stay))
     return "\n".join(lines)
 
 
@@ -1764,13 +2380,6 @@ def describe_key(key):
             else:
                 names.append(chord_name(chords[i][1], 0, key))
         lines.append(f"{name}：{' '.join(names)}")
-    hard = [chord_name(ch, 0, key) for _, ch in chords[:6] if difficulty(ch) >= 3]
-    if hard:
-        lines.append("要橫按的：" + "、".join(hard))
-    opts = capo_options([ch for _, ch in chords[:6]], key)
-    best = opts[0]
-    if best[0]:
-        lines.append(f"💡 不想橫按：{capo_line(best, [ch for _, ch in chords[:6]])}")
     return "\n".join(lines)
 
 
@@ -2343,18 +2952,29 @@ def chunks(text, size=CHUNK):
     return out or [""]
 
 
+TIER_OF = {**{q: "basic" for q in QUAL_ORDER}, **{q: "extended" for q in EXTENDED_ORDER},
+           **{q: "omit" for q in OMIT_ORDER}}
+
+
+def _lib_voicings(vs):
+    """面板的按法：全部都給（shown＝false 的是【待實測】，面板不畫）；沒有文字說明。"""
+    shown = _shown(vs)
+    return [{"frets": list(v["frets"]), "fingers": list(v["fingers"]), "label": short_label(v), "kind": v["kind"],
+             "source": v["source"], "shown": any(v is s for s in shown)} for v in vs]
+
+
 def library():
-    """面板用：12 個根音 × 每種和弦的按法（跟聊天裡同一份資料）。"""
-    lib = {}
-    for r in range(12):
-        for q in QUAL_ORDER:
-            vs = voicings(r, q)
-            if vs:
-                lib[f"{SHARP[r]}_{q}"] = [{"frets": list(v["frets"]), "fingers": list(v["fingers"]),
-                                            "label": v["label"], "kind": v["kind"], "tip": v.get("tip", "")}
-                                           for v in vs[:4]]
-    slash = [{"name": n, "frets": list(f), "fingers": list(g), "tip": t} for n, f, g, t in SLASH]
-    quals = [{"id": q, "suffix": QUAL[q][0], "label": QUAL[q][1], "tones": list(QUAL[q][2])} for q in QUAL_ORDER]
+    """面板用：資料裡的全部和弦（跟聊天裡同一份）。lib：「根音_種類」→ 按法；slash：斜線和弦（common＝低音是三、五、
+    降七音，面板預設只列這些）；qualities：種類（tier：basic 預設顯示、extended 放「更多」、omit 只在查名稱時用）。"""
+    lib, slash = {}, []
+    for (r, q, bass), (tier, vs) in all_chords():
+        if bass is None:
+            lib[f"{SHARP[r]}_{q}"] = _lib_voicings(vs)
+        else:
+            slash.append({"name": std_name(r, q, bass), "root": r, "quality": q, "bass": bass,
+                          "common": (bass - r) % 12 in SLASH_COMMON, "voicings": _lib_voicings(vs)})
+    quals = [{"id": q, "suffix": QUAL[q][0], "label": QUAL[q][1], "tones": list(QUAL[q][2]), "tier": TIER_OF[q]}
+             for q in QUAL_ORDER + EXTENDED_ORDER + OMIT_ORDER]
     return {"lib": lib, "slash": slash, "qualities": quals, "suffix_map": {k: v for k, v in SUFFIX_EXACT.items()},
             "patterns": [{"name": n, "seq": s} for n, s in PATTERNS]}
 
@@ -2413,10 +3033,35 @@ def install(app, pack):
         api.send_message(chat_id, "❓ " + "；".join(bad or [f"看不懂「{raw}」是什麼和弦"])
                          + "\n例：/chord Am7、/chord D/F#、/chord Bb F Gm、/chord F major 7")
 
+    def first_voicing(c):
+        vs = voicings(c["root"], c["quality"], c["bass"])
+        return vs[0] if vs else None
+
+    def chord_cells(chords, pick, notes=False, key=None):
+        """每個和弦挑一個按法 → (圖的格子, 備用文字的行, 找不到按法的名稱)。"""
+        cells, lines, missing = [], [], []
+        for c in chords[:MAX_DIAGRAMS]:
+            v = pick(c)
+            if v is None:
+                missing.append(own_name(c))
+                continue
+            cells.append(diagram_cell(c, v, notes=notes, key=key))
+            lines.append(short_line(c, v))
+        return cells, lines, missing
+
+    def tail_lines(chords, bad=(), missing=()):
+        """圖說最後的短句：近似的（C7b13 先用 C7）、找不到按法的、看不懂的。"""
+        out = [approx_note(c).strip("（）") for c in chords[:MAX_DIAGRAMS] if c.get("approx")]
+        if missing:
+            out.append("找不到好按的按法：" + "、".join(missing))
+        if bad:
+            out.append("⚠️ " + "；".join(bad))
+        return out
+
     def show_chords(api, chat_id, chords, bad=(), detail=False):
-        """預設＝先給圖：每個和弦的第一個按法排成一張圖，字只有名稱＋一行按法。detail＝再附完整說明。"""
+        """只給圖：一個和弦＝第一個按法（可以翻頁）；好幾個＝每個的第一個按法排成一張。圖說只有名稱＋短標籤。
+        detail＝再送一張標了組成音的圖。"""
         names = [own_name(c) for c in chords]
-        via_ai = getattr(api, "via_ai", False)
         if len(chords) == 1:
             ch = chords[0]
             vs = voicings(ch["root"], ch["quality"], ch["bass"])
@@ -2425,22 +3070,41 @@ def install(app, pack):
                 return
             caption = page_caption(ch, vs, 0)
             markup = pager_markup(ch, 0, len(vs)) if interactive(api) else None
-            cells = [diagram_cell(ch, vs[0])]
+            cells, lines = [diagram_cell(ch, vs[0])], [short_line(ch, vs[0])]
+            tail = tail_lines([], bad)
         else:
-            key = detect_key(chords)
-            caption = "🎸 " + " ".join(names) + "\n" + "\n".join(describe_short(c, key) for c in chords) + \
-                "\n（按法：第6弦→第1弦，x＝不彈；說明：/chord_info）"
+            cells, lines, missing = chord_cells(chords, first_voicing)
+            caption = "🎸 " + " ".join(names)
             markup = multi_markup(chords) if interactive(api) else None
-            cells = []
+            tail = tail_lines(chords, bad, missing)
+        caption = "\n".join([caption] + tail)
+        picture_or_text(api, chat_id, cells, caption, " ".join(names) + " 和弦圖", markup,
+                        text="\n".join([caption.split("\n")[0]] + lines + tail))
+        if detail:
+            notes_picture(api, chat_id, chords, (), True)
+
+    def notes_picture(api, chat_id, chords, bad=(), every=False):
+        """標了組成音的和弦圖：每條弦下面寫彈到的音。every＝每個和弦的全部按法（/chord_info），不然＝第一個（/chord_tones）。"""
+        key = detect_key(chords) if len(chords) > 1 else None
+        if every:
+            cells, lines, missing = [], [], []
             for c in chords[:MAX_DIAGRAMS]:
                 vs = voicings(c["root"], c["quality"], c["bass"])
-                if vs:
-                    cells.append(diagram_cell(c, vs[0]))
-        if bad:
-            caption += "\n⚠️ " + "；".join(bad)
-        picture_or_text(api, chat_id, cells, caption, " ".join(names) + " 和弦圖", markup)
-        if detail:
-            send(api, chat_id, "\n\n".join(describe(c) for c in chords))
+                if not vs:
+                    missing.append(own_name(c))
+                for v in vs:
+                    cells.append(diagram_cell(c, v, notes=True, key=key))
+                    lines.append(short_line(c, v))
+            head = "🎸 " + "　".join(f"{own_name(c)}：{len(voicings(c['root'], c['quality'], c['bass']))} 種按法"
+                                    for c in chords[:MAX_DIAGRAMS])
+        else:
+            cells, lines, missing = chord_cells(chords, first_voicing, notes=True, key=key)
+            head = "🎵 " + "　".join(f"{own_name(c)}：{tone_names(c, key)}" for c in chords[:MAX_DIAGRAMS])
+        caption = "\n".join([head] + tail_lines(chords, bad, missing))
+        cells = cells[:MAX_DIAGRAMS * 2]
+        notes_text = [f"{ln}　每條弦：{' '.join(n or 'x' for n in c['notes'])}" for ln, c in zip(lines, cells)]
+        picture_or_text(api, chat_id, cells, caption, " ".join(own_name(c) for c in chords) + " 組成音",
+                        text="\n".join([caption] + notes_text))
 
     def parse_input(api, chat_id, raw):
         """一串和弦 → (和弦, 看不懂的)。都看不懂就回覆、回 None。"""
@@ -2452,12 +3116,12 @@ def install(app, pack):
 
     def show(api, chat_id, user, values):
         raw = values["text"].strip()
-        detail = bool(re.search(r"(?:^|\s)(?:說明|詳細|detail|info)$", raw, re.I))
+        detail = bool(re.search(r"(?:^|\s)(?:說明|詳細|detail|info|組成音)$", raw, re.I))
         if detail:
-            raw = re.sub(r"\s*(?:說明|詳細|detail|info)$", "", raw, flags=re.I).strip()
+            raw = re.sub(r"\s*(?:說明|詳細|detail|info|組成音)$", "", raw, flags=re.I).strip()
         key = parse_key(raw)
         if key and raw.endswith(("調", "小調", "大調")):
-            send(api, chat_id, describe_key(key))
+            key_reply(api, chat_id, key)
             return
         got = parse_input(api, chat_id, raw)
         if got:
@@ -2465,16 +3129,8 @@ def install(app, pack):
 
     def info(api, chat_id, user, values):
         got = parse_input(api, chat_id, values["text"].strip())
-        if not got:
-            return
-        chords, bad = got
-        text = "\n\n".join(describe(c) for c in chords[:MAX_DIAGRAMS])
-        if bad:
-            text += "\n⚠️ " + "；".join(bad)
-        cells = [diagram_cell(c, vs[0]) for c in chords[:MAX_DIAGRAMS]
-                 for vs in [voicings(c["root"], c["quality"], c["bass"])] if vs]
-        send(api, chat_id, text)
-        picture(api, chat_id, cells, "", " ".join(own_name(c) for c in chords) + " 和弦圖")
+        if got:
+            notes_picture(api, chat_id, got[0], got[1], every=True)
 
     def alt(api, chat_id, user, values):
         raw = values["text"].strip()
@@ -2492,9 +3148,8 @@ def install(app, pack):
             api.send_message(chat_id, f"❓ {own_name(ch)} 只有 {len(vs)} 種按法（1～{len(vs)}）。")
             return
         caption = page_caption(ch, vs, idx)
-        others = [f"{i + 1}. {v['label']} {frets_text(v['frets'])}" for i, v in enumerate(vs) if i != idx]
-        full = caption + ("\n其他按法：" + "；".join(others) if others else "")
         markup = pager_markup(ch, idx, len(vs)) if interactive(api) else None
+        full = caption + "\n" + "\n".join(f"{i + 1}. {short_line(ch, v)}" for i, v in enumerate(vs))
         picture_or_text(api, chat_id, [diagram_cell(ch, vs[idx])], caption, f"{own_name(ch)} 和弦圖", markup, text=full)
 
     def page_to(api, chat_id, message_id, ch, i, edit):
@@ -2509,10 +3164,11 @@ def install(app, pack):
         elif send_image is not None:
             send_image(api, chat_id, [img], caption=caption, reply_markup=markup)
         else:
-            api.send_message(chat_id, caption, reply_markup=markup)
+            api.send_message(chat_id, caption + "\n" + short_line(ch, vs[i]), reply_markup=markup)
 
     def on_button(api, cb):
-        """和弦圖的按鈕：v:<第幾個>:<和弦>＝這一則換成那個按法；o:<和弦>＝另開一則翻頁；i:<和弦…>＝送說明。"""
+        """和弦圖的按鈕：v:<第幾個>:<和弦>＝這一則換成那個按法；o:<和弦>＝另開一則翻頁；i:<和弦…>＝標了組成音的圖；
+        m:<根音>＝這個根音的延伸和弦。"""
         try:
             api.answer_callback_query(cb.cq_id)
         except Exception:
@@ -2532,61 +3188,64 @@ def install(app, pack):
         elif action == "i" and len(parts) >= 2:
             chords, _ = resolve_chords(":".join(parts[1:]))
             if chords:
-                send(api, cb.chat_id, "\n\n".join(describe(c) for c in chords[:MAX_DIAGRAMS]))
+                notes_picture(api, cb.chat_id, chords)
+        elif action == "m" and len(parts) >= 2:
+            root_reply(api, cb.chat_id, ":".join(parts[1:]), more=True)
 
     def tones(api, chat_id, user, values):
         got = parse_input(api, chat_id, values["text"].strip())
-        if not got:
-            return
-        chords, bad = got
-        key = detect_key(chords) if len(chords) > 1 else None
-        text = "\n\n".join(tones_text(c, key) for c in chords[:MAX_DIAGRAMS])
-        send(api, chat_id, text + ("\n⚠️ " + "；".join(bad) if bad else ""))
+        if got:
+            notes_picture(api, chat_id, got[0], got[1])
 
     def easy(api, chat_id, user, values):
         got = parse_input(api, chat_id, values["text"].strip())
         if not got:
             return
         chords, bad = got
-        cells, lines = [], []
+        cells, lines, missing = chord_cells(chords, easiest)
+        labels = []
         for c in chords[:MAX_DIAGRAMS]:
             v = easiest(c)
-            if v is None:
-                lines.append(f"{own_name(c)}：找不到好按的按法")
-                continue
-            cells.append(diagram_cell(c, v))
-            line = f"{own_name(c)}　{frets_text(v['frets'])}（{v['label']}）"
-            if v["kind"] not in ("open", "easy"):
-                line += "：沒有不用橫按的按法"
-            if v.get("tip"):
-                line += "\n　💡 " + v["tip"]
-            lines.append(line)
-        caption = "🎸 最好按的按法\n" + "\n".join(lines) + ("\n⚠️ " + "；".join(bad) if bad else "")
-        picture_or_text(api, chat_id, cells, caption, " ".join(own_name(c) for c in chords) + " 簡易和弦圖")
+            if v is not None:
+                hard = v["kind"] not in ("open", "easy") and v["label"] != "開放"
+                other = no_barre_slash(c) if hard else None
+                labels.append(f"{own_name(c)} · {v['label']}" + (f"（不想橫按：{other}）" if other else
+                                                                  "（要橫按）" if hard else ""))
+        caption = "\n".join(["🎸 最好按的按法：" + "　".join(labels)] + tail_lines(chords, bad, missing))
+        picture_or_text(api, chat_id, cells, caption, " ".join(own_name(c) for c in chords) + " 簡易和弦圖",
+                        text="\n".join([caption] + lines))
+
+    def root_reply(api, chat_id, raw, more=False):
+        """一個根音的和弦排成一張圖：預設＝常用的 8 種；more＝延伸和弦（11、13、7b9…）。"""
+        import unicodedata
+        raw = unicodedata.normalize("NFKC", (raw or "").strip())
+        raw = raw[:1].upper() + raw[1:]
+        name = raw.replace(" ", "")
+        pc = note_pc(name)
+        if pc is None:
+            api.send_message(chat_id, f"❓ 「{raw}」不是根音。例：/chord_all C、/chord_all Bb、/chord_all F# 更多")
+            return
+        quals = EXTENDED_ORDER if more else ALL_QUALITIES
+        chords = [{"root": pc, "root_txt": name, "suffix": QUAL[q][0], "quality": q, "bass": None, "approx": False}
+                  for q in quals]
+        cells, lines, _ = chord_cells(chords, first_voicing)
+        caption = f"🎸 {name} 開頭的{'延伸和弦' if more else '常用和弦'}"
+        markup = None
+        if not more and interactive(api):
+            markup = {"inline_keyboard": [[{"text": "更多（延伸和弦）", "callback_data": f"{CB_PREFIX}m:{name}"}]]}
+        picture_or_text(api, chat_id, cells, caption, f"{name} {'延伸' if more else '常用'}和弦圖", markup,
+                        text="\n".join([caption] + lines))
 
     def all_(api, chat_id, user, values):
-        import unicodedata
-        raw = unicodedata.normalize("NFKC", values["text"].strip())
-        raw = raw[:1].upper() + raw[1:]
-        pc = note_pc(raw.replace(" ", ""))
-        if pc is None:
-            api.send_message(chat_id, f"❓ 「{raw}」不是根音。例：/chord_all C、/chord_all Bb、/chord_all F#")
-            return
-        name = raw.replace(" ", "")
-        chords = [{"root": pc, "root_txt": name, "suffix": QUAL[q][0], "quality": q, "bass": None, "approx": False}
-                  for q in ALL_QUALITIES]
-        chords = [c for c in chords if voicings(pc, c["quality"])]
-        cells = [diagram_cell(c, voicings(pc, c["quality"])[0]) for c in chords]
-        caption = f"🎸 {name} 開頭的常用和弦\n" + "\n".join(describe_short(c) for c in chords) + \
-            "\n（按法：第6弦→第1弦，x＝不彈；其他種類例如 /chord " + name + "dim7）"
-        picture_or_text(api, chat_id, cells, caption, f"{name} 常用和弦圖")
+        raw = values["text"].strip()
+        more = bool(re.search(r"\s*(?:更多|延伸|more)$", raw, re.I))
+        root_reply(api, chat_id, re.sub(r"\s*(?:更多|延伸|more)$", "", raw, flags=re.I), more)
 
     def basic(api, chat_id, user, values):
         chords = [parse_chord(n) for n in BASIC]
-        cells = [diagram_cell(c, voicings(c["root"], c["quality"])[0]) for c in chords]
-        caption = ("🎸 入門先練這 8 個（都不用橫按）\n" + "\n".join(describe_short(c) for c in chords)
-                   + "\n💡 先練 C、G、Am、Em 四個就能彈很多歌（1564／6415 進行）；/chord_change C Am 看換法")
-        picture_or_text(api, chat_id, cells, caption, "入門和弦圖")
+        cells, lines, _ = chord_cells(chords, first_voicing)
+        caption = "🎸 入門先練這 8 個（都不用橫按）"
+        picture_or_text(api, chat_id, cells, caption, "入門和弦圖", text="\n".join([caption] + lines))
 
     def prog(api, chat_id, user, values):
         import unicodedata
@@ -2602,13 +3261,19 @@ def install(app, pack):
             return
         name, chords = found
         names = [chord_name(c, 0, key) for c in chords]
-        uniq = _uniq(chords)
-        cells = [diagram_cell(dict(c, root_txt=spell(c["root"], key)), easiest(c)) for c in uniq if easiest(c)]
+        uniq = [dict(c, root_txt=spell(c["root"], key)) for c in _uniq(chords)]
+        cells, lines, _ = chord_cells(uniq, easiest)
         caption = (f"🎸 {key_name(key)} 調・{name}\n" + " → ".join(names)
-                   + "\n" + "\n".join(f"{chord_name(c, 0, key)}　{frets_text(easiest(c)['frets'])}" for c in uniq
-                                      if easiest(c))
                    + "\n其他進行：" + "；".join(progression_list(key).split("\n")))
-        picture_or_text(api, chat_id, cells, caption, f"{key_name(key)} 調 {name} 和弦圖")
+        picture_or_text(api, chat_id, cells, caption, f"{key_name(key)} 調 {name} 和弦圖",
+                        text="\n".join([caption] + lines))
+
+    def key_reply(api, chat_id, key):
+        """一個調：和弦與常見進行（字），加這個調七個和弦的圖。"""
+        chords = [dict(ch, root_txt=spell(ch["root"], key)) for _, ch in key_chords(key)]
+        cells, lines, _ = chord_cells(chords, easiest)
+        caption = describe_key(key)
+        picture_or_text(api, chat_id, cells, caption, f"{key_name(key)} 調和弦圖", text="\n".join([caption] + lines))
 
     def tp(api, chat_id, user, values):
         spec, sheet = split_spec(values["text"])
@@ -2733,10 +3398,10 @@ def install(app, pack):
         if not va or not vb:
             api.send_message(chat_id, "🎸 其中一個和弦找不到好按的按法。")
             return
-        text = change_text(own_name(a), va[0], own_name(b), vb[0])
-        send(api, chat_id, text)
-        picture(api, chat_id, [diagram_cell(a, va[0]), diagram_cell(b, vb[0])], f"{own_name(a)} → {own_name(b)}",
-                f"{own_name(a)} 換到 {own_name(b)}")
+        caption = change_text(own_name(a), va[0], own_name(b), vb[0])
+        picture_or_text(api, chat_id, [diagram_cell(a, va[0]), diagram_cell(b, vb[0])], caption,
+                        f"{own_name(a)} 換到 {own_name(b)}",
+                        text="\n".join([caption, short_line(a, va[0]), short_line(b, vb[0])]))
 
     def strum(api, chat_id, user, values):
         raw = (values.get("text") or "").strip()
@@ -2759,7 +3424,7 @@ def install(app, pack):
                 return
             key = detect_key(chords)
             api.send_message(chat_id, f"🔎 這些和弦看起來是 {key_name(key)} 調。")
-        send(api, chat_id, describe_key(key))
+        key_reply(api, chat_id, key)
 
     def saved(user):
         return pack.store.of(user).load(empty()) or {}
@@ -2829,29 +3494,31 @@ def install(app, pack):
         return out
 
     show_node = kit.command(
-        g, "show", show, "查和弦：直接回和弦圖（圖片）＋一行按法；一次好幾個就排成一張圖。使用者要「圖」就用這個",
-        default=True, positional=1, usage="<和弦…> [說明]（例：Am7、D/F# Bb F Gm Cm、F major 7；最後加「說明」看手指與組成音）",
-        fields=[Field("text", "和弦名稱，可以一次好幾個（D/F# Bb F Gm Cm）；最後加「說明」附完整說明", required=True)])
-    kit.command(g, "info", info, "和弦的完整說明：每根手指按哪裡、組成音、提醒、其他按法（附和弦圖）", positional=1,
+        g, "show", show, "查和弦：直接回和弦圖（圖片，只有名稱＋短標籤，不附文字說明）；一次好幾個就排成一張圖。"
+        "使用者要「圖」就用這個", default=True, positional=1,
+        usage="<和弦…> [組成音]（例：Am7、D/F# Bb F Gm Cm、F major 7、C7(omit5)；最後加「組成音」再附標了音名的圖）",
+        fields=[Field("text", "和弦名稱，可以一次好幾個（D/F# Bb F Gm Cm）；最後加「組成音」再附標了音名的圖", required=True)])
+    kit.command(g, "info", info, "一個和弦的全部按法排成一張圖，每條弦下面寫彈到的音", positional=1,
                 usage="<和弦…>（例：F、Bbmaj7）",
                 fields=[Field("text", "和弦名稱，可以一次好幾個", required=True)])
     kit.command(g, "alt", alt, "一個和弦的第 N 種按法（和弦圖）；不寫 N＝第 1 種，回覆會列出共有幾種", positional=1,
                 usage="<和弦> [第幾種]（例：F 2、G 3）",
                 fields=[Field("text", "和弦，後面可以加第幾種按法", required=True)])
-    kit.command(g, "change", change, "換和弦分析：從 A 換到 B 每根手指怎麼動、哪根不用動（附兩個和弦圖）", positional=1,
+    kit.command(g, "change", change, "從 A 換到 B：兩個和弦圖並排，附難度與不用動的手指", positional=1,
                 usage="<和弦A> <和弦B>（例：C Am、G D/F#）",
                 fields=[Field("text", "兩個和弦：從哪個換到哪個", required=True)])
     kit.command(g, "strum", strum, "節奏刷法：不寫＝列出 22 種，寫編號或名稱＝那一種的刷法格子", positional=1,
                 usage="[編號或名稱]（例：7、folk rock、華爾滋）",
                 fields=[Field("text", "刷法的編號或名稱（不寫＝列出全部）")])
-    kit.command(g, "easy", easy, "最好按的按法：每個和弦挑不用大橫按的那個（和弦圖），說明最低音是不是根音", positional=1,
+    kit.command(g, "easy", easy, "最好按的按法：每個和弦挑不用大橫按的那個（和弦圖）", positional=1,
                 usage="<和弦…>（例：F Bm B、Bb Cm）",
                 fields=[Field("text", "和弦名稱，可以一次好幾個", required=True)])
-    kit.command(g, "tones", tones, "和弦的組成音與音程（根音、大三度、完全五度…），和每條弦彈到的音", positional=1,
+    kit.command(g, "tones", tones, "和弦的組成音：和弦圖的每條弦下面寫彈到的音，圖說列出組成音", positional=1,
                 usage="<和弦…>（例：Cmaj7、D/F#、Bdim7）",
                 fields=[Field("text", "和弦名稱，可以一次好幾個", required=True)])
-    kit.command(g, "all", all_, "一個根音的常用和弦（大三、小三、7、m7、maj7、sus2、sus4、add9）排成一張和弦圖", positional=1,
-                usage="<根音>（例：C、Bb、F#）",
+    kit.command(g, "all", all_, "一個根音的常用和弦（大三、小三、7、m7、maj7、sus2、sus4、add9）排成一張和弦圖；"
+                "後面加「更多」＝延伸和弦（11、13、7b9、6/9…）", positional=1,
+                usage="<根音> [更多]（例：C、Bb、F# 更多）",
                 fields=[Field("text", "根音（C、Bb、F#…）", required=True)])
     kit.command(g, "basic", basic, "入門先練的 8 個開放和弦（C G Am Em D A E Dm）的和弦圖", positional=0,
                 usage="", fields=[])
@@ -2867,7 +3534,7 @@ def install(app, pack):
     kit.command(g, "arp", arp, "分散和弦的 TAB 譜（等寬）＋左手和弦圖", positional=1,
                 usage="<和弦…> [型態 1～5 或 T1213121]",
                 fields=[Field("text", "和弦，最後可以加型態", required=True)])
-    kit.command(g, "key", key_, "一個調裡有哪些和弦", positional=1, usage="<調>（例：G、Am、Bb）",
+    kit.command(g, "key", key_, "一個調裡有哪些和弦（附和弦圖）", positional=1, usage="<調>（例：G、Am、Bb）",
                 fields=[Field("text", "調，或一串和弦讓我猜調", required=True)])
     kit.command(g, "chart", chart_cmd, "整理成一格一小節的和弦譜", effect=WRITE, positional=1,
                 usage="[移法] 換行貼進行、譜或小節譜 JSON（例：| C | G D/F# | Am | F |；不貼＝用上次的譜）",
