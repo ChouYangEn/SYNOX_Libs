@@ -5,6 +5,16 @@
 ## [Unreleased]
 
 ### Added
+- **`diary`（0.1.0-alpha）：主檔換成「一天一篇、積木實例」的 schema 2，第一次打開時遷移（Phase 2A live，仍是 alpha、尚未實機驗證）**：
+  主檔的日記從「一天、一個題組一篇、扁平答案」（schema 1）換成**一天一篇、裡面是排好順序的積木實例**（CONTRACT 2.3）。
+  一天就是一篇，分多次、用不同組合寫都組裝進今天這一篇；舊寫法（`put` 給題組＋舊題目 id）照凍結對照表 `v1.json` 定址到對的積木。
+  **第一次打開就遷移**（§4.1）：先整本備份（手動等級、名字帶 `before-blocks`）再轉，備份寫不進去就不轉、維持 schema 1；只轉一次（schema 2 就跳過）；
+  確定性、可逆（靠那份備份）。同一天的好幾篇併成一篇（§4.4，什麼都不丟：其他篇的結語變 `note`、舊編號進 `entry_alias`）；題組已刪或形狀不對的降成純文字（§4.5）。
+  既有指令改吃實例、行為不變：`put`／`put_ai`／`overwrite`（合併邏輯經「扁平 view ↔ 積木」轉接重用）、`show`／`list`／`export`／`image_prompt`（畫圖走 `entry_to_document`）、
+  `switch`（照新組合排、原本的積木留著、換回去就出現）、`history`／`restore`（歷史版本存整篇的 row；舊格式版本還原時才轉）、`tidy`、`backup_restore`（還原舊格式備份後馬上再轉）、`export_all`／`import`（匯出入實例；匯入舊格式照 §4 轉）。
+  日期可指定、可補寫過去（`put`／`jot` 的 `date` 收 today／yesterday／YYYY-MM-DD，照 `day_start_hour` 換日）；細緻的日期挑選 UI 指令留給 3A。
+  **render／選單逐位元組 parity 一字未改**（`test_renders_match_the_original`、`test_suggest_and_categories…`、`test_original_templates…` 原封不動）；
+  只改了寫入行為測試（`test_diary.py` 的扁平／一天多篇斷言、`test_diary_parity.py` 的 write 測試、`test_tidy` 的空篇建構）成一天一篇的模型。遷移與來回安全網：`tests/test_diary_migrate_open.py`、`scripts/diary_migrate_check.py`（改成積木模型）。**還沒做**（3A）：`compose`、`block_add`／`rm`／`move`／`repeat`、`answer_set`、`text_replace`、`rewrite`、`undo`、`color_set`、`emoji_set`、`show_source`、編號定址。
 - **`diary`（0.1.0-alpha）：改寫給 AI 的手冊成情境式，並加上 `pack.json` 的 `agent` 區塊**：`SKILL.md` 改成一頁情境總表（常用 12 工具、`＋ ＞ ＃` 輸入格式、折進 10 條鐵則、隱私），細節拆成 `skills/` 九章（write／edit／danger／blocks／fill／source／output／dates／legacy，照 CONTRACT 第 10 節）；`agent` 區塊（`index`／`triggers`／`topics`／`provides`）讓 SYNOX 只在對話談到日記時載入。指令名一律對 CONTRACT 第 7 節，未實作的新指令由 Phase 2／3 補。
 - **`diary`（0.1.0-alpha）：加上共用詞彙表（`content/vocab.json`、`engine/vocab.py`）與 `vocab`／`vocab_add`／`vocab_rm` 指令**（Phase 2 基礎建設；仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：
   從內建 41 個題組挖出大家共用的字——17 個步驟（跟 `FLOW_TOKENS` 同一份，各帶預設積木）、4 個反思層級、8 組共用選項組（含 `yes_no`，各有穩定 id）、51 個心情、62 個標籤、內建六色墨水、題組用到的圖示，外加一個初始為空、使用者可加的 `people`。

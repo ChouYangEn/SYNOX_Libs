@@ -14,16 +14,18 @@ FIXTURE = os.path.join(ROOT, "tests", "fixtures", "fdjw_export_fake.json")
 
 
 def test_fake_export_round_trips_clean(capsys):
+    # schema 2（積木模型）：內建與自己存過的題組逐位元組一致；題組已刪的那一篇降成純文字（§4.5，刻意不逐位元組一樣、內容仍在）。
     assert dmc.main([FIXTURE]) == 0
     out = capsys.readouterr().out
-    assert "5 matched, 0 differed, 1 skipped as expected" in out
+    assert "4 matched, 0 differed, 1 degraded as expected, 1 skipped as expected" in out
 
 
 def test_report_json_lists_every_row():
     with open(FIXTURE, encoding="utf-8") as f:
         report = dmc.check(json.load(f))
-    assert [r["status"] for r in report["results"]] == ["MATCH"] * 5 + ["SKIPPED_EXPECTED"]
-    assert report["diff"] == 0 and report["import_counts"]["entries"] == 5
+    assert [r["status"] for r in report["results"]] == \
+        ["MATCH"] * 3 + ["EXPECTED_DEGRADE", "MATCH", "SKIPPED_EXPECTED"]
+    assert report["diff"] == 0 and report["degraded"] == 1 and report["import_counts"]["entries"] == 5
 
 
 def test_not_an_export_exits_2(tmp_path, capsys):

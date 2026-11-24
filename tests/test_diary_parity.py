@@ -88,48 +88,63 @@ def test_suggest_and_categories_match_the_original():
     assert M.categories(templates) == FX["categories"]
 
 
-# 原本的訊息裡提到命令列的旗標；SYNOX 版改成指令的說法（其他一字不差）
-WORDING = {"（要換要 --overwrite 點名）": "（要換要點名 overwrite）",
-           "要換掉用 overwrite 點名": "要換掉用 /diary_overwrite 點名"}
+def _inst(b, block_id):
+    row = b.day_row(datetime(2026, 11, 2).date())
+    return next(i for i in row["instances"] if i["block"] == block_id and not i.get("hidden"))
 
 
-def _norm(text):
-    for a, b in WORDING.items():
-        text = text.replace(a, b)
-    return text
+def test_command_line_writes_assemble_the_days_one_entry():
+    """0.2.0 的命令列寫入（一天一篇、積木實例）。取代 0.1.0 的「一天一個題組一篇」write-parity：
 
-
-def test_writes_match_the_original_command_line():
-    """同一串 entry put（純文字、fill／fields／append、點名換、AI 整理、略過的題目）：每一次的結果與最後存的內容都一樣。"""
+    同一天分多次、用不同組合寫，照舊寫法（template + 舊題目 id）定址，全部組裝進**今天這一篇**（不開第二篇），
+    什麼都不丟；overwrite 點名換、AI 整理標記、略過不認得的題目、找不到題組的錯誤都照舊。
+    （輸出逐位元組不變由 test_renders_match_the_original 守；這裡只管寫入與一天一篇。）"""
     b = book()
     M.now = lambda: datetime(2026, 11, 2, 21, 0)
     d = M.Diary(b)
-    for step in FX["cli"]:
-        env, flags = step["envelope"], step["flags"]
-        try:
-            result, text = d.put(date_="2026-11-02", template=step["template"], payload_raw=step["payload"],
-                                 merge=flags.get("merge", "fields"), fmt=flags.get("format", "plain"),
-                                 overwrite=flags.get("overwrite", ""), author=flags.get("author", "user"))
-        except M.DiaryError as e:
-            assert not env["ok"], (step, str(e))
-            continue
-        assert env["ok"], (step, text)
-        want = env["result"]
-        for key in ("created", "author", "filled", "kept", "protected", "overwritten", "ignored", "plain_text_field"):
-            assert result.get(key) == want.get(key), (key, step)
-        assert text == _norm(want["message"]).replace(f"#{want['entry']['id']}", f"#{result['entry']['id']}")
-        for key in ("date", "template", "template_name", "title", "layout", "theme", "chars", "ai_fields"):
-            assert result["entry"][key] == want["entry"][key], (key, step)
-    _, shown = d.show(date_="2026-11-02")
-    got = {e["template"]: e for e in d.show(date_="2026-11-02")[0]["entries"]}
-    for e in FX["show"]["result"]["entries"]:
-        mine = got[e["template"]]
-        assert mine["text"] == e["text"]
-        assert mine["answers"] == e["answers"]
-        assert mine["closing"] == e["closing"]
-        strip = lambda p: {**p, "fields": {k: {kk: vv for kk, vv in v.items() if kk != "at"}  # noqa: E731
-                                           for k, v in (p.get("fields") or {}).items()}}
-        assert strip(mine["provenance"]) == strip(e["provenance"])
-    assert len(got) == FX["show"]["result"]["count"]
-    assert [(i["date"], i["template"], i["chars"]) for i in d.list_(30)[0]["entries"]] == \
-        [(i["date"], i["template"], i["chars"]) for i in FX["list"]["result"]["entries"]]
+
+    # 1) 先用隨手記寫一句（純文字進第一題）→ 今天這一篇、created
+    r, _t = d.put(date_="2026-11-02", template="jot", payload_raw="今天的第一句", merge="fill")
+    assert r["created"] is True and r["entry"]["date"] == "2026-11-02"
+    assert _inst(b, "notes-list")["answers"]["notes"] == ["今天的第一句"]
+
+    # 2) 同一天換三行日記寫（舊寫法：template + 舊題目 id fact）→ 不開第二篇，是「更新」同一篇；不認得的題目略過
+    r, _t = d.put(date_="2026-11-02", template="three-lines",
+                  payload_raw='{"answers": {"fact": "下雨", "nope": "x"}, "title": "雨天"}', merge="fields")
+    assert r["created"] is False                                   # 一天一篇：第二次是更新
+    assert "fact" in r["filled"] and {"field": "nope", "why": "這個題組沒有這一題"} in r["ignored"]
+    assert _inst(b, "three-lines-three")["answers"]["fact"] == "下雨"   # 舊題目 id 定址寫對了積木
+
+    # 3) 只有一篇，什麼都沒掉（隨手記那句與三行日記都在、標題在）
+    shown, _txt = d.show(date_="2026-11-02")
+    assert shown["count"] == 1
+    text = shown["entries"][0]["text"]
+    assert "今天的第一句" in text and "下雨" in text and "雨天" in text
+
+    # 4) overwrite 點名換掉已寫的題（DANGER 由指令層擋；這裡直接驗寫入語義）
+    r, _t = d.put(date_="2026-11-02", template="three-lines", payload_raw='{"answers": {"fact": "放晴了"}}',
+                  merge="fill", overwrite="fact")
+    assert "fact" in r["overwritten"]
+    assert _inst(b, "three-lines-three")["answers"]["fact"] == "放晴了"
+
+    # 5) merge=fill 不蓋已寫的；AI 整理要附原文、會標記
+    r, _t = d.put(date_="2026-11-02", template="three-lines", payload_raw='{"answers": {"fact": "又下了"}}',
+                  merge="fill")
+    assert "fact" in r["kept"] and _inst(b, "three-lines-three")["answers"]["fact"] == "放晴了"
+    r, _t = d.put(date_="2026-11-02", template="three-lines", author="ai",
+                  payload_raw='{"answers": {"feel": "平靜"}, "source_text": "作者今天的原話"}')
+    assert "feel" in r["filled"]
+    three = _inst(b, "three-lines-three")
+    assert isinstance(three.get("marks", {}).get("feel"), dict) and three["answers"]["feel"] == "平靜"
+    assert b.day_row(datetime(2026, 11, 2).date())["source_text"] == "作者今天的原話"
+
+    # 6) 找不到題組＝錯誤（照舊）
+    try:
+        d.put(date_="2026-11-02", template="nope", payload_raw="x")
+        assert False, "應該要丟 DiaryError"
+    except M.DiaryError:
+        pass
+
+    # 7) list 一天一列（一天一篇）
+    rows = d.list_(30)[0]["entries"]
+    assert [i["date"] for i in rows] == ["2026-11-02"]

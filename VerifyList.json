@@ -145,6 +145,14 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-11-25",
       "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: 9 passed"
+    },
+    {
+      "id": "diary-migrate-open",
+      "what": "Phase 2A live 第一次打開就遷移（schema 1→2）：先備份再轉、備份失敗不轉、只轉一次、什麼都不丟、同一天多篇併一篇、舊編號 alias、可逆（tests/test_diary_migrate_open.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_migrate_open.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: 6 passed"
     }
   ]
 }
