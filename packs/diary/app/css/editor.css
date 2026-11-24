@@ -1,0 +1,150 @@
+/* ② 編輯分頁（Phase 3）。做法照 docs/design/diary-ui：左＝挑組合／版型／紙色／最近的日記，
+   中＝一塊一塊填（筆色、清單加減、積木加／刪／搬／重複），右＝即時預覽（用 diary__preview 的資料自己畫）。
+   顏色與字沿用 style.css 的 token；kit 的 class（.card .btn .badge .field .row .muted…）不在這裡重定義（tokens.md §5.3）。
+   一定不能寫 style="…"：每個積木的色條、筆色的底、都由 editor.js 用 el.style 設（tokens.md §5.1）。 */
+
+.ed-root { display: flex; flex-direction: column; gap: 12px; }
+
+/* 手機四分頁列（只在 ≤820px 出現；820 以上 display:none） */
+.ed-tabbar { display: none; }
+
+/* 三欄：左（組合＋最近）、中（寫）、右（預覽）。1180 以下預覽掉到下面，820 以下變四分頁。 */
+.ed-layout {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 250px minmax(0, 1fr) 360px;
+  grid-template-areas: "tpl write preview" "entries write preview";
+  align-items: start;
+}
+.ed-tpl { grid-area: tpl; }
+.ed-entries { grid-area: entries; }
+.ed-write { grid-area: write; }
+.ed-preview { grid-area: preview; }
+
+.ed-layout > section { min-width: 0; }
+
+/* 清單（組合／版型／紙色／最近的日記）共用 */
+.pick-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+.grp { margin-top: 8px; }
+.grp > .cap { margin-bottom: 4px; }
+.tpl-row, .ent-row, .lay-row {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  text-align: left; font: inherit; cursor: pointer;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); color: var(--text);
+}
+.tpl-row small, .ent-row small, .lay-row small { color: var(--muted); font-size: 12px; }
+.tpl-row[aria-selected="true"], .lay-row[aria-selected="true"], .thm[aria-selected="true"] {
+  border-color: var(--accent); background: var(--accent-soft);
+}
+.tpl-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tpl-name { font-family: var(--serif); font-size: 16px; }
+
+.theme-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.thm {
+  display: inline-flex; align-items: center; gap: 6px; font: inherit; cursor: pointer;
+  padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--text);
+}
+.thm .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); }
+
+.ent-row { justify-content: space-between; }
+.ent-row.on { box-shadow: inset 3px 0 0 var(--accent); }
+.icon-btn {
+  font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); color: var(--muted); min-width: 32px; min-height: 32px; padding: 0 6px;
+}
+.icon-btn.del:hover { color: var(--bad); border-color: var(--bad); }
+
+/* 編輯區頁首 */
+.editor-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
+.editor-head .field { margin: 0; }
+.editor-head input { font-size: 16px; }
+.save-hint { font-size: 12px; color: var(--muted); margin-left: auto; align-self: center; }
+.save-hint.ok { color: var(--ok); }
+.save-hint.err { color: var(--bad); }
+.save-hint.dirty { color: var(--warn); }
+
+/* 筆（色點）＋圖示 */
+.palette-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.palette-bar .lbl { font-size: 12px; color: var(--muted); }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; padding: 0; }
+.sw[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+.pal-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+
+/* 一塊積木 */
+.blk { border: 1px solid var(--line); border-left: 4px solid var(--sec, var(--accent)); border-radius: 10px; margin-bottom: 14px; background: var(--surface-2); }
+.blk-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.blk-no { font-family: var(--serif); color: var(--sec, var(--accent)); font-weight: 700; }
+.blk-title { font-family: var(--serif); font-size: 16px; }
+.blk-tools { display: flex; gap: 4px; margin-left: auto; }
+.blk-tools button:disabled { opacity: .35; cursor: default; }
+.ai-note { font-size: 12px; color: var(--warn); padding: 4px 10px; }
+.blk-body { padding: 10px; display: flex; flex-direction: column; gap: 12px; }
+
+.fld { display: flex; flex-direction: column; gap: 4px; }
+.fld > .lbl { font-size: 12.5px; color: var(--muted); }
+.rich, .short, .closing textarea {
+  font: inherit; width: 100%; box-sizing: border-box; font-size: 16px; line-height: 1.9;
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  background: var(--paper); color: var(--paper-ink); resize: vertical;
+}
+.short { line-height: 1.5; }
+.list-row { display: flex; gap: 6px; align-items: center; }
+.list-row .no { color: var(--paper-muted); min-width: 18px; text-align: right; font-size: 12px; }
+.list-row input { flex: 1; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--paper); color: var(--paper-ink); }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt-pill {
+  font: inherit; cursor: pointer; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+}
+.opt-pill[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.fill-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; line-height: 2; }
+.fill-line .blank { border: none; border-bottom: 1px solid var(--paper-line); background: transparent; color: var(--paper-ink); font: inherit; font-size: 16px; min-width: 80px; }
+.count-note { font-size: 12px; color: var(--muted); }
+
+.add-blk { width: 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.closing { margin-top: 10px; }
+
+/* 預覽（照 diary__preview 的結構自己畫；不是 iframe，也不保證跟輸出逐位元組一樣） */
+.preview .page {
+  background: var(--pv-paper, var(--paper)); color: var(--pv-ink, var(--paper-ink));
+  border: 1px solid var(--pv-line, var(--paper-line)); border-radius: 8px; padding: 16px;
+}
+.pv-head { font-family: var(--serif); margin-bottom: 10px; }
+.pv-head .pv-date { color: var(--pv-muted, var(--paper-muted)); font-size: 13px; }
+.pv-head .pv-title { font-size: 20px; }
+.pv-blk { margin-bottom: 12px; }
+.pv-blk .pv-no { color: var(--pv-accent, var(--accent)); font-family: var(--serif); font-weight: 700; margin-right: 6px; }
+.pv-blk .pv-ttl { font-family: var(--serif); font-size: 16px; }
+.pv-ai { font-size: 11px; color: var(--warn); margin-left: 6px; }
+.pv-text { white-space: pre-wrap; line-height: 1.7; margin-top: 6px; font-size: 14px; }
+.pv-foot { font-size: 12px; color: var(--pv-muted, var(--paper-muted)); margin-top: 10px; }
+.empty-note { font-size: 13px; color: var(--muted); padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface-2); }
+
+/* 1180 以下：預覽掉到最下面一整排 */
+@media (max-width: 1180px) and (min-width: 821px) {
+  .ed-layout { grid-template-columns: 250px minmax(0, 1fr); grid-template-areas: "tpl write" "entries write" "preview preview"; }
+}
+
+/* 820 以下：手機四分頁。不搬節點，只靠 body[data-view] 顯示其中一塊（mobile.md §2）。 */
+@media (max-width: 820px) {
+  .ed-tabbar {
+    display: flex; position: sticky; bottom: 0; z-index: 5;
+    gap: 2px; padding: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .ed-tabbar button {
+    flex: 1; min-height: 52px; font: inherit; font-size: 13px; cursor: pointer;
+    border: none; border-radius: 8px; background: transparent; color: var(--muted);
+  }
+  .ed-tabbar button[aria-selected="true"] { color: var(--accent); background: var(--accent-soft); }
+  .ed-layout { display: block; }
+  .ed-layout > section { display: none; margin-bottom: 0; }
+  body[data-view="write"] .ed-write,
+  body[data-view="tpl"] .ed-tpl,
+  body[data-view="preview"] .ed-preview,
+  body[data-view="entries"] .ed-entries { display: block; }
+  /* 沒設 data-view 時預設顯示「寫」 */
+  body:not([data-view]) .ed-write { display: block; }
+  .editor-head input, .rich, .short, .list-row input, .fill-line .blank, .closing textarea { font-size: 16px; }
+}
