@@ -137,6 +137,14 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0；最後一行『render 全部逐位元組一致』",
       "needs": [], "since": "2026-11-25",
       "status": "pass", "last_run": "2026-11-25", "last_result": "blocks=127 composes=41 migrate=41; render 全部逐位元組一致"
+    },
+    {
+      "id": "guitar-chord-dataset",
+      "what": "吉他和弦資料集（docs/research/20261125-guitar-chord-voicings.json）逐弦驗算：音都在和弦內、必要音俱在、最低音對、手指按得到",
+      "run": ["python", "docs/research/20261125-guitar-chord-build.py", "verify"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0（failures: 0）",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "780 chords, 2019 voicings, 0 failures"
     }
   ]
 }

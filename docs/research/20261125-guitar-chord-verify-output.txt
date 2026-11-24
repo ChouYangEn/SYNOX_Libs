@@ -1,0 +1,89 @@
+# build
+chords: 780 voicings: 2019 verify-failures: 0
+  basic: chords=252 with-voicing=252 voicings=627
+  extended: chords=120 with-voicing=120 voicings=329
+  slash: chords=240 with-voicing=240 voicings=635
+  omit: chords=168 with-voicing=168 voicings=428
+no voicing: []
+
+# verify (re-check the JSON from scratch)
+voicings: 2019 failures: 0
+
+# audit of packs/guitar/pack.py tables (read via ast, pack.py not imported or modified)
+checked entries: 472 problems: 7
+ALT       B_minor:四弦 Bm（簡易）                  (None, None, 4, 4, 3, 2) fingers=(None, None, 4, 3, 2, 1) -> lowest-note-wrong
+EASY      B_minor                            (None, None, 4, 4, 3, 2) fingers=(None, None, 4, 3, 2, 1) -> lowest-note-wrong
+EASY      B_major                            (None, None, 4, 4, 4, 2) fingers=(None, None, 2, 3, 4, 1) -> lowest-note-wrong
+EASY      A#_major                           (None, None, 3, 3, 3, 1) fingers=(None, None, 2, 3, 4, 1) -> lowest-note-wrong
+EASY      C_minor                            (None, None, 5, 5, 4, 3) fingers=(None, None, 4, 3, 2, 1) -> lowest-note-wrong
+EASY_MORE B_minor:簡易・空弦版（低音 D）               (None, None, 0, 4, 3, 2) fingers=(None, None, 0, 3, 2, 1) -> lowest-note-wrong
+EASY_MORE G_major:一指簡易（低音 D）                 (None, None, 0, 0, 0, 3) fingers=(None, None, 0, 0, 0, 3) -> lowest-note-wrong
+chords without any hand-written/shape data (rely on auto-search): 20
+qualities without a movable shape: ['add9', 'madd9']
+SLASH entries: 24
+shape instances that land at fret >= 10: 64
+   D via E_SHAPE lands at fret 10
+   Eb via E_SHAPE lands at fret 11
+   Dm via E_SHAPE lands at fret 10
+   Ebm via E_SHAPE lands at fret 11
+   D7 via E_SHAPE lands at fret 10
+   Eb7 via E_SHAPE lands at fret 11
+   Dm7 via E_SHAPE lands at fret 10
+   Ebm7 via E_SHAPE lands at fret 11
+   Dmaj7 via E_SHAPE lands at fret 10
+   Ebmaj7 via E_SHAPE lands at fret 11
+   Dsus4 via E_SHAPE lands at fret 10
+   Ebsus4 via E_SHAPE lands at fret 11
+   D7sus4 via E_SHAPE lands at fret 10
+   Eb7sus4 via E_SHAPE lands at fret 11
+   D9 via E_SHAPE lands at fret 10
+   Eb9 via E_SHAPE lands at fret 11
+   Dm9 via E_SHAPE lands at fret 10
+   Ebm9 via E_SHAPE lands at fret 11
+   Dm6 via E_SHAPE lands at fret 10
+   Ebm6 via E_SHAPE lands at fret 11
+   D5 via E_SHAPE lands at fret 10
+   Eb5 via E_SHAPE lands at fret 11
+   Ebdim7 via E_SHAPE lands at fret 10
+   Edim7 via E_SHAPE lands at fret 11
+   Ebm7b5 via E_SHAPE lands at fret 10
+   Em7b5 via E_SHAPE lands at fret 11
+   G via A_SHAPE lands at fret 10
+   Ab via A_SHAPE lands at fret 11
+   Gm via A_SHAPE lands at fret 10
+   Abm via A_SHAPE lands at fret 11
+   G7 via A_SHAPE lands at fret 10
+   Ab7 via A_SHAPE lands at fret 11
+   Gm7 via A_SHAPE lands at fret 10
+   Abm7 via A_SHAPE lands at fret 11
+   Gmaj7 via A_SHAPE lands at fret 10
+   Abmaj7 via A_SHAPE lands at fret 11
+   G6 via A_SHAPE lands at fret 10
+   Ab6 via A_SHAPE lands at fret 11
+   Gm6 via A_SHAPE lands at fret 10
+   Abm6 via A_SHAPE lands at fret 11
+   Gsus2 via A_SHAPE lands at fret 10
+   Absus2 via A_SHAPE lands at fret 11
+   Gsus4 via A_SHAPE lands at fret 10
+   Absus4 via A_SHAPE lands at fret 11
+   G7sus4 via A_SHAPE lands at fret 10
+   Ab7sus4 via A_SHAPE lands at fret 11
+   Ab9 via A_SHAPE lands at fret 10
+   A9 via A_SHAPE lands at fret 11
+   Am9 via A_SHAPE lands at fret 10
+   Bbm9 via A_SHAPE lands at fret 11
+   Abmaj9 via A_SHAPE lands at fret 10
+   Amaj9 via A_SHAPE lands at fret 11
+   GmM7 via A_SHAPE lands at fret 10
+   AbmM7 via A_SHAPE lands at fret 11
+   Gdim via A_SHAPE lands at fret 10
+   Abdim via A_SHAPE lands at fret 11
+   Abdim7 via A_SHAPE lands at fret 10
+   Adim7 via A_SHAPE lands at fret 11
+   Gm7b5 via A_SHAPE lands at fret 10
+   Abm7b5 via A_SHAPE lands at fret 11
+   Gaug via A_SHAPE lands at fret 10
+   Abaug via A_SHAPE lands at fret 11
+   G5 via A_SHAPE lands at fret 10
+   Ab5 via A_SHAPE lands at fret 11
+chords lacking data: Cmadd9, C#add9, C#madd9, Dmadd9, Ebadd9, Ebmadd9, Eadd9, Emadd9, Fadd9, Fmadd9, F#add9, F#madd9, Gmadd9, Abadd9, Abmadd9, Amadd9, Bbadd9, Bbmadd9, Badd9, Bmadd9
