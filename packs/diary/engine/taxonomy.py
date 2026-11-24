@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import re
-from dataclasses import field
 
 from .templates import FLOW_TOKENS, REFLECTIONS, STRUCTURES, Template
 from .document import RenderedDoc

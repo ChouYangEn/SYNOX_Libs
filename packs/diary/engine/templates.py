@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from typing import Any
-import html
 import re
 from dataclasses import asdict, dataclass, field
 
