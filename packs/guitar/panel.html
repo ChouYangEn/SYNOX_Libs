@@ -44,8 +44,6 @@
   .chord.hard { border-color: var(--accent); }
   .chord .nm { font-weight: 700; font-size: 16px; }
   .chord .lb { font-size: 11px; color: var(--muted); }
-  .chord .tip { font-size: 11px; color: var(--muted); text-align: left; margin-top: 4px; }
-  .chord .fr { font-size: 11px; letter-spacing: 1px; color: var(--muted); }
   /* 和弦圖：6 條弦（直）× 4 格（橫） */
   .dg { position: relative; width: 96px; height: 112px; margin: 4px auto 0; }
   .dg .str { position: absolute; top: 16px; width: 1px; height: 88px; background: var(--strong); }
@@ -81,7 +79,7 @@
   .cch.unk { color: var(--warn); }
   .clyric { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
   .grid.cused { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
-  .chord.small .tip, .chord.small .lb { display: none; }
+  .chord.small .lb { display: none; }
   .chord.flash { animation: flash 1.2s ease-out; }
   @keyframes flash { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
   .photo { position: relative; margin-top: 8px; }
@@ -185,7 +183,7 @@
 (function () {
   "use strict";
   var D = null;                                   // 從自己的 API 拿的按法資料
-  var st = { tab: "tp", n: 0, src: null, srcAuto: true, look: "C_minor", easy: true };
+  var st = { tab: "tp", n: 0, src: null, srcAuto: true, look: "C_minor", easy: true, more: false };
 
   // >>> 共用 JS（scripts/guitar_template.py 會把這段複製到 docs/guitar/chart_template.html）
   var SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -246,8 +244,8 @@
   }
   function parseChord(text) {
     var m = CHORD_RE.exec((text || "").trim());
-    if (!m || !SUFFIX_OK.test(m[3])) { return null; }
-    var norm = m[3].replace(/♭/g, "b").replace(/♯/g, "#"), flat = norm.replace(/[()]/g, "");
+    if (!m || !SUFFIX_OK.test(m[3].replace("6/9", "69"))) { return null; }       // 6/9 和弦的斜線不是低音
+    var norm = m[3].replace(/♭/g, "b").replace(/♯/g, "#").replace("6/9", "69"), flat = norm.replace(/[()]/g, "");
     var map = D.suffix_map, q = map.hasOwnProperty(norm) ? map[norm] : (map.hasOwnProperty(flat) ? map[flat] : null);
     var ap = false;
     if (q === null) { q = approx(norm); ap = true; if (q === null) { return null; } }
@@ -336,11 +334,12 @@
     return (startsMinor || (endsMinor && !startsMajor)) ? [rel, true] : [tt, false];
   }
 
-  // ── 按法 ──
+  // ── 按法（只畫 shown 的；shown＝false 的是【待實測】，資料裡有、面板不畫） ──
+  function shownOnly(vs) { return (vs || []).filter(function (v) { return v.shown !== false; }); }
   function slashFor(root, quality, bass) {
     for (var i = 0; i < D.slash.length; i++) {
-      var s = D.slash[i], c = parseChord(s.name);
-      if (c.root === root && c.quality === quality && c.bass === bass) { return s; }
+      var s = D.slash[i];
+      if (s.root === root && s.quality === quality && s.bass === bass) { return s; }
     }
     return null;
   }
@@ -348,13 +347,13 @@
     root = mod(root);
     if (bass !== null && bass !== undefined && mod(bass) !== root) {
       var s = slashFor(root, quality, mod(bass));
-      if (s) { return [{ frets: s.frets, fingers: s.fingers, label: "常用斜線和弦", kind: "slash", tip: s.tip }]; }
-      var base = D.lib[SHARP[root] + "_" + quality];
-      if (!base) { return []; }
-      return [{ frets: base[0].frets, fingers: base[0].fingers, label: "先彈 " + spell(root) + (stdSuffix(quality) || {}).suffix,
-                kind: "approx", tip: "最低音改彈 " + spell(bass) + "（或省略低音）。聊天裡 /chord 會自動排出完整按法。" }];
+      if (s) { return shownOnly(s.voicings); }
+      var base = shownOnly(D.lib[SHARP[root] + "_" + quality]);
+      if (!base.length) { return []; }
+      return [{ frets: base[0].frets, fingers: base[0].fingers, kind: "approx",
+                label: "先彈 " + spell(root) + ((stdSuffix(quality) || {}).suffix || "") }];
     }
-    return D.lib[SHARP[root] + "_" + quality] || [];
+    return shownOnly(D.lib[SHARP[root] + "_" + quality]);
   }
   // ── 和弦圖（div，不用 SVG） ──
   function diagram(frets, fingers, root) {
@@ -395,15 +394,13 @@
     });
     return box;
   }
-  function fretsText(frets) { return frets.map(function (f) { return f === null ? "x" : String(f); }).join(" "); }
   function chordCard(name, v, root, extra) {
+    // 和弦卡片＝圖：名稱、和弦圖、一個短標籤（開放／橫按／簡易）。不寫按法文字、手指說明、提醒。
     var c = el("div", "chord" + (v.kind === "barre" ? " hard" : ""));
     c.appendChild(el("div", "nm", name));
     if (extra) { c.appendChild(el("div", "lb", extra)); }
     c.appendChild(diagram(v.frets, v.fingers, root));
-    c.appendChild(el("div", "fr", fretsText(v.frets)));
     c.appendChild(el("div", "lb", v.label));
-    if (v.tip) { c.appendChild(el("div", "tip", v.tip)); }
     return c;
   }
   function pickVoicing(vs) {
@@ -958,7 +955,7 @@
       seenU[name] = 1;
       var vs = voicingsOf(c.root, c.quality, c.bass);
       if (!vs.length) { used.appendChild(el("div", "chord", name + "：沒有收錄")); return; }
-      used.appendChild(chordCard(name, pickVoicing(vs), c.root, c.approx ? "先用 " + spell(c.root, dst) + stdSuffix(c.quality).suffix : ""));
+      used.appendChild(chordCard(name, pickVoicing(vs), c.root, c.approx ? "先用 " + spell(c.root, dst) + ((stdSuffix(c.quality) || {}).suffix || "") : ""));
     });
   }
   function setN(n) { st.n = mod(n); renderTp(); }
@@ -975,13 +972,10 @@
       var p = st.look.split("_");
       list.push({ root: SHARP.indexOf(p[0]), quality: p.slice(1).join("_"), suffix: stdSuffix(p.slice(1).join("_")).suffix, bass: null });
     }
-    var key = detectKey(list);
     list.forEach(function (c) {
-      var card = el("div", "card"), name = c.own || chordName(c, 0, null), info = stdSuffix(c.quality);
+      var card = el("div", "card"), name = c.own || chordName(c, 0, null), info = stdSuffix(c.quality) || { suffix: "" };
       card.appendChild(el("div", "big", name));
-      var tones = info.tones.map(function (iv) { return spell(c.root + iv, list.length > 1 ? key : null); }).join(" ");
-      card.appendChild(el("div", "muted", info.label + "　組成音：" + tones + (c.bass !== null ? "　低音：" + spell(c.bass) : "")
-        + (c.approx ? "　（" + c.suffix + " 先用 " + info.suffix + " 的按法，延伸音可以省略）" : "")));
+      if (c.approx) { card.appendChild(el("div", "muted", "先用 " + spell(c.root) + info.suffix)); }
       var grid = el("div", "grid");
       var vs = voicingsOf(c.root, c.quality, c.bass);
       if (!vs.length) { card.appendChild(el("div", "warn", "沒有收錄這個和弦的按法。")); }
@@ -1000,9 +994,22 @@
       roots.appendChild(b);
     });
     D.qualities.forEach(function (q) {
+      // 預設只列基本的；延伸和弦放「更多」；省略音（C7(omit5)…）只有打名稱才查得到
+      if (q.tier === "omit" || (q.tier === "extended" && !st.more)) { return; }
       var b = el("button", q.id === curQ ? "on" : "", q.suffix || "大三");
       b.title = q.label;
       b.addEventListener("click", function () { st.look = cur[0] + "_" + q.id; $("q").value = ""; buildPills(); renderLook(); });
+      quals.appendChild(b);
+    });
+    var more = el("button", st.more ? "on" : "", st.more ? "收起延伸和弦" : "更多…");
+    more.addEventListener("click", function () { st.more = !st.more; buildPills(); });
+    quals.appendChild(more);
+    // 斜線和弦：只列這個根音、這個種類的常見低音（三音、五音、降七音）；其他的打名稱查（例如 C/D）
+    var root = SHARP.indexOf(cur[0]);
+    D.slash.forEach(function (s) {
+      if (!s.common || s.root !== root || s.quality !== curQ) { return; }
+      var b = el("button", "", s.name);
+      b.addEventListener("click", function () { $("q").value = s.name; renderLook(); });
       quals.appendChild(b);
     });
   }
