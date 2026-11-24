@@ -1,0 +1,7640 @@
+{
+ "become": {
+  "id": "become",
+  "name": "我想成為什麼樣的人",
+  "description": "先寫下想長成的樣子，再看今天哪一刻像、哪一刻不像。每天一點點。",
+  "group": "成為什麼樣的人",
+  "order": 20,
+  "when": "想看看今天的自己，離想成為的那個人近了還是遠了。",
+  "minutes": 10,
+  "moods": [
+   "平靜",
+   "想成長",
+   "想調整"
+  ],
+  "tags": [
+   "品格",
+   "成長",
+   "反思"
+  ],
+  "structure": "three-part",
+  "reflection": "reflection",
+  "flow": [
+   "identity",
+   "events",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "linen",
+  "default_layout": "letter",
+  "closing_label": "寫給未來的自己",
+  "closing_hint": "寫給一年後讀到這一頁的你。",
+  "closing_placeholder": "等你讀到這一段的時候，希望你已經…",
+  "sections": [
+   {
+    "id": "picture",
+    "title": "那個人的樣子",
+    "color": "#b5623c",
+    "icon": "✦",
+    "fields": [
+     {
+      "id": "admire",
+      "label": "我心裡有沒有一個這樣的人？",
+      "kind": "short_text",
+      "placeholder": "他叫什麼名字",
+      "hint": "身邊的人、書裡的人、聖經裡的人都可以",
+      "ai_hint": "作者心裡那個榜樣（人或描述）；沒提到就留空。"
+     },
+     {
+      "id": "quality",
+      "label": "我最想長成的樣子（挑兩三個就好）",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "honest",
+        "label": "誠實"
+       },
+       {
+        "id": "gentle",
+        "label": "溫柔"
+       },
+       {
+        "id": "brave",
+        "label": "勇敢"
+       },
+       {
+        "id": "patient",
+        "label": "有耐心"
+       },
+       {
+        "id": "faithful",
+        "label": "守信"
+       },
+       {
+        "id": "generous",
+        "label": "慷慨"
+       },
+       {
+        "id": "humble",
+        "label": "謙卑"
+       },
+       {
+        "id": "focused",
+        "label": "專注"
+       },
+       {
+        "id": "discipline",
+        "label": "自律"
+       },
+       {
+        "id": "humour",
+        "label": "幽默"
+       },
+       {
+        "id": "reliable",
+        "label": "可靠"
+       },
+       {
+        "id": "listener",
+        "label": "會聽人說話"
+       },
+       {
+        "id": "unhurried",
+        "label": "不慌不忙"
+       },
+       {
+        "id": "admit",
+        "label": "敢認錯"
+       },
+       {
+        "id": "curious",
+        "label": "對人好奇"
+       },
+       {
+        "id": "hopeful",
+        "label": "有盼望"
+       }
+      ],
+      "ai_hint": "從選項挑作者說想長成的樣子（兩三個）。"
+     },
+     {
+      "id": "sentence",
+      "label": "一句話說清楚",
+      "kind": "fill",
+      "pattern": "我想成為一個 {} 的人，因為 {} 。",
+      "hint": "這一句可以每天照抄，不用每天想新的",
+      "ai_hint": "兩格：想成為怎樣的人、為什麼。"
+     }
+    ]
+   },
+   {
+    "id": "today",
+    "title": "今天呢",
+    "color": "#2456b8",
+    "icon": "☀",
+    "fields": [
+     {
+      "id": "like",
+      "label": "今天哪一刻，我像那個人？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "hint": "再小都算，一句話、一個忍住",
+      "ai_hint": "今天像那個人的一刻。"
+     },
+     {
+      "id": "unlike",
+      "label": "今天哪一刻，我離他最遠？",
+      "kind": "text",
+      "color": "#2456b8",
+      "hint": "看清楚就好，不用罵自己",
+      "ai_hint": "今天離那個人最遠的一刻；照實寫，不加評語。"
+     },
+     {
+      "id": "cost",
+      "label": "當時如果要做對的選擇，我要付出什麼？",
+      "kind": "short_text",
+      "hint": "多半是面子、時間，或一句不好說的話",
+      "ai_hint": "當時要做對的選擇得付出什麼。"
+     }
+    ]
+   },
+   {
+    "id": "step",
+    "title": "往前一步",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "practice",
+      "label": "明天可以練習的一件具體小事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "hint": "具體到明天一看就知道要做什麼",
+      "ai_hint": "明天可以練習的一件具體小事。"
+     },
+     {
+      "id": "who",
+      "label": "誰會因為我變成這樣，日子好過一點？",
+      "kind": "short_text",
+      "ai_hint": "誰會因此好過一點。"
+     },
+     {
+      "id": "howlong",
+      "label": "這件事我打算練多久？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "tomorrow",
+        "label": "明天"
+       },
+       {
+        "id": "week",
+        "label": "這一週"
+       },
+       {
+        "id": "month",
+        "label": "這個月"
+       }
+      ],
+      "ai_hint": "作者說了打算練多久才選。"
+     }
+    ]
+   }
+  ]
+ },
+ "capsule": {
+  "id": "capsule",
+  "name": "反思膠囊 · 今天的三件事",
+  "description": "一件事想到底：發生什麼、學到什麼、經文怎麼說、有智慧的人怎麼說。一天做一塊就夠，行有餘力做三塊。",
+  "group": "成為什麼樣的人",
+  "order": 22,
+  "when": "有一件事想想到底：發生什麼、學到什麼、經文和有智慧的人各怎麼說。",
+  "minutes": 15,
+  "moods": [
+   "平靜",
+   "想沉澱",
+   "有收穫"
+  ],
+  "tags": [
+   "反思",
+   "經文",
+   "智慧",
+   "信仰",
+   "深度反思"
+  ],
+  "structure": "n-part",
+  "reflection": "devotional",
+  "flow": [
+   "events",
+   "feelings",
+   "reflection",
+   "scripture",
+   "quote",
+   "plan"
+  ],
+  "default_theme": "linen",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "one",
+    "title": "第一件事",
+    "color": "#2456b8",
+    "icon": "①",
+    "fields": [
+     {
+      "id": "a_what",
+      "label": "發生了什麼事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "hint": "挑今天最需要想清楚的那一件",
+      "ai_hint": "第一件事發生了什麼（挑作者最需要想清楚的那件）。"
+     },
+     {
+      "id": "a_feel",
+      "label": "這件事給我的感受",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "glad",
+        "label": "開心"
+       },
+       {
+        "id": "moved",
+        "label": "被觸動"
+       },
+       {
+        "id": "relief",
+        "label": "鬆一口氣"
+       },
+       {
+        "id": "proud",
+        "label": "有成就感"
+       },
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "shame",
+        "label": "羞愧"
+       },
+       {
+        "id": "wronged",
+        "label": "委屈"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "confused",
+        "label": "困惑"
+       },
+       {
+        "id": "numb",
+        "label": "說不上來"
+       }
+      ],
+      "ai_hint": "從選項挑作者對這件事的感受。"
+     },
+     {
+      "id": "a_learn",
+      "label": "我從這件事看見或學到什麼",
+      "kind": "text",
+      "hint": "關於這件事，也關於我自己",
+      "ai_hint": "作者從這件事看見或學到的。"
+     },
+     {
+      "id": "a_verse",
+      "label": "有哪一段經文用得上？",
+      "kind": "short_text",
+      "placeholder": "出處，或直接寫那句話",
+      "color": "#1f7a4d",
+      "hint": "想不起出處沒關係，寫大意就好",
+      "ai_hint": "作者自己想到的、或這天日記已經記下的經文（照抄出處或大意）；沒有就留空，不要另外補新的經文。"
+     },
+     {
+      "id": "a_verse_gain",
+      "label": "那段話讓我看見什麼",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "那段經文讓作者看見什麼；沒提到就留空。"
+     },
+     {
+      "id": "a_wisdom",
+      "label": "有沒有誰說過的一句話，這時候用得上？",
+      "kind": "short_text",
+      "color": "#2f7d86",
+      "hint": "創業家、作者、老師、長輩、朋友都算",
+      "ai_hint": "作者想到的某人說過的話（照作者寫的）；沒提到就留空。"
+     },
+     {
+      "id": "a_wisdom_gain",
+      "label": "那句話提醒我什麼",
+      "kind": "text",
+      "color": "#2f7d86",
+      "ai_hint": "那句話提醒作者什麼；沒提到就留空。"
+     },
+     {
+      "id": "a_verdict",
+      "label": "現在回頭看，這件事對我是",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "good",
+        "label": "好事"
+       },
+       {
+        "id": "hard_good",
+        "label": "難，但對我有用"
+       },
+       {
+        "id": "unclear",
+        "label": "還看不出來"
+       },
+       {
+        "id": "still_hurts",
+        "label": "我還在痛"
+       }
+      ],
+      "hint": "「還在痛」也是誠實的答案",
+      "ai_hint": "作者表達了怎麼看這件事才選；還在痛就選「我還在痛」。"
+     }
+    ]
+   },
+   {
+    "id": "two",
+    "title": "第二件事",
+    "color": "#1f7a4d",
+    "icon": "②",
+    "fields": [
+     {
+      "id": "b_what",
+      "label": "發生了什麼事",
+      "kind": "text",
+      "hint": "今天只有一件也很好，這一段空著就好",
+      "ai_hint": "第二件事發生了什麼；日記裡沒有就整段留空。"
+     },
+     {
+      "id": "b_feel",
+      "label": "這件事給我的感受",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "glad",
+        "label": "開心"
+       },
+       {
+        "id": "moved",
+        "label": "被觸動"
+       },
+       {
+        "id": "relief",
+        "label": "鬆一口氣"
+       },
+       {
+        "id": "proud",
+        "label": "有成就感"
+       },
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "shame",
+        "label": "羞愧"
+       },
+       {
+        "id": "wronged",
+        "label": "委屈"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "confused",
+        "label": "困惑"
+       },
+       {
+        "id": "numb",
+        "label": "說不上來"
+       }
+      ],
+      "ai_hint": "從選項挑作者對這件事的感受。"
+     },
+     {
+      "id": "b_learn",
+      "label": "我從這件事看見或學到什麼",
+      "kind": "text",
+      "ai_hint": "作者從這件事看見或學到的。"
+     },
+     {
+      "id": "b_verse",
+      "label": "有哪一段經文用得上？",
+      "kind": "short_text",
+      "placeholder": "出處，或直接寫那句話",
+      "color": "#1f7a4d",
+      "ai_hint": "作者自己想到的、或這天日記已經記下的經文（照抄出處或大意）；沒有就留空，不要另外補新的經文。"
+     },
+     {
+      "id": "b_verse_gain",
+      "label": "那段話讓我看見什麼",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "那段經文讓作者看見什麼；沒提到就留空。"
+     },
+     {
+      "id": "b_wisdom",
+      "label": "有沒有誰說過的一句話，這時候用得上？",
+      "kind": "short_text",
+      "color": "#2f7d86",
+      "ai_hint": "作者想到的某人說過的話（照作者寫的）；沒提到就留空。"
+     },
+     {
+      "id": "b_wisdom_gain",
+      "label": "那句話提醒我什麼",
+      "kind": "text",
+      "color": "#2f7d86",
+      "ai_hint": "那句話提醒作者什麼；沒提到就留空。"
+     },
+     {
+      "id": "b_verdict",
+      "label": "現在回頭看，這件事對我是",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "good",
+        "label": "好事"
+       },
+       {
+        "id": "hard_good",
+        "label": "難，但對我有用"
+       },
+       {
+        "id": "unclear",
+        "label": "還看不出來"
+       },
+       {
+        "id": "still_hurts",
+        "label": "我還在痛"
+       }
+      ],
+      "ai_hint": "作者表達了怎麼看這件事才選；還在痛就選「我還在痛」。"
+     }
+    ]
+   },
+   {
+    "id": "three",
+    "title": "第三件事",
+    "color": "#b5623c",
+    "icon": "③",
+    "fields": [
+     {
+      "id": "c_what",
+      "label": "發生了什麼事",
+      "kind": "text",
+      "ai_hint": "第三件事發生了什麼；日記裡沒有就整段留空。"
+     },
+     {
+      "id": "c_feel",
+      "label": "這件事給我的感受",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "glad",
+        "label": "開心"
+       },
+       {
+        "id": "moved",
+        "label": "被觸動"
+       },
+       {
+        "id": "relief",
+        "label": "鬆一口氣"
+       },
+       {
+        "id": "proud",
+        "label": "有成就感"
+       },
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "shame",
+        "label": "羞愧"
+       },
+       {
+        "id": "wronged",
+        "label": "委屈"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "confused",
+        "label": "困惑"
+       },
+       {
+        "id": "numb",
+        "label": "說不上來"
+       }
+      ],
+      "ai_hint": "從選項挑作者對這件事的感受。"
+     },
+     {
+      "id": "c_learn",
+      "label": "我從這件事看見或學到什麼",
+      "kind": "text",
+      "ai_hint": "作者從這件事看見或學到的。"
+     },
+     {
+      "id": "c_verse",
+      "label": "有哪一段經文用得上？",
+      "kind": "short_text",
+      "placeholder": "出處，或直接寫那句話",
+      "color": "#1f7a4d",
+      "ai_hint": "作者自己想到的、或這天日記已經記下的經文（照抄出處或大意）；沒有就留空，不要另外補新的經文。"
+     },
+     {
+      "id": "c_verse_gain",
+      "label": "那段話讓我看見什麼",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "那段經文讓作者看見什麼；沒提到就留空。"
+     },
+     {
+      "id": "c_wisdom",
+      "label": "有沒有誰說過的一句話，這時候用得上？",
+      "kind": "short_text",
+      "color": "#2f7d86",
+      "ai_hint": "作者想到的某人說過的話（照作者寫的）；沒提到就留空。"
+     },
+     {
+      "id": "c_wisdom_gain",
+      "label": "那句話提醒我什麼",
+      "kind": "text",
+      "color": "#2f7d86",
+      "ai_hint": "那句話提醒作者什麼；沒提到就留空。"
+     },
+     {
+      "id": "c_verdict",
+      "label": "現在回頭看，這件事對我是",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "good",
+        "label": "好事"
+       },
+       {
+        "id": "hard_good",
+        "label": "難，但對我有用"
+       },
+       {
+        "id": "unclear",
+        "label": "還看不出來"
+       },
+       {
+        "id": "still_hurts",
+        "label": "我還在痛"
+       }
+      ],
+      "ai_hint": "作者表達了怎麼看這件事才選；還在痛就選「我還在痛」。"
+     }
+    ]
+   },
+   {
+    "id": "sum",
+    "title": "收起來",
+    "color": "#22252a",
+    "icon": "✦",
+    "fields": [
+     {
+      "id": "biggest",
+      "label": "今天收穫最大的一個學習",
+      "kind": "short_text",
+      "color": "#b5623c",
+      "hint": "只能挑一個",
+      "ai_hint": "今天最大的一個學習，只挑一個。"
+     },
+     {
+      "id": "carry",
+      "label": "明天要帶走的一句話",
+      "kind": "short_text",
+      "hint": "經文、別人的話、自己想出來的都可以",
+      "ai_hint": "明天要帶走的一句話。"
+     }
+    ]
+   }
+  ]
+ },
+ "customer-note": {
+  "id": "customer-note",
+  "name": "客戶訪談筆記",
+  "description": "跟一位使用者或客戶談完馬上記：他現在怎麼解決、原話、最痛的點、我有沒有誘導他。",
+  "group": "工作與創業",
+  "order": 35,
+  "default_hidden": true,
+  "when": "每一次訪談、銷售電話或客訴之後。",
+  "minutes": 8,
+  "moods": [
+   "專注"
+  ],
+  "tags": [
+   "工作",
+   "創業",
+   "客戶"
+  ],
+  "structure": "three-part",
+  "reflection": "reflection",
+  "flow": [
+   "work",
+   "people",
+   "quote",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "ledger",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "who",
+    "title": "這個人",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "alias",
+      "label": "對象",
+      "kind": "short_text",
+      "placeholder": "例：客戶 A（代號）",
+      "hint": "只寫代號，不寫真名與聯絡方式。",
+      "ai_hint": "只寫代號或角色；不要寫出真實姓名與聯絡方式。"
+     },
+     {
+      "id": "type",
+      "label": "他是",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "現有客戶"
+       },
+       {
+        "id": "o2",
+        "label": "潛在客戶"
+       },
+       {
+        "id": "o3",
+        "label": "流失的客戶"
+       },
+       {
+        "id": "o4",
+        "label": "不是目標客群"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "heard",
+    "title": "聽到的",
+    "color": "#2f7d86",
+    "icon": "✎",
+    "fields": [
+     {
+      "id": "now",
+      "label": "他現在怎麼解決這個問題",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "quotes",
+      "label": "他的原話",
+      "kind": "list",
+      "min_rows": 2,
+      "hint": "照他說的寫，不要翻成我想聽的。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "pain",
+      "label": "他最痛的一點",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "pay",
+      "label": "他願意為此付錢或花時間嗎",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "明顯願意"
+       },
+       {
+        "id": "o2",
+        "label": "說不準"
+       },
+       {
+        "id": "o3",
+        "label": "不願意"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "surprise",
+      "label": "讓我意外的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "me",
+    "title": "我自己",
+    "color": "#6b4c9a",
+    "icon": "◍",
+    "fields": [
+     {
+      "id": "lead",
+      "label": "我有沒有誘導他說出我想聽的",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "沒有"
+       },
+       {
+        "id": "o2",
+        "label": "有一點"
+       },
+       {
+        "id": "o3",
+        "label": "有"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "follow",
+      "label": "答應他的後續",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "day-review": {
+  "id": "day-review",
+  "name": "三段回看 · 事情・感受・學到",
+  "description": "先寫發生什麼，再寫自己怎麼了，最後留一句學到的。不談信仰的三段式。",
+  "group": "成為什麼樣的人",
+  "order": 19,
+  "when": "想把一天分三段看清楚：發生了什麼、我怎麼了、我帶走什麼。不談信仰也完全成立。",
+  "minutes": 8,
+  "moods": [
+   "平靜",
+   "想整理",
+   "有點亂"
+  ],
+  "tags": [
+   "反思",
+   "三段式",
+   "每天",
+   "不談信仰也可以"
+  ],
+  "structure": "three-part",
+  "reflection": "reflection",
+  "flow": [
+   "events",
+   "feelings",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "letter",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "有就寫，沒有就算了。",
+  "closing_placeholder": "今天的我…",
+  "sections": [
+   {
+    "id": "events",
+    "title": "發生了什麼",
+    "color": "#2456b8",
+    "icon": "①",
+    "fields": [
+     {
+      "id": "happened",
+      "label": "今天發生的事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "color": "#2456b8",
+      "ai_hint": "今天發生的事，照作者的話整理成一兩段，保留細節，不加作者沒說的情節。"
+     },
+     {
+      "id": "biggest",
+      "label": "其中最佔住我心思的一件",
+      "kind": "short_text",
+      "placeholder": "那件…",
+      "ai_hint": "作者花最多字、或自己說最在意的那一件，一句話；分不出來就留空。"
+     }
+    ]
+   },
+   {
+    "id": "feelings",
+    "title": "我怎麼了",
+    "color": "#6b4c9a",
+    "icon": "②",
+    "fields": [
+     {
+      "id": "feel",
+      "label": "最接近的幾個字（可複選）",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "calm",
+        "label": "平靜"
+       },
+       {
+        "id": "glad",
+        "label": "開心"
+       },
+       {
+        "id": "grateful",
+        "label": "感激"
+       },
+       {
+        "id": "proud",
+        "label": "有成就感"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "wronged",
+        "label": "委屈"
+       },
+       {
+        "id": "confused",
+        "label": "困惑"
+       },
+       {
+        "id": "numb",
+        "label": "說不上來"
+       }
+      ],
+      "ai_hint": "只照作者自己說出來的感受勾；沒說就不勾，不要替作者判斷。"
+     },
+     {
+      "id": "why_feel",
+      "label": "這個感覺從哪裡來",
+      "kind": "text",
+      "color": "#6b4c9a",
+      "ai_hint": "作者自己說到的原因；沒說就留空。"
+     }
+    ]
+   },
+   {
+    "id": "takeaway",
+    "title": "我帶走什麼",
+    "color": "#1f7a4d",
+    "icon": "③",
+    "fields": [
+     {
+      "id": "learned",
+      "label": "今天學到、或看見自己的一件事",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "作者自己說到的體會；作者沒說就留空，不要替作者下結論。"
+     },
+     {
+      "id": "tomorrow",
+      "label": "明天想試的一件小事",
+      "kind": "short_text",
+      "placeholder": "明天…",
+      "ai_hint": "作者說要做的事，一句話；沒有就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "decision-log": {
+  "id": "decision-log",
+  "name": "決策紀錄",
+  "description": "要做重要決定的那天寫。記下當時知道什麼、預期什麼，過一陣子回來對照。",
+  "group": "工作與創業",
+  "order": 31,
+  "when": "要做重要決定的那天：記下當時知道什麼、預期什麼，過一陣子回來對照。",
+  "minutes": 15,
+  "moods": [
+   "猶豫",
+   "有壓力",
+   "冷靜"
+  ],
+  "tags": [
+   "工作",
+   "決策",
+   "回頭對照",
+   "不談信仰也可以"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "decision",
+   "reflection",
+   "review"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "ledger",
+  "closing_label": "補充",
+  "closing_hint": "其他想留給以後的自己看的。",
+  "closing_placeholder": "當時的情況還有…",
+  "sections": [
+   {
+    "id": "what",
+    "title": "這個決定",
+    "color": "#22252a",
+    "icon": "◈",
+    "fields": [
+     {
+      "id": "decision",
+      "label": "我決定了什麼",
+      "kind": "short_text",
+      "ai_hint": "作者決定了什麼，一句話。"
+     },
+     {
+      "id": "affects",
+      "label": "這個決定會影響到誰？他們知道嗎？",
+      "kind": "text",
+      "hint": "被影響最深的人，常常是最晚知道的那個",
+      "ai_hint": "會影響到誰、他們知不知道。"
+     },
+     {
+      "id": "type",
+      "label": "這是哪一種決定？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "reversible",
+        "label": "可以反悔的"
+       },
+       {
+        "id": "one_way",
+        "label": "很難反悔的"
+       }
+      ],
+      "hint": "可以反悔的就快點決定，別開會了",
+      "ai_hint": "作者說了能不能反悔才選。"
+     },
+     {
+      "id": "deadline",
+      "label": "什麼時候一定要決定",
+      "kind": "short_text",
+      "ai_hint": "什麼時候一定要決定。"
+     }
+    ]
+   },
+   {
+    "id": "know",
+    "title": "當時我知道什麼",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "facts",
+      "label": "手上的事實",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "手上的事實，一件一行。"
+     },
+     {
+      "id": "unknown",
+      "label": "還不知道、但影響很大的事",
+      "kind": "list",
+      "color": "#c8322c",
+      "ai_hint": "還不知道、但影響很大的事，一件一行。"
+     },
+     {
+      "id": "state",
+      "label": "做這個決定時我的狀態",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "calm",
+        "label": "冷靜"
+       },
+       {
+        "id": "excited",
+        "label": "興奮"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "forced",
+        "label": "被逼的"
+       },
+       {
+        "id": "spite",
+        "label": "賭氣"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "sure",
+        "label": "有把握"
+       },
+       {
+        "id": "pretending",
+        "label": "在裝有把握"
+       }
+      ],
+      "hint": "狀態會影響判斷，先記下來才看得出來",
+      "ai_hint": "從選項挑作者做決定時的狀態；「在裝有把握」只照作者承認的選。"
+     }
+    ]
+   },
+   {
+    "id": "options",
+    "title": "選項",
+    "color": "#2456b8",
+    "icon": "⌥",
+    "fields": [
+     {
+      "id": "considered",
+      "label": "認真考慮過的做法",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#2456b8",
+      "ai_hint": "認真考慮過的做法，一個一行。"
+     },
+     {
+      "id": "why",
+      "label": "為什麼選這個，不選其他的",
+      "kind": "text",
+      "ai_hint": "為什麼選這個、不選其他的。"
+     },
+     {
+      "id": "cost",
+      "label": "選了它，我放棄了什麼",
+      "kind": "short_text",
+      "color": "#5a6472",
+      "ai_hint": "選了它放棄了什麼。"
+     },
+     {
+      "id": "sunlight",
+      "label": "這個決定裡，有沒有哪一部分是我不希望被人知道的？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "如果有，那裡通常就是要再想一次的地方",
+      "ai_hint": "不希望被人知道的部分；作者沒提就留空。"
+     }
+    ]
+   },
+   {
+    "id": "expect",
+    "title": "我預期會怎樣",
+    "color": "#b5623c",
+    "icon": "◎",
+    "fields": [
+     {
+      "id": "expected",
+      "label": "如果對了，三個月後會看到什麼",
+      "kind": "text",
+      "color": "#b5623c",
+      "hint": "寫得越具體，之後越好對照",
+      "ai_hint": "如果對了，三個月後會看到什麼（越具體越好）。"
+     },
+     {
+      "id": "wrong_sign",
+      "label": "什麼跡象出現，就代表我錯了",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "先講好，事後才不會硬拗",
+      "ai_hint": "什麼跡象出現就代表錯了。"
+     },
+     {
+      "id": "confidence",
+      "label": "我的把握",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "high",
+        "label": "很有把握"
+       },
+       {
+        "id": "mid",
+        "label": "五五波"
+       },
+       {
+        "id": "low",
+        "label": "其實是賭的"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     },
+     {
+      "id": "review_when",
+      "label": "什麼時候回來看這一篇",
+      "kind": "short_text",
+      "placeholder": "例：三個月後",
+      "ai_hint": "什麼時候回來看這一篇。"
+     }
+    ]
+   },
+   {
+    "id": "later",
+    "title": "事後回來寫",
+    "color": "#1f7a4d",
+    "icon": "⟲",
+    "fields": [
+     {
+      "id": "outcome",
+      "label": "後來怎麼了",
+      "kind": "text",
+      "hint": "回來的時候再填",
+      "ai_hint": "事後回來才寫：當天整理時一律留空。"
+     },
+     {
+      "id": "judgement",
+      "label": "決定本身是好的嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "good",
+        "label": "是"
+       },
+       {
+        "id": "bad",
+        "label": "不是"
+       },
+       {
+        "id": "unclear",
+        "label": "說不準"
+       }
+      ],
+      "hint": "跟結果分開看——好決定也可能碰上壞運氣",
+      "ai_hint": "事後回來才寫：當天整理時一律不選。"
+     },
+     {
+      "id": "lesson",
+      "label": "下次我要改的一件事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "事後回來才寫：當天整理時一律留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "evening-review": {
+  "id": "evening-review",
+  "name": "晚間回顧（三分鐘）",
+  "description": "睡前勾一勾：今天幾分、照顧自己了沒、最好的一刻、想放下的一件事。",
+  "group": "簡單記一下",
+  "order": 42,
+  "when": "每天睡前；不談信仰也能用。",
+  "minutes": 3,
+  "moods": [
+   "疲累",
+   "平靜"
+  ],
+  "tags": [
+   "每天",
+   "勾選為主",
+   "不談信仰也可以"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "checkin",
+   "events",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "postcard",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "還想留給自己的一段話。",
+  "closing_placeholder": "今天…",
+  "sections": [
+   {
+    "id": "day",
+    "title": "今天",
+    "color": "#2456b8",
+    "icon": "☾",
+    "fields": [
+     {
+      "id": "score",
+      "label": "今天整體幾分（1 很糟 – 5 很好）",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "r1",
+        "label": "1"
+       },
+       {
+        "id": "r2",
+        "label": "2"
+       },
+       {
+        "id": "r3",
+        "label": "3"
+       },
+       {
+        "id": "r4",
+        "label": "4"
+       },
+       {
+        "id": "r5",
+        "label": "5"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "energy",
+      "label": "現在的電量",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "還很好"
+       },
+       {
+        "id": "o2",
+        "label": "普通"
+       },
+       {
+        "id": "o3",
+        "label": "快沒電了"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "care",
+      "label": "今天有做到的",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "好好吃飯"
+       },
+       {
+        "id": "o2",
+        "label": "動一動身體"
+       },
+       {
+        "id": "o3",
+        "label": "跟重要的人說到話"
+       },
+       {
+        "id": "o4",
+        "label": "離開螢幕一段時間"
+       },
+       {
+        "id": "o5",
+        "label": "做完最重要的事"
+       },
+       {
+        "id": "o6",
+        "label": "準時收工"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "best",
+      "label": "今天最好的一刻",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "close",
+    "title": "收起來",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "letgo",
+      "label": "今天想放下、不帶進明天的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "first",
+      "label": "明天起床後第一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "examen": {
+  "id": "examen",
+  "name": "省察 · 一天的回看",
+  "description": "把一天在主面前重看一遍：謝恩、求光照、看見、認罪、交給明天。",
+  "group": "與神同行",
+  "order": 5,
+  "when": "睡前，想把一天在主面前重看一遍的時候。",
+  "minutes": 10,
+  "moods": [
+   "平靜",
+   "心有點亂",
+   "想沉澱"
+  ],
+  "tags": [
+   "靈修",
+   "省察",
+   "認罪",
+   "感恩",
+   "睡前"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "feelings",
+   "gratitude",
+   "prayer",
+   "reflection",
+   "confession",
+   "plan"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "still",
+    "title": "先安靜",
+    "color": "#b5623c",
+    "icon": "✧",
+    "fields": [
+     {
+      "id": "heart",
+      "label": "此刻我的心",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "quiet",
+        "label": "安靜"
+       },
+       {
+        "id": "restless",
+        "label": "有點浮動"
+       },
+       {
+        "id": "noisy",
+        "label": "很亂"
+       }
+      ],
+      "hint": "不用先整理好才來",
+      "ai_hint": "作者描述了此刻的心（安靜／浮動／很亂）才選。"
+     },
+     {
+      "id": "given",
+      "label": "先謝恩：今天有什麼是白白得來的？",
+      "kind": "list",
+      "placeholder": "謝謝主…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "今天白白得來的恩典，一件一行。"
+     }
+    ]
+   },
+   {
+    "id": "light",
+    "title": "求光照",
+    "color": "#2456b8",
+    "icon": "☀",
+    "fields": [
+     {
+      "id": "ask_light",
+      "label": "求主的眼光",
+      "kind": "fill",
+      "pattern": "主啊，求祢讓我用祢的眼睛，重看今天 {} 的那一段。",
+      "ai_hint": "一格：作者想在主面前重看的那一段（例：跟同事爭執）；沒有就留空。"
+     }
+    ]
+   },
+   {
+    "id": "replay",
+    "title": "回看這一天",
+    "color": "#22252a",
+    "icon": "⟲",
+    "fields": [
+     {
+      "id": "alive",
+      "label": "哪一刻我最有生命力、最感到被愛？",
+      "kind": "text",
+      "placeholder": "今天…",
+      "hint": "很小的一刻也算",
+      "ai_hint": "作者最有生命力、覺得被愛的一刻。"
+     },
+     {
+      "id": "dry",
+      "label": "哪一刻我最枯乾、最想逃？",
+      "kind": "text",
+      "placeholder": "今天…",
+      "ai_hint": "作者最枯乾、最想逃的一刻。"
+     },
+     {
+      "id": "where_god",
+      "label": "回頭看，主當時在哪裡？",
+      "kind": "text",
+      "color": "#2456b8",
+      "hint": "當下常常看不見，回頭看才看得見",
+      "ai_hint": "作者回頭看見主在哪裡；作者沒說就留空，不要替作者回答。"
+     }
+    ]
+   },
+   {
+    "id": "confess",
+    "title": "認罪與領受赦免",
+    "color": "#c8322c",
+    "icon": "✝",
+    "fields": [
+     {
+      "id": "sorry",
+      "label": "今天想向主說對不起的事",
+      "kind": "text",
+      "placeholder": "主啊，我…",
+      "ai_hint": "作者自己說想向主認的錯；不要替作者認罪。"
+     },
+     {
+      "id": "hurt_someone",
+      "label": "有沒有誰因為我今天的話或行為受了傷？",
+      "kind": "short_text",
+      "ai_hint": "作者提到可能因作者受傷的人與事；沒提到就留空。"
+     },
+     {
+      "id": "received",
+      "label": "我領受主的赦免了嗎？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "yes",
+        "label": "領受了"
+       },
+       {
+        "id": "half",
+        "label": "半信半疑"
+       },
+       {
+        "id": "no",
+        "label": "還放不下"
+       }
+      ],
+      "hint": "赦免是主給的，不是我掙來的",
+      "ai_hint": "作者表達了對赦免的感受才選。"
+     }
+    ]
+   },
+   {
+    "id": "tomorrow",
+    "title": "交給明天",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "one_thing",
+      "label": "明天最想和主一起做好的一件事",
+      "kind": "short_text",
+      "ai_hint": "明天最想和主一起做好的一件事。"
+     },
+     {
+      "id": "ask_for",
+      "label": "明天的祈求",
+      "kind": "fill",
+      "pattern": "主啊，明天求祢給我 {} ，讓我能 {} 。",
+      "ai_hint": "兩格：求主給作者什麼、讓作者能做什麼。"
+     }
+    ]
+   }
+  ]
+ },
+ "experiment-log": {
+  "id": "experiment-log",
+  "name": "假設驗證紀錄",
+  "description": "一次只驗一個假設：事前寫下怎樣算成立，事後回來對答案。",
+  "group": "工作與創業",
+  "order": 34,
+  "default_hidden": true,
+  "when": "要開始一個實驗（新功能、定價、通路、廣告）之前，以及結果出來之後。",
+  "minutes": 10,
+  "moods": [
+   "冷靜",
+   "不確定"
+  ],
+  "tags": [
+   "工作",
+   "創業",
+   "決策"
+  ],
+  "structure": "three-part",
+  "reflection": "reflection",
+  "flow": [
+   "work",
+   "decision",
+   "review",
+   "plan"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "ledger",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "bet",
+    "title": "假設",
+    "color": "#b5623c",
+    "icon": "◎",
+    "fields": [
+     {
+      "id": "line",
+      "label": "一句話寫清楚",
+      "kind": "fill",
+      "pattern": "我相信 {} 會因為 {} 而 {}。",
+      "ai_hint": "三格：哪一群人、因為什麼、會做出什麼行為。"
+     },
+     {
+      "id": "kind",
+      "label": "這是關於",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "客群"
+       },
+       {
+        "id": "o2",
+        "label": "問題"
+       },
+       {
+        "id": "o3",
+        "label": "解法"
+       },
+       {
+        "id": "o4",
+        "label": "價格"
+       },
+       {
+        "id": "o5",
+        "label": "通路"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "sure",
+      "label": "我的把握",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "很有把握"
+       },
+       {
+        "id": "o2",
+        "label": "五五波"
+       },
+       {
+        "id": "o3",
+        "label": "其實是賭的"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "test",
+    "title": "怎麼驗",
+    "color": "#2456b8",
+    "icon": "⌥",
+    "fields": [
+     {
+      "id": "how",
+      "label": "最便宜的驗證方法",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "pass",
+      "label": "看到什麼數字或行為，才算成立",
+      "kind": "short_text",
+      "hint": "先寫好，結果出來才不會自己騙自己。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "due",
+      "label": "什麼時候看結果",
+      "kind": "short_text",
+      "placeholder": "例：兩週後的週五",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "later",
+    "title": "事後回來寫",
+    "color": "#1f7a4d",
+    "icon": "⟲",
+    "fields": [
+     {
+      "id": "result",
+      "label": "實際發生了什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "verdict",
+      "label": "結論",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "成立"
+       },
+       {
+        "id": "o2",
+        "label": "不成立"
+       },
+       {
+        "id": "o3",
+        "label": "看不出來"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "next",
+      "label": "下一步",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "加碼"
+       },
+       {
+        "id": "o2",
+        "label": "轉向"
+       },
+       {
+        "id": "o3",
+        "label": "再測一次"
+       },
+       {
+        "id": "o4",
+        "label": "放掉"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "learn",
+      "label": "這次學到的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "feelings": {
+  "id": "feelings",
+  "name": "情緒盤點",
+  "description": "五分鐘，把說不出來的心情找到名字。多半是勾的。",
+  "group": "心情與難處",
+  "order": 11,
+  "when": "說不出現在是什麼心情，想先替情緒找到名字。",
+  "minutes": 5,
+  "moods": [
+   "說不上來",
+   "煩躁",
+   "麻木",
+   "混亂"
+  ],
+  "tags": [
+   "情緒",
+   "勾選為主",
+   "自我照顧",
+   "不談信仰也可以"
+  ],
+  "structure": "three-part",
+  "reflection": "reflection",
+  "flow": [
+   "feelings",
+   "events",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "ledger",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "還想補的，寫在這裡。",
+  "closing_placeholder": "今天我想記得的是…",
+  "sections": [
+   {
+    "id": "now",
+    "title": "此刻",
+    "color": "#6b4c9a",
+    "icon": "◍",
+    "fields": [
+     {
+      "id": "core",
+      "label": "最接近的幾個字（可複選）",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "joy",
+        "label": "喜悅"
+       },
+       {
+        "id": "calm",
+        "label": "平靜"
+       },
+       {
+        "id": "content",
+        "label": "滿足"
+       },
+       {
+        "id": "grateful",
+        "label": "感激"
+       },
+       {
+        "id": "hopeful",
+        "label": "期待"
+       },
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "loss",
+        "label": "失落"
+       },
+       {
+        "id": "lonely",
+        "label": "孤單"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "irritated",
+        "label": "煩躁"
+       },
+       {
+        "id": "wronged",
+        "label": "委屈"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "afraid",
+        "label": "害怕"
+       },
+       {
+        "id": "shame",
+        "label": "羞愧"
+       },
+       {
+        "id": "guilt",
+        "label": "內疚"
+       },
+       {
+        "id": "envy",
+        "label": "羨慕／嫉妒"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "numb",
+        "label": "麻木"
+       },
+       {
+        "id": "excited",
+        "label": "興奮"
+       },
+       {
+        "id": "nervous",
+        "label": "緊張"
+       }
+      ],
+      "ai_hint": "從選項挑最接近作者描述的（最多四個）。"
+     },
+     {
+      "id": "precise",
+      "label": "如果只能用一個更準的詞，是哪個？",
+      "kind": "short_text",
+      "color": "#6b4c9a",
+      "hint": "叫得越準，越好照顧",
+      "ai_hint": "一個更準的情緒詞，最好是作者自己的字。"
+     },
+     {
+      "id": "level",
+      "label": "強度",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "high",
+        "label": "很強"
+       },
+       {
+        "id": "mid",
+        "label": "中等"
+       },
+       {
+        "id": "low",
+        "label": "淡淡的"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "where",
+    "title": "從哪裡來",
+    "color": "#5a6472",
+    "icon": "⌕",
+    "fields": [
+     {
+      "id": "trigger",
+      "label": "是什麼事之後開始的？",
+      "kind": "short_text",
+      "ai_hint": "是什麼事之後開始的，一句話。"
+     },
+     {
+      "id": "familiar",
+      "label": "這種感覺以前出現過嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "often",
+        "label": "常常"
+       },
+       {
+        "id": "sometimes",
+        "label": "偶爾"
+       },
+       {
+        "id": "first",
+        "label": "第一次"
+       }
+      ],
+      "ai_hint": "作者說了以前有沒有出現過才選。"
+     },
+     {
+      "id": "says",
+      "label": "它想告訴我什麼",
+      "kind": "fill",
+      "pattern": "這個情緒好像在說：我很在意 {} ，也很怕 {} 。",
+      "ai_hint": "兩格：這個情緒在說作者很在意什麼、很怕什麼。"
+     }
+    ]
+   },
+   {
+    "id": "care",
+    "title": "怎麼照顧它",
+    "color": "#1f7a4d",
+    "icon": "♡",
+    "fields": [
+     {
+      "id": "helped",
+      "label": "以前什麼做法有用過？",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "walk",
+        "label": "走一走"
+       },
+       {
+        "id": "sleep",
+        "label": "睡一下"
+       },
+       {
+        "id": "write",
+        "label": "寫下來"
+       },
+       {
+        "id": "talk",
+        "label": "找人說"
+       },
+       {
+        "id": "music",
+        "label": "聽音樂"
+       },
+       {
+        "id": "pray",
+        "label": "禱告"
+       },
+       {
+        "id": "shower",
+        "label": "洗個澡"
+       },
+       {
+        "id": "eat",
+        "label": "先吃飯"
+       },
+       {
+        "id": "small",
+        "label": "做完一件小事"
+       },
+       {
+        "id": "cry",
+        "label": "哭一場"
+       }
+      ],
+      "ai_hint": "從選項挑作者說以前有用的做法。"
+     },
+     {
+      "id": "today",
+      "label": "今天要試哪一個？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "今天要試的那一個。"
+     }
+    ]
+   }
+  ]
+ },
+ "founder-daily": {
+  "id": "founder-daily",
+  "name": "創業日記 · 每天",
+  "description": "今天推進了什麼、我在賭什麼、卡在哪裡。順便看一眼自己的體力和心情。",
+  "group": "工作與創業",
+  "order": 30,
+  "when": "在做自己的事業或專案的日子：今天推進了什麼、在驗證什麼、卡在哪裡。",
+  "minutes": 10,
+  "moods": [
+   "忙碌",
+   "焦慮",
+   "有衝勁"
+  ],
+  "tags": [
+   "工作",
+   "創業",
+   "專案",
+   "不談信仰也可以"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "work",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "ledger",
+  "closing_label": "今天想記下的一句話",
+  "closing_hint": "以後回頭看，會想知道今天的你在想什麼。",
+  "closing_placeholder": "今天…",
+  "sections": [
+   {
+    "id": "moved",
+    "title": "今天推進了什麼",
+    "color": "#2f7d86",
+    "icon": "▶",
+    "fields": [
+     {
+      "id": "shipped",
+      "label": "真的完成、交出去的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#2f7d86",
+      "hint": "不是「做了」，是「完成了」",
+      "ai_hint": "真的完成、交出去的，一件一行；「做了」但沒完成的不算。"
+     },
+     {
+      "id": "talked",
+      "label": "今天跟幾個使用者／客戶說到話？",
+      "kind": "short_text",
+      "ai_hint": "跟幾個使用者／客戶說到話（數字或一句話）。"
+     },
+     {
+      "id": "heard",
+      "label": "從他們身上聽到最刺耳的一句話",
+      "kind": "text",
+      "color": "#c8322c",
+      "hint": "刺耳的通常最有用",
+      "ai_hint": "從他們身上聽到最刺耳的一句話。"
+     }
+    ]
+   },
+   {
+    "id": "bet",
+    "title": "我在賭什麼",
+    "color": "#b5623c",
+    "icon": "◎",
+    "fields": [
+     {
+      "id": "assumption",
+      "label": "這禮拜我在驗證的假設",
+      "kind": "short_text",
+      "hint": "「我相信 ___ 會願意為 ___ 付錢」",
+      "ai_hint": "這禮拜在驗證的假設。"
+     },
+     {
+      "id": "evidence",
+      "label": "今天的證據往哪邊倒？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "for",
+        "label": "支持"
+       },
+       {
+        "id": "unclear",
+        "label": "不確定"
+       },
+       {
+        "id": "against",
+        "label": "反對"
+       }
+      ],
+      "ai_hint": "作者說了證據往哪邊倒才選。"
+     },
+     {
+      "id": "next_test",
+      "label": "下一個最便宜的驗證方法",
+      "kind": "short_text",
+      "hint": "最小、最快、最省錢的那個",
+      "ai_hint": "下一個最便宜的驗證方法。"
+     }
+    ]
+   },
+   {
+    "id": "stuck",
+    "title": "卡住的地方",
+    "color": "#c8322c",
+    "icon": "⚠",
+    "fields": [
+     {
+      "id": "blocker",
+      "label": "現在最大的瓶頸",
+      "kind": "text",
+      "color": "#c8322c",
+      "ai_hint": "現在最大的瓶頸。"
+     },
+     {
+      "id": "why_stuck",
+      "label": "卡住是因為",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "howto",
+        "label": "不知道怎麼做"
+       },
+       {
+        "id": "time",
+        "label": "沒時間"
+       },
+       {
+        "id": "money",
+        "label": "沒錢"
+       },
+       {
+        "id": "waiting",
+        "label": "在等別人"
+       },
+       {
+        "id": "afraid",
+        "label": "怕做錯"
+       },
+       {
+        "id": "unwilling",
+        "label": "其實不想做"
+       },
+       {
+        "id": "unimportant",
+        "label": "其實沒那麼重要"
+       }
+      ],
+      "hint": "後面三個最誠實，也最有用",
+      "ai_hint": "從選項挑作者說的原因；後面幾個誠實的選項只照作者承認的選。"
+     },
+     {
+      "id": "ask",
+      "label": "誰可以幫我？我今天有沒有開口？",
+      "kind": "short_text",
+      "ai_hint": "誰可以幫作者、今天有沒有開口。"
+     }
+    ]
+   },
+   {
+    "id": "me",
+    "title": "我這個人",
+    "color": "#6b4c9a",
+    "icon": "◍",
+    "fields": [
+     {
+      "id": "energy",
+      "label": "今天的體力與心力",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "good",
+        "label": "還很好"
+       },
+       {
+        "id": "ok",
+        "label": "普通"
+       },
+       {
+        "id": "empty",
+        "label": "快沒電了"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     },
+     {
+      "id": "state",
+      "label": "今天做決定的時候，我是冷靜的還是慌的？",
+      "kind": "short_text",
+      "color": "#6b4c9a",
+      "ai_hint": "做決定時是冷靜還是慌。"
+     },
+     {
+      "id": "shortcut",
+      "label": "今天有沒有為了推進，走了一條自己也覺得不太對的捷徑？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "寫下來，它就不會慢慢變成習慣",
+      "ai_hint": "作者承認走過、自己也覺得不太對的捷徑；沒提到就留空。"
+     },
+     {
+      "id": "treated",
+      "label": "今天誰因為我而過得辛苦？",
+      "kind": "short_text",
+      "hint": "同事、家人、客戶都算。趕進度的時候最容易忘記這一題",
+      "ai_hint": "今天誰因為作者過得辛苦；沒提到就留空。"
+     },
+     {
+      "id": "boundary",
+      "label": "今天有沒有好好吃飯、睡覺、跟家人說到話？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "part",
+        "label": "部分"
+       },
+       {
+        "id": "no",
+        "label": "完全沒有"
+       }
+      ],
+      "hint": "公司會活很久，你也要",
+      "ai_hint": "作者提到吃飯、睡覺、家人才選。"
+     }
+    ]
+   },
+   {
+    "id": "tomorrow",
+    "title": "明天",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "one_thing",
+      "label": "明天最重要的一件事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "hint": "只准寫一件",
+      "ai_hint": "明天最重要的一件事，只寫一件。"
+     },
+     {
+      "id": "not_doing",
+      "label": "明天決定不做的事",
+      "kind": "short_text",
+      "color": "#5a6472",
+      "ai_hint": "明天決定不做的事。"
+     }
+    ]
+   }
+  ]
+ },
+ "founder-quick": {
+  "id": "founder-quick",
+  "name": "創業打卡（兩分鐘）",
+  "description": "全部用勾的：最重要的事做了沒、有沒有跟客戶說到話、時間花在哪、體力還剩多少。",
+  "group": "工作與創業",
+  "order": 33,
+  "when": "很忙的日子，不想讓創業日記斷掉。",
+  "minutes": 2,
+  "moods": [
+   "忙碌",
+   "疲累"
+  ],
+  "tags": [
+   "工作",
+   "創業",
+   "勾選為主"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "checkin",
+   "work",
+   "plan"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "ledger",
+  "closing_label": "今天想記下的一句話",
+  "closing_hint": "還想留下的。",
+  "closing_placeholder": "今天…",
+  "sections": [
+   {
+    "id": "today",
+    "title": "今天",
+    "color": "#2f7d86",
+    "icon": "✓",
+    "fields": [
+     {
+      "id": "main",
+      "label": "今天最重要的那件事",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "做完了"
+       },
+       {
+        "id": "o2",
+        "label": "做了一半"
+       },
+       {
+        "id": "o3",
+        "label": "沒碰"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "users",
+      "label": "今天有跟使用者／客戶說到話嗎",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "time",
+      "label": "時間主要花在",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "產品"
+       },
+       {
+        "id": "o2",
+        "label": "客戶"
+       },
+       {
+        "id": "o3",
+        "label": "銷售"
+       },
+       {
+        "id": "o4",
+        "label": "募資"
+       },
+       {
+        "id": "o5",
+        "label": "招募"
+       },
+       {
+        "id": "o6",
+        "label": "行政雜事"
+       },
+       {
+        "id": "o7",
+        "label": "救火"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "energy",
+      "label": "體力與心力",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "還很好"
+       },
+       {
+        "id": "o2",
+        "label": "普通"
+       },
+       {
+        "id": "o3",
+        "label": "快沒電了"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "stuck",
+      "label": "現在有卡住的事嗎",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "沒有"
+       },
+       {
+        "id": "o2",
+        "label": "有，我知道找誰"
+       },
+       {
+        "id": "o3",
+        "label": "有，還不知道怎麼辦"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "tomorrow",
+    "title": "明天",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "one",
+      "label": "明天最重要的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "free-bullets": {
+  "id": "free-bullets",
+  "name": "星號隨筆",
+  "description": "不分題目，想到什麼寫什麼，最後補上感恩與代禱。",
+  "group": "與神同行",
+  "order": 4,
+  "when": "不想被題目綁住，想到什麼就記什麼，最後補上感恩與代禱。",
+  "minutes": 3,
+  "moods": [
+   "隨意",
+   "零碎"
+  ],
+  "tags": [
+   "靈修",
+   "條列",
+   "自由書寫",
+   "感恩",
+   "代禱"
+  ],
+  "structure": "three-part",
+  "reflection": "prayer",
+  "flow": [
+   "events",
+   "gratitude",
+   "prayer"
+  ],
+  "default_theme": "linen",
+  "default_layout": "postcard",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "notes",
+    "title": "今天的片段",
+    "color": "#22252a",
+    "icon": "✳",
+    "fields": [
+     {
+      "id": "bullets",
+      "label": "一則一則記下來",
+      "kind": "list",
+      "placeholder": "＊ 今天…",
+      "min_rows": 3,
+      "color": "#22252a",
+      "ai_hint": "作者記下的片段，一則一行，照原文、不改寫。"
+     }
+    ]
+   },
+   {
+    "id": "thanks",
+    "title": "感恩事項",
+    "color": "#1f7a4d",
+    "icon": "🌱",
+    "fields": [
+     {
+      "id": "gratitude",
+      "label": "感恩",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "作者明白感謝的事，一件一行、用作者的話；沒有就留空，不要硬湊。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "代禱事項",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "prayer",
+      "label": "代禱",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "goal-check": {
+  "id": "goal-check",
+  "name": "目標檢視",
+  "description": "一個目標：這週做了什麼、被什麼擋住、它還是不是我要的、下一步最小的一步。",
+  "group": "成為什麼樣的人",
+  "order": 26,
+  "default_hidden": true,
+  "when": "每週或每兩週一次，看一個正在進行的目標。",
+  "minutes": 10,
+  "moods": [
+   "想自省",
+   "拖延中"
+  ],
+  "tags": [
+   "每週",
+   "目標",
+   "不談信仰也可以"
+  ],
+  "structure": "three-part",
+  "reflection": "reflection",
+  "flow": [
+   "review",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "ledger",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "還想留給自己的一段話。",
+  "closing_placeholder": "今天…",
+  "sections": [
+   {
+    "id": "goal",
+    "title": "這個目標",
+    "color": "#b5623c",
+    "icon": "◎",
+    "fields": [
+     {
+      "id": "name",
+      "label": "我在看的目標",
+      "kind": "short_text",
+      "placeholder": "例：三個月內養成晨間運動",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "progress",
+      "label": "目前進度（1 剛開始 – 5 快完成）",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "r1",
+        "label": "1"
+       },
+       {
+        "id": "r2",
+        "label": "2"
+       },
+       {
+        "id": "r3",
+        "label": "3"
+       },
+       {
+        "id": "r4",
+        "label": "4"
+       },
+       {
+        "id": "r5",
+        "label": "5"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "done",
+      "label": "這段時間實際做了的",
+      "kind": "list",
+      "min_rows": 2,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     }
+    ]
+   },
+   {
+    "id": "block",
+    "title": "卡在哪",
+    "color": "#5a6472",
+    "icon": "⚠",
+    "fields": [
+     {
+      "id": "why",
+      "label": "沒進展的話，是因為",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "目標太大"
+       },
+       {
+        "id": "o2",
+        "label": "沒排進行事曆"
+       },
+       {
+        "id": "o3",
+        "label": "被別的事插隊"
+       },
+       {
+        "id": "o4",
+        "label": "累了"
+       },
+       {
+        "id": "o5",
+        "label": "怕做不好"
+       },
+       {
+        "id": "o6",
+        "label": "其實不想做"
+       },
+       {
+        "id": "o7",
+        "label": "有進展，沒卡住"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "still",
+      "label": "這個目標現在還是我要的嗎",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "是"
+       },
+       {
+        "id": "o2",
+        "label": "要調整"
+       },
+       {
+        "id": "o3",
+        "label": "其實不是了"
+       }
+      ],
+      "hint": "放掉一個不再適合的目標，不算失敗。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "下一步",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "step",
+      "label": "下一步最小的一步",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "when",
+      "label": "什麼時候做",
+      "kind": "short_text",
+      "placeholder": "例：週三早上",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "gratitude": {
+  "id": "gratitude",
+  "name": "感恩清單",
+  "description": "三件小事，加上一個人。寫久了會發現，好的東西一直都在。",
+  "group": "簡單記一下",
+  "order": 41,
+  "when": "想把注意力放回好的事情上：三件小事，加上一個人。",
+  "minutes": 3,
+  "moods": [
+   "平靜",
+   "低落時也適合"
+  ],
+  "tags": [
+   "感恩",
+   "簡短",
+   "不談信仰也可以"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "gratitude",
+   "people",
+   "reflection"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "letter",
+  "closing_label": "還想說的話",
+  "closing_hint": "有就寫，沒有就算了。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "list",
+    "title": "今天的感恩",
+    "color": "#1f7a4d",
+    "icon": "♡",
+    "fields": [
+     {
+      "id": "three",
+      "label": "三件",
+      "kind": "list",
+      "placeholder": "謝謝…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "hint": "越小越好，越具體越好",
+      "ai_hint": "三件感謝的小事，一件一行，越具體越好；不到三件就照實寫。"
+     },
+     {
+      "id": "person",
+      "label": "今天有誰讓我的一天好過一點？",
+      "kind": "short_text",
+      "ai_hint": "今天讓作者好過一點的人。"
+     },
+     {
+      "id": "told",
+      "label": "有跟他說嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "說了"
+       },
+       {
+        "id": "not_yet",
+        "label": "還沒"
+       },
+       {
+        "id": "cannot",
+        "label": "不方便說"
+       }
+      ],
+      "ai_hint": "作者說了有沒有跟對方說才選。"
+     }
+    ]
+   },
+   {
+    "id": "deeper",
+    "title": "再想一層",
+    "color": "#b5623c",
+    "icon": "✦",
+    "fields": [
+     {
+      "id": "taken",
+      "label": "有什麼是我早就習慣、其實不是理所當然的？",
+      "kind": "short_text",
+      "color": "#b5623c",
+      "ai_hint": "作者意識到不是理所當然的事；沒提到就留空。"
+     },
+     {
+      "id": "hard_good",
+      "label": "今天有沒有一件難的事，其實對我有好處？",
+      "kind": "text",
+      "hint": "想不到就跳過，不用勉強",
+      "ai_hint": "一件難、但其實對作者有好處的事；想不到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "hard-day": {
+  "id": "hard-day",
+  "name": "難熬的一天",
+  "description": "今天很不好過的時候用。分開「事實」和「我的解讀」，最後只找一件做得到的小事。",
+  "group": "心情與難處",
+  "order": 10,
+  "when": "今天很不好過：先分清楚事實和自己的解讀，再找一件做得到的小事。",
+  "minutes": 10,
+  "moods": [
+   "難過",
+   "焦慮",
+   "生氣",
+   "委屈",
+   "疲累"
+  ],
+  "tags": [
+   "情緒",
+   "難處",
+   "事實與解讀",
+   "不談信仰也可以"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "events",
+   "feelings",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "linen",
+  "default_layout": "letter",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "像對朋友說話那樣，對今天的自己說幾句。",
+  "closing_placeholder": "今天的你，其實已經…",
+  "sections": [
+   {
+    "id": "what",
+    "title": "發生了什麼",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "fact",
+      "label": "只寫事實",
+      "kind": "text",
+      "placeholder": "今天…",
+      "hint": "先不加解釋，像監視器拍到的那樣",
+      "ai_hint": "只寫發生的事實，拿掉形容詞與猜測。"
+     },
+     {
+      "id": "story",
+      "label": "我心裡對這件事的解讀是什麼？",
+      "kind": "text",
+      "color": "#6b4c9a",
+      "hint": "事實之外，我自己加上去的那一層",
+      "ai_hint": "作者自己加上去的解讀或擔心（例：「作者一定覺得我很差」）。"
+     }
+    ]
+   },
+   {
+    "id": "feel",
+    "title": "我的感覺",
+    "color": "#6b4c9a",
+    "icon": "◍",
+    "fields": [
+     {
+      "id": "mood",
+      "label": "現在的感覺（可複選）",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "afraid",
+        "label": "害怕"
+       },
+       {
+        "id": "shame",
+        "label": "羞愧"
+       },
+       {
+        "id": "wronged",
+        "label": "委屈"
+       },
+       {
+        "id": "alone",
+        "label": "孤單"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "numb",
+        "label": "麻木"
+       },
+       {
+        "id": "relief",
+        "label": "鬆一口氣"
+       }
+      ],
+      "ai_hint": "從選項挑作者說出的感覺。"
+     },
+     {
+      "id": "body",
+      "label": "身體哪裡有感覺？",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "chest",
+        "label": "胸口悶"
+       },
+       {
+        "id": "neck",
+        "label": "肩頸緊"
+       },
+       {
+        "id": "stomach",
+        "label": "胃不舒服"
+       },
+       {
+        "id": "head",
+        "label": "頭痛"
+       },
+       {
+        "id": "breath",
+        "label": "喘不過氣"
+       },
+       {
+        "id": "weak",
+        "label": "沒力氣"
+       },
+       {
+        "id": "sleep",
+        "label": "睡不著"
+       },
+       {
+        "id": "none",
+        "label": "沒有特別"
+       }
+      ],
+      "ai_hint": "作者提到身體的感覺才選；沒提到就不選。"
+     },
+     {
+      "id": "intensity",
+      "label": "現在的強度",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "high",
+        "label": "快撐不住"
+       },
+       {
+        "id": "mid",
+        "label": "很重"
+       },
+       {
+        "id": "low",
+        "label": "還撐得住"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "sort",
+    "title": "分一分",
+    "color": "#2456b8",
+    "icon": "⌥",
+    "fields": [
+     {
+      "id": "mine",
+      "label": "這件事裡，哪一部分真的是我的責任？",
+      "kind": "text",
+      "color": "#2456b8",
+      "ai_hint": "作者認為真的是自己責任的部分。"
+     },
+     {
+      "id": "not_mine",
+      "label": "哪一部分不是我能決定的？",
+      "kind": "text",
+      "color": "#5a6472",
+      "hint": "寫出來，就可以先擱著",
+      "ai_hint": "不是作者能決定的部分。"
+     },
+     {
+      "id": "need",
+      "label": "我現在需要的是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "sleep",
+        "label": "睡一覺"
+       },
+       {
+        "id": "listen",
+        "label": "有人聽我說"
+       },
+       {
+        "id": "alone",
+        "label": "一個人靜一下"
+       },
+       {
+        "id": "eat",
+        "label": "好好吃頓飯"
+       },
+       {
+        "id": "sorry",
+        "label": "道歉或被道歉"
+       },
+       {
+        "id": "finish",
+        "label": "把事情做完"
+       },
+       {
+        "id": "nothing",
+        "label": "什麼都不做"
+       }
+      ],
+      "ai_hint": "從選項挑作者說需要的。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "接下來",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "friend",
+      "label": "換個位置想",
+      "kind": "fill",
+      "pattern": "如果最好的朋友遇到這件事，我會對他說：「{}」",
+      "hint": "我們對朋友通常比對自己好",
+      "ai_hint": "一格：作者會對遇到同樣事的朋友說的話；作者沒寫就留空，不要替作者寫安慰。"
+     },
+     {
+      "id": "step",
+      "label": "今天結束前，我還做得到的一件小事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "今天結束前還做得到的一件小事。"
+     },
+     {
+      "id": "tell",
+      "label": "要不要讓誰知道？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "要"
+       },
+       {
+        "id": "later",
+        "label": "再想想"
+       },
+       {
+        "id": "no",
+        "label": "先不用"
+       }
+      ],
+      "ai_hint": "作者說了要不要讓誰知道才選。"
+     }
+    ]
+   }
+  ]
+ },
+ "intercession": {
+  "id": "intercession",
+  "name": "代禱名單 · 記下來，也記蒙應允的",
+  "description": "今天為誰禱告、求什麼、哪些已經蒙應允、哪些還在等。",
+  "group": "與神同行",
+  "order": 12,
+  "when": "每天或每週固定為人代禱；想記得答應過別人的代禱，也想回頭數算神的回應。",
+  "minutes": 5,
+  "moods": [
+   "平靜",
+   "掛心別人"
+  ],
+  "tags": [
+   "代禱",
+   "禱告",
+   "勾選為主",
+   "每週"
+  ],
+  "structure": "three-part",
+  "reflection": "prayer",
+  "flow": [
+   "prayer",
+   "people",
+   "gratitude",
+   "trust"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "ledger",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "who",
+    "title": "今天為誰",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "circle",
+      "label": "今天為這些人禱告",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "家人"
+       },
+       {
+        "id": "o2",
+        "label": "小組"
+       },
+       {
+        "id": "o3",
+        "label": "教會與牧者"
+       },
+       {
+        "id": "o4",
+        "label": "還沒信主的朋友"
+       },
+       {
+        "id": "o5",
+        "label": "生病的人"
+       },
+       {
+        "id": "o6",
+        "label": "同事／同學"
+       },
+       {
+        "id": "o7",
+        "label": "國家與社會"
+       },
+       {
+        "id": "o8",
+        "label": "宣教士"
+       },
+       {
+        "id": "o9",
+        "label": "我自己"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "items",
+      "label": "代禱事項",
+      "kind": "list",
+      "placeholder": "為（稱呼）求主…",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "hint": "別人的事只寫稱呼或代號。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     }
+    ]
+   },
+   {
+    "id": "answered",
+    "title": "神的回應",
+    "color": "#1f7a4d",
+    "icon": "🌱",
+    "fields": [
+     {
+      "id": "yes",
+      "label": "已經蒙應允的",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "color": "#1f7a4d",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "waiting",
+      "label": "還在等候的",
+      "kind": "list",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "heart",
+      "label": "等候裡我的心",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "平安"
+       },
+       {
+        "id": "o2",
+        "label": "有點急"
+       },
+       {
+        "id": "o3",
+        "label": "快放棄了"
+       }
+      ],
+      "hint": "照實勾。「快放棄了」也可以帶到主面前。",
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "tell",
+    "title": "讓他知道",
+    "color": "#2456b8",
+    "icon": "✉",
+    "fields": [
+     {
+      "id": "msg",
+      "label": "今天要跟誰說一聲「我有為你禱告」",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "jot": {
+  "id": "jot",
+  "name": "隨手記 · 一則一則",
+  "description": "想到就記，一則一則寫下來；想的話，再請經文陪你看一看。從 Telegram 記的日記都在這裡。",
+  "group": "簡單記一下",
+  "order": 39,
+  "when": "不想選題目，想到什麼就一則一則記下來的時候（Telegram 上的 /diary 就是存在這一組）。",
+  "minutes": 2,
+  "moods": [
+   "任何心情",
+   "零碎",
+   "忙碌"
+  ],
+  "tags": [
+   "自由書寫",
+   "條列",
+   "經文可選",
+   "Telegram"
+  ],
+  "structure": "one-part",
+  "reflection": "none",
+  "flow": [
+   "events"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "letter",
+  "closing_label": "還想說的話",
+  "closing_hint": "有就寫，沒有就算了。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "notes",
+    "title": "今天記下的",
+    "color": "#22252a",
+    "icon": "✎",
+    "fields": [
+     {
+      "id": "notes",
+      "label": "一則一則記下來",
+      "kind": "list",
+      "placeholder": "想到什麼就寫…",
+      "min_rows": 3,
+      "ai_hint": "作者傳進來的原文，一則一行：照原文、不改寫、不刪減、不合併。"
+     }
+    ]
+   },
+   {
+    "id": "word",
+    "title": "從聖經來的回應",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "reflection",
+      "label": "從經文來的回應（AI 整理）",
+      "kind": "text",
+      "color": "#2f7d86",
+      "hint": "這一段是 AI 讀了上面那幾則之後寫的，不是你寫的；可以改，也可以刪。",
+      "ai_hint": "只有作者選了「從聖經尋找答案」才有：從信仰角度的回應，溫和、不說教、不替作者下結論。這不是作者自己的話，不要搬進別的題目當成作者寫的。"
+     },
+     {
+      "id": "verses",
+      "label": "經文（和合本）",
+      "kind": "list",
+      "color": "#1f7a4d",
+      "hint": "出處由 AI 挑，原文由程式從和合本照抄。",
+      "ai_hint": "一行一處：粗體的出處、和合本原文、一句為什麼。原文一律由程式查，不要自己寫經文。"
+     }
+    ]
+   }
+  ]
+ },
+ "lament": {
+  "id": "lament",
+  "name": "哀歌 · 把痛苦帶到主面前",
+  "description": "很難的日子用這個。照詩篇哀歌的走法：呼求、訴說、求告、信靠、交託。",
+  "group": "與神同行",
+  "order": 6,
+  "when": "很難、很痛的日子：照詩篇哀歌的走法，把痛苦帶到主面前。",
+  "minutes": 15,
+  "moods": [
+   "痛苦",
+   "難過",
+   "憤怒",
+   "無力",
+   "麻木"
+  ],
+  "tags": [
+   "靈修",
+   "哀歌",
+   "詩篇",
+   "難處",
+   "交託"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "prayer",
+   "events",
+   "feelings",
+   "trust",
+   "plan"
+  ],
+  "default_theme": "midnight",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "剩下說不完的，就寫在這裡。不用結論，也不用漂亮。",
+  "closing_placeholder": "主啊，我還有話想說…",
+  "sections": [
+   {
+    "id": "cry",
+    "title": "呼求",
+    "color": "#c8322c",
+    "icon": "🕯",
+    "fields": [
+     {
+      "id": "address",
+      "label": "先開口",
+      "kind": "fill",
+      "pattern": "主啊，我現在 {} 。",
+      "hint": "詩篇也是這樣開頭的",
+      "ai_hint": "一格：作者此刻的狀態（例：很累、撐不住），用作者自己的字。"
+     },
+     {
+      "id": "how_long",
+      "label": "這件事壓在心上多久了？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "today",
+        "label": "今天"
+       },
+       {
+        "id": "days",
+        "label": "好幾天"
+       },
+       {
+        "id": "months",
+        "label": "好幾個月"
+       },
+       {
+        "id": "years",
+        "label": "好幾年"
+       }
+      ],
+      "ai_hint": "作者說了這件事壓了多久才選。"
+     }
+    ]
+   },
+   {
+    "id": "tell",
+    "title": "訴說",
+    "color": "#6b4c9a",
+    "icon": "🌧",
+    "fields": [
+     {
+      "id": "what",
+      "label": "發生了什麼事？照實說就好",
+      "kind": "text",
+      "placeholder": "我…",
+      "min_rows": 3,
+      "ai_hint": "發生的事，照實寫，保留作者的用字。"
+     },
+     {
+      "id": "feel",
+      "label": "此刻的感覺（可複選）",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "sad",
+        "label": "難過"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "afraid",
+        "label": "害怕"
+       },
+       {
+        "id": "shame",
+        "label": "羞愧"
+       },
+       {
+        "id": "alone",
+        "label": "孤單"
+       },
+       {
+        "id": "powerless",
+        "label": "無力"
+       },
+       {
+        "id": "numb",
+        "label": "麻木"
+       },
+       {
+        "id": "betrayed",
+        "label": "被辜負"
+       },
+       {
+        "id": "unknown",
+        "label": "說不上來"
+       }
+      ],
+      "ai_hint": "從選項挑作者說出的感覺；說不清楚就選「說不上來」。"
+     },
+     {
+      "id": "honest",
+      "label": "有沒有想對主說、卻覺得不該說的話？",
+      "kind": "text",
+      "placeholder": "主啊，我不明白為什麼…",
+      "color": "#6b4c9a",
+      "hint": "詩篇裡也有「祢為什麼丟棄我」",
+      "ai_hint": "作者想對主說卻覺得不該說的話：照原文保留，不要淡化、修飾或改成禱告詞。"
+     }
+    ]
+   },
+   {
+    "id": "ask",
+    "title": "求告",
+    "color": "#2456b8",
+    "icon": "🙏",
+    "fields": [
+     {
+      "id": "petition",
+      "label": "求主為我做的事",
+      "kind": "list",
+      "placeholder": "求祢…",
+      "min_rows": 3,
+      "color": "#2456b8",
+      "ai_hint": "求主為作者做的事，一件一行。"
+     },
+     {
+      "id": "others",
+      "label": "這件事裡，我也為誰求？",
+      "kind": "list",
+      "ai_hint": "作者也為誰求，一件一行。"
+     }
+    ]
+   },
+   {
+    "id": "trust",
+    "title": "信靠",
+    "color": "#1f7a4d",
+    "icon": "⚓",
+    "fields": [
+     {
+      "id": "remember",
+      "label": "以前主做過的哪一件事，我現在還記得？",
+      "kind": "text",
+      "hint": "哀歌轉彎的地方，多半是想起以前",
+      "ai_hint": "作者想起主以前做過的事；沒提到就留空。"
+     },
+     {
+      "id": "verse",
+      "label": "今天扶住我的一句話",
+      "kind": "short_text",
+      "placeholder": "經文，或別人說過的一句話",
+      "ai_hint": "扶住作者的那一句（照作者寫的）；作者沒寫就留空，不要自己補經文。"
+     },
+     {
+      "id": "still_true",
+      "label": "就算什麼都還沒改變，我仍然相信的是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "here",
+        "label": "主仍然在"
+       },
+       {
+        "id": "heard",
+        "label": "主聽見了"
+       },
+       {
+        "id": "good",
+        "label": "主是良善的"
+       },
+       {
+        "id": "not_end",
+        "label": "這不是結局"
+       },
+       {
+        "id": "unsure",
+        "label": "我不確定，但我還在這裡"
+       }
+      ],
+      "hint": "最後一項也是信心",
+      "ai_hint": "挑作者表達過的；作者不確定就選「我不確定，但我還在這裡」，不要替作者選信心滿滿的答案。"
+     }
+    ]
+   },
+   {
+    "id": "entrust",
+    "title": "交託",
+    "color": "#b5623c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "hand_over",
+      "label": "放手",
+      "kind": "fill",
+      "pattern": "主啊，我把 {} 交在祢手上；今天我自己只做 {} 。",
+      "ai_hint": "兩格：交在主手上的事、今天作者自己只做的事。"
+     },
+     {
+      "id": "next_small",
+      "label": "今天還做得到的一件小事",
+      "kind": "short_text",
+      "hint": "吃飯、睡覺、打一通電話，都算",
+      "ai_hint": "今天還做得到的一件小事。"
+     }
+    ]
+   }
+  ]
+ },
+ "lectio": {
+  "id": "lectio",
+  "name": "默想 · 慢慢讀一段話",
+  "description": "讀、默想、禱告、安靜四步。不求讀多，只停在一句話上。",
+  "group": "與神同行",
+  "order": 10,
+  "default_hidden": true,
+  "when": "心很吵、讀不下長篇經文，或想安靜在主面前的時候。",
+  "minutes": 10,
+  "moods": [
+   "浮躁",
+   "疲累",
+   "平靜"
+  ],
+  "tags": [
+   "靈修",
+   "默想",
+   "經文"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "scripture",
+   "reflection",
+   "prayer",
+   "trust"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "read",
+    "title": "讀",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "今天的經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "word",
+      "label": "把我停住的一個字或一句話",
+      "kind": "short_text",
+      "hint": "慢慢讀兩三遍，哪裡停住就是哪裡。",
+      "ai_hint": "照作者寫的那個字或那句抄；沒有就留空。"
+     }
+    ]
+   },
+   {
+    "id": "think",
+    "title": "默想",
+    "color": "#2456b8",
+    "icon": "✧",
+    "fields": [
+     {
+      "id": "why",
+      "label": "為什麼是這一句",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "touch",
+      "label": "它碰到我生活的哪一塊",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "工作／課業"
+       },
+       {
+        "id": "o2",
+        "label": "家庭"
+       },
+       {
+        "id": "o3",
+        "label": "關係"
+       },
+       {
+        "id": "o4",
+        "label": "金錢"
+       },
+       {
+        "id": "o5",
+        "label": "身體"
+       },
+       {
+        "id": "o6",
+        "label": "服事"
+       },
+       {
+        "id": "o7",
+        "label": "未來"
+       },
+       {
+        "id": "o8",
+        "label": "內心深處"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "禱告",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "line",
+      "label": "回應主",
+      "kind": "fill",
+      "pattern": "主啊，祢藉這句話讓我看見 {}，我想對祢說 {}。",
+      "ai_hint": "兩格：看見什麼、想對主說什麼。"
+     }
+    ]
+   },
+   {
+    "id": "rest",
+    "title": "安靜",
+    "color": "#b5623c",
+    "icon": "☾",
+    "fields": [
+     {
+      "id": "still",
+      "label": "安靜了多久",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "一分鐘"
+       },
+       {
+        "id": "o2",
+        "label": "三分鐘"
+       },
+       {
+        "id": "o3",
+        "label": "五分鐘以上"
+       },
+       {
+        "id": "o4",
+        "label": "靜不下來"
+       }
+      ],
+      "hint": "靜不下來也照實勾，那也是今天的樣子。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "after",
+      "label": "安靜之後的心",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "安穩"
+       },
+       {
+        "id": "o2",
+        "label": "好一點"
+       },
+       {
+        "id": "o3",
+        "label": "還是亂"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     }
+    ]
+   }
+  ]
+ },
+ "month-review": {
+  "id": "month-review",
+  "name": "月回顧 · 這個月我變成了誰",
+  "description": "一個月寫一次。不是檢討進度，是看自己有沒有往想成為的那個人靠近。",
+  "group": "成為什麼樣的人",
+  "order": 25,
+  "when": "月底或月初，一個月寫一次：看自己有沒有往想成為的人靠近。",
+  "minutes": 20,
+  "moods": [
+   "回顧",
+   "平靜"
+  ],
+  "tags": [
+   "回顧",
+   "每月",
+   "品格",
+   "成長"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "review",
+   "reflection",
+   "people",
+   "plan"
+  ],
+  "default_theme": "linen",
+  "default_layout": "ledger",
+  "closing_label": "寫給下個月的自己",
+  "closing_hint": "下個月的第一天，你會回來讀這一段。",
+  "closing_placeholder": "下個月的我，記得…",
+  "sections": [
+   {
+    "id": "look_back",
+    "title": "這個月",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "moments",
+      "label": "記得起來的三個畫面",
+      "kind": "list",
+      "min_rows": 3,
+      "hint": "不用重要，是「記得起來」就好",
+      "ai_hint": "這個月記得起來的畫面，一件一行。"
+     },
+     {
+      "id": "hardest",
+      "label": "最難的一件事",
+      "kind": "short_text",
+      "ai_hint": "最難的一件事。"
+     },
+     {
+      "id": "best",
+      "label": "最好的一件事",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "最好的一件事。"
+     }
+    ]
+   },
+   {
+    "id": "change",
+    "title": "我變了什麼",
+    "color": "#b5623c",
+    "icon": "✦",
+    "fields": [
+     {
+      "id": "now_can",
+      "label": "這個月之後我做得到、上個月做不到的事",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "這個月之後做得到、上個月做不到的事。"
+     },
+     {
+      "id": "let_go",
+      "label": "有什麼是我終於放下了的？",
+      "kind": "text",
+      "ai_hint": "終於放下的事；沒提到就留空。"
+     },
+     {
+      "id": "still",
+      "label": "有什麼是我還在原地打轉的？",
+      "kind": "text",
+      "color": "#5a6472",
+      "hint": "寫下來就好，這個月不用解決它",
+      "ai_hint": "還在原地打轉的事；照實寫，不用替作者解決。"
+     },
+     {
+      "id": "direction",
+      "label": "整體來說，我有往想成為的那個人靠近嗎？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "closer",
+        "label": "有"
+       },
+       {
+        "id": "same",
+        "label": "差不多"
+       },
+       {
+        "id": "back",
+        "label": "退了一點"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "people",
+    "title": "人",
+    "color": "#2456b8",
+    "icon": "♢",
+    "fields": [
+     {
+      "id": "thanks_to",
+      "label": "這個月要謝謝的人",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "這個月要謝謝的人，一位一行（用作者的稱呼）。"
+     },
+     {
+      "id": "owe",
+      "label": "有沒有誰，我還欠一句話？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "hint": "一句對不起、一句謝謝，或一句我很想你",
+      "ai_hint": "還欠誰一句話；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "下個月",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "one",
+      "label": "下個月只做好一件事的話，是哪一件？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "下個月只做好一件事的話是哪一件。"
+     },
+     {
+      "id": "stop",
+      "label": "下個月想停掉的一件事",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "ai_hint": "下個月想停掉的一件事。"
+     }
+    ]
+   }
+  ]
+ },
+ "mood-quick": {
+  "id": "mood-quick",
+  "name": "情緒覺察（一分鐘）",
+  "description": "幾分、幾個字、身體哪裡有感覺、現在需要什麼。全部用勾的。",
+  "group": "心情與難處",
+  "order": 13,
+  "default_hidden": true,
+  "when": "一天當中任何時候，覺得怪怪的就勾一下。",
+  "minutes": 1,
+  "moods": [
+   "說不上來",
+   "煩躁",
+   "疲累"
+  ],
+  "tags": [
+   "情緒",
+   "勾選為主",
+   "不談信仰也可以"
+  ],
+  "structure": "one-part",
+  "reflection": "reflection",
+  "flow": [
+   "feelings",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "postcard",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "還想留給自己的一段話。",
+  "closing_placeholder": "今天…",
+  "sections": [
+   {
+    "id": "now",
+    "title": "此刻",
+    "color": "#6b4c9a",
+    "icon": "◍",
+    "fields": [
+     {
+      "id": "score",
+      "label": "現在的心情（1 很低 – 5 很好）",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "r1",
+        "label": "1"
+       },
+       {
+        "id": "r2",
+        "label": "2"
+       },
+       {
+        "id": "r3",
+        "label": "3"
+       },
+       {
+        "id": "r4",
+        "label": "4"
+       },
+       {
+        "id": "r5",
+        "label": "5"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "words",
+      "label": "最接近的幾個字",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "平靜"
+       },
+       {
+        "id": "o2",
+        "label": "開心"
+       },
+       {
+        "id": "o3",
+        "label": "感激"
+       },
+       {
+        "id": "o4",
+        "label": "疲累"
+       },
+       {
+        "id": "o5",
+        "label": "煩躁"
+       },
+       {
+        "id": "o6",
+        "label": "焦慮"
+       },
+       {
+        "id": "o7",
+        "label": "難過"
+       },
+       {
+        "id": "o8",
+        "label": "生氣"
+       },
+       {
+        "id": "o9",
+        "label": "委屈"
+       },
+       {
+        "id": "o10",
+        "label": "孤單"
+       },
+       {
+        "id": "o11",
+        "label": "麻木"
+       },
+       {
+        "id": "o12",
+        "label": "說不上來"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "body",
+      "label": "身體哪裡有感覺",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "胸口悶"
+       },
+       {
+        "id": "o2",
+        "label": "肩頸緊"
+       },
+       {
+        "id": "o3",
+        "label": "胃不舒服"
+       },
+       {
+        "id": "o4",
+        "label": "頭痛"
+       },
+       {
+        "id": "o5",
+        "label": "沒力氣"
+       },
+       {
+        "id": "o6",
+        "label": "沒有特別"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "from",
+      "label": "大概跟什麼有關",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "工作／課業"
+       },
+       {
+        "id": "o2",
+        "label": "人"
+       },
+       {
+        "id": "o3",
+        "label": "身體"
+       },
+       {
+        "id": "o4",
+        "label": "錢"
+       },
+       {
+        "id": "o5",
+        "label": "沒有特別原因"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "need",
+      "label": "我現在需要",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "休息一下"
+       },
+       {
+        "id": "o2",
+        "label": "有人聽我說"
+       },
+       {
+        "id": "o3",
+        "label": "一個人靜一下"
+       },
+       {
+        "id": "o4",
+        "label": "吃點東西"
+       },
+       {
+        "id": "o5",
+        "label": "出去走走"
+       },
+       {
+        "id": "o6",
+        "label": "把事情做完"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     }
+    ]
+   }
+  ]
+ },
+ "oia-study": {
+  "id": "oia-study",
+  "name": "讀經筆記（觀察・解釋・應用）",
+  "description": "歸納式查經的三步：先看清楚寫了什麼，再問原本的意思，最後才問跟我有什麼關係。",
+  "group": "與神同行",
+  "order": 9,
+  "default_hidden": true,
+  "when": "預備查經、帶小組前，或想把一段經文真正讀懂的時候。",
+  "minutes": 20,
+  "moods": [
+   "專注",
+   "平靜"
+  ],
+  "tags": [
+   "讀經",
+   "查經",
+   "OIA",
+   "經文"
+  ],
+  "structure": "three-part",
+  "reflection": "devotional",
+  "flow": [
+   "scripture",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "manuscript",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "o",
+    "title": "觀察：寫了什麼",
+    "color": "#2456b8",
+    "icon": "①",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "經文範圍",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "genre",
+      "label": "這是哪一種文體",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "敘事"
+       },
+       {
+        "id": "o2",
+        "label": "詩歌"
+       },
+       {
+        "id": "o3",
+        "label": "智慧書"
+       },
+       {
+        "id": "o4",
+        "label": "律法"
+       },
+       {
+        "id": "o5",
+        "label": "先知書"
+       },
+       {
+        "id": "o6",
+        "label": "福音書"
+       },
+       {
+        "id": "o7",
+        "label": "書信"
+       },
+       {
+        "id": "o8",
+        "label": "啟示文學"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "facts",
+      "label": "看到的事實（誰、何時、何地、做了什麼）",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "keys",
+      "label": "重複或關鍵的字詞",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "i",
+    "title": "解釋：原本的意思",
+    "color": "#1f7a4d",
+    "icon": "②",
+    "fields": [
+     {
+      "id": "then",
+      "label": "當時的讀者聽到這段，會明白什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "unclear",
+      "label": "我還不懂、想再查的地方",
+      "kind": "list",
+      "hint": "留著問人或查工具書；不懂是正常的。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "main",
+      "label": "這段的主旨，一句話",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "a",
+    "title": "應用：那我呢",
+    "color": "#b5623c",
+    "icon": "③",
+    "fields": [
+     {
+      "id": "speck",
+      "label": "這段裡有沒有",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "要認的罪"
+       },
+       {
+        "id": "o2",
+        "label": "要抓住的應許"
+       },
+       {
+        "id": "o3",
+        "label": "要效法的榜樣"
+       },
+       {
+        "id": "o4",
+        "label": "要遵行的命令"
+       },
+       {
+        "id": "o5",
+        "label": "對神新的認識"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "act",
+      "label": "這週具體要做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "tell",
+      "label": "這個發現想講給誰聽",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "peaks-valleys": {
+  "id": "peaks-valleys",
+  "name": "高峰與低谷 · 得意時謙卑，難處中敬畏",
+  "description": "今天最開心和最難受的各一件事。在高處學著不把功勞都算在自己頭上，在低處學著把不能決定的交出去。",
+  "group": "成為什麼樣的人",
+  "order": 21,
+  "when": "一天裡有特別開心和特別難受的事：在高處學謙卑、在低處學敬畏。",
+  "minutes": 20,
+  "moods": [
+   "起伏很大",
+   "得意",
+   "失落"
+  ],
+  "tags": [
+   "品格",
+   "謙卑",
+   "信靠",
+   "信仰",
+   "深度反思"
+  ],
+  "structure": "n-part",
+  "reflection": "devotional",
+  "flow": [
+   "events",
+   "feelings",
+   "reflection",
+   "trust",
+   "plan"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "ledger",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "high1",
+    "title": "高峰 ①",
+    "color": "#b5623c",
+    "icon": "▲",
+    "fields": [
+     {
+      "id": "h1_what",
+      "label": "今天最值得開心的一件事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "ai_hint": "今天最開心的一件事。"
+     },
+     {
+      "id": "h1_react",
+      "label": "我的第一個反應是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "thankful",
+        "label": "感謝"
+       },
+       {
+        "id": "relief",
+        "label": "鬆一口氣"
+       },
+       {
+        "id": "tell",
+        "label": "想讓人知道"
+       },
+       {
+        "id": "deserved",
+        "label": "覺得本來就該這樣"
+       },
+       {
+        "id": "disbelief",
+        "label": "不敢相信"
+       },
+       {
+        "id": "fragile",
+        "label": "怕它撐不久"
+       }
+      ],
+      "hint": "先誠實看一眼自己的第一個念頭",
+      "ai_hint": "從選項挑作者的第一個反應。"
+     },
+     {
+      "id": "h1_grace",
+      "label": "這件事裡，有多少不是我自己掙來的？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "hint": "別人的幫忙、時機、身體健康、神的保守——一樣一樣數",
+      "ai_hint": "這件事裡不是作者自己掙來的部分（別人、時機、身體、神的保守）。"
+     },
+     {
+      "id": "h1_pride",
+      "label": "如果三個月後我因為這件事變得驕傲，會是從哪裡開始？",
+      "kind": "short_text",
+      "hint": "先看見，走到那裡的時候才認得出來",
+      "ai_hint": "作者察覺到可能變驕傲的起點；作者沒說就留空。"
+     },
+     {
+      "id": "h1_give",
+      "label": "這件事讓我可以怎麼幫到別人？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "hint": "得著的人接下來能給出什麼",
+      "ai_hint": "這件事能怎麼幫到別人。"
+     }
+    ]
+   },
+   {
+    "id": "low1",
+    "title": "低谷 ①",
+    "color": "#2456b8",
+    "icon": "▼",
+    "fields": [
+     {
+      "id": "l1_what",
+      "label": "今天最讓我難受的一件事",
+      "kind": "text",
+      "placeholder": "今天…",
+      "ai_hint": "今天最難受的一件事。"
+     },
+     {
+      "id": "l1_react",
+      "label": "我的第一個反應是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "flee",
+        "label": "想逃"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "blame_self",
+        "label": "自責"
+       },
+       {
+        "id": "talk",
+        "label": "想找人講"
+       },
+       {
+        "id": "mask",
+        "label": "裝沒事"
+       },
+       {
+        "id": "blame",
+        "label": "怪別人"
+       },
+       {
+        "id": "pray",
+        "label": "先禱告"
+       },
+       {
+        "id": "freeze",
+        "label": "整個人當機"
+       }
+      ],
+      "ai_hint": "從選項挑作者的第一個反應。"
+     },
+     {
+      "id": "l1_edge",
+      "label": "這件事裡，哪些是我能決定的？哪些不是？",
+      "kind": "text",
+      "hint": "認出自己的界線，是敬畏的開始",
+      "ai_hint": "作者能決定的、不能決定的各是什麼。"
+     },
+     {
+      "id": "l1_trust",
+      "label": "在這件事上，信靠神具體要做什麼？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "hint": "不是假裝沒事，是把不能決定的那一半交出去",
+      "ai_hint": "作者說信靠神具體要做什麼；作者沒說就留空，不要替作者寫屬靈答案。"
+     },
+     {
+      "id": "l1_spare",
+      "label": "我可以怎麼讓身邊的人不必再踩一次同樣的坑？",
+      "kind": "short_text",
+      "hint": "痛過的人，是最好的護欄",
+      "ai_hint": "怎麼讓身邊的人不必踩同樣的坑。"
+     }
+    ]
+   },
+   {
+    "id": "high2",
+    "title": "高峰 ②",
+    "color": "#b5623c",
+    "icon": "▲",
+    "fields": [
+     {
+      "id": "h2_what",
+      "label": "還有一件開心的事",
+      "kind": "text",
+      "hint": "今天沒有第二件也沒關係，空著就好，輸出時不會出現",
+      "ai_hint": "第二件開心的事；日記裡只有一件就整段留空。"
+     },
+     {
+      "id": "h2_react",
+      "label": "我的第一個反應是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "thankful",
+        "label": "感謝"
+       },
+       {
+        "id": "relief",
+        "label": "鬆一口氣"
+       },
+       {
+        "id": "tell",
+        "label": "想讓人知道"
+       },
+       {
+        "id": "deserved",
+        "label": "覺得本來就該這樣"
+       },
+       {
+        "id": "disbelief",
+        "label": "不敢相信"
+       },
+       {
+        "id": "fragile",
+        "label": "怕它撐不久"
+       }
+      ],
+      "ai_hint": "從選項挑作者的第一個反應。"
+     },
+     {
+      "id": "h2_grace",
+      "label": "這件事裡，有多少不是我自己掙來的？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "這件事裡不是作者自己掙來的部分。"
+     },
+     {
+      "id": "h2_pride",
+      "label": "這件事最可能讓我在哪裡看不起別人？",
+      "kind": "short_text",
+      "ai_hint": "作者察覺到可能看不起別人的地方；作者沒說就留空。"
+     },
+     {
+      "id": "h2_give",
+      "label": "這件事讓我可以怎麼幫到別人？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "這件事能怎麼幫到別人。"
+     }
+    ]
+   },
+   {
+    "id": "low2",
+    "title": "低谷 ②",
+    "color": "#2456b8",
+    "icon": "▼",
+    "fields": [
+     {
+      "id": "l2_what",
+      "label": "還有一件難受的事",
+      "kind": "text",
+      "hint": "一樣，沒有就空著",
+      "ai_hint": "第二件難受的事；日記裡只有一件就整段留空。"
+     },
+     {
+      "id": "l2_react",
+      "label": "我的第一個反應是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "flee",
+        "label": "想逃"
+       },
+       {
+        "id": "angry",
+        "label": "生氣"
+       },
+       {
+        "id": "blame_self",
+        "label": "自責"
+       },
+       {
+        "id": "talk",
+        "label": "想找人講"
+       },
+       {
+        "id": "mask",
+        "label": "裝沒事"
+       },
+       {
+        "id": "blame",
+        "label": "怪別人"
+       },
+       {
+        "id": "pray",
+        "label": "先禱告"
+       },
+       {
+        "id": "freeze",
+        "label": "整個人當機"
+       }
+      ],
+      "ai_hint": "從選項挑作者的第一個反應。"
+     },
+     {
+      "id": "l2_edge",
+      "label": "這件事裡，哪些是我能決定的？哪些不是？",
+      "kind": "text",
+      "ai_hint": "作者能決定的、不能決定的各是什麼。"
+     },
+     {
+      "id": "l2_trust",
+      "label": "在這件事上，信靠神具體要做什麼？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "作者說信靠神具體要做什麼；作者沒說就留空。"
+     },
+     {
+      "id": "l2_spare",
+      "label": "我可以怎麼讓身邊的人不必再踩一次同樣的坑？",
+      "kind": "short_text",
+      "ai_hint": "怎麼讓身邊的人不必踩同樣的坑。"
+     }
+    ]
+   },
+   {
+    "id": "both",
+    "title": "合起來看",
+    "color": "#22252a",
+    "icon": "✦",
+    "fields": [
+     {
+      "id": "same_lesson",
+      "label": "今天的高和低放在一起，它們在教我同一件什麼事？",
+      "kind": "text",
+      "hint": "高處和低處常常在講同一句話",
+      "ai_hint": "高和低放在一起在教作者的同一件事；作者沒說就留空。"
+     },
+     {
+      "id": "shape",
+      "label": "今天這一天，讓我更像還是更不像我想成為的那個人？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "closer",
+        "label": "更像"
+       },
+       {
+        "id": "same",
+        "label": "差不多"
+       },
+       {
+        "id": "further",
+        "label": "更不像"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     },
+     {
+      "id": "one_line",
+      "label": "明天想記得的一句話",
+      "kind": "short_text",
+      "color": "#b5623c",
+      "ai_hint": "明天想記得的一句話。"
+     }
+    ]
+   }
+  ]
+ },
+ "prayer-acts": {
+  "id": "prayer-acts",
+  "name": "禱告日誌（敬拜・認罪・感謝・祈求）",
+  "description": "照 ACTS 的順序禱告：先看神是誰，再認罪、感謝，最後才求。",
+  "group": "與神同行",
+  "order": 11,
+  "when": "想好好禱告卻不知道說什麼，或發現自己的禱告只剩下「求」的時候。",
+  "minutes": 8,
+  "moods": [
+   "平靜",
+   "想親近神"
+  ],
+  "tags": [
+   "禱告",
+   "ACTS",
+   "感恩",
+   "代禱"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "prayer",
+   "confession",
+   "gratitude",
+   "people"
+  ],
+  "default_theme": "linen",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "adore",
+    "title": "敬拜",
+    "color": "#b5623c",
+    "icon": "✦",
+    "fields": [
+     {
+      "id": "attr",
+      "label": "今天我想稱頌神的",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "信實"
+       },
+       {
+        "id": "o2",
+        "label": "慈愛"
+       },
+       {
+        "id": "o3",
+        "label": "聖潔"
+       },
+       {
+        "id": "o4",
+        "label": "全能"
+       },
+       {
+        "id": "o5",
+        "label": "公義"
+       },
+       {
+        "id": "o6",
+        "label": "憐憫"
+       },
+       {
+        "id": "o7",
+        "label": "供應"
+       },
+       {
+        "id": "o8",
+        "label": "同在"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "because",
+      "label": "因為",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "confess",
+    "title": "認罪",
+    "color": "#c8322c",
+    "icon": "✝",
+    "fields": [
+     {
+      "id": "sorry",
+      "label": "想向主說對不起的事",
+      "kind": "text",
+      "hint": "看清楚就好，不用罵自己。",
+      "ai_hint": "只寫作者自己承認的；不要替作者判斷對錯。"
+     },
+     {
+      "id": "forgiven",
+      "label": "我領受主的赦免了嗎？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "領受了"
+       },
+       {
+        "id": "o2",
+        "label": "半信半疑"
+       },
+       {
+        "id": "o3",
+        "label": "還放不下"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "thanks",
+    "title": "感謝",
+    "color": "#1f7a4d",
+    "icon": "🌱",
+    "fields": [
+     {
+      "id": "list",
+      "label": "感謝神的事",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     }
+    ]
+   },
+   {
+    "id": "ask",
+    "title": "祈求",
+    "color": "#2456b8",
+    "icon": "🙏",
+    "fields": [
+     {
+      "id": "me",
+      "label": "為自己求",
+      "kind": "list",
+      "placeholder": "求主…",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "others",
+      "label": "為別人求",
+      "kind": "list",
+      "placeholder": "求主…",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "time",
+      "label": "今天禱告了多久",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "五分鐘內"
+       },
+       {
+        "id": "o2",
+        "label": "十分鐘左右"
+       },
+       {
+        "id": "o3",
+        "label": "二十分鐘以上"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   }
+  ]
+ },
+ "quick-checkin": {
+  "id": "quick-checkin",
+  "name": "快速打卡",
+  "description": "全部用勾的，兩分鐘寫完。適合很忙、但不想斷掉紀錄的日子。",
+  "group": "與神同行",
+  "order": 0,
+  "when": "很忙、只有兩分鐘，但不想讓靈修紀錄斷掉的日子。",
+  "minutes": 2,
+  "moods": [
+   "忙碌",
+   "疲累",
+   "平穩"
+  ],
+  "tags": [
+   "靈修",
+   "勾選為主",
+   "感恩",
+   "代禱",
+   "快速"
+  ],
+  "structure": "three-part",
+  "reflection": "prayer",
+  "flow": [
+   "checkin",
+   "gratitude",
+   "prayer"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "ledger",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "checks",
+    "title": "今天與主同行",
+    "color": "#2456b8",
+    "icon": "✓",
+    "fields": [
+     {
+      "id": "wake",
+      "label": "起床的時候想起主嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到起床時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "work",
+      "label": "工作／上課的時候想過主嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到工作或上課時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "ask",
+      "label": "有沒有問過主：「主啊，我當怎麼做？」",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到為某件事想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "people",
+      "label": "與人相處時想起主嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到與人相處時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "looking",
+      "label": "今天仰望主的時間",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "good",
+        "label": "滿意"
+       },
+       {
+        "id": "ok",
+        "label": "還可以"
+       },
+       {
+        "id": "low",
+        "label": "缺乏"
+       }
+      ],
+      "ai_hint": "作者自己評價了今天親近主的時間才選；不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "thanks",
+    "title": "感恩",
+    "color": "#1f7a4d",
+    "icon": "🌱",
+    "fields": [
+     {
+      "id": "gratitude",
+      "label": "兩件向神感恩的事",
+      "kind": "list",
+      "placeholder": "今天讓我想說謝謝的一件小事…",
+      "color": "#1f7a4d",
+      "ai_hint": "作者明白感謝的事，一件一行、用作者的話；沒有就留空，不要硬湊。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "代禱",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "prayer",
+      "label": "最緊急的代禱事項",
+      "kind": "list",
+      "placeholder": "求主…",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "repent-respond": {
+  "id": "repent-respond",
+  "name": "悔改與回應",
+  "description": "把一件得罪神或得罪人的事說清楚：認罪、領受赦免、決定怎麼補救。",
+  "group": "與神同行",
+  "order": 14,
+  "default_hidden": true,
+  "when": "心裡有一件過不去的事，知道該面對了。",
+  "minutes": 10,
+  "moods": [
+   "內疚",
+   "羞愧",
+   "想自省"
+  ],
+  "tags": [
+   "認罪",
+   "悔改",
+   "禱告"
+  ],
+  "structure": "three-part",
+  "reflection": "prayer",
+  "flow": [
+   "events",
+   "confession",
+   "prayer",
+   "people",
+   "plan",
+   "trust"
+  ],
+  "default_theme": "linen",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "what",
+    "title": "發生了什麼",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "fact",
+      "label": "照實說",
+      "kind": "text",
+      "hint": "只寫事實，先不解釋、不辯護。",
+      "ai_hint": "只寫作者自己承認的事；不要替作者判斷對錯。"
+     },
+     {
+      "id": "kind",
+      "label": "這件事屬於",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "說出口的話"
+       },
+       {
+        "id": "o2",
+        "label": "心裡的念頭"
+       },
+       {
+        "id": "o3",
+        "label": "態度"
+       },
+       {
+        "id": "o4",
+        "label": "做了不該做的"
+       },
+       {
+        "id": "o5",
+        "label": "該做卻沒做"
+       },
+       {
+        "id": "o6",
+        "label": "關係"
+       },
+       {
+        "id": "o7",
+        "label": "金錢"
+       },
+       {
+        "id": "o8",
+        "label": "時間"
+       },
+       {
+        "id": "o9",
+        "label": "眼目"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "want",
+      "label": "在這件事底下，我真正想要的是什麼",
+      "kind": "short_text",
+      "hint": "例：被肯定、掌控感、逃避。看見它，才知道要把什麼交出來。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "confess",
+    "title": "認罪",
+    "color": "#c8322c",
+    "icon": "✝",
+    "fields": [
+     {
+      "id": "line",
+      "label": "向主承認",
+      "kind": "fill",
+      "pattern": "主啊，我得罪了祢，我 {}。求祢赦免我。",
+      "ai_hint": "一格：作者自己承認的事。"
+     },
+     {
+      "id": "forgiven",
+      "label": "我領受主的赦免了嗎？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "領受了"
+       },
+       {
+        "id": "o2",
+        "label": "半信半疑"
+       },
+       {
+        "id": "o3",
+        "label": "還放不下"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "verse",
+      "label": "扶住我的一句經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     }
+    ]
+   },
+   {
+    "id": "respond",
+    "title": "回應",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "hurt",
+      "label": "有沒有誰因此受傷",
+      "kind": "short_text",
+      "hint": "只寫稱呼或代號。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "repair",
+      "label": "需要做的補救",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "道歉"
+       },
+       {
+        "id": "o2",
+        "label": "歸還或賠償"
+       },
+       {
+        "id": "o3",
+        "label": "把實話說出來"
+       },
+       {
+        "id": "o4",
+        "label": "刪掉、遠離那個試探"
+       },
+       {
+        "id": "o5",
+        "label": "找一個人陪我守望"
+       },
+       {
+        "id": "o6",
+        "label": "現在不需要做什麼"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "step",
+      "label": "今天就做的一步",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "scripture-fill": {
+  "id": "scripture-fill",
+  "name": "填空式靈修",
+  "description": "句子已經寫好，只要把空格填起來。最不需要想「該從哪寫起」。",
+  "group": "與神同行",
+  "order": 3,
+  "when": "讀了經文卻不知道從哪裡寫起：句子寫好了，只要把空格填起來。",
+  "minutes": 5,
+  "moods": [
+   "卡住",
+   "疲累",
+   "平靜"
+  ],
+  "tags": [
+   "靈修",
+   "經文",
+   "填空"
+  ],
+  "structure": "three-part",
+  "reflection": "prayer",
+  "flow": [
+   "scripture",
+   "reflection",
+   "events",
+   "feelings",
+   "prayer"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "read",
+    "title": "讀經",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage_line",
+      "label": "經文",
+      "kind": "fill",
+      "pattern": "今天讀了 {} ，最觸動我的一句是「{}」。",
+      "ai_hint": "兩格：經文出處、最觸動作者的那一句（照作者寫的抄）。作者沒讀經就整題留空，不要自己補經文。"
+     },
+     {
+      "id": "about_god",
+      "label": "關於神",
+      "kind": "fill",
+      "pattern": "這段經文讓我看見神是 {} 的神。",
+      "ai_hint": "一格：作者說這段經文讓作者看見神是怎樣的神（例：信實）；沒說就留空。"
+     },
+     {
+      "id": "about_me",
+      "label": "關於我",
+      "kind": "fill",
+      "pattern": "也讓我看見自己 {} ，所以我想 {}。",
+      "ai_hint": "兩格：看見自己什麼、所以想怎麼做；作者沒說就留空。"
+     }
+    ]
+   },
+   {
+    "id": "today",
+    "title": "今天",
+    "color": "#2456b8",
+    "icon": "☀",
+    "fields": [
+     {
+      "id": "today_line",
+      "label": "一天的樣子",
+      "kind": "fill",
+      "pattern": "今天最像我的一刻是 {}，最不像我的一刻是 {}。",
+      "ai_hint": "兩格：今天最像自己的一刻、最不像自己的一刻，用作者的話。"
+     },
+     {
+      "id": "mood",
+      "label": "今天的心情",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "peace",
+        "label": "平安"
+       },
+       {
+        "id": "joy",
+        "label": "喜樂"
+       },
+       {
+        "id": "tired",
+        "label": "疲累"
+       },
+       {
+        "id": "anxious",
+        "label": "焦慮"
+       },
+       {
+        "id": "thankful",
+        "label": "感恩"
+       },
+       {
+        "id": "numb",
+        "label": "麻木"
+       },
+       {
+        "id": "hopeful",
+        "label": "有盼望"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的心情；沒有對得上的就不選。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "禱告",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "prayer_line",
+      "label": "今天的禱告",
+      "kind": "fill",
+      "pattern": "主啊，求祢 {}，也謝謝祢 {}。",
+      "ai_hint": "兩格：求主什麼、謝謝主什麼。"
+     },
+     {
+      "id": "prayer",
+      "label": "其他代禱",
+      "kind": "list",
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "sermon-notes": {
+  "id": "sermon-notes",
+  "name": "講道筆記",
+  "description": "聚會中邊聽邊記：經文、大綱、最記得的一句，聚會後勾回應、寫這週要做的一件事。",
+  "group": "與神同行",
+  "order": 17,
+  "when": "主日崇拜、特會、線上講道。",
+  "minutes": 10,
+  "moods": [
+   "專注"
+  ],
+  "tags": [
+   "講道",
+   "主日",
+   "教會",
+   "經文",
+   "每週"
+  ],
+  "structure": "three-part",
+  "reflection": "devotional",
+  "flow": [
+   "scripture",
+   "quote",
+   "reflection",
+   "plan",
+   "people"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "manuscript",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "info",
+    "title": "這一場",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "meeting",
+      "label": "聚會",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "主日崇拜"
+       },
+       {
+        "id": "o2",
+        "label": "小組"
+       },
+       {
+        "id": "o3",
+        "label": "特會／營會"
+       },
+       {
+        "id": "o4",
+        "label": "線上講道"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "speaker",
+      "label": "講員",
+      "kind": "short_text",
+      "ai_hint": "照作者寫的稱呼；沒寫就留空。"
+     },
+     {
+      "id": "title",
+      "label": "題目",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "passage",
+      "label": "經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     }
+    ]
+   },
+   {
+    "id": "notes",
+    "title": "筆記",
+    "color": "#2456b8",
+    "icon": "✎",
+    "fields": [
+     {
+      "id": "outline",
+      "label": "大綱／重點",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "quote",
+      "label": "最記得的一句話",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "ask",
+      "label": "想再查、想再問的",
+      "kind": "list",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     }
+    ]
+   },
+   {
+    "id": "respond",
+    "title": "我的回應",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "tome",
+      "label": "今天這篇信息對我說什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "kind",
+      "label": "我要回應的是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "要順服"
+       },
+       {
+        "id": "o2",
+        "label": "要悔改"
+       },
+       {
+        "id": "o3",
+        "label": "要相信"
+       },
+       {
+        "id": "o4",
+        "label": "要感謝"
+       },
+       {
+        "id": "o5",
+        "label": "要去行動"
+       },
+       {
+        "id": "o6",
+        "label": "還要再想想"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "act",
+      "label": "這週具體做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "share",
+      "label": "想把這篇信息分享給誰",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "sermon-quick": {
+  "id": "sermon-quick",
+  "name": "主日一分鐘回應",
+  "description": "聚會結束前或回家路上：經文、一句話、勾回應、這週一件事。",
+  "group": "與神同行",
+  "order": 17,
+  "default_hidden": true,
+  "when": "沒空做完整筆記，但不想聽完就忘。",
+  "minutes": 2,
+  "moods": [
+   "忙碌"
+  ],
+  "tags": [
+   "講道",
+   "主日",
+   "教會",
+   "勾選為主",
+   "每週"
+  ],
+  "structure": "one-part",
+  "reflection": "devotional",
+  "flow": [
+   "scripture",
+   "quote",
+   "plan"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "postcard",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "one",
+    "title": "今天的信息",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "quote",
+      "label": "帶走的一句話",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "kind",
+      "label": "我要回應的是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "要順服"
+       },
+       {
+        "id": "o2",
+        "label": "要悔改"
+       },
+       {
+        "id": "o3",
+        "label": "要相信"
+       },
+       {
+        "id": "o4",
+        "label": "要感謝"
+       },
+       {
+        "id": "o5",
+        "label": "要去行動"
+       },
+       {
+        "id": "o6",
+        "label": "還要再想想"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "act",
+      "label": "這週做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "serving-review": {
+  "id": "serving-review",
+  "name": "服事回顧",
+  "description": "服事完看一下自己的心：喜樂還是枯乾、為誰做、需要什麼。",
+  "group": "與神同行",
+  "order": 18,
+  "default_hidden": true,
+  "when": "主日或活動服事之後；覺得服事變成差事的時候。",
+  "minutes": 8,
+  "moods": [
+   "疲累",
+   "想自省"
+  ],
+  "tags": [
+   "服事",
+   "教會",
+   "勾選為主"
+  ],
+  "structure": "three-part",
+  "reflection": "devotional",
+  "flow": [
+   "work",
+   "feelings",
+   "reflection",
+   "gratitude",
+   "people",
+   "plan"
+  ],
+  "default_theme": "linen",
+  "default_layout": "ledger",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "what",
+    "title": "這次的服事",
+    "color": "#2f7d86",
+    "icon": "▶",
+    "fields": [
+     {
+      "id": "role",
+      "label": "我做的是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "敬拜"
+       },
+       {
+        "id": "o2",
+        "label": "招待"
+       },
+       {
+        "id": "o3",
+        "label": "兒童／青少年"
+       },
+       {
+        "id": "o4",
+        "label": "帶小組"
+       },
+       {
+        "id": "o5",
+        "label": "影音／場地"
+       },
+       {
+        "id": "o6",
+        "label": "關懷探訪"
+       },
+       {
+        "id": "o7",
+        "label": "行政"
+       },
+       {
+        "id": "o8",
+        "label": "教導"
+       },
+       {
+        "id": "o9",
+        "label": "其他"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "saw",
+      "label": "這次看見神做了什麼",
+      "kind": "text",
+      "hint": "再小都算；想不到就跳過。",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     }
+    ]
+   },
+   {
+    "id": "heart",
+    "title": "我的心",
+    "color": "#6b4c9a",
+    "icon": "◍",
+    "fields": [
+     {
+      "id": "joy",
+      "label": "服事時的心",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "喜樂"
+       },
+       {
+        "id": "o2",
+        "label": "普通"
+       },
+       {
+        "id": "o3",
+        "label": "枯乾"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "forwhom",
+      "label": "老實說，這次比較像",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "為主做的"
+       },
+       {
+        "id": "o2",
+        "label": "做給人看的"
+       },
+       {
+        "id": "o3",
+        "label": "只是習慣了"
+       },
+       {
+        "id": "o4",
+        "label": "說不清"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "tired",
+      "label": "累的話，是因為",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "事情太多"
+       },
+       {
+        "id": "o2",
+        "label": "人手不夠"
+       },
+       {
+        "id": "o3",
+        "label": "沒被看見"
+       },
+       {
+        "id": "o4",
+        "label": "同工之間有摩擦"
+       },
+       {
+        "id": "o5",
+        "label": "自己靈裡很乾"
+       },
+       {
+        "id": "o6",
+        "label": "身體撐不住"
+       },
+       {
+        "id": "o7",
+        "label": "不累"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "接下來",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "need",
+      "label": "我現在需要",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "休息一陣子"
+       },
+       {
+        "id": "o2",
+        "label": "裝備與學習"
+       },
+       {
+        "id": "o3",
+        "label": "多一個同工"
+       },
+       {
+        "id": "o4",
+        "label": "一句肯定"
+       },
+       {
+        "id": "o5",
+        "label": "有人為我禱告"
+       },
+       {
+        "id": "o6",
+        "label": "換個崗位"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "thank",
+      "label": "想謝謝的同工",
+      "kind": "short_text",
+      "hint": "只寫稱呼或代號。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "change",
+      "label": "下次想調整的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "small-group": {
+  "id": "small-group",
+  "name": "小組分享",
+  "description": "小組前先想好近況，小組中記下經文發現與彼此的代禱，小組後留一個行動。",
+  "group": "與神同行",
+  "order": 18,
+  "when": "每週小組聚會前後。",
+  "minutes": 10,
+  "moods": [
+   "平靜",
+   "想被了解"
+  ],
+  "tags": [
+   "小組",
+   "教會",
+   "代禱",
+   "每週"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "checkin",
+   "events",
+   "scripture",
+   "reflection",
+   "prayer",
+   "people",
+   "plan"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "ledger",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "me",
+    "title": "我這一週",
+    "color": "#2456b8",
+    "icon": "☀",
+    "fields": [
+     {
+      "id": "state",
+      "label": "這週整體",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "不錯"
+       },
+       {
+        "id": "o2",
+        "label": "普通"
+       },
+       {
+        "id": "o3",
+        "label": "很辛苦"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "good",
+      "label": "一件開心的事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "hard",
+      "label": "一件難的事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "open",
+      "label": "今天我願意分享到多深",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "都可以說"
+       },
+       {
+        "id": "o2",
+        "label": "說一部分"
+       },
+       {
+        "id": "o3",
+        "label": "今天想多聽"
+       }
+      ],
+      "hint": "沒有標準答案，想多聽也很好。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "word",
+    "title": "經文與討論",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "今天的經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "mine",
+      "label": "我的發現",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "theirs",
+      "label": "別人說的一句話，讓我想到",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "彼此代禱",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "my",
+      "label": "我請大家代禱的",
+      "kind": "list",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "group",
+      "label": "組員的代禱事項",
+      "kind": "list",
+      "placeholder": "（稱呼）：…",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "hint": "只寫稱呼或代號；小組裡聽到的不外傳。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "這一週",
+    "color": "#b5623c",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "act",
+      "label": "這週要做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "care",
+      "label": "這週要主動關心誰",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "soap-full": {
+  "id": "soap-full",
+  "name": "SOAP 靈修（完整版）",
+  "description": "抄經、逐項觀察、寫出應用與禱告，並回頭看昨天的應用有沒有做。",
+  "group": "與神同行",
+  "order": 8,
+  "default_hidden": true,
+  "when": "時間充裕、想把一段經文讀仔細的日子（週末或晨更）。",
+  "minutes": 15,
+  "moods": [
+   "平靜",
+   "想自省"
+  ],
+  "tags": [
+   "靈修",
+   "經文",
+   "SOAP"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "review",
+   "scripture",
+   "reflection",
+   "plan",
+   "prayer"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "manuscript",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "back",
+    "title": "先回頭看",
+    "color": "#5a6472",
+    "icon": "⟲",
+    "fields": [
+     {
+      "id": "yesterday",
+      "label": "昨天寫的應用，做了嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "做了"
+       },
+       {
+        "id": "o2",
+        "label": "做了一部分"
+       },
+       {
+        "id": "o3",
+        "label": "沒做"
+       },
+       {
+        "id": "o4",
+        "label": "昨天沒寫"
+       }
+      ],
+      "hint": "看清楚就好，不用罵自己。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "s",
+    "title": "S 經文",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "今天的經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "copy",
+      "label": "把最重要的一兩節抄下來",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "照作者抄的經文寫；沒有就留空，不要自己補經文。"
+     }
+    ]
+   },
+   {
+    "id": "o",
+    "title": "O 觀察",
+    "color": "#2456b8",
+    "icon": "🔍",
+    "fields": [
+     {
+      "id": "notice",
+      "label": "我注意到的（人、事、重複的字、轉折）",
+      "kind": "list",
+      "min_rows": 3,
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "god",
+      "label": "關於神，這段說了什麼",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "people",
+      "label": "關於人，這段說了什麼",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "a",
+    "title": "A 應用",
+    "color": "#b5623c",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "tome",
+      "label": "這段話今天對我說什麼",
+      "kind": "text",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     },
+     {
+      "id": "act",
+      "label": "具體要做的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "by",
+      "label": "什麼時候做",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "今天"
+       },
+       {
+        "id": "o2",
+        "label": "這一週"
+       },
+       {
+        "id": "o3",
+        "label": "要長期操練"
+       }
+      ],
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "p",
+    "title": "P 禱告",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "pray",
+      "label": "把上面的回應化成禱告",
+      "kind": "text",
+      "placeholder": "主啊…",
+      "color": "#c8322c",
+      "ai_hint": "用作者自己的話；沒提到就留空，不替作者下結論。"
+     }
+    ]
+   }
+  ]
+ },
+ "soap-quick": {
+  "id": "soap-quick",
+  "name": "SOAP 靈修（簡短版）",
+  "description": "經文、觀察、應用、禱告四步，觀察和應用用勾的，五分鐘寫完。",
+  "group": "與神同行",
+  "order": 7,
+  "when": "每天早上的固定靈修；讀完一段經文想留下一點東西，但時間不多。",
+  "minutes": 5,
+  "moods": [
+   "平靜",
+   "忙碌"
+  ],
+  "tags": [
+   "靈修",
+   "經文",
+   "SOAP",
+   "勾選為主"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "scripture",
+   "reflection",
+   "plan",
+   "prayer"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "letter",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "s",
+    "title": "S 經文",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "今天的經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "line",
+      "label": "最觸動我的一句",
+      "kind": "short_text",
+      "ai_hint": "照作者抄的那一句寫；沒有就留空，不要自己補經文。"
+     }
+    ]
+   },
+   {
+    "id": "o",
+    "title": "O 觀察",
+    "color": "#2456b8",
+    "icon": "🔍",
+    "fields": [
+     {
+      "id": "about",
+      "label": "這段經文主要在講",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "神是怎樣的神"
+       },
+       {
+        "id": "o2",
+        "label": "一個應許"
+       },
+       {
+        "id": "o3",
+        "label": "一個命令"
+       },
+       {
+        "id": "o4",
+        "label": "一個警告"
+       },
+       {
+        "id": "o5",
+        "label": "一個榜樣"
+       },
+       {
+        "id": "o6",
+        "label": "一個禱告"
+       },
+       {
+        "id": "o7",
+        "label": "安慰與盼望"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "one",
+      "label": "用一句話說這段在講什麼",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "a",
+    "title": "A 應用",
+    "color": "#b5623c",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "respond",
+      "label": "我要回應的是",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "要順服的事"
+       },
+       {
+        "id": "o2",
+        "label": "要停下來的事"
+       },
+       {
+        "id": "o3",
+        "label": "要相信的應許"
+       },
+       {
+        "id": "o4",
+        "label": "要感謝的事"
+       },
+       {
+        "id": "o5",
+        "label": "要去和好的人"
+       },
+       {
+        "id": "o6",
+        "label": "要分享給人"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "act",
+      "label": "今天具體做的一件事",
+      "kind": "short_text",
+      "hint": "越小越好，今天做得到的。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "p",
+    "title": "P 禱告",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "pray",
+      "label": "一句禱告",
+      "kind": "fill",
+      "pattern": "主啊，謝謝祢 {}，求祢幫助我 {}。",
+      "ai_hint": "兩格：謝謝主什麼、求主幫助什麼。"
+     }
+    ]
+   }
+  ]
+ },
+ "thanks-to-god": {
+  "id": "thanks-to-god",
+  "name": "數算恩典",
+  "description": "先勾今天恩典出現在哪裡，再寫三件，最後一句感謝的禱告。",
+  "group": "與神同行",
+  "order": 13,
+  "default_hidden": true,
+  "when": "一天結束前三分鐘；或心裡只剩抱怨、想換個眼光的時候。",
+  "minutes": 3,
+  "moods": [
+   "感恩",
+   "疲累",
+   "愛抱怨的一天"
+  ],
+  "tags": [
+   "感恩",
+   "勾選為主",
+   "禱告"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "gratitude",
+   "prayer"
+  ],
+  "default_theme": "dawn",
+  "default_layout": "postcard",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "where",
+    "title": "今天的恩典在哪裡",
+    "color": "#1f7a4d",
+    "icon": "🌱",
+    "fields": [
+     {
+      "id": "areas",
+      "label": "勾一勾",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "供應"
+       },
+       {
+        "id": "o2",
+        "label": "保守平安"
+       },
+       {
+        "id": "o3",
+        "label": "人的幫助"
+       },
+       {
+        "id": "o4",
+        "label": "神的話"
+       },
+       {
+        "id": "o5",
+        "label": "禱告蒙應允"
+       },
+       {
+        "id": "o6",
+        "label": "身體"
+       },
+       {
+        "id": "o7",
+        "label": "工作／課業"
+       },
+       {
+        "id": "o8",
+        "label": "家人"
+       },
+       {
+        "id": "o9",
+        "label": "難處裡的平安"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "three",
+      "label": "向神感恩的三件事",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "hint": "再小都算。",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "usual",
+      "label": "早就習慣、其實是恩典的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "說出來",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "line",
+      "label": "一句感謝",
+      "kind": "fill",
+      "pattern": "主啊，謝謝祢 {}。",
+      "ai_hint": "一格：謝謝主什麼。"
+     }
+    ]
+   }
+  ]
+ },
+ "three-lines": {
+  "id": "three-lines",
+  "name": "三行日記",
+  "description": "一件事、一個感覺、一件謝謝。一分鐘寫完，最不容易斷掉的那一種。",
+  "group": "簡單記一下",
+  "order": 40,
+  "when": "只有一分鐘：一件事、一個感覺、一件謝謝。最不容易斷掉的那一種。",
+  "minutes": 1,
+  "moods": [
+   "任何心情",
+   "很忙",
+   "很累"
+  ],
+  "tags": [
+   "簡短",
+   "每天",
+   "感恩",
+   "不談信仰也可以"
+  ],
+  "structure": "one-part",
+  "reflection": "none",
+  "flow": [
+   "events",
+   "feelings",
+   "gratitude"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "postcard",
+  "closing_label": "還想說的話",
+  "closing_hint": "有就寫，沒有就算了。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "three",
+    "title": "今天三行",
+    "color": "#22252a",
+    "icon": "✎",
+    "fields": [
+     {
+      "id": "fact",
+      "label": "今天發生的一件事",
+      "kind": "short_text",
+      "placeholder": "今天…",
+      "ai_hint": "今天的一件事，一句話。"
+     },
+     {
+      "id": "feel",
+      "label": "我的感覺",
+      "kind": "short_text",
+      "placeholder": "我覺得…",
+      "color": "#6b4c9a",
+      "ai_hint": "作者的感覺，一句話。"
+     },
+     {
+      "id": "thanks",
+      "label": "謝謝的一件事",
+      "kind": "short_text",
+      "placeholder": "謝謝…",
+      "color": "#1f7a4d",
+      "ai_hint": "一件謝謝的事；沒提到就留空。"
+     },
+     {
+      "id": "overall",
+      "label": "今天整體",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "good",
+        "label": "好"
+       },
+       {
+        "id": "ok",
+        "label": "普通"
+       },
+       {
+        "id": "bad",
+        "label": "不好"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     }
+    ]
+   }
+  ]
+ },
+ "three-part": {
+  "id": "three-part",
+  "name": "三段式（反省・靈修・代禱）",
+  "description": "一段一個顏色：反省藍、靈修綠、代禱紅。手寫本常見的分法。",
+  "group": "與神同行",
+  "order": 1,
+  "when": "想照手寫本常見的分法，把反省、靈修、代禱分開寫的日子。",
+  "minutes": 10,
+  "moods": [
+   "平靜",
+   "想整理"
+  ],
+  "tags": [
+   "靈修",
+   "經文",
+   "感恩",
+   "代禱",
+   "書寫為主"
+  ],
+  "structure": "three-part",
+  "reflection": "prayer",
+  "flow": [
+   "events",
+   "reflection",
+   "scripture",
+   "prayer",
+   "gratitude"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "manuscript",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "reflect",
+    "title": "每日反省",
+    "color": "#2456b8",
+    "icon": "①",
+    "fields": [
+     {
+      "id": "highlight",
+      "label": "今天發生了什麼",
+      "kind": "text",
+      "placeholder": "今天…",
+      "color": "#2456b8",
+      "ai_hint": "今天發生的事，照作者的話整理成一兩段，保留細節。"
+     },
+     {
+      "id": "learned",
+      "label": "我學到 / 我看見自己",
+      "kind": "text",
+      "placeholder": "我發現我…",
+      "color": "#2456b8",
+      "ai_hint": "作者自己說到的體會、看見自己的地方；作者沒說就留空，不要替作者下結論。"
+     }
+    ]
+   },
+   {
+    "id": "devotion",
+    "title": "靈修",
+    "color": "#1f7a4d",
+    "icon": "②",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "經文進度",
+      "kind": "short_text",
+      "placeholder": "例：約伯記 33-34 章",
+      "ai_hint": "作者讀的經文出處或進度（例：腓 4、詩篇 23 篇）；沒讀經就留空。"
+     },
+     {
+      "id": "observe",
+      "label": "觀察：這段在說什麼",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "作者對那段經文的觀察；沒有就留空。"
+     },
+     {
+      "id": "apply",
+      "label": "應用：那我要怎麼做",
+      "kind": "text",
+      "color": "#c8322c",
+      "ai_hint": "作者說要怎麼做；沒有就留空，不要替作者想應用。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "代禱",
+    "color": "#c8322c",
+    "icon": "③",
+    "fields": [
+     {
+      "id": "prayer",
+      "label": "代禱事項",
+      "kind": "list",
+      "placeholder": "求主…",
+      "min_rows": 4,
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+     },
+     {
+      "id": "gratitude",
+      "label": "感恩事項",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "color": "#1f7a4d",
+      "ai_hint": "作者明白感謝的事，一件一行、用作者的話；沒有就留空，不要硬湊。"
+     }
+    ]
+   }
+  ]
+ },
+ "verse-memory": {
+  "id": "verse-memory",
+  "name": "背經卡",
+  "description": "一節經文：默寫、勾熟不熟、今天用在哪裡。",
+  "group": "與神同行",
+  "order": 16,
+  "default_hidden": true,
+  "when": "正在背經的那幾週，每天三分鐘。",
+  "minutes": 3,
+  "moods": [
+   "平靜"
+  ],
+  "tags": [
+   "背經",
+   "經文",
+   "勾選為主"
+  ],
+  "structure": "one-part",
+  "reflection": "devotional",
+  "flow": [
+   "scripture",
+   "review",
+   "reflection"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "postcard",
+  "closing_label": "補充",
+  "closing_hint": "還想記下來的。",
+  "closing_placeholder": "另外…",
+  "sections": [
+   {
+    "id": "card",
+    "title": "這一節",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "ref",
+      "label": "經文出處",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "write",
+      "label": "不看，默寫一次",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "照作者默寫的抄，錯字也不要替作者改；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "level",
+      "label": "現在的熟悉度",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "背得出來"
+       },
+       {
+        "id": "o2",
+        "label": "看一眼才行"
+       },
+       {
+        "id": "o3",
+        "label": "還不熟"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "review",
+      "label": "今天也複習了",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "昨天那節"
+       },
+       {
+        "id": "o2",
+        "label": "上週的"
+       },
+       {
+        "id": "o3",
+        "label": "上個月的"
+       },
+       {
+        "id": "o4",
+        "label": "今天沒複習"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "use",
+      "label": "這節話今天用在哪裡",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "walk-with-jesus": {
+  "id": "walk-with-jesus",
+  "name": "同行日記（完整版）",
+  "description": "逐項自省的長版本，多半是勾選題，最後留一段給神的話。",
+  "group": "與神同行",
+  "order": 2,
+  "when": "時間比較充裕、想把一整天在主面前逐項自省的日子。",
+  "minutes": 10,
+  "moods": [
+   "平靜",
+   "想自省"
+  ],
+  "tags": [
+   "靈修",
+   "勾選為主",
+   "自省",
+   "感恩",
+   "代禱"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "checkin",
+   "scripture",
+   "confession",
+   "gratitude",
+   "prayer"
+  ],
+  "default_theme": "linen",
+  "default_layout": "ledger",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "day",
+    "title": "這一天",
+    "color": "#2456b8",
+    "icon": "☀",
+    "fields": [
+     {
+      "id": "wake",
+      "label": "起床的時候想起主了嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到起床時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "meal",
+      "label": "吃飯的時候想起主了嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到吃飯時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "work",
+      "label": "開始工作／課業的時候想起主了嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到開始工作或課業時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "commute",
+      "label": "在車上、通勤的時候想起主了嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到通勤、在車上時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "home",
+      "label": "在家裡有想起主嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到在家裡想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "meet",
+      "label": "與人見面交流時想起主嗎？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到與人見面時想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "word",
+    "title": "靈修",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "passage",
+      "label": "今天默想的經文",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 章:節",
+      "ai_hint": "今天默想的經文出處（照作者寫的）；沒有就留空。"
+     },
+     {
+      "id": "meditation",
+      "label": "這段話對我說了什麼？",
+      "kind": "text",
+      "placeholder": "主耶穌，這段經文讓我看見…",
+      "color": "#1f7a4d",
+      "ai_hint": "作者對那段話的領受；沒有就留空，不要自己講道。"
+     },
+     {
+      "id": "ask",
+      "label": "有沒有問過主：「主啊，我當怎麼做？」",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "日記裡提到為某件事想起主、禱告或求問 → yes；作者明說沒有 → no；沒提到就不選。"
+     },
+     {
+      "id": "obey",
+      "label": "有沒有順服主所吩咐的？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "作者說照著主的話去做了 → yes；說沒做到 → no；沒提到就不選。"
+     }
+    ]
+   },
+   {
+    "id": "review",
+    "title": "自省",
+    "color": "#22252a",
+    "icon": "🔍",
+    "fields": [
+     {
+      "id": "pleasing",
+      "label": "有沒有做過主喜悅的事？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "作者說做了討主喜悅的事 → yes；沒提到就不選。"
+     },
+     {
+      "id": "displeasing",
+      "label": "有沒有做過主不喜悅的事？",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "no",
+        "label": "沒有"
+       }
+      ],
+      "ai_hint": "只照作者自己承認的選；不要替作者判斷對錯。"
+     },
+     {
+      "id": "looking",
+      "label": "一天仰望主的時間如何衡量？",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "good",
+        "label": "滿意"
+       },
+       {
+        "id": "ok",
+        "label": "還可以"
+       },
+       {
+        "id": "low",
+        "label": "缺乏"
+       }
+      ],
+      "ai_hint": "作者自己評價了今天親近主的時間才選；不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "thanks",
+    "title": "感恩事項",
+    "color": "#1f7a4d",
+    "icon": "🌱",
+    "fields": [
+     {
+      "id": "gratitude",
+      "label": "三件以上向神感恩的事",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "感恩的事一件一行；只有一兩件就照實寫，不要湊滿三件。"
+     }
+    ]
+   },
+   {
+    "id": "pray",
+    "title": "代禱事項",
+    "color": "#c8322c",
+    "icon": "🕊",
+    "fields": [
+     {
+      "id": "prayer",
+      "label": "今天最重要、最緊急的代禱",
+      "kind": "list",
+      "placeholder": "求主帶領…",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "ai_hint": "作者提到要禱告、擔心或想交託的人與事，一件一行（可寫成「求主…」）；沒有就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "week-review": {
+  "id": "week-review",
+  "name": "週回顧",
+  "description": "週末花十五分鐘：做完了什麼、時間花在哪、下週只做三件事。",
+  "group": "工作與創業",
+  "order": 32,
+  "when": "週末花十五分鐘回顧這一週，排好下週只做的三件事。",
+  "minutes": 15,
+  "moods": [
+   "回顧",
+   "平靜",
+   "疲累"
+  ],
+  "tags": [
+   "工作",
+   "回顧",
+   "每週",
+   "計畫"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "review",
+   "work",
+   "people",
+   "plan"
+  ],
+  "default_theme": "notebook",
+  "default_layout": "ledger",
+  "closing_label": "這一週想留下的一句話",
+  "closing_hint": "一年後翻回來，這一句要看得懂。",
+  "closing_placeholder": "這一週…",
+  "sections": [
+   {
+    "id": "done",
+    "title": "這一週做完的",
+    "color": "#2f7d86",
+    "icon": "✓",
+    "fields": [
+     {
+      "id": "wins",
+      "label": "完成的事",
+      "kind": "list",
+      "min_rows": 4,
+      "color": "#2f7d86",
+      "ai_hint": "這一週完成的事，一件一行。"
+     },
+     {
+      "id": "vs_plan",
+      "label": "跟週一的計畫比起來",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "most",
+        "label": "差不多做到"
+       },
+       {
+        "id": "half",
+        "label": "做了一半"
+       },
+       {
+        "id": "off",
+        "label": "幾乎沒照計畫"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "not_done",
+    "title": "沒做到的",
+    "color": "#c8322c",
+    "icon": "○",
+    "fields": [
+     {
+      "id": "undone",
+      "label": "原本要做、沒做的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#c8322c",
+      "ai_hint": "原本要做、沒做的，一件一行。"
+     },
+     {
+      "id": "why",
+      "label": "主要原因",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "bigger",
+        "label": "事情比想的大"
+       },
+       {
+        "id": "interrupt",
+        "label": "被別的事插隊"
+       },
+       {
+        "id": "delay",
+        "label": "拖延"
+       },
+       {
+        "id": "waiting",
+        "label": "在等別人"
+       },
+       {
+        "id": "health",
+        "label": "身體不舒服"
+       },
+       {
+        "id": "overbook",
+        "label": "一開始就排太滿"
+       },
+       {
+        "id": "unimportant",
+        "label": "其實不重要"
+       }
+      ],
+      "ai_hint": "從選項挑作者說的主要原因。"
+     },
+     {
+      "id": "drop",
+      "label": "其中哪一件，其實可以直接刪掉？",
+      "kind": "short_text",
+      "hint": "刪掉也是一種完成",
+      "ai_hint": "其中可以直接刪掉的那一件。"
+     }
+    ]
+   },
+   {
+    "id": "time",
+    "title": "時間花在哪",
+    "color": "#5a6472",
+    "icon": "◷",
+    "fields": [
+     {
+      "id": "most",
+      "label": "花最多時間的一件事",
+      "kind": "short_text",
+      "ai_hint": "花最多時間的一件事。"
+     },
+     {
+      "id": "worth",
+      "label": "值得嗎",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "yes",
+        "label": "值得"
+       },
+       {
+        "id": "meh",
+        "label": "還好"
+       },
+       {
+        "id": "no",
+        "label": "不值得"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     },
+     {
+      "id": "thief",
+      "label": "這週最大的時間小偷",
+      "kind": "short_text",
+      "color": "#5a6472",
+      "ai_hint": "這週最大的時間小偷。"
+     }
+    ]
+   },
+   {
+    "id": "people_self",
+    "title": "人與自己",
+    "color": "#6b4c9a",
+    "icon": "♢",
+    "fields": [
+     {
+      "id": "good_to",
+      "label": "這週我對誰好過？",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "這週作者對誰好過。"
+     },
+     {
+      "id": "owe_time",
+      "label": "這週我虧欠了誰的時間？",
+      "kind": "short_text",
+      "color": "#c8322c",
+      "ai_hint": "這週虧欠了誰的時間；沒提到就留空。"
+     },
+     {
+      "id": "rest",
+      "label": "這週有休息到嗎",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "yes",
+        "label": "有"
+       },
+       {
+        "id": "barely",
+        "label": "勉強"
+       },
+       {
+        "id": "no",
+        "label": "完全沒有"
+       }
+      ],
+      "ai_hint": "只在作者自己說了才選；沒提到就不選，不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "下一週",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "three",
+      "label": "下週只做三件事的話",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#1f7a4d",
+      "ai_hint": "下週只做的三件事，一件一行。"
+     },
+     {
+      "id": "first",
+      "label": "星期一早上第一件做的事",
+      "kind": "short_text",
+      "hint": "先寫好，星期一就不用想",
+      "ai_hint": "星期一早上第一件做的事。"
+     }
+    ]
+   }
+  ]
+ },
+ "week-with-god": {
+  "id": "week-with-god",
+  "name": "一週靈命回顧",
+  "description": "一週一次：讀經禱告聚會的實際狀況、神說了什麼、哪裡在掙扎、有沒有安息。",
+  "group": "與神同行",
+  "order": 15,
+  "when": "主日晚上或週一早上，十五分鐘。",
+  "minutes": 15,
+  "moods": [
+   "平靜",
+   "想自省"
+  ],
+  "tags": [
+   "每週",
+   "靈修",
+   "回顧",
+   "勾選為主"
+  ],
+  "structure": "n-part",
+  "reflection": "prayer",
+  "flow": [
+   "review",
+   "checkin",
+   "scripture",
+   "gratitude",
+   "confession",
+   "people",
+   "plan"
+  ],
+  "default_theme": "linen",
+  "default_layout": "ledger",
+  "closing_label": "給主的話",
+  "closing_hint": "今天想對主說的一段話。也可以換色。",
+  "closing_placeholder": "親愛的主耶穌，今天…",
+  "sections": [
+   {
+    "id": "habit",
+    "title": "這一週的實際狀況",
+    "color": "#2456b8",
+    "icon": "✓",
+    "fields": [
+     {
+      "id": "bible",
+      "label": "讀經的天數",
+      "kind": "choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "0–1 天"
+       },
+       {
+        "id": "o2",
+        "label": "2–3 天"
+       },
+       {
+        "id": "o3",
+        "label": "4–5 天"
+       },
+       {
+        "id": "o4",
+        "label": "6–7 天"
+       }
+      ],
+      "hint": "這是照鏡子，不是打成績。",
+      "ai_hint": "只照作者自己說的選；沒提到就不選。"
+     },
+     {
+      "id": "prayer",
+      "label": "禱告的時間",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "滿意"
+       },
+       {
+        "id": "o2",
+        "label": "還可以"
+       },
+       {
+        "id": "o3",
+        "label": "缺乏"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     },
+     {
+      "id": "gather",
+      "label": "這週參加了",
+      "kind": "multi_choice",
+      "options": [
+       {
+        "id": "o1",
+        "label": "主日崇拜"
+       },
+       {
+        "id": "o2",
+        "label": "小組"
+       },
+       {
+        "id": "o3",
+        "label": "禱告會"
+       },
+       {
+        "id": "o4",
+        "label": "服事"
+       },
+       {
+        "id": "o5",
+        "label": "都沒有"
+       }
+      ],
+      "ai_hint": "從選項挑作者自己說出的；沒有對得上的就不選。"
+     },
+     {
+      "id": "rest",
+      "label": "有沒有真的安息一天",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "o1",
+        "label": "有"
+       },
+       {
+        "id": "o2",
+        "label": "勉強"
+       },
+       {
+        "id": "o3",
+        "label": "完全沒有"
+       }
+      ],
+      "ai_hint": "作者自己評價了才選；不要替作者打分數。"
+     }
+    ]
+   },
+   {
+    "id": "heard",
+    "title": "神與我",
+    "color": "#1f7a4d",
+    "icon": "📖",
+    "fields": [
+     {
+      "id": "word",
+      "label": "這週最清楚的一句話（經文或提醒）",
+      "kind": "short_text",
+      "ai_hint": "經文出處照作者寫的抄；沒有就留空，不要自己補經文。"
+     },
+     {
+      "id": "answered",
+      "label": "蒙應允、要感謝的事",
+      "kind": "list",
+      "placeholder": "感謝神…",
+      "color": "#1f7a4d",
+      "ai_hint": "一件一行，用作者的話；沒有就留空，不要湊數。"
+     },
+     {
+      "id": "struggle",
+      "label": "這週一直在掙扎的事",
+      "kind": "text",
+      "ai_hint": "只寫作者自己承認的；不要替作者判斷對錯。"
+     }
+    ]
+   },
+   {
+    "id": "people",
+    "title": "人",
+    "color": "#6b4c9a",
+    "icon": "♢",
+    "fields": [
+     {
+      "id": "reconcile",
+      "label": "有沒有該去和好、該回話的人",
+      "kind": "short_text",
+      "hint": "只寫稱呼或代號。",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "bless",
+      "label": "這週我祝福了誰",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   },
+   {
+    "id": "next",
+    "title": "下一週",
+    "color": "#b5623c",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "plan",
+      "label": "下週的讀經進度",
+      "kind": "short_text",
+      "placeholder": "例：書卷名 第 1–7 章",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     },
+     {
+      "id": "one",
+      "label": "下週最想和主一起做好的一件事",
+      "kind": "short_text",
+      "ai_hint": "用作者自己的話，一句以內；沒提到就留空。"
+     }
+    ]
+   }
+  ]
+ },
+ "worry-sort": {
+  "id": "worry-sort",
+  "name": "擔心的事，分一分",
+  "description": "腦子停不下來的時候用。把擔心倒出來，分成「能做的」和「做什麼都沒用的」。",
+  "group": "心情與難處",
+  "order": 12,
+  "when": "腦子停不下來、擔心一件接一件的時候。",
+  "minutes": 10,
+  "moods": [
+   "焦慮",
+   "害怕",
+   "停不下來"
+  ],
+  "tags": [
+   "情緒",
+   "焦慮",
+   "分類",
+   "不談信仰也可以"
+  ],
+  "structure": "n-part",
+  "reflection": "reflection",
+  "flow": [
+   "worries",
+   "reflection",
+   "plan"
+  ],
+  "default_theme": "letterpress",
+  "default_layout": "ledger",
+  "closing_label": "寫給自己的話",
+  "closing_hint": "睡前讀一次，就可以放下了。",
+  "closing_placeholder": "今天能做的我做了，剩下的…",
+  "sections": [
+   {
+    "id": "dump",
+    "title": "先全部倒出來",
+    "color": "#5a6472",
+    "icon": "▤",
+    "fields": [
+     {
+      "id": "worries",
+      "label": "現在腦子裡在轉的事",
+      "kind": "list",
+      "placeholder": "我擔心…",
+      "min_rows": 5,
+      "hint": "不用排序，想到就寫",
+      "ai_hint": "作者擔心的事，一件一行。"
+     }
+    ]
+   },
+   {
+    "id": "split",
+    "title": "哪些是我能決定的",
+    "color": "#2456b8",
+    "icon": "⌥",
+    "fields": [
+     {
+      "id": "can",
+      "label": "我能做點什麼的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#2456b8",
+      "ai_hint": "其中作者做得了一點什麼的，一件一行。"
+     },
+     {
+      "id": "cannot",
+      "label": "我做什麼都不會改變的",
+      "kind": "list",
+      "min_rows": 3,
+      "color": "#5a6472",
+      "hint": "這一欄寫完就先擱著，它不歸我管",
+      "ai_hint": "其中做什麼都不會改變的，一件一行。"
+     }
+    ]
+   },
+   {
+    "id": "test",
+    "title": "拿出來看一看",
+    "color": "#22252a",
+    "icon": "⌕",
+    "fields": [
+     {
+      "id": "worst",
+      "label": "最擔心的那一件，最壞會怎樣？",
+      "kind": "text",
+      "hint": "說出來通常沒有想像中大",
+      "ai_hint": "最擔心那一件最壞會怎樣（作者說的）。"
+     },
+     {
+      "id": "survive",
+      "label": "真的發生了，我會怎麼撐過去？",
+      "kind": "text",
+      "color": "#1f7a4d",
+      "ai_hint": "真的發生作者會怎麼撐過去；作者沒說就留空。"
+     },
+     {
+      "id": "odds",
+      "label": "老實說，發生的機率",
+      "kind": "scale",
+      "options": [
+       {
+        "id": "likely",
+        "label": "很可能"
+       },
+       {
+        "id": "maybe",
+        "label": "說不準"
+       },
+       {
+        "id": "unlikely",
+        "label": "其實不太可能"
+       }
+      ],
+      "ai_hint": "作者自己評估了機率才選。"
+     },
+     {
+      "id": "evidence",
+      "label": "有什麼證據支持它會發生？有什麼證據反過來？",
+      "kind": "text",
+      "ai_hint": "支持與反對的證據（作者提到的）。"
+     }
+    ]
+   },
+   {
+    "id": "do",
+    "title": "今天要做的",
+    "color": "#1f7a4d",
+    "icon": "→",
+    "fields": [
+     {
+      "id": "action",
+      "label": "能讓我安心一點的一個動作",
+      "kind": "short_text",
+      "color": "#1f7a4d",
+      "ai_hint": "能讓作者安心一點的一個動作。"
+     },
+     {
+      "id": "when",
+      "label": "什麼時候做",
+      "kind": "short_text",
+      "ai_hint": "什麼時候做。"
+     },
+     {
+      "id": "park",
+      "label": "其他的先寄放",
+      "kind": "fill",
+      "pattern": "其他的事，我先放到 {} 再想。",
+      "hint": "給擔心一個回來的時間，它比較願意先走",
+      "ai_hint": "一格：其他擔心先放到什麼時候再想（例：週五晚上）。"
+     }
+    ]
+   }
+  ]
+ }
+}
