@@ -11,6 +11,7 @@
   render／選單逐位元組 parity 一字未改。回歸測試：`tests/test_diary_merge_addressing.py`。
 
 ### Added
+- **`diary`（0.1.0-alpha）：積木編輯指令（Phase 3A，仍是 alpha、尚未實機驗證）**：在 schema 2 的積木實例上加 15 個互動編輯指令（CONTRACT 5–7，都吃 `date`＝today／yesterday／YYYY-MM-DD，可補寫昨天、凌晨換日）：`compose`（照 `＋ ＞ ＃` 格式與關鍵字規則把原文切段、放進今天這一篇；純規則、不呼叫模型；`pending=yes` 標成等 AI 整理）、`answer_set`、`rewrite`（AI 整理一塊、標「AI 整理」、作者原本的留在 `original`、原文不動）、`text_replace`（block／entry／source；超過 5 處拒絕、`dry` 試算）、`undo`（最近 20 次寫入、可連按）、`block_add`／`block_rm`（DANGER）／`block_move`／`block_repeat`、`color_set`／`emoji_set`／`theme_set`／`layout_set`、`show_source`、`preview`（畫面專用）。編號定址（①②③…⑳、`(21)`、`積木id#第幾個`、`closing`、`②的第二行`）、每次改動後重列編號、人名聽錯自動更正（原文不換）、危險程度寫死在指令上（`block_rm` 等為 DANGER，由 SYNOX 送確認卡）。新引擎層：`engine/segment.py`（純切段）＋`engine/book.py` 的實例增刪搬移／定址／undo／擺放。render／選單逐位元組 parity 與既有行為測試一字未改；新測試 `tests/test_diary_edit.py`。畫面（web.app）的動作／讀還沒掛（留給 2C/3B/3C/3D）。
 - **`diary`（0.1.0-alpha）：主檔換成「一天一篇、積木實例」的 schema 2，第一次打開時遷移（Phase 2A live，仍是 alpha、尚未實機驗證）**：
   主檔的日記從「一天、一個題組一篇、扁平答案」（schema 1）換成**一天一篇、裡面是排好順序的積木實例**（CONTRACT 2.3）。
   一天就是一篇，分多次、用不同組合寫都組裝進今天這一篇；舊寫法（`put` 給題組＋舊題目 id）照凍結對照表 `v1.json` 定址到對的積木。
