@@ -2,6 +2,7 @@
 
     python3 scripts/guitar_chords.py           重新產生（只換 pack.py 裡 >>> 按法資料 … <<< 之間那段）
     python3 scripts/guitar_chords.py --check   只檢查有沒有跟上（沒跟上回 1）
+    python3 scripts/guitar_chords.py --untested 列出圖片不給看的按法（【待實測】）；--dropped 列出不收的按法
 
 來源：
 - docs/research/20261125-guitar-chord-voicings.json（schema guitar-chords/1；780 個和弦、每條按法都逐弦驗算過）；
@@ -359,7 +360,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="只檢查，不寫檔")
     ap.add_argument("--dropped", action="store_true", help="列出不收的按法（橫按壓過不彈的弦）")
+    ap.add_argument("--untested", action="store_true",
+                    help="列出圖片不給看的按法（搜尋排出來的第 3 條以後，【待實測】；HumanTestList 抽測用）")
     args = ap.parse_args()
+    if args.untested:
+        for r, q, bass, tier, vs in rows()[0]:
+            n = 0
+            for v in vs:
+                n += v["source"] == "search"
+                if v["source"] == "search" and n > 2:
+                    print(NAMES[r] + "|" + q + ("/" + NAMES[bass] if bass is not None else ""),
+                          " ".join("x" if f is None else str(f) for f in v["frets"]),
+                          "fingers", " ".join("x" if k is None else str(k) for k in v["fingers"]))
+        return 0
     if args.dropped:
         for (r, q, bass), frets in rows()[1]:
             print(NAMES[r], q, "" if bass is None else "/" + NAMES[bass],
