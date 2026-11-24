@@ -362,8 +362,9 @@ function listRow(inst, no, f, rowNo, value) {
     on: { focus: () => { S.activeField = { no: addr(inst), field: f.id }; },
       change: (e) => {
         const v = e.target.value;
-        if (!v.trim() && rowNo > countRows(inst, f)) return;    // 多出來的空白行不送
-        act("answer_set", { no: addr(inst), field: f.id, row: String(rowNo), value: v.trim() ? v : "-" }, { previewOnly: !v.trim() ? false : true });
+        if (!v.trim() && rowNo > countRows(inst, f)) return;    // 多出來的空白行沒打字就不送
+        // 清單加／減是結構變動：整塊重畫，才會長出新的一行空的接著打
+        act("answer_set", { no: addr(inst), field: f.id, row: String(rowNo), value: v.trim() ? v : "-" });
       } } });
   const del = node("button", { cls: "icon-btn del", text: "✕", attrs: { type: "button", title: "刪這一行" },
     on: { click: () => act("answer_set", { no: addr(inst), field: f.id, row: String(rowNo), value: "-" }) } });
