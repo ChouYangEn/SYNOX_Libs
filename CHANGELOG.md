@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- **`diary`（0.1.0-alpha）：改寫給 AI 的手冊成情境式，並加上 `pack.json` 的 `agent` 區塊**：`SKILL.md` 改成一頁情境總表（常用 12 工具、`＋ ＞ ＃` 輸入格式、折進 10 條鐵則、隱私），細節拆成 `skills/` 九章（write／edit／danger／blocks／fill／source／output／dates／legacy，照 CONTRACT 第 10 節）；`agent` 區塊（`index`／`triggers`／`topics`／`provides`）讓 SYNOX 只在對話談到日記時載入。指令名一律對 CONTRACT 第 7 節，未實作的新指令由 Phase 2／3 補。
 - **`diary`（0.1.0-alpha）：加上日記畫面（`web.app`）的外殼**（仍是 alpha、尚未實機驗證；版本是否要升由發佈時一併決定）：三個大分頁（隨手寫／編輯／積木與設定）的骨架、
   深連結路由（`#jot`、`#editor`、`#blocks/…`）、設計稿 `docs/design/diary-ui/tokens.md` 的樣式變數；入口頁第一個 script 是共用元件 `/_synox/kit.js`。
   `web.app` 只宣告現在就有的指令（讀：`meta`、`settings`、`list`、`templates`…；動作：`title`、`switch`），新的 22 個指令是 Phase 2／3。
