@@ -5,6 +5,9 @@
 // 只經 SynoxApp.read／act：不自己連線、不輪詢、不用瀏覽器儲存、字一律 textContent、樣式走 class／el.style，
 // 不把資料拼成 HTML 字串、不開定時器（去抖用一次性等待）、不開新視窗、不嵌入別的頁（tests/test_apps_common.py 的規則）。
 // 這個分頁自己掛在外殼（1B 的 index.html／main.js）上：不碰 ① 隨手寫、③ 積木與設定（別的分頁負責）。
+// 右欄的預覽改用 ./preview.js 的「就地預覽」：真的紙色、版型、墨色、帶編號的一頁（Phase 3D）。
+
+import * as Preview from "./preview.js";
 
 const App = globalThis.SynoxApp;
 
@@ -436,33 +439,16 @@ function renderPreviewPane() {
 
 function renderPreview() {
   if (!S.previewHost) return;
-  App.clear(S.previewHost);
   const pv = S.preview;
-  if (!pv || !pv.blocks || !pv.blocks.length) {
-    S.previewHost.append(node("p", { cls: "empty-note", text: "寫了字，這裡會出現排好的一頁。" }));
-    return;
-  }
-  const th = S.themes.find((t) => t.id === pv.theme);
-  const page = node("div", { cls: "page" });
-  if (th && th.swatch) {
-    if (isHex(th.swatch[0])) page.style.setProperty("--pv-paper", th.swatch[0]);
-    if (isHex(th.swatch[1])) page.style.setProperty("--pv-ink", th.swatch[1]);
-    if (isHex(th.swatch[2])) page.style.setProperty("--pv-accent", th.swatch[2]);
-  }
-  page.append(node("div", { cls: "pv-head" }, [
-    node("div", { cls: "pv-date", text: pv.date || S.day }),
-    S.entry && S.entry.title ? node("div", { cls: "pv-title", text: S.entry.title }) : null,
-  ]));
-  for (const b of pv.blocks) {
-    page.append(node("div", { cls: "pv-blk" }, [
-      node("span", { cls: "pv-no", text: b.label || circled(b.no) }),
-      node("span", { cls: "pv-ttl", text: b.title }),
-      b.ai ? node("span", { cls: "pv-ai", text: "AI" }) : null,
-      b.empty ? node("div", { cls: "pv-text", text: "（還沒寫）" }) : null,
-    ]));
-  }
-  if (pv.text) page.append(node("div", { cls: "pv-text", text: pv.text }));
-  S.previewHost.append(page);
+  Preview.renderInto(S.previewHost, {
+    entry: S.entry,
+    defs: S.defs,
+    optionSets: S.optionSets,
+    layout: (S.entry && S.entry.layout) || (pv && pv.layout),
+    theme: (S.entry && S.entry.theme) || (pv && pv.theme),
+    app: App,
+    day: S.day,
+  });
 }
 
 // 左下：最近的日記

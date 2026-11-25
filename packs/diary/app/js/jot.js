@@ -5,6 +5,9 @@
 // 正式的分段在送出時由伺服器的 compose 做。只經 SynoxApp.read／act；字一律 textContent、樣式走 class／el.style，
 // 不自己連線、不輪詢、不用瀏覽器儲存、不用定時器輪流跑（去抖用一次性等待）、不開新視窗、不嵌入別的頁。
 // 這個分頁自己掛在外殼上（偵測 body[data-tab]）；不碰別的分頁。
+// 右側除了即時分段，也用 ./preview.js 補一個「今天這一頁長這樣」的就地預覽（Phase 3D；augment）。
+
+import * as Preview from "./preview.js";
 
 const App = globalThis.SynoxApp;
 const CHUNK = 1800;   // 一個欄位最多 2000 字；超過就分次送（原文用空行接，結果跟一次送一樣，commands.md §7-4）
@@ -105,7 +108,7 @@ function chunkText(text, size) {
 
 // ── 狀態（只在記憶體裡）──
 const S = { loaded: false, day: "", steps: [], stepLabel: {}, ta: null, panel: null, saved: null, status: null,
-  pending: false, busy: false, savedSource: "", savedSegs: [] };
+  pending: false, busy: false, savedSource: "", savedSegs: [], page: null };
 
 function mount() { return document.getElementById("jot-root"); }
 
@@ -202,7 +205,7 @@ async function submit(pending) {
   S.busy = false;
   S.ta.value = "";
   await loadMeta(); await loadSaved();
-  renderSaved(); renderLive();
+  renderSaved(); renderLive(); renderPagePreview();
   const when = App.fmt.time(new Date().toISOString());
   setStatus(pending ? "已存，並標成等 AI 整理 " + when : "已存成今天的原文 " + when, "ok");
 }
@@ -251,9 +254,21 @@ function render() {
     node("p", { cls: "note", text: "「交給 AI 整理」只是做記號，不會馬上叫 AI；到聊天說「整理今天的日記」才會整理。" }),
     S.saved,
   ]);
-  const side = node("section", { cls: "card jot-side" }, [S.panel]);
+  S.page = node("div", { cls: "jot-page" });
+  const side = node("section", { cls: "card jot-side" }, [S.panel,
+    node("div", { cls: "jot-pagebox" }, [node("h3", { cls: "cap", text: "今天這一頁長這樣" }), S.page])]);
   root.append(node("div", { cls: "jot-layout" }, [write, side]));
-  renderLive(); renderSaved();
+  renderLive(); renderSaved(); renderPagePreview();
+}
+
+// 就地預覽今天這一頁（讀 show／blocks／option_sets，用 preview.js 畫）。存完或切進分頁時更新。
+async function renderPagePreview() {
+  if (!S.page) return;
+  let data = null;
+  try { data = await Preview.loadForDay(App, S.day); } catch (e) { data = null; }
+  if (!S.page) return;
+  if (!data || !data.entry) { App.clear(S.page); S.page.append(node("p", { cls: "note", text: "存了今天的原文、或到「② 編輯」填了積木，這裡會出現排好的一頁。" })); return; }
+  Preview.renderInto(S.page, { entry: data.entry, defs: data.defs, optionSets: data.optionSets, app: App, day: S.day });
 }
 
 async function ensureLoaded() {
