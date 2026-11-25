@@ -9,7 +9,7 @@ Phase 3（3A）：除了 0.1.0 的讀與 `title`、`switch`，再掛上積木編
 - 動作：`compose`、`answer_set`、`text_replace`、`undo`、`block_add`、`block_rm`（DANGER）、
   `block_move`、`block_repeat`、`color_set`、`emoji_set`、`theme_set`、`layout_set`（都有同名、同程度的指令）。
 畫面的 `meta` 讀也一併補上積木編輯會用到的 `write_seq`（指令維護的那一個）、今天有沒有等 AI 整理的（`pending`）、
-有沒有可以 `undo` 的（CONTRACT.md 8.1）。各分頁內容（① 隨手寫、③ 積木與設定的填寫）另由其它 Phase 3 分頁負責。
+有沒有可以 `undo` 的（CONTRACT.md 8.1）。③ 積木與設定（3C）再掛上詞彙／積木庫／組合庫／設定／備份的動作（讀＝既有的 settings／setup／blocks／vocab／backups，不用再加）。
 
 隔離照 CONTRACT.md 9.4：開這個人的日記本、持鎖、存檔都由入口（pack.py）給的 `book_of`／`locked`
 兩個函式做；這個橋接檔不碰保管箱、不碰檔案，也沒有模組層級的可變狀態（只有函式與常數表）。
@@ -150,4 +150,17 @@ _ACTIONS = {
     "emoji_set": lambda d, v: d.emoji_set(no=_str(v, "no"), emoji=_str(v, "emoji"), date_=_opt(v, "date")),
     "theme_set": lambda d, v: d.theme_set(theme=_str(v, "theme"), date_=_opt(v, "date")),
     "layout_set": lambda d, v: d.layout_set(layout=_str(v, "layout"), date_=_opt(v, "date")),
+    # Phase 3（3C）：③ 積木與設定的動作（CONTRACT 7.3；block_delete／tpl_rm／backup_restore 是 DANGER）
+    "vocab_add": lambda d, v: d.vocab_add(kind=_str(v, "kind"), value=_str(v, "value"), alias=_str(v, "alias")),
+    "vocab_rm": lambda d, v: d.vocab_rm(kind=_str(v, "kind"), value=_str(v, "value")),
+    "block_save": lambda d, v: d.block_save(json_raw=_str(v, "json"), frm=_str(v, "from"),
+                                            bid=_str(v, "id"), title=_str(v, "title")),
+    "block_delete": lambda d, v: d.block_delete(_str(v, "block"), _bool(v, "force")),
+    "block_restore": lambda d, v: d.block_restore(_str(v, "block")),
+    "tpl_save": lambda d, v: d.tpl_save(_str(v, "json")),
+    "tpl_rm": lambda d, v: d.tpl_rm(_str(v, "template"), _bool(v, "force")),
+    "tpl_restore": lambda d, v: d.tpl_restore(_str(v, "template")),
+    "settings_set": lambda d, v: d.settings_set(_str(v, "key"), _str(v, "value")),
+    "backup": lambda d, v: d.backup(),
+    "backup_restore": lambda d, v: d.backup_restore(_str(v, "name")),
 }

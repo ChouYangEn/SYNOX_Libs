@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- **`diary`（0.1.0-alpha）：③ 積木與設定分頁＋web.app 再掛 11 個動作**（`vocab_add`／`vocab_rm`／`block_save`／`block_delete`（DANGER）／`block_restore`／`tpl_save`／`tpl_rm`（DANGER）／`tpl_restore`／`settings_set`／`backup`／`backup_restore`（DANGER））：詞彙、積木庫、組合庫、設定與備份；手機入口上刪除類按鈕停用。
+
 ### Fixed
 - **`diary`（0.1.0-alpha）：修掉積木實例跨組合相撞的資料毀損（Gate 2 P0）**：同一天分多次、用不同組合寫（或遷移時同一天多篇併成一篇）時，共用的積木 id（`notes-list` 在 jot 與 free-bullets、`thanks-list` 在 4 個組合、`prayer-list` 在 3 個）會讓 `put`／`overwrite`／`show`／`export` 打到別次寫入的那一塊，無聲蓋寫或讀不到。
   現在每一塊實例記下它來自哪個組合（`inst["tpl"]`，畫圖不看它、不影響輸出與逐位元組 parity），定址改成「這個組合的第 k 個某積木 → 這一篇裡 `tpl==該組合` 的第 k 個（照文件順序）」；新寫入與遷移一致（同一天 jot 再 free-bullets＝兩塊獨立的 `notes-list`）。
