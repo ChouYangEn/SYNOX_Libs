@@ -140,6 +140,10 @@ _ACTIONS = {
                                                 no=_str(v, "no"), scope=_str(v, "scope"),
                                                 date_=_opt(v, "date"), dry=_bool(v, "dry")),
     "undo": lambda d, v: d.undo(),
+    # Gate 3（Phase 3）：安全網——刪一天（DANGER）、放回歷史版本、從垃圾桶救回（都有同名、同程度的指令）。
+    "rm": lambda d, v: d.rm(_str(v, "id")),
+    "restore": lambda d, v: d.restore(_str(v, "revision")),
+    "undelete": lambda d, v: d.undelete(_str(v, "id")),
     "block_add": lambda d, v: d.block_add(block=_str(v, "block"), date_=_opt(v, "date"), at=_opt(v, "at"),
                                           title=_opt(v, "title"), text=_opt(v, "text")),
     "block_rm": lambda d, v: d.block_rm(no=_str(v, "no"), date_=_opt(v, "date")),

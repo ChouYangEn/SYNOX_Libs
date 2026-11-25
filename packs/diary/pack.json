@@ -40,6 +40,7 @@
                    "compose": "WRITE", "answer_set": "WRITE", "text_replace": "WRITE", "undo": "WRITE",
                    "block_add": "WRITE", "block_rm": "DANGER", "block_move": "WRITE", "block_repeat": "WRITE",
                    "color_set": "WRITE", "emoji_set": "WRITE", "theme_set": "WRITE", "layout_set": "WRITE",
+                   "rm": "DANGER", "restore": "WRITE", "undelete": "WRITE",
                    "vocab_add": "WRITE", "vocab_rm": "WRITE",
                    "block_save": "WRITE", "block_delete": "DANGER", "block_restore": "WRITE",
                    "tpl_save": "WRITE", "tpl_rm": "DANGER", "tpl_restore": "WRITE",

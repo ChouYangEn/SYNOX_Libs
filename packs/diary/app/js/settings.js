@@ -32,13 +32,15 @@ const S = {
   vocab: {}, blocks: [], templates: [], layouts: [], themes: [], setup: {}, settings: {}, backups: [], stats: {},
   selBlock: "", selDetail: null, filter: "all",
   compose: { id: "", name: "", when: "", layout: "", theme: "", rows: [] },
+  // 救回分區：垃圾桶（刪掉的整天）、最近的日記（挑一天看歷史版本）、目前攤開歷史的那一天
+  trashItems: [], recentDays: [], histFor: "", histName: "", histRevs: [],
 };
 
 function mount() { return document.getElementById("settings-root"); }
 
 // ── 讀 ─────────────────────────────────────────────────────────
 async function loadAll() {
-  const [v, b, t, st, se, bk, ly, th] = await Promise.all([
+  const [v, b, t, st, se, bk, ly, th, tr, ls] = await Promise.all([
     App.read("vocab", {}).catch(() => ({})),
     App.read("blocks", {}).catch(() => ({})),
     App.read("templates", {}).catch(() => ({})),
@@ -47,6 +49,8 @@ async function loadAll() {
     App.read("backups", {}).catch(() => ({})),
     App.read("layouts", {}).catch(() => ({})),
     App.read("themes", {}).catch(() => ({})),
+    App.read("trash", {}).catch(() => ({})),
+    App.read("list", { n: "30" }).catch(() => ({})),
   ]);
   S.vocab = (v && v.vocab) || {};
   S.blocks = (b && b.blocks) || [];
@@ -58,10 +62,16 @@ async function loadAll() {
   S.stats = (bk && bk.status) || {};
   S.layouts = (ly && ly.layouts) || [];
   S.themes = (th && th.themes) || [];
+  S.trashItems = (tr && tr.trash) || [];
+  S.recentDays = (ls && ls.entries) || [];
   if (S.selBlock) {
     const d = await App.read("blocks", { block: S.selBlock }).catch(() => null);
     S.selDetail = d && d.block ? d.block : null;
     if (!S.selDetail) S.selBlock = "";
+  }
+  if (S.histFor) {
+    const h = await App.read("history", { id: String(S.histFor) }).catch(() => null);
+    S.histRevs = (h && h.revisions) || [];
   }
 }
 
@@ -406,17 +416,79 @@ function renderSettings() {
   return node("div", { cls: "st-split" }, [prefs, bk]);
 }
 
+// ── 救回：垃圾桶（整天 undelete）＋歷史版本（restore）───────────────────────
+async function selectHistoryDay(id) {
+  S.histFor = String(id);
+  const e = S.recentDays.find((x) => String(x.id) === String(id));
+  S.histName = e ? ((e.title || e.template_name || e.template || "") + "　" + (e.date || "")) : String(id);
+  const h = await App.read("history", { id: String(id) }).catch(() => null);
+  S.histRevs = (h && h.revisions) || [];
+  render();
+}
+
+const REASON_ZH = { edit: "改之前", delete: "刪之前", restore: "還原之前", import: "匯入之前" };
+
+function renderRecovery() {
+  const when = (t) => (App.fmt && App.fmt.time ? App.fmt.time(t) : String(t || "").replace("T", " "));
+
+  // 垃圾桶：刪掉的整天，救回來（undelete，WRITE——不會覆蓋現有的，純粹拿回來）
+  const trashRows = S.trashItems.map((i) => node("div", { cls: "tpl-row st-trow" }, [
+    node("span", { cls: "tpl-main" }, [
+      node("span", { text: (i.title || i.template_id || "（未命名）") }),
+      node("small", {}, [(i.entry_date || "") + "　" + (i.char_count || 0) + " 字　刪於 " + when(i.created_at)]),
+    ]),
+    btn("救回來", () => act("undelete", { id: String(i.entry_id) }, { done: "救回來了" }), "primary"),
+  ]));
+  const trashList = node("div", { cls: "pick-list" }, trashRows);
+  if (!trashRows.length) trashList.append(node("p", { cls: "muted", text: "垃圾桶是空的。" }));
+  const trashCard = card("垃圾桶", "刪掉的整天在這裡；救回來就回到日記列表（連歷史版本一起）。", [trashList]);
+
+  // 歷史版本：先挑一天，再把它放回某個版本（restore，WRITE——會換掉現在的內容，但換掉的那一份也會留一版）
+  const dayRows = S.recentDays.map((e) => node("button", {
+    cls: "tpl-row" + (String(e.id) === String(S.histFor) ? " on" : ""), attrs: { type: "button" },
+    on: { click: () => selectHistoryDay(e.id) } }, [
+    node("span", { cls: "tpl-main" }, [node("span", { text: (e.title || e.template_name || e.template || "（未命名）") }),
+      node("small", {}, [(e.date || "") + "　" + (e.chars || 0) + " 字"])]),
+  ]));
+  const dayList = node("div", { cls: "pick-list" }, dayRows);
+  if (!dayRows.length) dayList.append(node("p", { cls: "muted", text: "還沒有日記。" }));
+
+  let revBox;
+  if (!S.histFor) {
+    revBox = node("p", { cls: "placeholder", text: "點左邊一天，看它的歷史版本。" });
+  } else {
+    const revRows = S.histRevs.map((r) => node("div", { cls: "tpl-row st-trow" }, [
+      node("span", { cls: "tpl-main" }, [node("span", { text: "版本 " + r.id + "　" + (REASON_ZH[r.reason] || r.reason) }),
+        node("small", {}, [when(r.created_at) + "　" + (r.char_count || 0) + " 字"])]),
+      btn("放回這一版", async () => {
+        const yes = await App.confirmBox("把「" + S.histName + "」換成版本 " + r.id + "？（現在的內容也會先留一版，換錯了回得來。）", "放回去");
+        if (yes) act("restore", { revision: String(r.id) }, { done: "放回去了" });
+      }, "primary"),
+    ]));
+    const revList = node("div", { cls: "pick-list" }, revRows);
+    if (!revRows.length) revList.append(node("p", { cls: "muted", text: "這一天還沒有歷史版本。" }));
+    revBox = node("div", {}, [node("h4", { cls: "cap", text: S.histName }), revList]);
+  }
+  const histCard = node("div", { cls: "st-split" }, [
+    card("挑一天", "改過、刪過的日記都會留版本。點一天看它的版本。", [dayList]),
+    card("歷史版本", null, [revBox]),
+  ]);
+
+  return node("div", {}, [trashCard, histCard]);
+}
+
 // ── 版面 ───────────────────────────────────────────────────────
 function render() {
   const root = mount();
   if (!root) return;
   const y = window.scrollY;
   App.clear(root);
-  const titles = { vocab: "詞彙", library: "積木庫", templates: "組合庫", settings: "設定" };
+  const titles = { vocab: "詞彙", library: "積木庫", templates: "組合庫", settings: "設定", recovery: "救回" };
   root.append(node("h2", { cls: "cap st-title", text: titles[S.sub] || "" }));
   if (S.sub === "library") root.append(renderLibrary());
   else if (S.sub === "templates") root.append(renderTemplates());
   else if (S.sub === "settings") root.append(renderSettings());
+  else if (S.sub === "recovery") root.append(renderRecovery());
   else root.append(renderVocab());
   window.scrollTo(0, y);
 }
