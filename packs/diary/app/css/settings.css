@@ -1,0 +1,51 @@
+/* ③ 積木與設定分頁（Phase 3）。顏色與字沿用 style.css 的 token；kit 的 class（.card .btn .badge .field .row .muted）不在這裡重定義。
+   一定不能寫 style="…"：積木的色條、筆的色點由 settings.js 用 el.style 設（tokens.md §5.1）。
+   .pick-list／.tpl-row 沿用 editor.css 的清單樣式。 */
+
+#settings-root { display: flex; flex-direction: column; gap: 12px; }
+.st-title { margin: 0; }
+.st-card { margin: 0; }
+.st-card h3.cap { margin-top: 0; }
+.st-card h4.cap { margin: 12px 0 6px; }
+
+/* 詞彙：卡片排成格子 */
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font-size: 13px;
+}
+.chip .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+.chip-x { font: inherit; border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 0 2px; min-width: 24px; min-height: 24px; }
+.chip-x:hover { color: var(--bad); }
+.st-add { margin-top: 4px; }
+.st-add input { flex: 1 1 110px; min-width: 0; }
+
+/* 積木庫／組合庫／設定：左右兩欄，手機疊起來 */
+.st-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.blk-row { position: relative; padding-left: 14px; }
+.blk-bar { width: 4px; align-self: stretch; border-radius: 2px; background: var(--line); flex: none; }
+.st-trow { cursor: default; }
+.st-trow .btn { flex: none; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 8px; font-size: 13px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.fieldlist { margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+.st-copy { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.st-acts { margin-top: 12px; }
+.btn.ghost[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.compose-list { margin: 0 0 8px; padding-left: 20px; }
+.compose-list li { margin: 4px 0; }
+.compose-list .rep { width: 56px; }
+.pool { max-height: 320px; overflow: auto; }
+.st-setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.st-setting select { max-width: 55%; }
+
+@media (max-width: 820px) {
+  .st-split { grid-template-columns: minmax(0, 1fr); }
+  .st-grid { grid-template-columns: minmax(0, 1fr); }
+  .st-card .btn, .chip-x, .st-setting select { min-height: 44px; }
+  .st-setting { flex-direction: column; align-items: stretch; }
+  .st-setting select { max-width: none; }
+  .st-add input, .field input, .field select { font-size: 16px; }
+}
