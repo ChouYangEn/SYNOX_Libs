@@ -102,8 +102,14 @@ async function loadDay() {
 }
 
 async function loadPreview() {
-  const pv = await App.read("preview", { date: S.day }).catch(() => null);
+  // 就地預覽（preview.js）是用 S.entry 的實例畫的；previewOnly 的動作只重讀這裡，所以一起把 entry 讀新，
+  // 右欄才會即時反映剛改的字／版型／紙色（不重畫中間的寫字區，游標不會跳）。
+  const [pv, show] = await Promise.all([
+    App.read("preview", { date: S.day }).catch(() => null),
+    App.read("show", { date: S.day }).catch(() => null),
+  ]);
   S.preview = pv;
+  if (show && show.entries) S.entry = show.entries[0] || S.entry;
 }
 
 // ── 動作：做完重讀、重畫；錯誤由 kit 自己跳提示（DANGER 也由 kit 先問）──
