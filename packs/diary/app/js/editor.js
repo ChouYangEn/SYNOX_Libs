@@ -53,6 +53,14 @@ const S = {
 
 function addr(inst) { return String(inst.block) + "#" + (inst.n || 1); }
 
+// show 不帶 closing_label（結語抬頭）；用已經讀好的組合清單照 entry.template 補上，
+// 中欄的結語區與右欄的就地預覽才會顯示組合自己的抬頭（例如「寫給自己的話」），不是寫死的「給主的話」。
+function attachClosingLabel() {
+  if (!S.entry || S.entry.closing_label != null) return;
+  const t = S.templates.find((x) => x.id === S.entry.template);
+  if (t && t.closing_label) S.entry.closing_label = t.closing_label;
+}
+
 // 可見的實例（hidden 的不印，照 CONTRACT 6；編號跟指令端一致）
 function visibleInstances() {
   const insts = (S.entry && S.entry.instances) || [];
@@ -89,6 +97,7 @@ async function loadDay() {
 
   const show = await App.read("show", { date: S.day }).catch(() => ({}));
   S.entry = (show && show.entries && show.entries[0]) || null;
+  attachClosingLabel();
   const recent = await App.read("list", { n: "30" }).catch(() => ({}));
   S.recent = (recent && recent.entries) || [];
 
@@ -110,6 +119,7 @@ async function loadPreview() {
   ]);
   S.preview = pv;
   if (show && show.entries) S.entry = show.entries[0] || S.entry;
+  attachClosingLabel();
 }
 
 // ── 動作：做完重讀、重畫；錯誤由 kit 自己跳提示（DANGER 也由 kit 先問）──

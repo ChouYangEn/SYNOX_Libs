@@ -160,6 +160,41 @@ def test_phase3_settings_actions_round_trip(opened):
     assert status == 200 and "backups" in bks
 
 
+def test_jot_onto_templated_day_appends_without_reshaping(opened):
+    """Gate 3 修正（① 隨手寫）：以前 jot.js 一律用 template:"jot" 送 compose。把一句話隨手補到一個
+    已經在別的組合（day-review）底下的日子時，bridge 的 compose 會因為 template 不一樣而 switch_entry，
+    把那一天重新鋪版——打亂積木順序、改掉 template_id（連帶 closing_label）。修好的 ① 只在「還沒有任何積木的
+    全新一天」才帶 template，否則不帶、只接在後面。這裡用畫面的動作鎖住它依賴的 bridge 行為。假資料。"""
+    bot, client = opened
+
+    # 先把今天鋪成 day-review（三段回看）。
+    status, _ = _unwrap(client.do("compose", {"template": "day-review", "text": "第一段原文"}))
+    assert status == 200
+    status, shown = _unwrap(client.read("show", date="today"))
+    e0 = shown["entries"][0]
+    tpl0 = e0["template"]
+    order0 = [(i["block"], i.get("n")) for i in e0["instances"] if not i.get("hidden")]
+    assert tpl0 == "day-review" and order0, "day-review 應該鋪出積木"
+
+    # 修好的 ① 做法：今天已經有積木，所以 compose 不帶 template（只追加）。
+    status, _ = _unwrap(client.do("compose", {"text": "隨手補一句"}))
+    assert status == 200
+    status, shown2 = _unwrap(client.read("show", date="today"))
+    e1 = shown2["entries"][0]
+    assert e1["template"] == tpl0, "不帶 template 的 compose 不可以換組合（closing_label 跟著 template，一起保住）"
+    order1 = [(i["block"], i.get("n")) for i in e1["instances"] if not i.get("hidden")]
+    assert order1 == order0, "積木順序不可以被打亂"
+    status, src = _unwrap(client.read("show_source", date="today"))
+    assert "隨手補一句" in src["source_text"] and "第一段原文" in src["source_text"], "新的一句要接在原文後面"
+
+    # 對照（記錄 bug 的成因）：真的帶 template:"jot" 到已鋪版的一天，compose 會 switch_entry 重鋪、把組合換成 jot。
+    # 這正是修好的 ① 不再做的事。
+    status, _ = _unwrap(client.do("compose", {"template": "jot", "text": "x"}))
+    assert status == 200
+    status, shown3 = _unwrap(client.read("show", date="today"))
+    assert shown3["entries"][0]["template"] == "jot", "帶異動的 template 才會重鋪（這就是以前的 bug）"
+
+
 def test_jot_tab_store_raw_then_compose_marks_pending_then_show_source(opened):
     """① 隨手寫：存原文（compose，不標 pending）→ 讀得回來；再「交給 AI 整理」（compose pending）→ meta.pending 變真。假資料。"""
     bot, client = opened

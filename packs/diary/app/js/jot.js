@@ -184,6 +184,13 @@ function renderSaved() {
   if (S.pending) box.append(node("p", { cls: "note", text: "已標成「等 AI 整理」：到聊天跟 AI 說「整理今天的日記」。" }));
 }
 
+// 今天已經有排好的積木了嗎？（只讀 show 的實例，不管 hidden——有實例就代表這一天已經在某個組合底下了。）
+async function dayHasInstances() {
+  const show = await App.read("show", { date: S.day }).catch(() => null);
+  const entry = (show && show.entries && show.entries[0]) || null;
+  return !!(entry && (entry.instances || []).length);
+}
+
 // 把輸入框的字分次送進 compose（只有最後一份帶 pending）；成功才清空輸入框
 async function submit(pending) {
   if (S.busy) return;
@@ -192,10 +199,21 @@ async function submit(pending) {
   const parts = text ? chunkText(text) : [""];
   S.busy = true;
   setStatus("儲存中…", "dirty");
+  // 只有「還沒有任何積木的全新一天」才指定 template:"jot"（＝這是隨手寫的一天）；
+  // 已經在別的組合底下（例如 day-review）就不要帶 template，免得 compose 觸發 switch_entry 把那一天重新鋪版、
+  // 蓋掉 template_id／closing_label、打亂積木順序（bridge/diary.py compose 的 switch 條件）。只接在後面。
+  let asJot = false;
+  try {
+    asJot = !(await dayHasInstances());
+  } catch (e) {
+    asJot = false;   // 讀不到就保守：不帶 template，只追加（絕不重塑既有的一天）
+  }
   try {
     for (let i = 0; i < parts.length; i++) {
       const last = i === parts.length - 1;
-      await App.act("compose", { date: S.day, template: "jot", text: parts[i], pending: pending && last ? "yes" : "no" });
+      const params = { date: S.day, text: parts[i], pending: pending && last ? "yes" : "no" };
+      if (asJot) params.template = "jot";
+      await App.act("compose", params);
     }
   } catch (e) {
     S.busy = false;
