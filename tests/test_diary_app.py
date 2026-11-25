@@ -158,3 +158,24 @@ def test_phase3_settings_actions_round_trip(opened):
     assert status == 200, "backup 沒走通：%r" % (bk,)
     status, bks = _unwrap(client.read("backups"))
     assert status == 200 and "backups" in bks
+
+
+def test_jot_tab_store_raw_then_compose_marks_pending_then_show_source(opened):
+    """① 隨手寫：存原文（compose，不標 pending）→ 讀得回來；再「交給 AI 整理」（compose pending）→ meta.pending 變真。假資料。"""
+    bot, client = opened
+
+    status, data = _unwrap(client.do("compose", {"template": "jot", "text": "＋感恩 同事借我傘\n\n＞凡事謝恩\n＃雨天", "pending": "no"}))
+    assert status == 200, "compose 沒走通：%r" % (data,)
+    status, meta = _unwrap(client.read("meta"))
+    assert status == 200 and meta["pending"] is False
+
+    status, src = _unwrap(client.read("show_source", date="today"))
+    assert status == 200 and "同事借我傘" in src["source_text"] and src["segments"]
+
+    # 第二次存：接在後面（不是換掉）；這次帶 pending
+    status, data = _unwrap(client.do("compose", {"template": "jot", "text": "晚上散步看到月亮", "pending": "yes"}))
+    assert status == 200, "compose 沒走通：%r" % (data,)
+    status, meta = _unwrap(client.read("meta"))
+    assert status == 200 and meta["pending"] is True
+    status, src = _unwrap(client.read("show_source", date="today"))
+    assert "同事借我傘" in src["source_text"] and "月亮" in src["source_text"]

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/editor.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/jot.css">
 </head>
 <body data-tab="jot">
 <header class="apptop">
@@ -21,10 +22,8 @@
 
 <main id="view" aria-live="polite">
   <section class="bigtab" id="tab-jot" aria-label="隨手寫">
-    <div class="card">
-      <h2 class="cap">隨手寫</h2>
-      <p class="note">把今天想到的直接打進來，之後再分段、挑組合。</p>
-      <p class="placeholder" id="ph-jot">這一頁的內容在後面的版本做（Phase 2）。</p>
+    <div id="jot-root">
+      <p class="placeholder">載入中…</p>
     </div>
   </section>
 
@@ -52,5 +51,6 @@
 <script type="module" src="js/main.js"></script>
 <script type="module" src="js/editor.js"></script>
 <script type="module" src="js/settings.js"></script>
+<script type="module" src="js/jot.js"></script>
 </body>
 </html>
