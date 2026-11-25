@@ -147,6 +147,14 @@
       "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: test_diary_app+apps_common 28 passed"
     },
     {
+      "id": "diary-app-preview",
+      "what": "就地預覽（app/js/preview.js）靠的資料與「勾選題只畫選到的」規則：N 選 2 時 build_document 給 N 個 chip/剛好 2 selected、沒答的勾選題被 drop_empty 丟掉；show 攤出選到的 id、blocks 給全部選項、preview 列出帶編號的塊（tests/test_diary_app_preview.py）；preview.js 不含 innerHTML/自己連線（test_apps_common.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_diary_app_preview.py", "tests/test_apps_common.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: test_diary_app_preview 3 passed; apps_common 22 passed"
+    },
+    {
       "id": "diary-vocab",
       "what": "日記共用詞彙表（content/vocab.json、engine/vocab.py、vocab/vocab_add/vocab_rm 指令）：挑字數對、option_sets 有 8 組含 yes_no、加/拿掉一個詞會存進保管箱且馬上生效（tests/test_diary_vocab.py）",
       "run": ["python", "-m", "pytest", "-q", "tests/test_diary_vocab.py"],

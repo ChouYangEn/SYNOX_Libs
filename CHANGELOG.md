@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- **`diary`（0.1.0-alpha）：就地預覽（`app/js/preview.js`＋`app/css/preview.css`，Phase 3D）**：② 編輯分頁的右欄與 ① 隨手寫分頁用它把一天畫成「排好的那一頁」——4 版型（letter／ledger／manuscript／postcard）× 5 紙色、每一塊的墨水色、左緣帶編號，盡量貼近 `export` 的樣子。勾選題只畫選到的、沒選到的收進「＋N」展開；AI 整理過的塊標「AI 整理」＋「顯示原文」（走 `show_source`）。CSP 決策：沒有讀會回整頁 HTML、`innerHTML` 又被禁，所以用畫面既有的讀（`show`／`blocks`／`vocab`）在前端用 DOM 自畫（紙色／結構 port 自 `engine/document.py`＝FDJW `core/{document,themes}.js`，富文字用 `DOMParser` 對齊 `engine/richtext.py`）；沒有動 `appwire.py`／`pack.json`／render、沒有新增任何讀。PNG 退回 DOM 預覽（kit-first CSP 下無可用的 html→canvas）。決策與限制記在 `docs/design/diary-ui/20261125-preview-csp.md`；新測試 `tests/test_diary_app_preview.py`（N 選 2 只畫選到的、讀的路徑攤出選到的 id 與全部選項）。
 - **`diary`（0.1.0-alpha）：③ 積木與設定分頁＋web.app 再掛 11 個動作**（`vocab_add`／`vocab_rm`／`block_save`／`block_delete`（DANGER）／`block_restore`／`tpl_save`／`tpl_rm`（DANGER）／`tpl_restore`／`settings_set`／`backup`／`backup_restore`（DANGER））：詞彙、積木庫、組合庫、設定與備份；手機入口上刪除類按鈕停用。
 
 ### Fixed
