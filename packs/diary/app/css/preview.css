@@ -1,0 +1,119 @@
+/* 就地預覽（preview.js）：把一天畫成「排好的那一頁」。樣式全部收在 .dv-* 底下，不碰外殼與既有的 .pv-* / .page。
+   紙色的 CSS 變數（--paper / --ink / --accent …）由 preview.js 設在 .dv-page 上（亮色 token，當作「傳出去那一頁」的樣子）。
+   版型的樣子照 content/layouts/{letter,ledger,manuscript,postcard}.html.j2 的重點搬過來。 */
+
+.dv-page {
+  --paper: #fdfbf6; --paper-edge: #e6dfd2; --ink: #23262b; --ink-muted: #7b7468;
+  --hairline: #e2dacb; --accent: #b5623c; --rule: #e8e0d0; --backdrop: #efeae1;
+  --display: Georgia, serif; --body: system-ui, sans-serif;
+  background: var(--paper); color: var(--ink); font-family: var(--body);
+  line-height: 1.85; border: 1px solid var(--paper-edge); border-radius: 12px;
+  padding: clamp(14px, 4vw, 28px); overflow-wrap: anywhere;
+  box-shadow: 0 10px 28px -22px rgba(0, 0, 0, .4);
+}
+.dv-empty { color: var(--paper-muted, #8a8575); padding: 18px 4px; }
+
+/* ---- 抬頭（共用）---- */
+.dv-head { margin-bottom: 8px; }
+.dv-kicker { font-size: .68rem; letter-spacing: .24em; color: var(--ink-muted); text-transform: uppercase;
+  display: flex; align-items: center; gap: .6rem; }
+.dv-kicker::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+.dv-date { font-family: var(--display); font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.1; margin: .4rem 0 0;
+  font-weight: 600; font-variant-numeric: tabular-nums; }
+.dv-title { font-family: var(--display); font-size: 1.1rem; margin: .4rem 0 0; font-weight: 500; }
+.dv-meta { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; margin-top: .7rem;
+  font-size: .76rem; color: var(--ink-muted); }
+.dv-dots { display: inline-flex; gap: 4px; }
+.dv-dots i { width: 8px; height: 8px; border-radius: 50%; display: block; background: var(--ink-muted); }
+.dv-rule { height: 1px; background: var(--hairline); margin-top: 1rem; }
+
+/* ---- 一塊（共用）---- */
+.dv-sec { margin-top: 1.6rem; }
+.dv-sec-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .7rem; flex-wrap: wrap; }
+.dv-no { font-family: var(--display); font-weight: 700; color: var(--sec, var(--accent)); font-size: 1rem; flex: none; }
+.dv-icon { width: 1.6rem; height: 1.6rem; border-radius: 7px; display: grid; place-items: center;
+  font-size: .85rem; color: #fff; flex: none; }
+.dv-sec-title { font-family: var(--display); font-size: 1.04rem; font-weight: 600; margin: 0; }
+.dv-ai { font-size: .66rem; letter-spacing: .08em; padding: .08rem .45rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); flex: none; }
+.dv-src-btn { font: inherit; font-size: .68rem; border: 1px solid var(--hairline); background: transparent;
+  color: var(--ink-muted); border-radius: 999px; padding: .05rem .5rem; cursor: pointer; }
+.dv-src-panel { background: color-mix(in srgb, var(--ink) 4%, transparent); border-left: 2px solid var(--ink-muted);
+  padding: .5rem .7rem; margin: 0 0 .6rem; border-radius: 0 6px 6px 0; font-size: .82rem; }
+.dv-src-panel p { margin: .15rem 0; }
+.dv-src-panel .muted { color: var(--ink-muted); }
+
+.dv-sec-body { border-left: 2px solid var(--sec, var(--hairline)); padding-left: clamp(.7rem, 3vw, 1.1rem); }
+.dv-field { margin-bottom: 1rem; }
+.dv-field:last-child { margin-bottom: 0; }
+.dv-flabel { font-size: .72rem; letter-spacing: .1em; color: var(--ink-muted); margin: 0 0 .3rem; display: block; }
+.dv-fbody p { margin: 0 0 .4em; }
+.dv-fbody p:last-child { margin-bottom: 0; }
+.dv-src-field .dv-fbody p { color: var(--ink-muted); font-size: .92em; }
+
+/* 勾選題：只畫選到的＋「＋N」展開 */
+.dv-chips { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.dv-chip { font-size: .82rem; padding: .14rem .7rem; border-radius: 999px; border: 1px solid var(--hairline);
+  color: var(--ink-muted); white-space: nowrap; }
+.dv-chip.on { background: var(--sec, var(--accent)); border-color: var(--sec, var(--accent)); color: #fff; font-weight: 500; }
+.dv-chip.off { background: transparent; }
+.dv-more { font: inherit; font-size: .76rem; border: 1px dashed var(--hairline); background: transparent;
+  color: var(--ink-muted); border-radius: 999px; padding: .1rem .55rem; cursor: pointer; }
+
+/* 清單題（編號） */
+ol.dv-lines, ul.dv-lines { list-style: none; counter-reset: l; margin: 0; padding: 0; }
+ol.dv-lines li { counter-increment: l; position: relative; padding-left: 1.8rem; margin-bottom: .4rem; }
+ol.dv-lines li::before { content: counter(l); position: absolute; left: 0; top: .1em; font-size: .68rem;
+  width: 1.25rem; height: 1.25rem; line-height: 1.25rem; text-align: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--sec, var(--accent)) 14%, transparent); color: var(--sec, var(--accent));
+  font-variant-numeric: tabular-nums; font-weight: 600; }
+ul.dv-lines li { position: relative; padding-left: .9rem; margin-bottom: .25rem; }
+ul.dv-lines li::before { content: ""; position: absolute; left: 0; top: .72em; width: .3rem; height: .3rem;
+  border-radius: 50%; background: var(--sec, var(--accent)); }
+
+/* 結語（共用） */
+.dv-closing { margin-top: 1.8rem; padding: .6rem 0 .2rem 1.1rem; border-left: 3px solid var(--accent); }
+.dv-closing .dv-flabel { color: var(--accent); }
+.dv-closing p { font-family: var(--display); font-style: italic; margin: 0 0 .4em; }
+
+/* ======================== letter ======================== */
+.dv-letter { font-family: var(--display); }
+
+/* ======================== manuscript（格線紙、底線式勾選、n、清單）======================== */
+.dv-manuscript { background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 2.1rem 2.1rem; }
+.dv-manuscript .dv-sec-body { border-left: none; padding-left: 0; }
+.dv-manuscript .dv-sec-title::before { content: ""; display: inline-block; width: .55rem; height: .55rem;
+  background: var(--sec, var(--accent)); margin-right: .35rem; }
+.dv-manuscript .dv-chip { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 0 .35rem; }
+.dv-manuscript .dv-chip.on { background: transparent; color: var(--sec, var(--accent)); border-bottom-color: var(--sec, var(--accent)); }
+.dv-manuscript ol.dv-lines li { padding-left: 1.6rem; }
+.dv-manuscript ol.dv-lines li::before { content: counter(l) "、"; background: transparent; color: var(--sec, var(--accent));
+  width: auto; height: auto; line-height: inherit; border-radius: 0; }
+
+/* ======================== postcard（兩欄磚牆、標籤式勾選、圓點清單）======================== */
+@media (min-width: 640px) { .dv-postcard .dv-body { columns: 2; column-gap: 1.4rem; } }
+.dv-postcard .dv-sec { break-inside: avoid; margin: 0 0 1.3rem; }
+.dv-postcard .dv-sec-body { border-left: none; padding-left: 0; }
+.dv-postcard .dv-sec-title { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--sec, var(--accent)); font-weight: 700; }
+.dv-postcard .dv-chip { border: none; border-radius: 4px; padding: .02rem .5rem;
+  background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.dv-postcard .dv-chip.on { background: var(--sec, var(--accent)); color: #fff; font-weight: 600; }
+
+/* ======================== ledger（左登記簿＋右文字）======================== */
+.dv-cols { display: grid; grid-template-columns: 1fr; gap: 1.3rem; }
+@media (min-width: 760px) { .dv-cols { grid-template-columns: 13rem minmax(0, 1fr); gap: 1.8rem; } }
+.dv-index h3 { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-muted);
+  margin: 0 0 .4rem; font-weight: 600; }
+.dv-idx-group { margin-bottom: 1rem; padding-left: .55rem; border-left: 2px solid var(--sec, var(--accent)); }
+.dv-idx-row { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline;
+  padding: .2rem 0; border-bottom: 1px dotted var(--hairline); font-size: .8rem; }
+.dv-idx-q { color: var(--ink-muted); min-width: 0; }
+.dv-idx-a { color: var(--sec, var(--accent)); font-weight: 600; white-space: nowrap; flex: none; }
+.dv-idx-a.none { color: var(--ink-muted); font-weight: 400; opacity: .6; }
+.dv-ledger .dv-sec-title::before { content: ""; display: inline-block; width: .5rem; height: .5rem;
+  background: var(--sec, var(--accent)); border-radius: 2px; margin-right: .35rem; }
+.dv-ledger .dv-sec-body { border-left: none; padding-left: 0; }
+.dv-ledger ol.dv-lines li::before { background: transparent; color: var(--sec, var(--accent)); width: auto; }
