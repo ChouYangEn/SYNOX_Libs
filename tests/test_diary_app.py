@@ -48,8 +48,13 @@ def test_diary_app_has_no_problems(synox_bot):
         "compose": "write", "answer_set": "write", "text_replace": "write", "undo": "write",
         "block_add": "write", "block_rm": "danger", "block_move": "write", "block_repeat": "write",
         "color_set": "write", "emoji_set": "write", "theme_set": "write", "layout_set": "write",
+        # Phase 3（3C）：③ 積木與設定
+        "vocab_add": "write", "vocab_rm": "write",
+        "block_save": "write", "block_delete": "danger", "block_restore": "write",
+        "tpl_save": "write", "tpl_rm": "danger", "tpl_restore": "write",
+        "settings_set": "write", "backup": "write", "backup_restore": "danger",
     }
-    for r in ("meta", "settings", "show_source", "preview", "blocks", "vocab"):
+    for r in ("meta", "settings", "show_source", "preview", "blocks", "vocab", "setup", "backups"):
         assert r in spec.reads, r
 
 
@@ -120,3 +125,36 @@ def test_phase3_edit_reads_and_actions_round_trip(opened):
     # undo：把最近一次寫入還原（可以連按）。
     status, undone = _unwrap(client.do("undo", {}))
     assert status == 200
+
+
+def test_phase3_settings_actions_round_trip(opened):
+    """③ 積木與設定：加詞彙、複製積木成自己的、改設定，再用讀看到。假資料。"""
+    bot, client = opened
+
+    status, data = _unwrap(client.do("vocab_add", {"kind": "tags", "value": "測試標籤"}))
+    assert status == 200, "vocab_add 沒走通：%r" % (data,)
+    status, tags = _unwrap(client.read("vocab", kind="tags"))
+    assert status == 200 and "測試標籤" in tags["items"]
+    status, gone = _unwrap(client.do("vocab_rm", {"kind": "tags", "value": "測試標籤"}))
+    assert status == 200, gone
+
+    status, blks = _unwrap(client.read("blocks"))
+    src = blks["blocks"][0]
+    assert {"step", "reflection", "minutes"} <= set(src)
+    status, saved = _unwrap(client.do("block_save", {"from": src["id"], "id": "my-copy", "title": "我的複製"}))
+    assert status == 200, "block_save 沒走通：%r" % (saved,)
+    status, own = _unwrap(client.read("blocks", own="yes"))
+    assert [b["id"] for b in own["blocks"]] == ["my-copy"]
+    status, deleted = _unwrap(client.do("block_delete", {"block": "my-copy", "force": "yes"}))
+    assert status in (200, 409), deleted        # DANGER：直接呼叫會先要確認（kit 會問）
+
+    status, st = _unwrap(client.do("settings_set", {"key": "day_start_hour", "value": "4"}))
+    assert status == 200, "settings_set 沒走通：%r" % (st,)
+    status, meta = _unwrap(client.read("meta"))
+    assert meta["day_start_hour"] == 4
+
+    bot.say(OWNER_ID, "/diary 今天天氣很好", chat_id=OWNER_ID)    # 有日記才有東西可以備份
+    status, bk = _unwrap(client.do("backup", {}))
+    assert status == 200, "backup 沒走通：%r" % (bk,)
+    status, bks = _unwrap(client.read("backups"))
+    assert status == 200 and "backups" in bks
