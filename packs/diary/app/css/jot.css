@@ -1,0 +1,21 @@
+/* ① 隨手寫分頁。顏色與字沿用 style.css 的 token；kit 的 class 不重定義。不寫 style="…"。 */
+.jot-layout { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+.jot-layout > section { min-width: 0; }
+.jot-bar { display: flex; gap: 8px; margin: 0 0 8px; }
+.jot-sym { min-width: 44px; min-height: 44px; font-size: 18px; }
+.jot-input {
+  display: block; width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical;
+  font: inherit; font-size: 16px; line-height: 1.6; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text);
+}
+.jot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.jot-actions .btn { min-height: 44px; }
+.jot-segs { margin: 0 0 8px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.jot-seg { display: flex; gap: 8px; align-items: baseline; }
+.jot-seg.explicit .badge { border-color: var(--accent); }
+.jot-seg-text { min-width: 0; overflow-wrap: anywhere; }
+.jot-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.jot-saved { max-height: 200px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .jot-layout { grid-template-columns: minmax(0, 1fr); }
+}
