@@ -208,7 +208,7 @@ function buildDoc(entry, defs, optionSets) {
     title: ((entry && entry.title) || "").trim(),
     entry_date: d, date_display: d ? (d.year + "．" + pad2(d.month) + "．" + pad2(d.day)) : "",
     weekday: d ? WEEKDAYS_ZH[weekdayIndex(d)] : "", template_name: (entry && entry.template_name) || "日記",
-    sections, closing_lines: closingLines, closing_label: DEFAULT_CLOSING_LABEL,
+    sections, closing_lines: closingLines, closing_label: (entry && entry.closing_label) || DEFAULT_CLOSING_LABEL,
     word_count: wc, palette, has_closing: closingLines.some((ln) => ln.some((r) => r.text.trim())), ai: aiAnywhere,
   };
 }
@@ -434,6 +434,12 @@ export async function loadForDay(App, day) {
   const defs = {};
   const optionSets = {};
   if (entry) {
+    // 結語抬頭用組合自己的（CONTRACT 2.3 closing_label）；show 不帶這個欄位，所以照 entry.template 讀一次組合補上，
+    // buildDoc 才拿得到真正的 closing_label（不是寫死的「給主的話」）。讀不到就讓 buildDoc 退回預設。
+    if (entry.closing_label == null && entry.template) {
+      const tpl = await App.read("template", { template: entry.template }).catch(() => null);
+      if (tpl && tpl.template && tpl.template.closing_label) entry.closing_label = tpl.template.closing_label;
+    }
     const want = [...new Set((entry.instances || []).filter((i) => !i.hidden).map((i) => i.block))];
     await Promise.all(want.map(async (b) => { const d = await App.read("blocks", { block: b }).catch(() => null); if (d && d.block) defs[b] = d.block; }));
     const osets = await App.read("vocab", { kind: "option_sets" }).catch(() => ({}));

@@ -9,11 +9,14 @@
 全部用假資料。"""
 
 import importlib
+import os
 
 import pytest
 
 from conftest import PACKS, load_module
 from isdtelekit.testing import OWNER_ID
+
+PREVIEW_JS = os.path.join(PACKS, "diary", "app", "js", "preview.js")
 
 M = load_module("diary")
 PKG = M.__name__
@@ -54,6 +57,20 @@ def test_unanswered_multichoice_is_empty_and_dropped():
     assert rd.sections == [], "整塊只有一個沒答的勾選題時應被 drop_empty 丟掉"
 
 
+# ── Gate 3 修正：就地預覽的結語抬頭用這一篇真正的 closing_label，不再寫死「給主的話」 ──────────
+def test_preview_closing_label_uses_entry_not_constant():
+    """preview.js 的 buildDoc 以前 ship `closing_label: DEFAULT_CLOSING_LABEL`，右欄預覽永遠印「給主的話」，
+    即使這一篇的組合其實是「寫給自己的話」。修正後要讀 entry.closing_label（退回常數只當預設）。
+    就地預覽是瀏覽器 DOM 畫的，headless 測不到畫面，所以鎖原始碼：引用了 entry.closing_label、
+    而且不再有「不帶 entry 退路、直接 ship 常數」的那一行。"""
+    src = open(PREVIEW_JS, encoding="utf-8").read()
+    assert "entry.closing_label" in src, "buildDoc 要讀 entry 自己的 closing_label"
+    assert "closing_label: DEFAULT_CLOSING_LABEL" not in src, \
+        "不可以再無條件 ship 常數當 closing_label（要 (entry && entry.closing_label) || DEFAULT_CLOSING_LABEL）"
+    # 常數本身還在（當真的沒有 closing_label 時的預設）
+    assert "DEFAULT_CLOSING_LABEL" in src
+
+
 # ── 畫面讀的路徑：前端畫就地預覽要的資料真的讀得到 ──────────────────────────────
 
 def _unwrap(resp):
@@ -75,6 +92,24 @@ def opened(synox_bot):
     client = AppClient(manager, "diary")
     client.enter(client.open_from_console(OWNER_ID))
     return bot, client
+
+
+def test_template_read_exposes_closing_label(opened):
+    """就地預覽／② 編輯靠 `template`（或 `templates`）讀拿到組合自己的 closing_label 來補到 entry 上
+    （show 不帶這個欄位）。鎖住這條資料路：template 讀要給得出 closing_label，而且不同組合真的不一樣。"""
+    bot, client = opened
+    status, tpls = _unwrap(client.read("templates"))
+    assert status == 200
+    labels = {}
+    for t in tpls["templates"]:
+        assert "closing_label" in t, t.get("id")
+        labels[t["id"]] = t["closing_label"]
+    # 單一組合的讀也帶 closing_label
+    some_id = next(iter(labels))
+    status, one = _unwrap(client.read("template", template=some_id))
+    assert status == 200 and one["template"]["closing_label"] == labels[some_id]
+    # 至少有一個組合的結語抬頭不是預設的「給主的話」——這正是以前被寫死蓋掉的情形
+    assert any(v and v != "給主的話" for v in labels.values()), "應該有組合用自訂的結語抬頭"
 
 
 def test_reads_expose_selected_ids_and_full_options(opened):

@@ -53,6 +53,14 @@ const S = {
 
 function addr(inst) { return String(inst.block) + "#" + (inst.n || 1); }
 
+// show 不帶 closing_label（結語抬頭）；用已經讀好的組合清單照 entry.template 補上，
+// 中欄的結語區與右欄的就地預覽才會顯示組合自己的抬頭（例如「寫給自己的話」），不是寫死的「給主的話」。
+function attachClosingLabel() {
+  if (!S.entry || S.entry.closing_label != null) return;
+  const t = S.templates.find((x) => x.id === S.entry.template);
+  if (t && t.closing_label) S.entry.closing_label = t.closing_label;
+}
+
 // 可見的實例（hidden 的不印，照 CONTRACT 6；編號跟指令端一致）
 function visibleInstances() {
   const insts = (S.entry && S.entry.instances) || [];
@@ -89,6 +97,7 @@ async function loadDay() {
 
   const show = await App.read("show", { date: S.day }).catch(() => ({}));
   S.entry = (show && show.entries && show.entries[0]) || null;
+  attachClosingLabel();
   const recent = await App.read("list", { n: "30" }).catch(() => ({}));
   S.recent = (recent && recent.entries) || [];
 
@@ -110,6 +119,7 @@ async function loadPreview() {
   ]);
   S.preview = pv;
   if (show && show.entries) S.entry = show.entries[0] || S.entry;
+  attachClosingLabel();
 }
 
 // ── 動作：做完重讀、重畫；錯誤由 kit 自己跳提示（DANGER 也由 kit 先問）──
@@ -228,6 +238,12 @@ function renderWrite() {
       node("input", { attrs: { type: "text", value: (S.entry && S.entry.title) || "", placeholder: "這一天的標題" },
         on: { change: (e) => saveTitle(e.target.value) } })]),
     node("button", { cls: "btn ghost sm", text: "原文", attrs: { type: "button" }, on: { click: showSource } }),
+    // 安全網：還原（undo）——能不能按看 meta.undo。換字（text_replace）——小 modal，可先試算。
+    node("button", { cls: "btn ghost sm", text: "↶ 還原", attrs: { type: "button", disabled: !S.canUndo,
+      title: S.canUndo ? "把最近一次改動收回來（可以連按）" : "現在沒有可以還原的改動" },
+      on: { click: () => { if (S.canUndo) act("undo", {}); } } }),
+    node("button", { cls: "btn ghost sm", text: "換字", attrs: { type: "button", title: "在這一天裡把某個字換掉（可先試算）" },
+      on: { click: openReplace } }),
     S.saveHint,
   ]);
   sec.append(head);
@@ -464,14 +480,20 @@ function renderEntries() {
   const list = node("div", { cls: "pick-list" });
   for (const e of S.recent) {
     const on = String(e.date) === String(S.day);
-    list.append(node("button", { cls: "ent-row" + (on ? " on" : ""), attrs: { type: "button" },
+    // 一列＝挑這一天（大按鈕）＋刪掉這一天（DANGER，kit 先問；進垃圾桶、救得回來）。手機入口停用刪除。
+    const open = node("button", { cls: "ent-row" + (on ? " on" : ""), attrs: { type: "button" },
       on: { click: () => { S.day = e.date; loadDay().then(() => {
         if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) document.body.dataset.view = "write";
         render();
       }); } } }, [
       node("span", { cls: "tpl-main" }, [node("span", { text: (e.title || e.template_name || e.template || "（未命名）") }),
         node("small", {}, [(e.date || "") + "　" + (e.chars || 0) + " 字"])]),
-    ]));
+    ]);
+    const del = node("button", { cls: "icon-btn del", text: "🗑",
+      attrs: { type: "button", disabled: S.remote, "aria-label": "刪掉這一天（進垃圾桶，救得回來）",
+        title: S.remote ? "請在電腦上或聊天裡做" : "刪掉這一天（進垃圾桶，救得回來）" },
+      on: { click: () => { if (!S.remote && e.id != null) act("rm", { id: String(e.id) }); } } });
+    list.append(node("div", { cls: "ent-item" }, [open, del]));
   }
   sec.append(list);
   return sec;
@@ -498,6 +520,82 @@ async function openBlockPicker() {
   back.append(box);
   back.addEventListener("click", (ev) => { if (ev.target === back) close(); });
   document.body.appendChild(back);
+}
+
+// ② 換字（text_replace）：小 modal，範圍 block／entry／source，先試算（dry＝只看不改，bridge 超過 5 處會擋）、
+// 看 before／after，再確定換掉。block 範圍要指定哪一塊（用目前可見的積木）。
+function openReplace() {
+  const back = node("div", { cls: "synox-modal" });
+  const close = () => { if (back.parentNode) back.parentNode.removeChild(back); };
+  const find = node("input", { attrs: { type: "text", placeholder: "要換掉的字", "aria-label": "要換掉的字" } });
+  const repl = node("input", { attrs: { type: "text", placeholder: "換成（留空＝刪掉）", "aria-label": "換成的字" } });
+
+  const insts = visibleInstances();
+  const noSel = node("select", { attrs: { "aria-label": "哪一塊" } },
+    insts.map((inst, i) => {
+      const def = S.defs[inst.block] || {};
+      const title = (inst.look && inst.look.title) || def.title || inst.block;
+      return node("option", { attrs: { value: addr(inst) }, text: circled(i + 1) + " " + title });
+    }));
+  const noWrap = node("label", { cls: "field" }, [node("span", { text: "哪一塊" }), noSel]);
+
+  const scope = node("select", { attrs: { "aria-label": "範圍" } }, [
+    node("option", { attrs: { value: "block" }, text: "這一塊" }),
+    node("option", { attrs: { value: "entry" }, text: "整天" }),
+    node("option", { attrs: { value: "source" }, text: "原文" }),
+  ]);
+  const syncScope = () => { noWrap.style.display = scope.value === "block" ? "" : "none"; };
+  scope.addEventListener("change", syncScope);
+
+  const out = node("div", { cls: "replace-preview" });
+  const vals = () => ({ find: (find.value || "").trim(), replace: repl.value || "",
+    scope: scope.value, no: scope.value === "block" ? noSel.value : "" });
+
+  const showDiff = (data) => {
+    App.clear(out);
+    const diff = (data && data.diff) || [];
+    out.append(node("p", { cls: "note", text: "試算：共 " + diff.length + " 處（沒有改）。" }));
+    for (const d of diff) {
+      out.append(node("div", { cls: "replace-row" }, [
+        node("span", { cls: "badge", text: String(d.no) }),
+        node("span", { cls: "before", text: d.before || "（空）" }),
+        node("span", { cls: "arrow", text: "→" }),
+        node("span", { cls: "after", text: d.after || "（空）" }),
+      ]));
+    }
+  };
+
+  const dryBtn = node("button", { cls: "btn ghost", text: "試算", attrs: { type: "button" },
+    on: { click: async () => {
+      const v = vals();
+      if (!v.find) { App.toast("要先填想換掉的字"); return; }
+      App.clear(out); out.append(node("p", { cls: "muted", text: "試算中…" }));
+      try {
+        const data = await App.act("text_replace", Object.assign({ date: S.day, dry: "yes" }, v));
+        showDiff(data);
+      } catch (e) { App.clear(out); out.append(node("p", { cls: "err", text: (e && e.error) || "試算失敗" })); }
+    } } });
+  const goBtn = node("button", { cls: "btn primary", text: "確定換掉", attrs: { type: "button" },
+    on: { click: async () => {
+      const v = vals();
+      if (!v.find) { App.toast("要先填想換掉的字"); return; }
+      const ok = await act("text_replace", v);
+      if (ok) close();
+    } } });
+
+  const box = node("div", { cls: "card replace-card", attrs: { role: "dialog", "aria-modal": "true" } }, [
+    node("h2", { cls: "cap", text: "換字（" + (S.day || "") + "）" }),
+    node("div", { cls: "row" }, [node("label", { cls: "field" }, [node("span", { text: "找" }), find]),
+      node("label", { cls: "field" }, [node("span", { text: "換成" }), repl])]),
+    node("div", { cls: "row" }, [node("label", { cls: "field" }, [node("span", { text: "範圍" }), scope]), noWrap]),
+    node("div", { cls: "row" }, [dryBtn, goBtn, node("button", { cls: "btn ghost", text: "關閉", attrs: { type: "button" }, on: { click: close } })]),
+    out,
+  ]);
+  back.append(box);
+  back.addEventListener("click", (ev) => { if (ev.target === back) close(); });
+  document.body.appendChild(back);
+  syncScope();
+  if (!insts.length) { scope.value = "entry"; syncScope(); }
 }
 
 async function showSource() {

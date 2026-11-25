@@ -19,7 +19,7 @@ export const ROUTES = {
   },
   blocks: {
     section: "tab-blocks",
-    subs: ["vocab", "library", "templates", "settings"],
+    subs: ["vocab", "library", "templates", "settings", "recovery"],
     reads: ["templates", "setup", "backups", "trash"],
   },
 };
