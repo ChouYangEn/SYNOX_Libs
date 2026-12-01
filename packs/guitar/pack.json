@@ -1,8 +1,8 @@
 {
   "name": "guitar",
   "title": "🎸 吉他和弦",
-  "summary": "查和弦直接給和弦圖、貼一份譜直接移調、Capo 建議、分散和弦 TAB、一格一小節的小節譜（不用上網）",
-  "version": "0.3.0-alpha.1",
+  "summary": "查和弦直接給和弦圖（只有圖，不附文字說明；含延伸、斜線、省略音和弦）、貼一份譜直接移調、Capo 建議、分散和弦 TAB、一格一小節的小節譜（不用上網）",
+  "version": "0.4.0-alpha.1",
   "stage": "alpha",
   "kind": "python",
   "group": "chord",
@@ -19,25 +19,25 @@
   "help": {
     "featured": ["show", "easy", "tp", "chart"],
     "commands": {
-      "show": {"plain": "回和弦圖和一行按法；一個和弦可以按「下一個」翻其他按法，好幾個排成一張圖", "examples": [{"text": "F", "note": "F 的和弦圖，可以翻到簡易 F"}, "D/F# Bb F Gm Cm", {"text": "Am7 說明", "note": "附每根手指、組成音"}], "alias_suggest": ["和弦"]},
-      "info": {"plain": "完整說明：每根手指按哪裡、組成音、提醒、其他按法", "examples": ["F", "Bbmaj7"]},
+      "show": {"plain": "只回和弦圖，可以翻其他按法；好幾個排成一張圖", "examples": [{"text": "F", "note": "F 的和弦圖，可以翻到簡易 F"}, "D/F# Bb F Gm Cm", {"text": "C13 C7(omit5) C6/9", "note": "延伸、省略音和弦"}], "alias_suggest": ["和弦"]},
+      "info": {"plain": "一個和弦的全部按法排成一張圖，每條弦下面寫彈到的音", "examples": ["F", "Bbmaj7"]},
       "alt": {"plain": "一個和弦的第幾種按法", "examples": [{"text": "F 2", "note": "F 的第二種按法"}, "G 3"]},
       "easy": {"plain": "每個和弦最好按、不用大橫按的按法，一次可以好幾個", "examples": ["F Bm B", "Bb Cm"], "alias_suggest": ["簡易和弦"]},
-      "tones": {"plain": "組成音與音程、每條弦彈到的音", "examples": ["Cmaj7", "D/F#"]},
-      "all": {"plain": "一個根音的常用和弦排成一張圖", "examples": ["C", "Bb"]},
+      "tones": {"plain": "組成音：和弦圖的每條弦下面寫彈到的音", "examples": ["Cmaj7", "D/F#"]},
+      "all": {"plain": "一個根音的常用和弦排成一張圖；加「更多」看延伸和弦", "examples": ["C", "Bb", {"text": "C 更多", "note": "C11、C13、C7b9、C6/9…"}]},
       "basic": {"plain": "入門先練的 8 個開放和弦"},
-      "change": {"plain": "從 A 換到 B，每根手指怎麼動", "examples": ["C Am", "G D/F#"]},
+      "change": {"plain": "從 A 換到 B：兩個和弦圖並排，附難度與不用動的手指", "examples": ["C Am", "G D/F#"]},
       "strum": {"plain": "節奏刷法，不寫就列出全部", "examples": ["7", "folk rock"]},
       "prog": {"plain": "一個調的常見和弦進行，附和弦圖", "examples": ["G", {"text": "G 卡農", "note": "卡農進行"}, "Am 3"]},
       "tp": {"plain": "整份譜移調，第一行寫怎麼移，下一行開始貼譜", "examples": [{"text": "+2 C G Am F", "note": "升兩個半音"}, "G→A", {"text": "-1", "note": "沒貼譜就用上次那份"}], "alias_suggest": ["移調"]},
       "capo": {"plain": "夾第幾格、用哪一組手型最好彈", "examples": [{"text": "Bb", "note": "Bb 調怎麼夾"}, {"text": "3", "note": "把上次的譜改成夾第三格的手型"}]},
       "arp": {"plain": "分散和弦的指彈譜", "examples": ["Am F C G", {"text": "C 2", "note": "第二種型態"}]},
-      "key": {"plain": "一個調裡有哪些和弦、常見進行", "examples": ["G", "Am"]},
+      "key": {"plain": "一個調裡有哪些和弦、常見進行，附和弦圖", "examples": ["G", "Am"]},
       "chart": {"plain": "把和弦進行排成一格一小節的譜", "examples": [{"text": "C G Am F", "note": "一個和弦一小節"}, "| C | G D/F# | Am | F |", {"text": "+2", "note": "上次的譜升兩個半音再排"}], "alias_suggest": ["小節譜"]}
     }
   },
   "site": {
-    "line": "查和弦直接給和弦圖、貼譜直接移調、Capo 建議、分散和弦 TAB、一格一小節的小節譜；網頁上有完整的和弦圖面板",
+    "line": "查和弦直接給和弦圖（延伸、斜線、省略音和弦都有）、貼譜直接移調、Capo 建議、分散和弦 TAB、一格一小節的小節譜；網頁上有完整的和弦圖面板",
     "example": "/chord F"
   }
 }
