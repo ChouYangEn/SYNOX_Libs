@@ -51,7 +51,7 @@ def parse_cats(text) -> List[str]:
 
 
 def locks_from(value) -> List[str]:
-    """pack.prefs 的 mentor.lock（清單或逗號字串）→ 正規化的類別清單；壞掉的項目略過（不因為設定寫錯就整個不擋）。"""
+    """pack.prefs 的 courseteacher.lock（清單或逗號字串）→ 正規化的類別清單；壞掉的項目略過（不因為設定寫錯就整個不擋）。"""
     if isinstance(value, str):
         value = re.split(r"[\s,，、;；]+", value)
     out = []

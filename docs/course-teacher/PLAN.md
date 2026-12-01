@@ -274,7 +274,7 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 10. SKILL.md＋`skills/authoring.md`（出題規則、欄位怎麼填）。
 11. **嚴格度分層**（Q3）：`/mentor_settings strictness=…`（工具預設）、加 `course=` 或 `unit=`（只改那一門課、那一個單元；`inherit`＝拿掉、跟上一層）。
     生效：單元 ＞ 課 ＞ 工具預設。v0 裡嚴格度管的是「交錯幾次才公布答案」與「答錯時說多少」（第 8.3 節）；v0.5 起再管提示與放棄。
-12. **類別鎖**（Q5）：課、單元可以標 `cat`（內容類別，例如 `adult`）；`agent.prefs` 宣告 `mentor.lock`（被鎖的類別清單，預設空的）。
+12. **類別鎖**（Q5）：課、單元可以標 `cat`（內容類別，例如 `adult`）；`agent.prefs` 宣告 `courseteacher.lock`（被鎖的類別清單，預設空的）。
     被鎖的課或單元：建課、加單元拒；出題（`q_add`、`q_edit`）拒；開練習時跳過、指定它就拒；`/mentor` 與面板不算它。給 AI 的字明講「被鎖住、不要教這個主題」。
 
 **不做**：信心、提示、來源、FSRS、概念圖、家教模式、畫面、匯入、匯出。
@@ -1071,7 +1071,7 @@ v1（FSRS，資料第 3 版）：
 - 不連網、不叫 AI、不開程式、不寫檔案（`capabilities: []`）。
 - 伺服器版：每人一份（`data: user`）；`access: member`；匯出照 SYNOX 規則（伺服器版不給沒加密的匯出）。
 - **未成年人**（Q5，已決定）：支援，主要使用者仍是成人與進階自學者；目前不做家長檢視；README 寫清楚使用建議。
-  **類別鎖**：課與單元標內容類別（`cat`），擁有者在 SYNOX 的「習慣與規則」設 `mentor.lock`（被鎖的類別清單，預設空的；`agent.prefs`，工具用 `pack.prefs` 讀）；
+  **類別鎖**：課與單元標內容類別（`cat`），擁有者在 SYNOX 的「習慣與規則」設 `courseteacher.lock`（被鎖的類別清單，預設空的；`agent.prefs`，工具用 `pack.prefs` 讀）；
   標了被鎖類別的課或單元不能建、不能出題、不能練習，給 AI 的字明講「鎖住了、不要教」。這是簡單的標籤規則，不是內容分類器：標籤靠出題的人與 AI 照實標（SKILL 寫明）。
   已知缺口：SYNOX 的 `pack.prefs` 只把擁有者設的值給擁有者自己的對話，伺服器版成員拿到的是預設（沒鎖），要 R13 才補得上（ADR-0017 第 7 節）。
   工具不收真名、生日、學校；報表不含作答原文；家長報表只能由學生本人產生與分享；伺服器版給學生用時，SYNOX 的擁有者（例如家長或老師）技術上能接觸主金鑰——這件事要在 README 寫清楚。法規（例如個資法、兒少相關規範）的適用由擁有者自己判斷，這份規劃不構成法律意見。
@@ -1263,7 +1263,7 @@ v1（FSRS，資料第 3 版）：
 | Q12 | AI 給的自由作答分數，進不進精熟 | 本人同意或 24 小時沒申訴才進 |
 | Q13 | 學習日分界 | 凌晨 4 點，可設 |
 | Q14 | 作答原文要不要存、存多久 | 存（錯誤分析要用），自由作答 30 天後清；可關 |
-| Q15 | `requires.synox` 下限 | 查了 SYNOX 的 CHANGELOG：`data_schema` 從 `0.2.2-alpha.1` 起有；pack.json 寫 `>=0.2.2-alpha.1` |
+| Q15 | `requires.synox` 下限 | 查了 SYNOX 的 CHANGELOG：`data_schema` 從 `0.2.2-alpha.1` 起有；pack.json 寫 `>=0.2.2`（SYNOX 的版本條件不收 `-alpha` 這種後綴；比的時候也忽略後綴，所以 `0.2.2-alpha.1` 起都算） |
 | Q16 | 繁簡體、英文題 | 題目語言照課程的 `lang`；短答不做繁簡轉換 |
 | Q17 | 公開說明頁要不要手寫 | v0 用產生的簡單頁；v1 起手寫 |
 | Q18 | FSRS 個人化參數最佳化要不要做 | v3 以後評估（純 Python 做梯度下降可行但慢） |
@@ -1345,10 +1345,10 @@ v1（FSRS，資料第 3 版）：
 實際的檔在 `packs/course-teacher/pack.json`（以那份為準）；這裡只列跟原草稿不同的地方：
 
 - `"group": "mentor"`（Q1）。
-- `"requires": {"synox": ">=0.2.2-alpha.1", "sdk": ">=0.2.3,<0.3"}`：`data_schema` 從 SYNOX 0.2.2-alpha.1 起有（Q15）；用到 `kit.caller()`、`kit.AppError`（SDK 0.2.3）。
+- `"requires": {"synox": ">=0.2.2", "sdk": ">=0.2.3,<0.3"}`：`data_schema` 從 SYNOX 0.2.2-alpha.1 起有（Q15）；用到 `kit.caller()`、`kit.AppError`（SDK 0.2.3）。
   原草稿寫 `>=0.2.4` 是為了 cli 信封的 `ai` 欄位，但 **kind=python 沒有那個欄位**（第 1 節 F3 的更正），所以不需要。
 - `callers`：`ans`、`rate`、`approve` 收 `["human", "remote"]`；`settings`、`course_rm` 只收 `["human"]`（`course_rm` 是 DANGER，不准列 `remote`）。
-- `agent.prefs`：`[{"key": "mentor.lock", "type": "list", "default": [], "ask": "鎖住哪些內容類別"}]`（類別鎖，Q5）。
+- `agent.prefs`：`[{"key": "courseteacher.lock", "type": "list", "default": [], "ask": "鎖住哪些內容類別"}]`（類別鎖，Q5）。
 - `data_schema`：`{"version": 1, "files": ["store", "store:courses", "store:items", "store:cards", "store:log", "store:sources", "store:exams"]}`（還沒用到的也先列）。
 - `web`：`{"panel": "panel.html", "api": ["GET /today"]}`。
 

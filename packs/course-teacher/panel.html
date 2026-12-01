@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自學家教面板</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1d2330; --muted: #5d6675; --bar: #e6e9ef; --ok: #2f6fd0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #171b22; --fg: #e7eaf0; --muted: #9aa3b2; --bar: #2b313c; --ok: #6aa3f5; } }
+  body { margin: 0; padding: 12px; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .big { font-size: 17px; margin: 2px 0 8px; }
+  .bar { height: 8px; background: var(--bar); border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
+  .fill { height: 100%; background: var(--ok); }
+</style>
+</head>
+<body>
+<div class="muted" id="day">今天</div>
+<div class="big" id="sum">讀取中…</div>
+<div id="courses"></div>
+<script>
+(function () {
+  function put(el, text) { el.textContent = text; }
+  fetch("api/today")   // 相對網址＝/packs/course-teacher/panel/<票>/api/today（面板是隔開的：沒有 cookie、不帶第二個參數）
+    .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+    .then(function (d) {
+      d = d.data || d;
+      put(document.getElementById("day"), "今天 " + (d.day || ""));
+      put(document.getElementById("sum"), (d.due || d["new"])
+        ? "複習 " + d.due + " 題、新的 " + d["new"] + " 題，約 " + d.minutes + " 分鐘"
+        : "今天沒有要做的了 🎉");
+      var box = document.getElementById("courses");
+      (d.courses || []).forEach(function (c) {
+        var t = document.createElement("div"); t.className = "muted";
+        put(t, (c.locked ? "🔒 " : "") + c.title + "　精熟 " + c.mastered + "／" + c.total + " 個概念");
+        box.appendChild(t);
+        var b = document.createElement("div"); b.className = "bar";
+        var f = document.createElement("div"); f.className = "fill";
+        f.style.width = (c.total ? Math.round(c.mastered / c.total * 100) : 0) + "%";
+        b.appendChild(f); box.appendChild(b);
+      });
+    })
+    .catch(function (e) { put(document.getElementById("sum"), "讀不到（" + e.message + "）"); });
+})();
+</script>
+</body>
+</html>

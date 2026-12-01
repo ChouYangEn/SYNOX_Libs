@@ -1,0 +1,53 @@
+{
+  "name": "course-teacher",
+  "title": "🎓 自學家教",
+  "summary": "自學一個領域：開課、出題、作答評分、間隔複習、看自己是不是真的變強（存在你自己的保管箱，加密）",
+  "version": "0.1.0-alpha.1",
+  "stage": "test",
+  "kind": "python",
+  "group": "mentor",
+  "access": "member",
+  "surfaces": ["dm"],
+  "data": "user",
+  "storage": "vault",
+  "order": 40,
+  "capabilities": [],
+  "python": { "module": "pack", "package": true },
+  "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2.2", "sdk": ">=0.2.3,<0.3" },
+  "skill": "SKILL.md",
+  "callers": {
+    "ans": ["human", "remote"],
+    "rate": ["human", "remote"],
+    "approve": ["human", "remote"],
+    "settings": ["human"],
+    "course_rm": ["human"]
+  },
+  "data_schema": {
+    "version": 1,
+    "files": ["store", "store:courses", "store:items", "store:cards", "store:log", "store:sources", "store:exams"]
+  },
+  "help": {
+    "featured": ["today", "quiz", "new", "stats"],
+    "commands": {
+      "today": {"plain": "今天該複習幾題、學幾題新的", "alias_suggest": ["今天學什麼"]},
+      "quiz": {"plain": "開始練習，複習到期的題目再加新題", "examples": [{"text": "n=10", "note": "這一場 10 題"}]},
+      "new": {"plain": "開一門新的課", "examples": [{"text": "高中力學 minutes=20", "note": "每天 20 分鐘"}]},
+      "ans": {"plain": "交這一題的答案", "examples": ["25", {"text": "25 m", "note": "數值題可以帶單位"}]},
+      "stats": {"plain": "看進步，每個單元答對多少、還記得多少"}
+    }
+  },
+  "agent": {
+    "index": "自學一個領域：開課、出題、練習、間隔複習、看進步",
+    "triggers": ["學習", "複習", "考我", "出題", "練習題", "我想學", "家教", "背起來"],
+    "load": "on_trigger",
+    "skill": {"file": "SKILL.md", "topics": {"authoring": "skills/authoring.md"}},
+    "provides": ["learn.course", "learn.quiz", "learn.review"],
+    "prefs": [
+      {"key": "courseteacher.lock", "type": "list", "default": [], "ask": "自學家教：鎖住哪些內容類別（例 adult），標了它的課不能出題、不能練習"}
+    ]
+  },
+  "web": { "panel": "panel.html", "api": ["GET /today"] },
+  "site": {
+    "line": "自學一個領域：先自己想、再拿回饋、快忘的時候再考一次；誠實告訴你是不是真的變強"
+  }
+}

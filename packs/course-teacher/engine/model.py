@@ -21,7 +21,8 @@ def settings() -> dict:
 
 
 def store() -> dict:
-    return {"v": VERSION, "settings": settings(), "session": None,
+    # locks：最近一次指令看到的類別鎖（pack.prefs 的 courseteacher.lock）；按鈕回呼拿不到 prefs，用這一份（ADR-0017 #14）
+    return {"v": VERSION, "settings": settings(), "session": None, "locks": [],
             "next": {"course": 1, "unit": 1, "concept": 1, "item": 1, "session": 1}}
 
 
@@ -42,7 +43,17 @@ def log() -> dict:
 
 
 def empty(doc: str) -> dict:
-    return {"store": store, "courses": courses, "items": items, "cards": cards, "log": log}[doc]()
+    if doc == "store":
+        return store()
+    if doc == "courses":
+        return courses()
+    if doc == "items":
+        return items()
+    if doc == "cards":
+        return cards()
+    if doc == "log":
+        return log()
+    raise KeyError(doc)
 
 
 def complete(doc: str, data) -> dict:
@@ -60,6 +71,8 @@ def complete(doc: str, data) -> dict:
         nxt = {"course": 1, "unit": 1, "concept": 1, "item": 1, "session": 1}
         nxt.update({k: v for k, v in (data.get("next") or {}).items() if isinstance(v, int)})
         data["next"] = nxt
+    if doc == "store" and not isinstance(data.get("locks"), list):
+        data["locks"] = []
     if doc == "log" and not isinstance(data.get("recent"), list):
         data["recent"] = []
     data["v"] = VERSION

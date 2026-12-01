@@ -1,4 +1,4 @@
-"""多人契約（ADR-0006 第 6 節 S1、S2、S3、S5）：本機五個工具用真的 SYNOX（synox_bot）跑兩種模式。
+"""多人契約（ADR-0006 第 6 節 S1、S2、S3、S5）：下面 CASES 列的本機工具用真的 SYNOX（synox_bot）跑兩種模式。
 
 - 伺服器版：兩個成員＋擁有者各寫一筆，每個讀的指令都只看到自己的（S1）；檔在 data/users/<id>/、是密文、
   data/ 根目錄沒有這個工具的共用檔（S2）；面板 route(A) 沒有 B 的字（S3）。
@@ -33,6 +33,7 @@ CASES = {
     "calendar": ("/cal 今天 14:00 {}", ("/cal_today", "/cal_week", "/cal_list"), "today", True),
     "bullet": ("/bj • {}", ("/bj_today", "/bj_month"), "today", True),
     "money": ("/money 50 {}", ("/money_list", "/money_list keyword=祕密", "/money_month"), "summary", False),
+    "course-teacher": ("/mentor_new {}", ("/mentor_courses", "/mentor_outline"), "today", True),
 }
 # money 的面板只有金額與類別：另外用金額分辨（每個人記不同的錢）
 AMOUNTS = {OWNER_ID: "4321", A: "5678", B: "8765"}
