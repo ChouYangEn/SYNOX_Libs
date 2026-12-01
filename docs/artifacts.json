@@ -4,7 +4,7 @@
     {"title": "SYNOX 工具庫（入口）", "url": "https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL", "local": "docs/site/index.html", "tool": null, "made_by": "scripts/build_site.py（樣板 scripts/site_index_template.html）", "rev": "2026-12-02.2", "lock": ""},
     {"title": "SYNOX 衣櫃", "url": "https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR", "local": "docs/site/wardrobe.html", "tool": null, "made_by": "scripts/build_costumes.py page（樣板 scripts/wardrobe_template.html）", "rev": "2026-12-02.2", "lock": ""},
     {"title": "隨手記", "url": "https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh", "local": "docs/site/notes.html", "tool": "notes", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
-    {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "記帳", "url": "https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d", "local": "docs/site/money.html", "tool": "money", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "行事曆", "url": "https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5", "local": "docs/site/calendar.html", "tool": "calendar", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
