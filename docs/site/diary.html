@@ -135,7 +135,7 @@ footer a { color: var(--muted); }
   <div>
     <h1>每日日記</h1>
     <p class="meta">diary · v0.2.0-alpha.1 · 群組：日記</p>
-    <p class="lede">挑一個題組，多半用勾的就寫完；寫完做成一頁 HTML，或一張像日記本內頁的卡片。靈修那一套是完整的，也有不談信仰的。</p>
+    <p class="lede">一天一篇：隨手打幾句，或挑一個組合、用一塊一塊的積木把今天組起來，多半用勾的就寫完。聊天、AI、三個分頁的日記畫面都寫進同一篇；寫完做成一頁 HTML，或一張像日記本內頁的卡片。靈修那一套是完整的，也有不談信仰的。</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
       <span class="badge stage">還沒在真的 SYNOX／Telegram 上實機試過</span>
@@ -149,40 +149,59 @@ footer a { color: var(--muted); }
 <section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/diary 今天很好</code><span>記成今天「隨手記」的新的一則，不蓋掉之前的</span><i class="fx write">會寫入</i></li>
-    <li><code>/diary_put 2026-11-02 three-lines 下雨</code><span>寫進某一天、某個題組（只填空著的題目；也收 JSON 一次填好幾題）</span><i class="fx write">會寫入</i></li>
-    <li><code>/diary_show 2026-11-02</code><span>那一天寫了什麼；給編號就看那一篇</span><i class="fx read">唯讀</i></li>
-    <li><code>/diary_list</code><span>最近寫過的：日期、題組、字數、編號</span><i class="fx read">唯讀</i></li>
-    <li><code>/diary_templates</code><span>有哪些題組；可以照「幾段式、要不要信仰、走哪些步驟」篩</span><i class="fx read">唯讀</i></li>
-    <li><code>/diary_suggest 今天很累但很感謝</code><span>替一段話挑題組，附理由（照規則，不叫模型）</span><i class="fx read">唯讀</i></li>
-    <li><code>/diary_export today jot</code><span>做成一頁 HTML ＋ 一張卡片 SVG，直接傳給你</span><i class="fx read">唯讀</i></li>
-    <li><code>/diary_overwrite today capsule a_verse user {…}</code><span>換掉已經寫過的一兩題（只動點名的）</span><i class="fx danger">危險：會先問你</i></li>
-    <li><code>/diary_rm 12</code><span>刪一篇（進垃圾桶，<code>/diary_undelete</code> 救得回來）</span><i class="fx danger">危險：會先問你</i></li>
-    <li><code>/diary_history 12</code><span>一篇的歷史版本，<code>/diary_restore</code> 放回去</span><i class="fx read">唯讀</i></li>
+    <li><code>/diary 今天下午雨停了</code><span>記進今天那一篇的「隨手記」那一塊，多一行，不蓋掉之前的</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_compose pending=yes</code><span>把今天的原文照規則分成幾塊（不叫模型）；<code>pending=yes</code>＝標成等 AI 整理</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_show 2026-11-02</code><span>那一天寫了什麼，每一塊前面有編號（①②③…）</span><i class="fx read">唯讀</i></li>
+    <li><code>/diary_show_source</code><span>今天的原文，一段一個編號；給 <code>no=②</code> 看那一塊來自哪一段、AI 整理之前你寫的是什麼</span><i class="fx read">唯讀</i></li>
+    <li><code>/diary_answer_set ② 1 早上下大雨 row=2</code><span>改第 ② 塊第 1 題的第 2 行（只動點名的那一格，回覆附改之前／改之後）</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_text_replace 阿折 阿哲 scope=entry</code><span>整天換字；一次最多 5 處，超過就不做；<code>dry=yes</code> 先試算</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_undo</code><span>把最近一次寫入還原（可以連按，最多 20 次）</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_block_add 感恩</code><span>加一塊（積木 id 或步驟的名字）；<code>/diary_block_move</code> 搬、<code>/diary_block_repeat</code> 再來一塊</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_switch 12 three-lines</code><span>換組合：照它的順序排；新組合沒有的先藏起來、一個字都不刪，換回去就出現</span><i class="fx write">會寫入</i></li>
+    <li><code>/diary_block_rm ②</code><span>把一塊從那一天拿掉（<code>/diary_undo</code> 與歷史版本救得回來）</span><i class="fx danger">危險：會先問你</i></li>
+    <li><code>/diary_export today</code><span>做成一頁 HTML ＋ 一張卡片 SVG，直接傳給你</span><i class="fx read">唯讀</i></li>
+    <li><code>/diary_rm 12</code><span>刪掉那一天（進垃圾桶，<code>/diary_undelete</code> 救得回來）</span><i class="fx danger">危險：會先問你</i></li>
     <li><code>/diary_backup</code><span>整本備份一份（寫入時也會每 6 小時自動留一份）</span><i class="fx write">會寫入</i></li>
     <li><code>/diary_export_all</code><span>整本匯出成 JSON 傳給你；只有你本人能用，AI 碰不到</span><i class="fx read">唯讀</i></li>
   </ul>
-  <p style="margin-top:12px;color:var(--muted);font-size:14.5px">另外還有取標題、換題組、垃圾桶、匯入、自己的題組與版型、設定、起始組合，共 37 個指令；完整表在 README。</p>
+  <p style="margin-top:12px;color:var(--muted);font-size:14.5px">0.1.0 的指令一個都沒拿掉：<code>/diary_put</code>、<code>/diary_overwrite</code> 與題組 id 照樣能用，寫進的是那一天唯一的一篇。另外還有換墨水色與圖示、版型與紙色、歷史版本、垃圾桶、匯入、積木庫、組合庫、詞彙表、設定、起始組合，共 61 個指令；完整表在 README。</p>
 </section>
 
 <section>
   <h2>直接跟 AI 說</h2>
   <div class="say">
-    <div><span class="bubble">記一下：今天下午雨停了</span><span class="arrow">→ 原話記成一則，不潤飾</span></div>
-    <div><span class="bubble">幫我把今天整理成日記</span><span class="arrow">→ 先挑兩三個題組給你選；整理過的標「AI 整理」、附你的原文</span></div>
+    <div><span class="bubble">記一下：今天下午雨停了</span><span class="arrow">→ 原話記進今天，不潤飾、不問格式</span></div>
+    <div><span class="bubble">幫我把今天整理成日記</span><span class="arrow">→ 先照規則把原文分好塊（不叫模型挑格式），再一塊一塊整理；整理過的標「AI 整理」，你的原文一直留著</span></div>
+    <div><span class="bubble">②的第二行改成「雨停了」</span><span class="arrow">→ 只改那一行，回覆附改之前／改之後與現在的編號</span></div>
+    <div><span class="bubble">剛剛那個不要</span><span class="arrow">→ 還原上一次的改動</span></div>
+    <div><span class="bubble">把代禱搬到最前面</span><span class="arrow">→ 搬那一塊，重列編號</span></div>
+    <div><span class="bubble">把③拿掉</span><span class="arrow">→ 先送確認卡，你按了才拿</span></div>
     <div><span class="bubble">把今天做成一張圖</span><span class="arrow">→ 傳一頁 HTML 和一張卡片給你</span></div>
-    <div><span class="bubble">經文那題補上原文</span><span class="arrow">→ 只換那一題，先送確認卡</span></div>
   </div>
 </section>
 
 <section>
-  <h2>題組與輸出</h2>
+  <h2>積木、組合與輸出</h2>
   <ul class="facts">
-    <li><span>📖</span><span><b>內建 41 個題組</b>：與神同行（讀經、省察、禱告、代禱、講道與小組筆記、哀歌）、心情與難處、成為什麼樣的人、工作與創業、簡單記一下。29 個預設就出現，另外 12 個用 <code>/diary_tpl_restore</code> 拿出來。</span></li>
+    <li><span>🧱</span><span><b>一天一篇、用積木組起來</b>：一塊積木＝一個標題加幾題；組合＝「今天用哪幾塊、照什麼順序」。同一天分幾次寫、用不同的組合寫，都組進那一天唯一的一篇。</span></li>
+    <li><span>📖</span><span><b>內建 41 個組合、127 塊積木</b>：就是原本的 41 個題組，選單上名字不變——與神同行（讀經、省察、禱告、代禱、講道與小組筆記、哀歌）、心情與難處、成為什麼樣的人、工作與創業、簡單記一下。29 個預設就出現，另外 12 個用 <code>/diary_tpl_restore</code> 拿出來。積木可以複製一塊改成自己的，也可以把積木排成自己的組合。</span></li>
+    <li><span>✍️</span><span><b>打字的格式</b>：純文字就好，行首三個符號可打可不打——<code>＋</code> 新的一塊（<code>＋感恩</code> 還指定放哪一種）、<code>＞</code> 引用的經文或別人的話、<code>＃</code> 標籤。分段與「建議放哪一塊」照規則做，不叫模型。</span></li>
+    <li><span>🔢</span><span><b>編號</b>：每一塊前面有編號 ①②③…（第 21 塊起寫 <code>(21)</code>），說「②」就只動 ②；改動之後的回覆會重列一次編號。傳出去的那一頁不印編號。</span></li>
+    <li><span>📜</span><span><b>原文永遠留著</b>：當天打的字原樣存著，整理、改寫都不動它；AI 整理過的那一塊標「AI 整理」，你原本的答案另外存一份。</span></li>
     <li><span>☑️</span><span><b>七種題型</b>：多行、條列、單行、單選、多選、程度、填空句（<code>{}</code> 是空格）。空的題目輸出時不會出現。</span></li>
-    <li><span>📄</span><span><b>頁面</b>：信箋、對帳、稿紙、明信片四種版型，五種紙張顏色，可以加一張要點開的封面。</span></li>
+    <li><span>📄</span><span><b>頁面</b>：信箋、對帳、稿紙、明信片四種版型，五種紙張顏色，可以加一張要點開的封面；同一份答案畫出來跟 0.1.0 一模一樣（測試逐位元組比對）。</span></li>
     <li><span>🗒</span><span><b>卡片</b>：橫線、方格、點陣、空白四種紙，文字坐在橫線上；寬度 480–2400。</span></li>
-    <li><span>🚫</span><span><b>不需要 API key</b>：輸出、挑題組、畫圖 prompt 都照規則做，不叫模型。</span></li>
+    <li><span>🚫</span><span><b>不需要 API key</b>：輸出、分段、挑組合、畫圖 prompt 都照規則做，不叫模型。</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>日記畫面：三個分頁</h2>
+  <ul class="facts">
+    <li><span>①</span><span><b>隨手寫</b>：一大格輸入框，<code>＋ ＞ ＃</code> 一鍵插入；右邊打字就更新分段與建議（畫面自己照規則算，不叫 AI）。「存成今天的原文」接在今天原文後面；「交給 AI 整理」只是做記號，到聊天說「整理今天的日記」才整理。旁邊也看得到今天這一頁排出來的樣子。</span></li>
+    <li><span>②</span><span><b>編輯</b>：左邊挑組合（換了答案不會不見）、版型、紙色、最近的日記；中間一塊一塊填，換墨水色、清單加減一行、積木加／拿掉／搬／再來一塊，每一格改完就存；右邊是就地預覽，每一塊帶編號。頁首有「↶ 還原」和「換字」。窄螢幕（820px 以下）改成四個分頁。</span></li>
+    <li><span>③</span><span><b>積木與設定</b>：詞彙表（心情、標籤、選項組、墨水色、圖示、常寫錯的人名）、積木庫（內建＋自己的，複製一份來改）、組合庫（把積木排成組合）、設定與備份，還有「救回」（垃圾桶、每一天的歷史版本）。</span></li>
+    <li><span>💬</span><span><b>畫面上還沒有、先到聊天</b>：做成一頁傳給你（畫面沒有送檔的路）、挑起始組合、改某一塊這一次的標題、改積木裡的題目、把換組合時藏起來的題目叫回來。</span></li>
   </ul>
 </section>
 
@@ -194,28 +213,31 @@ footer a { color: var(--muted); }
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install diary</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
-      <p>裝好後打 <code>/help</code> 就多一頁「📔 日記」。想要不談信仰的起始題組：<code>/diary_setup_init generic</code>。</p></div></li>
+      <p>裝好後打 <code>/help</code> 就多一頁「📔 日記」。想要不談信仰的起始組合：<code>/diary_setup_init generic</code>。已經在用 0.1.0 的：裝新版不用做別的，第一次打開時會自己升級（見下面）。</p></div></li>
   </ol>
 </section>
 
 <section>
   <h2>資料與安全</h2>
   <ul class="facts">
-    <li><span>🔒</span><span><b>存在哪</b>：<code>data/diary.json.enc</code>（日記與歷史版本）、<code>data/diary.setup.json.enc</code>（設定、自己的題組）、<code>data/diary.backup-*.json.enc</code>（整本備份），都是保管箱加密。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：<code>data/diary.json.enc</code>（日記與歷史版本）、<code>data/diary.setup.json.enc</code>（設定、自己的積木、組合與詞彙）、<code>data/diary.backup-*.json.enc</code>（整本備份），都是保管箱加密。</span></li>
+    <li><span>⬆️</span><span><b>從 0.1.0 升上來</b>：第一次打開會先把整本日記備份一份（名字帶 <code>before-blocks</code>、不會被自動清掉；設定檔另存一份），再把「一天好幾篇」併成「一天一篇」，什麼都不丟：其他篇的結語變成一則備註、舊編號照樣找得到。備份寫不進去就不轉。轉過之後舊版讀不懂新格式，要退回只能靠那份備份。</span></li>
+    <li><span>🛟</span><span><b>不會弄丟東西</b>：最近 20 次寫入可以一次一次還原；每一天有歷史版本；刪掉的進垃圾桶；寫入時每 6 小時自動整本備份一份（最多 20 份輪流用，手動的不會被清）。</span></li>
     <li><span>📤</span><span><b>輸出的檔</b>：寫在你自己的資料夾、傳給你之後就刪。</span></li>
     <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
-    <li><span>⚠️</span><span><b>危險動作</b>：換掉寫過的題目、刪日記、永久刪除、還原備份，AI 要做會先送確認卡；整本匯出與匯入只給你本人。</span></li>
-    <li><span>👥</span><span><b>伺服器版</b>：每個人一本日記、自己的題組與設定，互相看不到。</span></li>
+    <li><span>⚠️</span><span><b>危險動作</b>：拿掉一塊、整塊換掉寫過的題目、刪一天、永久刪除、刪積木或組合、還原備份，AI 要做會先送確認卡；換字一次超過 5 處就不做，請你一塊一塊改或整塊換。整本匯出與匯入只給你本人。</span></li>
+    <li><span>👥</span><span><b>伺服器版</b>：每個人一本日記、自己的積木、組合、詞彙與設定，互相看不到。</span></li>
   </ul>
 </section>
 
 <section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">🧪 alpha</i><b>剛從「每日日記」搬進來</b>，還沒有人在 SYNOX 上實際用過；指令與資料格式之後可能會改。</li>
-    <li><i class="sim">🧪 未實測</i><b>只在測試裡跑過</b>：還沒在真的 SYNOX／Telegram 上實機試過（版本號因此是 <code>0.1.0-alpha.1</code>）。</li>
-    <li><b>沒有搬的</b>：原本的網頁編輯器（三欄、換色、題組編輯器）、「用 AI 設計新版型」與「AI 取名」（要 Anthropic 的 key）；PNG 要用瀏覽器打開卡片後截圖。</li>
-    <li><b>自動測試</b>：<code>tests/test_diary.py</code>（寫入的規則、垃圾桶、歷史、備份、輸出、題組、設定、權限、伺服器版每人一份、密文）；<code>tests/test_diary_parity.py</code> 拿原本程式錄下的答案逐字比對（95 頁 HTML、60 張卡片、挑題組、23 次寫入）。</li>
+    <li><i class="wip">🧪 alpha</i><b>0.2.0 是整個重做的版本</b>（積木、組合、一天一篇、三個分頁的畫面），還沒有人在 SYNOX 上實際用過；指令與資料格式之後可能會改。</li>
+    <li><i class="sim">🧪 未實測</i><b>只在測試裡跑過</b>：還沒在真的 SYNOX／Telegram 上實機試過，包括畫面實際打開的樣子、手機上的排版、拿真的舊日記升級（版本號因此是 <code>0.2.0-alpha.1</code>）。</li>
+    <li><b>畫面的限制</b>：預覽沒有深色模式，自己做的版型在預覽裡先用信箋畫；預覽只是「看看長什麼樣」，實際以傳出去的那一頁為準。畫面先不開放從手機遠端入口打開。</li>
+    <li><b>沒有搬的</b>：「用 AI 設計新版型」與「AI 取名」（要 Anthropic 的 key）；PNG 要用瀏覽器打開卡片後截圖。</li>
+    <li><b>自動測試</b>：<code>tests/test_diary*.py</code>（寫入規則、積木與組合、詞彙表、積木庫、編輯指令與編號、舊日記升級、跨組合的定址、畫面的讀與動作、就地預覽、垃圾桶與歷史與備份、權限、伺服器版每人一份、密文），全部假資料；<code>tests/test_diary_parity.py</code> 拿原本程式錄下的答案逐字比對（95 頁 HTML、60 張卡片、挑題組）。</li>
   </ul>
 </section>
 
@@ -225,7 +247,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/diary/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">線上版 <a href="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt</a> · 本機版 docs/site/diary.html · 頁面版本 <span data-stamp>b5db7f0bbd · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">線上版 <a href="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt</a> · 本機版 docs/site/diary.html · 頁面版本 <span data-stamp>a81277ba2a · 2026-12-02</span></p>
 
 </div>
 </body>
