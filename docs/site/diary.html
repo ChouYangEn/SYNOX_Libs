@@ -151,7 +151,7 @@ footer a { color: var(--muted); }
   <ul class="cmds">
     <li><code>/diary 今天下午雨停了</code><span>記進今天那一篇的「隨手記」那一塊，多一行，不蓋掉之前的</span><i class="fx write">會寫入</i></li>
     <li><code>/diary_compose pending=yes</code><span>把今天的原文照規則分成幾塊（不叫模型）；<code>pending=yes</code>＝標成等 AI 整理</span><i class="fx write">會寫入</i></li>
-    <li><code>/diary_show 2026-11-02</code><span>那一天寫了什麼，每一塊前面有編號（①②③…）</span><i class="fx read">唯讀</i></li>
+    <li><code>/diary_show 2026-11-02</code><span>那一天寫了什麼（純文字）；要看每一塊的編號（①②③…）打 <code>/diary_preview</code></span><i class="fx read">唯讀</i></li>
     <li><code>/diary_show_source</code><span>今天的原文，一段一個編號；給 <code>no=②</code> 看那一塊來自哪一段、AI 整理之前你寫的是什麼</span><i class="fx read">唯讀</i></li>
     <li><code>/diary_answer_set ② 1 早上下大雨 row=2</code><span>改第 ② 塊第 1 題的第 2 行（只動點名的那一格，回覆附改之前／改之後）</span><i class="fx write">會寫入</i></li>
     <li><code>/diary_text_replace 阿折 阿哲 scope=entry</code><span>整天換字；一次最多 5 處，超過就不做；<code>dry=yes</code> 先試算</span><i class="fx write">會寫入</i></li>
@@ -186,7 +186,7 @@ footer a { color: var(--muted); }
     <li><span>🧱</span><span><b>一天一篇、用積木組起來</b>：一塊積木＝一個標題加幾題；組合＝「今天用哪幾塊、照什麼順序」。同一天分幾次寫、用不同的組合寫，都組進那一天唯一的一篇。</span></li>
     <li><span>📖</span><span><b>內建 41 個組合、127 塊積木</b>：就是原本的 41 個題組，選單上名字不變——與神同行（讀經、省察、禱告、代禱、講道與小組筆記、哀歌）、心情與難處、成為什麼樣的人、工作與創業、簡單記一下。29 個預設就出現，另外 12 個用 <code>/diary_tpl_restore</code> 拿出來。積木可以複製一塊改成自己的，也可以把積木排成自己的組合。</span></li>
     <li><span>✍️</span><span><b>打字的格式</b>：純文字就好，行首三個符號可打可不打——<code>＋</code> 新的一塊（<code>＋感恩</code> 還指定放哪一種）、<code>＞</code> 引用的經文或別人的話、<code>＃</code> 標籤。分段與「建議放哪一塊」照規則做，不叫模型。</span></li>
-    <li><span>🔢</span><span><b>編號</b>：每一塊前面有編號 ①②③…（第 21 塊起寫 <code>(21)</code>），說「②」就只動 ②；改動之後的回覆會重列一次編號。傳出去的那一頁不印編號。</span></li>
+    <li><span>🔢</span><span><b>編號</b>：每一塊有編號 ①②③…（第 21 塊起寫 <code>(21)</code>），說「②」就只動 ②；每一次改動的回覆、<code>/diary_preview</code> 與畫面的預覽都會列出現在的編號。傳出去的那一頁不印編號。</span></li>
     <li><span>📜</span><span><b>原文永遠留著</b>：當天打的字原樣存著，整理、改寫都不動它；AI 整理過的那一塊標「AI 整理」，你原本的答案另外存一份。</span></li>
     <li><span>☑️</span><span><b>七種題型</b>：多行、條列、單行、單選、多選、程度、填空句（<code>{}</code> 是空格）。空的題目輸出時不會出現。</span></li>
     <li><span>📄</span><span><b>頁面</b>：信箋、對帳、稿紙、明信片四種版型，五種紙張顏色，可以加一張要點開的封面；同一份答案畫出來跟 0.1.0 一模一樣（測試逐位元組比對）。</span></li>
@@ -247,7 +247,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/diary/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">線上版 <a href="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt</a> · 本機版 docs/site/diary.html · 頁面版本 <span data-stamp>a81277ba2a · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">線上版 <a href="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt</a> · 本機版 docs/site/diary.html · 頁面版本 <span data-stamp>cae38ee0f6 · 2026-12-02</span></p>
 
 </div>
 </body>
