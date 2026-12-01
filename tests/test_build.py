@@ -14,7 +14,7 @@ import pytest
 from isdtelekit.testing import OWNER_ID, FakeChannel
 
 import build as build_script
-from conftest import PACK_NAMES, PACKS, ROOT
+from conftest import PACK_NAMES, PACKS, ROOT, build_fake_envs
 
 from synox.packs.manifest import STAGES
 from synox.sdk import author
@@ -22,19 +22,31 @@ from synox.sdk import author
 # 每個工具裝好之後試一個指令：(指令, 回覆裡要有的字)
 SMOKE = {"money": ("/money 120 午餐", "120"), "notes": ("/note 買牛奶", "記下了"),
          "calendar": ("/cal 明天 14:00 看牙醫", "加好了"), "diary": ("/diary 今天很好", "記進「一則一則記下來」"), "todo": ("/todo 買牛奶", "加好了"), "bullet": ("/bj • 買牛奶", "記到今天"),
-         "guitar": ("/chord Am", "x 0 2 2 1 0"),
+         "guitar": ("/chord Am", "🎸 Am · 開放"),          # 0.4 起只回圖：圖說＝名稱＋短標籤（不再附按法文字）
          "projects": ("/proj 範例專案", "開始追蹤"),
          "habits": ("/habit_today", "今天"),
          # 工作區：還沒設定時只說怎麼設（不會自己去碰任何資料夾）
          "workspace": ("/ws_status", "還沒設定工作區"),
+         # 檔案：出廠什麼資料夾都沒允許，只說怎麼加（不會自己去碰任何資料夾）
+         "files": ("/fs", "還沒有允許任何資料夾"),
          # 接外面服務的：還沒連接時回「要先設定」，不連網
          "notion": ("/notion 會議", "還沒設定 Notion"), "todoist": ("/todoist_list", "還沒接上 Todoist"),
          "google-calendar": ("/gcal_today", "還沒連上 Google 日曆"), "google-sheets": ("/gsheet_list", "還沒連上 Google 試算表"),
          "apple-reminders": ("/applerem_status", "還沒設定帳號"),
+         # 天氣：看設定不連網
+         "weather": ("/wx_settings", "目前設定"),
+         # 路況：還沒設預設國道時只說怎麼用（不連網）
+         "road": ("/road", "要查哪一條國道"),
          # 叫這台電腦上另外裝的 Video Notes：還沒有工作時回一句，不開任何程式
          "video-notes": ("/v2n_status", "還沒有工作"),
+         # 叫另外裝的 ClaudeTimerResetter：還沒設定時回一句怎麼設，不開任何程式
+         "claude-resetter": ("/resetter_usage", "/resetter_setup home="),
          # 還沒登記鑰匙時不讀隨身碟；沒裝 usbtether 時回「usbtether 函式庫還沒裝」——兩種都有「USB 鑰匙」
-         "usb-keys": ("/usb_keys", "USB 鑰匙")}
+         "usb-keys": ("/usb_keys", "USB 鑰匙"),
+         # kind=cli（ADR-0015）：測試裝的是只有標準函式庫的假環境（conftest.build_fake_envs），健康檢查照實說 playwright 沒裝，不開瀏覽器
+         "html-snap": ("/snap_status", "網頁轉長圖")}
+# 語音：還沒在網頁「連接」填任何金鑰時只說怎麼設，不連網（ADR-0013）
+SMOKE["speech"] = ("/speech_status", "還沒設定")
 
 
 @pytest.fixture(scope="module")
@@ -150,7 +162,12 @@ def test_empty_host_then_install_every_synoxpack(built, tmp_path):
         with open(os.path.join(out, e["file"]), "rb") as f:
             token, summary = admin.stage(f.read(), data)
         assert summary["scan"]["ok"], (e["name"], summary["scan"]["problems"])
-        assert admin.install_staged(token, data, packs_dir, approved_by=OWNER_ID, via="test") == e["name"]
+        # T2（runtime.python auto 的 kind=cli 工具）：安裝頁要一字不差輸入 publisher（SYNOX packs/tier.py）
+        typed = summary["publisher"] if (summary.get("tier") or {}).get("tier") == "T2" else None
+        assert admin.install_staged(token, data, packs_dir, approved_by=OWNER_ID, via="test",
+                                    trust_publisher=typed) == e["name"]
+    # 裝好之後 SYNOX 會替 runtime.python auto 的工具建環境（要連網）；測試換成只有標準函式庫的假環境
+    build_fake_envs(data, [os.path.join(packs_dir, e["name"]) for e in _tools(index)])
     app, api, data = _empty_host(tmp_path, packs_dir)                           # 重開
     status = {i.name: (i.status, i.lock) for i in app.extras["synox_pack_report"].items}
     assert status == {n: ("loaded", "locked") for n in PACK_NAMES}, status

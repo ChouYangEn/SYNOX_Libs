@@ -30,6 +30,16 @@
       "summary": "在你指定的一個資料夾裡看檔案、讀文字檔、用內建範本建新專案；固定菜單，不執行任何程式（只給擁有者）",
       "packs": ["workspace"]
     },
+    "files": {
+      "title": "電腦檔案",
+      "summary": "在你允許的幾個資料夾裡找、讀、改、搬、刪檔案；每次改動都能復原，刪除只搬進垃圾桶；不執行任何程式（只給擁有者）",
+      "packs": ["files"]
+    },
+    "html-snap": {
+      "title": "網頁截圖",
+      "summary": "把網址或你資料夾裡的網頁檔截成一整張長圖；安裝時自動建環境（要這台電腦有 Edge 或 Chrome，只給擁有者）",
+      "packs": ["html-snap"]
+    },
     "planner": {
       "title": "規劃：行程與筆記",
       "summary": "行事曆、待辦、子彈筆記",
@@ -40,10 +50,25 @@
       "summary": "把隨身碟登記成鑰匙，選一把鎖訊息或檔案；要另外裝 usbtether 函式庫（見工具說明）",
       "packs": ["usb-keys"]
     },
+    "weather": {
+      "title": "天氣與穿衣",
+      "summary": "現在天氣與預報、穿衣建議、空氣品質與紫外線、颱風假停班停課（免金鑰，要上網；只給擁有者）",
+      "packs": ["weather"]
+    },
     "connect": {
       "title": "接外面的服務",
       "summary": "Notion、Todoist、Google 日曆、Google 試算表（只加列）、Apple 提醒事項（CalDAV）。要連網、要你自己的帳號或 token",
       "packs": ["notion", "todoist", "google-calendar", "google-sheets", "apple-reminders"]
+    },
+    "road": {
+      "title": "路況",
+      "summary": "台灣國道即時路況、事故施工（免金鑰），起點到終點的行車時間（要 TDX 或 Google 地圖金鑰），常用路線一次查（只給擁有者）",
+      "packs": ["road"]
+    },
+    "speech": {
+      "title": "語音",
+      "summary": "文字唸成音檔、音檔轉成文字或字幕；Azure、OpenAI、Google 三家任選，要連網、要你自己的金鑰（只給擁有者）",
+      "packs": ["speech"]
     },
     "video": {
       "title": "影片筆記",
@@ -54,6 +79,11 @@
       "title": "專案",
       "summary": "追蹤每個專案停在哪、為什麼停、回來先做什麼；可掃你指定的資料夾（只讀）",
       "packs": ["projects"]
+    },
+    "claude-quota": {
+      "title": "Claude 額度計時",
+      "summary": "開工前先打一次最便宜的探針，提早啟動 Claude 5 小時額度的重置時鐘，也能看額度（要先另外裝 ClaudeTimerResetter）",
+      "packs": ["claude-resetter"]
     }
   }
 }

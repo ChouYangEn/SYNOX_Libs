@@ -80,7 +80,7 @@
       "run": ["python", "-m", "synox.sdk", "check", "packs/guitar"],
       "cwd": ".", "env": {}, "expect": "exit 0",
       "needs": [], "since": "2026-11-19",
-      "status": "pass", "last_run": "2026-11-19", "last_result": "exit 0, can install"
+      "status": "pass", "last_run": "2026-11-25", "last_result": "exit 0, can install (0.4.0-alpha.1)"
     },
     {
       "id": "diary-tests",
@@ -209,6 +209,86 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-11-25",
       "status": "pass", "last_run": "2026-11-25", "last_result": "Windows, SYNOX dev: 5 passed"
+    },
+    {
+      "id": "guitar-chord-dataset",
+      "what": "吉他和弦資料集（docs/research/20261125-guitar-chord-voicings.json）逐弦驗算：音都在和弦內、必要音俱在、最低音對、手指按得到",
+      "run": ["python", "docs/research/20261125-guitar-chord-build.py", "verify"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0（failures: 0）",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "780 chords, 2019 voicings, 0 failures"
+    },
+    {
+      "id": "guitar-chord-rows-up-to-date",
+      "what": "packs/guitar/pack.py 的 CHORD_ROWS 跟 scripts/guitar_chords.py 從調查資料集產生的一樣",
+      "run": ["python", "scripts/guitar_chords.py", "--check"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "exit 0, up to date"
+    },
+    {
+      "id": "guitar-chart-template-up-to-date",
+      "what": "docs/guitar/chart_template.html 跟 panel.html 的共用區段與 pack.py 的 library() 一致",
+      "run": ["python", "scripts/guitar_template.py", "--check"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "exit 0, up to date"
+    },
+    {
+      "id": "guitar-tests",
+      "what": "guitar 的測試：按法資料逐弦驗算、跟調查資料集一致、每個和弦畫得出圖、回覆只有圖",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_guitar.py", "tests/test_guitar_diagrams.py"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-11-25",
+      "status": "pass", "last_run": "2026-11-25", "last_result": "all passed"
+    },
+    {
+      "id": "files-tests",
+      "what": "files 工具：白名單、路徑跳不出去、每次改動可復原、垃圾桶、AI 不能加白名單（tests/test_files.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_files.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-01",
+      "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 82 passed, 1 skipped（這台不給建 symlink；junction 測試涵蓋）"
+    },
+    {
+      "id": "weather-tests",
+      "what": "weather 工具：天氣、穿衣、停班停課解析，全用假 HTTP（tests/test_weather.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_weather.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-01",
+      "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 27 passed"
+    },
+    {
+      "id": "road-tests",
+      "what": "road 工具：國道路況、事件、起訖行車時間、常用路線，全用假 HTTP（tests/test_road.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_road.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-01",
+      "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 32 passed"
+    },
+    {
+      "id": "speech-tests",
+      "what": "speech 工具：三家供應商的 TTS／STT、金鑰設定、語音資料夾，全用假 HTTP（tests/test_speech.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_speech.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-01",
+      "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 61 passed"
+    },
+    {
+      "id": "html-snap-tests",
+      "what": "html-snap（kind=cli）：指令、選項、假 renderer、假環境下的健康檢查（tests/test_html_snap.py；拼圖測試要 Pillow，沒裝就略過）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_html_snap.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-01",
+      "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 40 passed, 2 skipped（沒裝 Pillow）"
+    },
+    {
+      "id": "claude-resetter-tests",
+      "what": "claude-resetter：對假的 ClaudeTimerResetter 查額度、刷新、force 只有本人；共用的 resetterbridge（tests/test_claude_resetter.py、tests/test_resetterbridge.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_claude_resetter.py", "tests/test_resetterbridge.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-01",
+      "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 34 passed"
     }
   ]
 }

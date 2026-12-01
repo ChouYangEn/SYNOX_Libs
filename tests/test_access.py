@@ -17,10 +17,15 @@ from synox.packs import manifest as synox_manifest
 from conftest import OTHER_ID, PACK_NAMES, PACKS
 
 CONNECT = ("notion", "todoist", "google-calendar", "google-sheets", "apple-reminders")
+CONNECT += ("weather",)          # 天氣（免金鑰的公開資料，一樣連網）
+CONNECT += ("road",)             # 國道路況（交通部公開資料，一樣連網）
+CONNECT = CONNECT + ("speech",)                  # speech：用擁有者的 Azure／OpenAI／Google 金鑰（ADR-0013）
 # 只給擁有者的工具：接外面服務的（用擁有者的帳號）＋叫這台電腦上程式的（video-notes：設定的程式會被 SYNOX 執行）
 # 只給擁有者的本機工具（碰硬體、碰使用者電腦上任意檔案）：權限跟接外面服務的一樣
 # workspace：讀寫你電腦上工作區資料夾（ADR-0009：單人版專用）
-OWNER_ONLY = CONNECT + ("video-notes", "usb-keys", "projects", "workspace")
+# files：讀寫你白名單裡的資料夾（ADR-0012：單人版專用）
+# html-snap（kind=cli，ADR-0015）：會開瀏覽器、會連網
+OWNER_ONLY = CONNECT + ("video-notes", "claude-resetter", "usb-keys", "projects", "workspace", "files", "html-snap")
 MEMBER = 77
 UNKNOWN = "未知指令"
 NO_PERMISSION = "沒有執行此指令的權限"
