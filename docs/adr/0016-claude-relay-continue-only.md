@@ -1,4 +1,4 @@
-# ADR-0010：對話接力（claude-relay）——第一版只送固定的 continue
+# ADR-0016：對話接力（claude-relay）——第一版只送固定的 continue
 
 - 狀態：**已採用（低風險層）**（2026-11-23；`packs/claude-relay` 0.1.0-alpha.1，`stage: test`、`publish: false`，尚未實機驗證）。
   高風險層（任意文字、開新對話）**沒有做**，只在第 6 節留設計草案。
