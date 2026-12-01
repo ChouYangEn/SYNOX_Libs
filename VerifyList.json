@@ -289,6 +289,14 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-12-01",
       "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 34 passed"
+    },
+    {
+      "id": "claude-relay-tests",
+      "what": "claude-relay（私人工具）：對假的 ClaudeTimerResetter 只送固定 continue、argv 鎖、callers/stepup、次數與上限、凍結與撤回（tests/test_claude_relay.py；找不到真的 resetter 時用它 argparse 的那一支會略過）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_claude_relay.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-02",
+      "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX dev: 68 passed"
     }
   ]
 }
