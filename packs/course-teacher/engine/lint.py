@@ -31,7 +31,7 @@ REASONS = {
     "negative_stem": "題幹用了否定（「不是」「錯誤的是」），請加粗或強調",
     "check_mismatch": "第二次獨立解出的答案（check）跟答案不一致",
     "no_check": "沒填 check（自己從題幹再解一次的答案）",
-    "dup_item": "題庫裡已經有一模一樣的題",
+    "dup_item": "題庫裡已經有一模一樣的題（題幹與選項相同）",
     "bloom_missing": "沒標 Bloom 層級（bloom）",
     "level_missing": "沒標難度（level 1～5）",
     "too_long": "題幹超過 1200 字或選項超過 200 字",
@@ -41,8 +41,10 @@ REASONS = {
 
 
 def item_hash(item: dict) -> str:
-    """題幹＋答案正規化後的 SHA-256 前 16 字（去重用）。"""
-    text = grade.norm_space(item.get("stem")) + "\x1f" + grade.norm_space(grade.canonical_answer(item))
+    """題型＋題幹＋選項正規化後的 SHA-256 前 16 字（去重用）。**不含答案**：含答案的話，AI 可以照抄別人的題、
+    換著猜答案，看會不會被擋成「重複」來試出答案（審查 A1）。題幹與選項一樣、答案不一樣＝其中一題是錯的，一樣擋。"""
+    text = "\x1f".join([str(item.get("kind") or ""), grade.norm_space(item.get("stem"))] +
+                       [grade.norm_space(c) for c in item.get("choices") or []])
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 

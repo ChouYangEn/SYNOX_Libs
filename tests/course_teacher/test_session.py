@@ -9,6 +9,7 @@ plan = engine("plan")
 stats = engine("stats")
 clock = engine("clock")
 attempt = engine("attempt")
+errors = engine("errors")
 
 
 def bank(docs, n=3):
@@ -169,3 +170,75 @@ def test_choice_session_uses_display_letters(docs):
     shown = attempt.displayed_choices(att, item)
     out = session.answer(docs, "ABCD"[shown.index("7")], T0 + 3)
     assert out["ok"] and out["final"]
+
+
+def test_removing_an_earlier_queued_item_does_not_skip_later_ones(docs):
+    """審查 B8：從 queue 中間拿掉題會讓 pos 錯位；現在不動 queue，刪掉的題輪到時跳過。"""
+    _c, _us, _ks, ids = bank(docs, 4)
+    session.start(docs, T0)
+    answer_current(docs, T0 + 1)                                   # ids[0] 答完，現在是 ids[1]
+    items.remove(docs, ids[0])
+    assert session.current(docs)["cur"]["item"] == ids[1]
+    seen = []
+    for i in range(3):
+        seen.append(session.current(docs)["cur"]["item"])
+        answer_current(docs, T0 + 10 + i)
+    assert seen == ids[1:]
+
+
+def test_drop_current_then_resume_shows_next(docs):
+    _c, _us, _ks, ids = bank(docs, 3)
+    session.start(docs, T0)
+    items.remove(docs, ids[0])
+    assert session.resume(docs, T0 + 1)["item"] == ids[1]
+
+
+def test_duplicate_typed_answer_right_after_close_is_not_graded(docs):
+    """審查 B6：上一題剛結束、又來一則一樣的字（重送）→ 不拿去評下一題；等幾秒或不同的字照常。"""
+    _c, _us, _ks, ids = bank(docs, 2)
+    session.start(docs, T0)
+    out = session.answer(docs, "1", T0 + 5, typed=True)
+    assert out["ok"] and out["final"]
+    session.advance(docs, T0 + 5)
+    try:
+        session.answer(docs, "1", T0 + 6, typed=True)
+        raise AssertionError("重送的答案被拿去評下一題了")
+    except errors.Refused as e:
+        assert e.code == "duplicate"
+    assert session.current(docs)["cur"]["tries"] == []
+    assert session.answer(docs, "2", T0 + 6, typed=True)["ok"]
+
+
+def test_lock_added_mid_session(docs):
+    """審查 A4：開始之後才鎖：作答拒、下一題跳過鎖住的。"""
+    c, us, _ks = make_course(docs, cat="adult")
+    for i in range(2):
+        items.add(docs, num_item(us[0], stem=f"假題 {i}", answer=str(i), check=str(i)), "ai", T0)
+    session.start(docs, T0)
+    try:
+        session.answer(docs, "0", T0 + 1, locks=["adult"])
+        raise AssertionError("鎖住的題還能作答")
+    except errors.Locked:
+        pass
+    assert session.resume(docs, T0 + 1, locks=["adult"]) is None   # 全部鎖住：這一場沒有題了
+
+
+def test_ai_edit_rules_and_in_play(docs):
+    _c, us, _ks = make_course(docs)
+    human = items.add(docs, num_item(us[0], stem="本人的假題"), "human", T0)["id"]
+    ai_draft = items.add(docs, num_item(us[0], stem="AI 的假題", check="9"), "ai", T0)["id"]
+    ai_live = items.add(docs, num_item(us[0], stem="AI 的另一題"), "ai", T0)["id"]
+    assert items.ai_may_edit(docs, ai_draft, docs.items[ai_draft])
+    assert not items.ai_may_edit(docs, human, docs.items[human])
+    assert not items.ai_may_edit(docs, ai_live, docs.items[ai_live])     # 進過題庫
+    session.start(docs, T0)
+    assert {human, ai_live} <= session.in_play(docs)
+
+
+def test_concept_add_respects_the_lock(docs):
+    _c, us, _ks = make_course(docs, cat="adult")
+    try:
+        engine("courses").add_concept(docs, {"unit": us[0], "name": "新概念"}, locks=["adult"])
+        raise AssertionError("鎖住的單元還能加概念")
+    except errors.Locked:
+        pass

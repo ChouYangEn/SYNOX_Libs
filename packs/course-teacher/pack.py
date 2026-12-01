@@ -16,7 +16,7 @@ from synox.packs import kit
 
 from .bridge import commands, views
 from .engine import clock, plan, policy, session, stats
-from .engine.errors import Refused
+from .engine.errors import Locked, Refused
 from .engine.store import Docs
 
 EFFECTS = {"READ": READ, "WRITE": WRITE, "DANGER": DANGER}
@@ -93,12 +93,25 @@ def _emit(api, chat_id, reply, via_ai):
         api.send_message(chat_id, AI_LINE + json.dumps(reply.ai, ensure_ascii=False, separators=(",", ":")))
 
 
+def _button_locks(pack, user, chat_id, docs):
+    """按鈕也每次重讀類別鎖（審查 A4：這一場中途才鎖的也要擋）；沒有 pack.prefs（舊版 SYNOX、測試的假 pack）才用存著的那一份。"""
+    if callable(getattr(pack, "prefs", None)):
+        return _locks(pack, _Clicker(user), chat_id)
+    return list(docs.store.get("locks") or [])
+
+
+class _Clicker:
+    """按鈕回呼只有按的人的 tg_id（int）；pack.prefs 要的是「有 tg_id 的使用者」，給它這個就夠。"""
+    def __init__(self, tg_id):
+        self.tg_id = tg_id
+
+
 def _on_button(pack, g):
     """按鈕：mt:go（開始／繼續）、mt:<場次>:<nonce>:<動作>。按的人一定是本人（綁在 ans 上，SYNOX 先 authorize）。"""
     def on_button(api, cb):
         user = cb.clicker_id
         docs = Docs(pack.store.of(user))
-        ctx = commands.Ctx(docs, clock.to_t(now()), list(docs.store.get("locks") or []), "human", g)
+        ctx = commands.Ctx(docs, clock.to_t(now()), _button_locks(pack, user, cb.chat_id, docs), "human", g)
         data = cb.data[len(views.PREFIX):]
         try:
             if data == "go":
@@ -117,10 +130,11 @@ def _on_button(pack, g):
 
 
 def _go(ctx):
-    """〔開始〕／〔繼續〕：有進行中的題就重送那一題，沒有就開一場。"""
-    q = commands.question_reply(ctx)
-    if q is not None:
-        return commands.Reply(more=[q])
+    """〔開始〕／〔繼續〕：有進行中的一場就重送目前這一題（被刪、回到草稿、被鎖了就換下一題），沒有就開一場。"""
+    if session.current(ctx.docs):
+        if session.resume(ctx.docs, ctx.t, ctx.locks) is not None:
+            return commands.Reply(more=[commands.question_reply(ctx)])
+        return commands.Reply(more=commands.end_session(ctx))
     return commands.quiz(ctx, {})
 
 
@@ -134,14 +148,17 @@ def _act(api, cb, ctx, data):
         api.answer_callback_query(cb.cq_id, text="⌛ 這張卡已經過了")
         api.remove_buttons(cb.chat_id, cb.message_id)
         return None
-    api.answer_callback_query(cb.cq_id)
     _s, att, item = session.current_item(ctx.docs)
+    hit = session.item_lock(ctx.docs, item, ctx.locks)
+    if hit:
+        raise Locked(hit)                                       # 這一場中途才鎖的：按鈕也不再作答
+    api.answer_callback_query(cb.cq_id)
     if act.startswith("a") and act[1:].isdigit() and item.get("kind") == "choice":
         given = "ABCDEFGHIJ"[int(act[1:])] if int(act[1:]) < 10 else ""
     elif act in ("t1", "t0") and item.get("kind") == "tf":
         given = "對" if act == "t1" else "錯"
     elif act == "f" and item.get("kind") == "self":
-        session.flip(ctx.docs)
+        session.flip(ctx.docs, ctx.locks)
         api.remove_buttons(cb.chat_id, cb.message_id)
         s, att, item = session.current_item(ctx.docs)
         text, markup = views.back_side(s, att, item)
@@ -158,7 +175,7 @@ def _act(api, cb, ctx, data):
     else:
         return None
     api.remove_buttons(cb.chat_id, cb.message_id)
-    out = session.answer(ctx.docs, given, ctx.t)
+    out = session.answer(ctx.docs, given, ctx.t, ctx.locks)
     return commands._after_answer(ctx, out)
 
 

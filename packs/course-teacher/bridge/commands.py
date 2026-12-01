@@ -3,8 +3,9 @@
 - table()：每個指令的名字、說明、效果、欄位、是不是「只給本人」（human；pack.json 的 callers 是真正的邊界，
   這裡另外設 ai=False 讓 AI 的工具清單也沒有它，並在執行時再檢查一次）。
 - 只給本人的指令（ans、rate、approve、settings、course_rm）才可能回正解與詳解（作答結束之後）。
-- AI 叫得到的指令：回的字裡沒有題庫的答案、接受清單、詳解（草稿區例外：沒過檢查、不會出在練習裡）；
-  跟目前這一題有關的只來自 attempt.ai_view（tests/course_teacher/test_leak.py）。"""
+- AI 叫得到的指令：回的字裡沒有題庫的答案、接受清單、詳解（草稿區例外：只有 AI 自己寫、從來沒進過題庫的草稿
+  才給答案）；跟目前這一題有關的只來自 attempt.ai_view（tests/course_teacher/test_leak.py）。
+- AI 的 q_edit 只能修自己出、沒進過題庫、不在練習裡的草稿（items.ai_may_edit）。"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -86,15 +87,30 @@ def tomorrow_count(docs: Docs, t: int) -> int:
                and int(c.get("due") or 0) > t)
 
 
-def after_close(ctx: Ctx) -> List[Tuple[str, Optional[dict]]]:
-    """一題結束 → 下一題（帶按鈕）或這一場的總結。"""
-    nxt = session.advance(ctx.docs, ctx.t)
-    if nxt is not None:
-        return [question_reply(ctx)]
+def end_session(ctx: Ctx) -> List[Tuple[str, Optional[dict]]]:
     s = session.current(ctx.docs)
     summary = session.summary_of(s or {})
+    ctx.docs.touch("store")
     ctx.docs.store["session"] = None
     return [(views.session_done(ctx.g, summary, tomorrow_count(ctx.docs, ctx.t)), None)]
+
+
+def after_close(ctx: Ctx) -> List[Tuple[str, Optional[dict]]]:
+    """一題結束 → 下一題（帶按鈕）或這一場的總結。"""
+    nxt = session.advance(ctx.docs, ctx.t, ctx.locks)
+    if nxt is not None:
+        return [question_reply(ctx)]
+    return end_session(ctx)
+
+
+def resync(ctx: Ctx) -> List[Tuple[str, Optional[dict]]]:
+    """題庫改過之後（刪題、題改回草稿）：目前這一題不能再出了就換下一題、沒題了就收掉這一場；沒影響＝[]。"""
+    s, att, _item = session.current_item(ctx.docs)
+    if not s or (att and session.playable(ctx.docs, att["item"], ctx.locks)):
+        return []
+    if session.resume(ctx.docs, ctx.t, ctx.locks) is not None:
+        return [question_reply(ctx)]
+    return end_session(ctx)
 
 
 # ── 今天、課程 ───────────────────────────────────────────────────────────
@@ -106,7 +122,7 @@ def today(ctx: Ctx, values) -> Reply:
     n = len(ctx.docs.courses["courses"])
     text = views.today(ctx.g, s, sess, cur, n)
     markup = None
-    if sess and sess.get("cur"):
+    if sess:
         markup = views.keyboard([("▶ 繼續", views.PREFIX + "go")])
     elif s["due"] or s["new"]:
         markup = views.keyboard([("▶ 開始", views.PREFIX + "go")])
@@ -162,7 +178,7 @@ def unit_add(ctx: Ctx, values) -> Reply:
 
 
 def concept_add(ctx: Ctx, values) -> Reply:
-    k = courses.add_concept(ctx.docs, values)
+    k = courses.add_concept(ctx.docs, values, ctx.locks)
     return Reply(f"🏷 加了概念：{k['id']} {k['name']}（單元 {k['unit']}）", ai={"concept": k["id"], "unit": k["unit"]})
 
 
@@ -181,14 +197,16 @@ def q_add(ctx: Ctx, values) -> Reply:
 
 def q_edit(ctx: Ctx, values) -> Reply:
     out = items.edit(ctx.docs, values.get("id"), {k: v for k, v in values.items() if k != "id"}, ctx.origin, ctx.locks)
-    return Reply(views.lint_result(ctx.g, out), ai=_lint_ai(out))
+    return Reply(views.lint_result(ctx.g, out), ai=_lint_ai(out), more=resync(ctx))
 
 
 def drafts(ctx: Ctx, values) -> Reply:
     course_id = courses.find_course(ctx.docs, values["course"])["id"] if values.get("course") else None
     rows = items.drafts(ctx.docs, course_id)
-    ai = {"drafts": [{"id": r["id"], "blocked": r.get("blocked") or []} for r in rows]}
-    return Reply(views.drafts(ctx.g, rows), ai=ai)
+    ai = {"drafts": [{"id": r["id"], "blocked": r.get("blocked") or [], "ai_may_edit": items.ai_may_edit(ctx.docs, r["id"], r)}
+                     for r in rows]}
+    reveal = items.answer_visible_to_ai if ctx.origin == "ai" else None
+    return Reply(views.drafts(ctx.g, rows, reveal), ai=ai)
 
 
 def approve(ctx: Ctx, values) -> Reply:
@@ -201,7 +219,7 @@ def q_rm(ctx: Ctx, values) -> Reply:
     gone = items.remove(ctx.docs, values.get("ids"))
     if not gone:
         raise Refused("沒有刪到任何一題（編號對嗎？）。", "not_found")
-    return Reply(f"🗑 刪了 {len(gone)} 題：{', '.join(gone)}", ai={"removed": gone})
+    return Reply(f"🗑 刪了 {len(gone)} 題：{', '.join(gone)}", ai={"removed": gone}, more=resync(ctx))
 
 
 # ── 練習 ─────────────────────────────────────────────────────────────────
@@ -222,7 +240,7 @@ def quiz(ctx: Ctx, values) -> Reply:
 
 
 def ans(ctx: Ctx, values) -> Reply:
-    out = session.answer(ctx.docs, str(values.get("text") or ""), ctx.t)
+    out = session.answer(ctx.docs, str(values.get("text") or ""), ctx.t, ctx.locks, typed=True)
     return _after_answer(ctx, out)
 
 
@@ -239,18 +257,15 @@ def _after_answer(ctx: Ctx, out: dict) -> Reply:
 
 
 def rate(ctx: Ctx, values) -> Reply:
-    session.rate(ctx.docs, values.get("grade"), ctx.t)
+    session.rate(ctx.docs, values.get("grade"), ctx.t, ctx.locks)
     return Reply("✅ 記下了。", more=after_close(ctx))
 
 
 def next_(ctx: Ctx, values) -> Reply:
-    nxt = session.skip(ctx.docs, ctx.t)
+    nxt = session.skip(ctx.docs, ctx.t, ctx.locks)
     if nxt is None:
-        s = session.current(ctx.docs)
-        summary = session.summary_of(s or {})
-        ctx.docs.store["session"] = None
-        return Reply("⏭ 跳過了（這題不算）。\n" + views.session_done(ctx.g, summary, tomorrow_count(ctx.docs, ctx.t)),
-                     ai={"current": {}, "done": True})
+        done = end_session(ctx)[0][0]
+        return Reply("⏭ 跳過了（這題不算）。\n" + done, ai={"current": {}, "done": True})
     return Reply("⏭ 跳過了（這題不算）。", ai={"current": current_view(ctx.docs)}, more=[question_reply(ctx)])
 
 
@@ -318,7 +333,8 @@ def course_rm(ctx: Ctx, values) -> Reply:
     with_log = str(values.get("with_log") or "").strip().lower() in ("yes", "true", "1", "是")
     out = courses.remove_course(ctx.docs, c["id"], with_log)
     return Reply(f"🗑 刪了「{out['title']}」：{out['units']} 個單元、{out['items']} 題" +
-                 (f"、{out['log']} 筆紀錄。" if with_log else "（作答紀錄留著）。"))
+                 (f"、{out['log']} 筆作答紀錄（每天做了幾題的總數不變）。" if with_log
+                  else "（作答紀錄留著，不會再算進任何一門課的統計）。"))
 
 
 # ── 指令表 ───────────────────────────────────────────────────────────────

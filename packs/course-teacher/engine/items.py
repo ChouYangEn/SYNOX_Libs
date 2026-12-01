@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional
 
-from . import courses, grade, lint, model
+from . import courses, grade, lint, model, session
 from .errors import Locked, Refused
 from .store import Docs, next_id
 
@@ -110,6 +110,8 @@ def _apply_lint(docs: Docs, item: dict, item_id: str, origin: str) -> List:
     block = [c for c in lint.blocking(codes) if c not in (item.get("vouched") or [])]
     item["status"] = "draft" if block else "active"
     item["blocked"] = block
+    if not block:
+        item["was_active"] = True                               # 進過題庫（可能練過）：之後答案不再給 AI 看
     return codes
 
 
@@ -123,7 +125,8 @@ def add(docs: Docs, values: dict, origin: str, t: int, locks=()) -> dict:
     item = build(values)
     item.update({"course": unit["course"], "unit": unit["id"],
                  "concepts": courses.resolve_concepts(docs, unit["id"], values.get("concepts")),
-                 "origin": "ai" if origin == "ai" else "human", "created": int(t), "rev": 1, "vouched": []})
+                 "origin": "ai" if origin == "ai" else "human", "created": int(t), "rev": 1, "vouched": [],
+                 "answer_by": "ai" if origin == "ai" else "human"})
     docs.touch("store", "items")
     qid = next_id(docs.store, "item", "q")
     codes = _apply_lint(docs, item, qid, item["origin"])
@@ -139,6 +142,8 @@ def edit(docs: Docs, qid: str, values: dict, origin: str, locks=()) -> dict:
     hit = courses.unit_lock(docs, old.get("unit"), locks)
     if hit:
         raise Locked(hit)
+    if origin == "ai" and not ai_may_edit(docs, qid, old):
+        raise Refused("AI 只能修自己出、還沒進過題庫的草稿；這一題請本人改，或另外出一題新的。", "not_yours")
     changes = {k: v for k, v in values.items() if k in EDITABLE and v is not None}
     if not changes:
         raise Refused("要給至少一個要改的欄位（例：stem=…、answer=…）。", "bad_input")
@@ -148,12 +153,16 @@ def edit(docs: Docs, qid: str, values: dict, origin: str, locks=()) -> dict:
         item["concepts"] = courses.resolve_concepts(docs, item["unit"], changes["concepts"])
     if origin == "ai":
         item["origin"] = "ai"                                   # AI 改過的題就是 AI 出的
+    if "answer" in changes:
+        item["answer_by"] = "ai" if origin == "ai" else "human"
     item["rev"] = int(old.get("rev") or 1) + 1
     item["vouched"] = []                                        # 改過就要重新檢查（本人作保失效）
     docs.touch("items")
     codes = _apply_lint(docs, item, qid, item.get("origin", "human"))
     docs.items[qid] = item
     reset = grade.canonical_answer(item) != before
+    if item["status"] != "active":
+        session.drop(docs, [qid])                               # 本人把練習中的題改回草稿：這一場不再出它
     if reset and qid in docs.cards:
         docs.touch("cards")
         docs.cards.pop(qid, None)                               # 答案改了：卡片重設（當新題）
@@ -180,6 +189,7 @@ def approve(docs: Docs, ids, t: int) -> List[dict]:
         item["blocked"] = []
         item["status"] = "active"
         item["vouched_at"] = int(t)
+        item["was_active"] = True
         out.append({"id": qid, "ok": True, "why": "本人作保，進題庫"})
     return out
 
@@ -191,13 +201,21 @@ def remove(docs: Docs, ids) -> List[str]:
         if docs.items.pop(qid, None) is not None:
             docs.cards.pop(qid, None)
             gone.append(qid)
-    session = docs.store.get("session")
-    if session and set(gone) & (set(session.get("queue") or []) | {(session.get("cur") or {}).get("item")}):
-        session["queue"] = [q for q in session.get("queue") or [] if q not in gone]
-        session["retry"] = [q for q in session.get("retry") or [] if q not in gone]
-        if (session.get("cur") or {}).get("item") in gone:
-            session["cur"] = None
+    session.drop(docs, gone)
     return gone
+
+
+def ai_may_edit(docs: Docs, qid: str, item: dict) -> bool:
+    """AI 只能改：答案是它自己寫的、從來沒進過題庫的草稿，而且不在進行中的練習裡（審查 A1、A5）。
+    其他的題（本人出的、已經在題庫裡的）讓 AI 改，它就能把題改成草稿再從草稿區讀答案、
+    在作答中途換掉答案，或換著填 check 看會不會「不一致」來試出答案。"""
+    return (item.get("status") == "draft" and item.get("answer_by") == "ai" and not item.get("was_active")
+            and qid not in session.in_play(docs))
+
+
+def answer_visible_to_ai(item: dict) -> bool:
+    """草稿區給 AI 看時，答案與 check 只給「AI 自己寫、從來沒進過題庫」的草稿；本人出的題答案永遠不給 AI。"""
+    return item.get("answer_by") == "ai" and not item.get("was_active")
 
 
 def drafts(docs: Docs, course_id: Optional[str] = None) -> List[dict]:

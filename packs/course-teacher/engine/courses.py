@@ -101,8 +101,11 @@ def add_unit(docs: Docs, values: dict, locks=()) -> dict:
     return {"id": uid, **unit}
 
 
-def add_concept(docs: Docs, values: dict) -> dict:
+def add_concept(docs: Docs, values: dict, locks=()) -> dict:
     unit = find_unit(docs, values.get("unit"))
+    hit = unit_lock(docs, unit["id"], locks)
+    if hit:
+        raise Locked(hit)
     name = _clean(values.get("name"), "概念名稱", 80)
     concepts = docs.courses["concepts"]
     for kid in unit.get("concepts") or []:

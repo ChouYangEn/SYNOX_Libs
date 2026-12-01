@@ -176,3 +176,47 @@ def test_course_rm_and_q_rm(host_bot):
     assert "刪了 1 題" in r.say("/mentor_q_rm q1")
     assert "刪了「假的力學入門」" in r.say("/mentor_course_rm c1")
     assert "還沒有課" in r.say("/mentor")
+
+
+def test_lock_added_mid_session_stops_answers_and_buttons(host_bot):
+    """審查 A4：這一場開始之後才鎖的課，按鈕、/…_ans 都不再作答，〔繼續〕跳過它。"""
+    from synox import runtime
+    r = rig(host_bot)
+    setup_course(r)
+    r.say("/mentor_new 假的另一門課 cat=adult")
+    r.say("/mentor_unit_add c2 假單元")
+    for i in range(2):
+        r.say(f"/mentor_q_add unit=u2 kind=tf stem=假題{i} answer=對 check=對 bloom=remember level=1")
+    r.press("mt:go")
+    button = r.button("t1")
+    runtime.of(r.bot.app).soul.set_habit('- 自學家教鎖住成人內容〔courseteacher.lock=["adult"]〕')
+    r.press(button)
+    assert "鎖住" in (r.bot.answers()[-1] or "")
+    assert "鎖住" in r.say("/mentor_ans 對")
+    out = r.press("mt:go")
+    assert "這一場結束" in out and "假題1" not in out
+    assert not r.store().load({}, key="cards").get("cards")             # 鎖住之後沒有任何一題被評分、排程
+
+
+def test_deleting_the_current_question_moves_on(host_bot):
+    """審查 B8：刪掉正在作答的題 → 直接送下一題（不是卡在「繼續」卻沒有題）。"""
+    r = rig(host_bot)
+    setup_course(r)
+    for i in range(3):
+        r.say(f"/mentor_q_add unit=u1 kind=tf stem=假題{i} answer=對 check=對 bloom=remember level=1")
+    r.press("mt:go")
+    assert "假題0" in r.question()[0]
+    out = r.say("/mentor_q_rm q1")
+    assert "刪了 1 題" in out and "假題1" in r.question()[0]
+    r.press(r.button("t1"))
+    assert "假題2" in r.question()[0]
+
+
+def test_course_rm_says_what_happens_to_the_log(host_bot):
+    r = rig(host_bot)
+    setup_course(r)
+    r.say("/mentor_q_add unit=u1 kind=tf stem=假題 answer=對 check=對 bloom=remember level=1")
+    r.press("mt:go")
+    r.press(r.button("t1"))
+    out = r.say("/mentor_course_rm c1 with_log=yes")
+    assert "1 筆作答紀錄" in out and "總數不變" in out

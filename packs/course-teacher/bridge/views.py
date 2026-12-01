@@ -168,15 +168,19 @@ def lint_result(g: str, out: dict) -> str:
     return "\n".join(lines)
 
 
-def drafts(g: str, rows: List[dict]) -> str:
-    """草稿區（沒過檢查的題，備課模式）：含答案——草稿不會出現在練習裡。"""
+def drafts(g: str, rows: List[dict], reveal=None) -> str:
+    """草稿區（沒過檢查的題，備課模式）。reveal＝None：本人看，含答案；經 AI 呼叫時 reveal(題) 為真的才放答案與 check
+    （只有 AI 自己寫、從來沒進過題庫的草稿；本人出的題、進過題庫又改回草稿的題一律不給，審查 A1）。"""
     if not rows:
         return "📝 草稿區是空的：交進來的題都通過檢查了。"
     out = [f"📝 草稿區（{len(rows)} 題；沒通過檢查，不會出在練習裡）"]
     for r in rows[:30]:
         why = "、".join(lint.reason(c) for c in r.get("blocked") or [])
-        out.append(f"• {r['id']}（{r.get('kind')}）{str(r.get('stem') or '')[:60]}\n"
-                   f"  答案：{grade.canonical_answer(r) or '（沒有）'}；check：{r.get('check') or '（沒填）'}\n  ✗ {why}")
+        if reveal is None or reveal(r):
+            ans = f"答案：{grade.canonical_answer(r) or '（沒有）'}；check：{r.get('check') or '（沒填）'}"
+        else:
+            ans = "答案：（本人出的題或進過題庫的題，不給 AI 看；請本人修）"
+        out.append(f"• {r['id']}（{r.get('kind')}）{str(r.get('stem') or '')[:60]}\n  {ans}\n  ✗ {why}")
     if len(rows) > 30:
         out.append(f"…還有 {len(rows) - 30} 題")
     out.append(f"改題：/{g}_q_edit id=… ；刪：/{g}_q_rm ids=…")

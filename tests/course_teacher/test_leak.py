@@ -105,3 +105,35 @@ def test_a_leaky_ai_view_is_caught(host_bot, monkeypatch):
     monkeypatch.setattr(attempt, "ai_view", leaky)
     seen = r.ai(q("quiz")) + r.ai(q("today"))
     assert "ANSWERLEAKZETA" in leaks(seen)
+
+
+def test_ai_cannot_edit_a_question_into_a_readable_draft(host_bot):
+    """審查 A1／A5：AI 不能用 q_edit 把練習中（或本人出的、進過題庫的）題改成草稿再從草稿區讀答案，也不能中途換答案；
+    草稿區給 AI 看時，本人出的題不放答案；AI 照抄題目換著猜答案，「重複」的判斷也不會因為答案對不對而不一樣。"""
+    r = rig(host_bot)
+    setup(r)
+    seen = r.ai(q("quiz"))                                           # q1 出給本人
+    seen += r.ai(q("q_edit", id="q1", check="zzz"), q("q_edit", id="q1", answer="別的答案"),
+                 q("q_edit", id="q2", check="zzz"), q("q_edit", id="q4", choices="紅|綠|藍|黃"))
+    assert sum('"error":"not_yours"' in x for x in seen[1:]) == 4
+    items = r.store().load({}, key="items")["items"]
+    assert all(items[k]["status"] == "active" for k in ("q1", "q2", "q4")) and items["q1"]["rev"] == 1
+    r.say("/mentor_stop")
+    r.say("/mentor_q_edit q2 check=zzz")                             # 本人把 q2 改成草稿
+    assert r.store().load({}, key="items")["items"]["q2"]["status"] == "draft"
+    seen += r.ai(q("drafts"), q("drafts", course="c1"))
+    assert "7319.25" in r.say("/mentor_drafts")                      # 本人看得到
+    guesses = [r.ai(q("q_add", unit="u1", kind="choice", stem="假題丁：選一個", choices="紅|綠|藍", answer=a, check=a,
+                      bloom="apply", level="1"))[0] for a in "ABC"]
+    assert all('"blocked":["dup_item"]' in g for g in guesses)       # 不管猜哪一個都一樣：試不出答案
+    seen += guesses
+    assert leaks(seen) == []
+
+
+def test_ai_can_still_fix_its_own_drafts(host_bot):
+    r = rig(host_bot)
+    setup(r)
+    out = r.ai(q("q_add", unit="u1", kind="num", stem="AI 的假題：3 乘 4？", answer="12", check="13", bloom="apply",
+                 level="1"), q("drafts"), q("q_edit", id="q5", check="12"))
+    assert "答案：12" in out[1] and '"in_bank":true' in out[2]
+    assert '"error":"not_yours"' in r.ai(q("q_edit", id="q5", stem="AI 的假題：3 乘 4 是多少？"))[0]   # 進過題庫：不能再改
