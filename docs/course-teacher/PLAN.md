@@ -259,6 +259,8 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 ### 7.1 v0（`0.1.0-alpha.N`）：最小可用
 
 **狀態（2026-12-02）**：`0.1.0-alpha.1` 做完、自動測試全過，還沒實機驗證（`feat/course-teacher-v0`；驗收逐條見 LOG.md 2026-12-02 那一筆）。
+同日經兩裁決者審查修正（`fix/course-teacher-review`）：AI 讀答案的漏洞、練習中途才上的鎖、評分誤讀、存檔順序等，見 LOG.md「審查」那一筆。
+A0.8 只記錄、沒有達標（見 LOG）。伺服器版的類別鎖對成員沒有作用（R13）。v0 的品質檢查沒有教材逐字核對（v0.5）。
 
 **範圍**
 
@@ -286,7 +288,7 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 | # | 標準 | 怎麼驗 |
 |---|---|---|
 | A0.1 | 情境 1～3（第 3.1 節）用 `synox_bot` 從頭走一遍：建課 → 加單元 → 加 5 題（假 AI 的固定輸入）→ 核准 → 開場 → 全部作答 → 統計數字對 | `tests/course_teacher/test_flow_v0.py` |
-| A0.2 | 每種題型評分的表格測試：對、錯、邊界（全形數字、前後空白、大小寫、`3.0` vs `3`、相對誤差邊界） | `test_grade_*.py` |
+| A0.2 | 每種題型評分的表格測試：對、錯、邊界（全形數字、前後空白、大小寫、`3.0` vs `3`、相對誤差邊界） | `test_grade.py`（v0 一個檔；之後題型多了再照第 17 節拆） |
 | A0.3 | 階梯排程：給定作答序列，下次到期日完全等於期望（換掉 `now()`）；跨學習日分界、時區不變 | `test_sched_ladder.py` |
 | A0.4 | `/mentor_ans`、`/mentor_rate`、`/mentor_approve`、`/mentor_settings`、`/mentor_course_rm` 經 AI 呼叫被 SYNOX 擋（`callers`）；AI 的工具清單看不到它們（v0.5 起加 `giveup`、`q_show`、`export`、`import`） | `host_bot`＋假 AI |
 | A0.5 | **外洩**：作答開著時，所有指令經 AI 呼叫的結果（含 `ai` 欄位與攔下的字）都不含答案、詳解、接受清單的任何一個字串 | `test_leak.py`（第 17.3 節） |

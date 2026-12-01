@@ -14,4 +14,10 @@
 | [R5](20261125-r5-web-chat-receive-files.md) | 網頁聊天也收得到檔案 | 網頁上說「到 Telegram 拿」 |
 | [R6](20261125-r6-structure-only-log-auditable.md) | log 只記結構不記內容，但仍可稽核 | 照 SYNOX 現在的 log |
 
+自學家教（`course-teacher`）的需求也放這裡，編號接著排：
+
+| 單 | 一句話 | 沒有之前 |
+|---|---|---|
+| [R7](20261202-r7-owner-set-pref-for-members.md) | 擁有者設一次、伺服器版每個成員的工具都讀得到的設定（類別鎖要用） | 類別鎖只對擁有者自己有效，成員不受保護 |
+
 另有較早的跨工具需求在 `docs/handoff/synox-requests/`（S1、S2，與日記無關）。
