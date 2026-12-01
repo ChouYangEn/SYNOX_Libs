@@ -25,7 +25,7 @@ CONNECT = CONNECT + ("speech",)                  # speech：用擁有者的 Azur
 # workspace：讀寫你電腦上工作區資料夾（ADR-0009：單人版專用）
 # files：讀寫你白名單裡的資料夾（ADR-0010：單人版專用）
 # html-snap（kind=cli，ADR-0014）：會開瀏覽器、會連網
-OWNER_ONLY = CONNECT + ("video-notes", "usb-keys", "projects", "workspace", "files", "html-snap")
+OWNER_ONLY = CONNECT + ("video-notes", "claude-resetter", "usb-keys", "projects", "workspace", "files", "html-snap")
 MEMBER = 77
 UNKNOWN = "未知指令"
 NO_PERMISSION = "沒有執行此指令的權限"
