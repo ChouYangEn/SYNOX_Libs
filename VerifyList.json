@@ -304,7 +304,7 @@
       "run": ["python", "-m", "pytest", "-q", "tests/test_artifact_meta.py", "tests/test_site_pages.py", "tests/test_build_site.py"],
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-12-02",
-      "status": "pending", "last_run": null, "last_result": null
+      "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX dev: 49 new tests pass; full suite 2767 passed, 15 skipped"
     }
   ]
 }
