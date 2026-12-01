@@ -7,7 +7,7 @@
     {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
     {"title": "記帳", "url": "https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d", "local": "docs/site/money.html", "tool": "money", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
     {"title": "行事曆", "url": "https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5", "local": "docs/site/calendar.html", "tool": "calendar", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
-    {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫", "rev": "2026-12-02.0", "lock": ""},
+    {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
     {"title": "每日日記", "url": "https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt", "local": "docs/site/diary.html", "tool": "diary", "made_by": "手寫", "rev": "2026-12-02.0", "lock": ""},
     {"title": "Notion", "url": "https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ", "local": "docs/site/notion.html", "tool": "notion", "made_by": "手寫", "rev": "2026-12-02.0", "lock": ""},
     {"title": "Todoist", "url": "https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw", "local": "docs/site/todoist.html", "tool": "todoist", "made_by": "手寫", "rev": "2026-12-02.0", "lock": ""},
