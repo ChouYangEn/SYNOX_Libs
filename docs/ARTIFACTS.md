@@ -51,6 +51,7 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
   ```bash
   python scripts/artifact_meta.py show [頁]                          # 登記的 url／rev／lock 與頁面上的（對不上會標出來）
   python scripts/artifact_meta.py compare <頁> <線上版存下來的檔> [--session <id>]   # 判定：一致／本機領先／本機落後／鎖被占用／衝突
+  # read 讀回來的頁外面有一層平台的殼（`<!doctype html><html><head><meta charset=utf8>…<body>` 與結尾 `</body></html>`）；compare 會先拆掉再逐位元組比
   python scripts/artifact_meta.py lock <頁> --session <id> --note "<改什麼>"          # rev +1、上鎖
   python scripts/artifact_meta.py release <頁> --session <id>         # rev +1、解鎖（別人的鎖不清；擁有者明說才加 --force）
   python scripts/artifact_meta.py bump <頁>                           # rev +1、鎖不變（第一次發佈前 .0 → .1）

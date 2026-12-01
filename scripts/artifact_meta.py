@@ -387,11 +387,26 @@ def set_url(page: str, url: str, root: str = ROOT, now: datetime.datetime = None
     return {"page": local, **meta_for(local, root), "index_changed": bool(index_changed)}
 
 
+#: Artifact 的 read 讀回來的頁，外面多包了一層平台的殼（開頭到 <body> 換行、結尾換行 </body></html>）；
+#: 拆掉之後才跟本機逐位元組比。沒有殼（例如自己存的檔）就原樣比。
+_PLATFORM_HEAD = re.compile(r"\A<!doctype html><html><head><meta charset=utf8>.*?</style></head><body>\n", re.S)
+_PLATFORM_TAIL = "\n</body></html>"
+
+
+def unwrap_online(text: str) -> str:
+    """拆掉 Artifact 平台包在讀回頁外面的殼；不是這個形狀就原樣回傳。"""
+    m = _PLATFORM_HEAD.match(text)
+    if not m:
+        return text
+    text = text[m.end():]
+    return text[:-len(_PLATFORM_TAIL)] if text.endswith(_PLATFORM_TAIL) else text
+
+
 def compare(page: str, online_file: str, root: str = ROOT, session: str = None) -> dict:
     """線上版（Artifact read 存下來的檔）跟本機那一頁比：回 {"verdict", "ok", "online", "local", "next"}。"""
     local = resolve(page, root)
     mine = _read_file(os.path.join(root, local))
-    theirs = _read_file(online_file)
+    theirs = unwrap_online(_read_file(online_file))
     on, lo = read(theirs), read(mine)
     out = {"page": local, "online": on, "local": lo}
     holder = lock_holder(on.get("lock"))
