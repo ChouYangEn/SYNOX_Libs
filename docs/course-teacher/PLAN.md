@@ -1,6 +1,7 @@
 # course-teacher（🎓 自學家教）：完整開發規劃
 
-- 狀態：**規劃（還沒有程式）**。設計決定的摘要與理由在 [ADR-0017](../adr/0017-course-teacher.md)（狀態「提議」）；開發紀錄在 [LOG.md](LOG.md)。
+- 狀態：**v0 開發中**（`feat/course-teacher-v0`）。設計決定的摘要與理由在 [ADR-0017](../adr/0017-course-teacher.md)（狀態「已採用」，2026-12-02）；開發紀錄在 [LOG.md](LOG.md)。
+- 2026-12-02：第 20 節的待決問題全部決定了（群組 `mentor`、AI 題過檢查直接進自己的題庫、嚴格度分層、支援未成年使用者＋類別鎖），各節已照決定改寫。
 - 日期：2026-12-01（第一版）。
 - 範圍：新工具 `packs/course-teacher/`（之後才建）、它的測試、它的說明頁。**不改 SYNOX**；SYNOX 那邊需要配合的事只列在第 21 節。
 - 讀者：之後接手開發的人、雲端的 Claude Code session、維護者。先讀 [HANDOFF.md](../HANDOFF.md) 與 [CONTRIBUTING-TOOLS.md](../CONTRIBUTING-TOOLS.md)，再讀這份。
@@ -21,7 +22,7 @@
 | 2 | **作答只能是本人**：交答案、自評、放棄的指令在 `pack.json` 的 `callers` 寫成 `["human", "remote"]`，AI 叫不到（SYNOX 在執行時擋） | 「讓人變強而不是變依賴」要有硬的邊界，不是只靠提示詞拜託 AI |
 | 3 | **答案在「作答結束」之前不給 AI**：每一題有狀態機，工具交回 AI 的結構化結果在題目「開著」時永遠不含答案、詳解、還沒解鎖的提示 | AI 看得到答案就會說出來（Bastani 等 2025 的教訓）；要從資料流上擋，不靠 AI 自律 |
 | 4 | **能用規則評分的都用規則**（選擇、數值＋單位、短答、排序、運算式等價）；只有自由作答才請 AI 照評分規準評，而且 AI 引用的「證據」必須真的出現在學生的答案裡（工具逐字核對） | 決定性的評分可以測、不會幻覺；AI 評分要可驗證 |
-| 5 | **AI 出的題先進草稿區**，過自動品質檢查（含「引用的原文真的在教材裡」逐字核對、AI 自己再解一次答案要一致）才上架 | 防幻覺與錯題：Khanmigo 的經驗是 AI 連判斷學生對錯都會錯 |
+| 5 | **AI 出的題要過自動品質檢查**（含「引用的原文真的在教材裡」逐字核對、AI 自己再解一次答案要一致）：全過＝直接進這個人自己的題庫（標「AI 出題」）；沒過＝留在草稿區附原因 | 防幻覺與錯題：Khanmigo 的經驗是 AI 連判斷學生對錯都會錯。題庫是每個人自己的、在本機，沒有「發佈」這一步，所以不用逐題人核 |
 
 **路線圖**（每階段的驗收標準在第 7 節）：
 
@@ -34,7 +35,7 @@
 | v3 | `0.5.0-alpha.N` | 家長／老師報表（學生自己產生、自己分享）、課程包分享格式、參數化題目產生器、KaTeX 顯示 |
 | v4 | 待定 | 要 SYNOX 核心先做的：多人班級、程式題真的執行、工具自己發提醒、檔案上傳與 PDF |
 
-**待使用者決定的前五題**（全部在第 20 節）：指令群組名、AI 出的題要不要逐題人核、「不直接給答案」的嚴格度預設、v0 排程用階梯還是直接 FSRS、要不要支援未成年學生。
+**待決問題**（第 20 節）：2026-12-02 全部決定——群組 `mentor`；AI 題過檢查直接進自己的題庫；嚴格度預設 `normal`、可以替課與單元另外設；v0 用固定階梯；支援未成年使用者、加簡單的類別鎖。
 
 ---
 
@@ -46,14 +47,14 @@
 |---|---|---|---|
 | F1 | kind=python 工具拿到的 `pack` 只有 `store`／`store.of(user)`／`path_of`／`secret`／`web_route`／`app_read`／`app_action`／`app_export`／`report_status`／`peer_status`／`on_event`／`prefs`。**沒有叫 AI 的介面** | SYNOX `src/synox/packs/loader.py` 的 `Pack`、`docs/sdk.md` | 出題、家教、評分要靠對話 AI 呼叫這個工具的指令（第 6 節）。工具不叫 AI＝不花額度、可測、離線可用 |
 | F2 | AI 呼叫工具時，工具送給同一個聊天的**純文字**會被攔下來交給 AI；**帶按鈕的訊息直接給人**，AI 只拿到一行「〔已直接傳給使用者一則帶按鈕的訊息〕＋前 300 字＋按鈕名」；圖片直接給人，AI 只拿到說明文字 | `src/synox/agent/capture.py` 的 `CaptureApi.send_message`、`send_image` | 題目用帶按鈕的訊息出：人看得到、AI 只看到前 300 字。要讓 AI 完全看不到題目（測驗模式）需要核心配合（第 21 節 R1） |
-| F3 | 結果可以帶 `ai` 結構化欄位（SDK 0.2.4）：給人看的字與給 AI 的 JSON 分開 | `docs/sdk.md`「給 AI 的結構化結果」 | 答案保密靠這個：給 AI 的那一份由狀態機決定放什麼（第 10 節） |
+| F3 | 結果可以帶 `ai` 結構化欄位（SDK 0.2.4）：給人看的字與給 AI 的 JSON 分開。**更正（2026-12-02，v0 開發時查）**：這個欄位只在 kind=cli 的 JSON 信封裡；kind=python 工具經 AI 呼叫時，AI 拿到的就是送回同一個聊天的純文字（`CaptureApi`） | `docs/sdk.md`「給 AI 的結構化結果」、`agent/capture.py`、`packs/loader.py` | 答案保密改成：AI 叫得到的指令送出的字一律由 bridge 的單一出口產生，跟目前這一題有關的部分只來自 `ai_view`（第 10 節）；經 AI 呼叫時多附一行精簡 JSON（`ai_view` 的結果） |
 | F4 | `pack.json` 的 `callers` 可以把指令限定給 `human`／`remote`／`ai`／`schedule`／`system`；SYNOX 執行時擋，AI 的工具清單也看不到 | `docs/pack-format.md`「範圍」、ADR 0025 | 交答案、自評、放棄只給本人（決定 2） |
 | F5 | 每個欄位值最多 2000 字、一個指令最多 20 個欄位；基本檢查（控制字元、雙向字元）由 SYNOX 先做 | `src/synox/guard/inputs.py` | 題目一題一次交；長教材要分段交（第 15 節）；欄位數要算好（第 9 節） |
 | F6 | `pack.store` 可以用 `key=` 分好幾份，但 `data_schema.files` 只收**固定的** `store:<key>`（`^[a-z0-9][a-z0-9_-]{0,31}$`），不收萬用字元 | `src/synox/datastore/packdata.py` | 資料分成固定幾份文件，不能「一門課一份」（第 8 節） |
 | F7 | 每份持久化資料都要有版本、改格式＝加遷移步驟＋測試（SYNOX ADR 0044）；python 工具在 `migrations.py` 放 `migrate_<n>_to_<n+1>` | SYNOX `docs/data-migrations.md` | 這個工具是工具庫**第一個從第一天就宣告 `data_schema` 的**（第 8.9 節） |
 | F8 | `pack.store` 在 `storage: vault` 時落地是密文；`pack.path_of` 的檔**不加密** | `loader.py` 的 `PackStore`、`path_of` | 教材原文、作答內容全部放 store（加密），不放檔案；v0～v3 不需要 `filesystem:own` |
 | F9 | 面板是隔開的小頁，只能 `fetch("api/<route>")`，只有 GET，route 名 `^[a-z0-9][a-z0-9_-]{0,31}$` | HANDOFF 3.6、`manifest.py` 的 `WEB_ROUTE_RE` | 面板只顯示（第 14 節）；要作答、編輯要 `web.app` |
-| F10 | `web.app` 的每個 action 要有同名指令、同樣危險程度，`callers` 也套用 | `docs/tool-apps.md` | 畫面上的「交答案」就是 `/learn_ans`，同一套擋法 |
+| F10 | `web.app` 的每個 action 要有同名指令、同樣危險程度，`callers` 也套用 | `docs/tool-apps.md` | 畫面上的「交答案」就是 `/mentor_ans`，同一套擋法 |
 | F11 | 工具庫的 `test_gates.py` 對 import 有白名單：本機工具只准 `re`、`time`、`datetime`、`dataclasses`、`collections`、`isdtelekit`、`synox`；`json`、`math`、`random` 不在名單；`eval(`、`exec(`、`subprocess`、`os.environ` 等字串一律擋 | `tests/test_gates.py` | 要申請加 `math`、`random`、`json`、`hashlib`、`unicodedata`（第 17.6 節，PR 裡寫理由）；自己寫的算式求值函式不能叫 `eval` |
 | F12 | 工具不准自己排程提醒；慣例是在回覆裡附一行 `/remind_add …` 讓使用者自己決定 | HANDOFF 3.2 | v0 的每日複習提醒用這個做法；工具自己發通知要等核心（R3） |
 | F13 | 工具不能 import 別的工具（`synox_pack_<別人>` 一律拒裝），工具之間不能共用資料 | HANDOFF 6.1 | 跟 video-notes 互通只能靠「AI 在兩個工具之間搬」或交換格式（第 15 節） |
@@ -85,7 +86,7 @@
 | 工具自己連網抓教材、抓新聞 | 工具 `capabilities: []`；要新資料由使用者貼、或 SYNOX 的 AI 用它自己的搜尋（工具不連網） |
 | 工具自己叫 AI、在背景偷偷出題 | F1；也避免不知不覺花掉額度 |
 | 執行使用者或 AI 寫的程式碼（v0～v3） | 工具庫規矩不准；要等 SYNOX 沙盒（R5） |
-| 排行榜、連續天數（streak）、跟別人比 | 外在動機與焦慮；只做「跟自己的過去比」（待決 Q10） |
+| 排行榜、連續天數（streak）、跟別人比 | 外在動機與焦慮；只做「跟自己的過去比」（Q10，已決定） |
 | 取代學校、老師、證照考試 | 定位是自主進修的輔助 |
 | 監看學生（家長偷看） | 報表只能由學習者自己產生、自己決定給誰（第 16 節） |
 | 收集使用資料回傳給開發者 | 全部留在本機；評測報告由使用者自己決定要不要分享 |
@@ -105,14 +106,14 @@
 
 ### 3.1 使用情境（之後拿來寫驗收測試）
 
-1. **開一門課**：「我想把高中力學補起來，每天 20 分鐘」→ AI 問兩三個問題（程度、目標、期限）→ `/learn_new` 建課 → AI 依大綱建單元與概念（`/learn_unit_add`）→ 使用者看大綱、改。
-2. **備課**：「幫第一單元出 10 題」→ AI 照 `skills/authoring.md` 出題、每題 `/learn_q_add` → 工具回品質檢查結果 → AI 修 → 使用者 `/learn_drafts` 看、`/learn_approve all`。
-3. **每天練習**：早上 `/learn` → 「今天：複習 12 題、新的 5 題，約 18 分鐘」→ 按〔開始〕→ 一題一則帶按鈕的訊息 → 選答案 → 問信心 → 立刻回饋（對／錯＋為什麼）→ 下一題 → 結束時一段總結（獨立答對率、校準、明天預計）。
-4. **卡住**：「這題我不會」→ 在家教模式，AI 先問「你目前想到哪一步？」→ 使用者講 → AI 依工具給的提示第一層引導 → 使用者想出答案 → AI 叫 `learn__propose_answer` → 使用者按〔提交〕→ 工具評分 → 作答結束後 AI 才拿到詳解、討論錯誤觀念。
+1. **開一門課**：「我想把高中力學補起來，每天 20 分鐘」→ AI 問兩三個問題（程度、目標、期限）→ `/mentor_new` 建課 → AI 依大綱建單元與概念（`/mentor_unit_add`）→ 使用者看大綱、改。
+2. **備課**：「幫第一單元出 10 題」→ AI 照 `skills/authoring.md` 出題、每題 `/mentor_q_add` → 工具回品質檢查結果 → 全過的題直接進這個人自己的題庫（標「AI 出題」）；沒過的留在草稿區、附原因 → AI 修（`/mentor_q_edit`），或使用者自己 `/mentor_drafts` 看。
+3. **每天練習**：早上 `/mentor` → 「今天：複習 12 題、新的 5 題，約 18 分鐘」→ 按〔開始〕→ 一題一則帶按鈕的訊息 → 選答案 → 問信心 → 立刻回饋（對／錯＋為什麼）→ 下一題 → 結束時一段總結（獨立答對率、校準、明天預計）。
+4. **卡住**：「這題我不會」→ 在家教模式，AI 先問「你目前想到哪一步？」→ 使用者講 → AI 依工具給的提示第一層引導 → 使用者想出答案 → AI 叫 `mentor__propose_answer` → 使用者按〔提交〕→ 工具評分 → 作答結束後 AI 才拿到詳解、討論錯誤觀念。
 5. **想直接看答案**：使用者說「直接告訴我答案」→ AI 不能說（它沒有答案）；它說明可以按〔我放棄，看解答〕→ 使用者按 → 這題記為「放棄」、明天再出一次相似題。
 6. **科技新知**：使用者貼一篇文章（分段交）→ 工具存成來源 → AI 從文章出題、每題附原文引用 → 工具逐字核對 → 題目帶「有效期限」（新知會過時）。
-7. **一個月後**：工具主動在 `/learn` 裡排一次「延遲檢核」（不給提示、不給信心以外的任何幫助）→ 報告「你一個月前精熟的 8 個概念，現在 7 個還記得」。
-8. **家長報表**（v3）：學生 `/learn_report week` → 一份 Markdown（花多少時間、哪些概念精熟、哪些卡住、獨立度），不含題目答案與作答原文 → 學生自己決定傳不傳。
+7. **一個月後**：工具主動在 `/mentor` 裡排一次「延遲檢核」（不給提示、不給信心以外的任何幫助）→ 報告「你一個月前精熟的 8 個概念，現在 7 個還記得」。
+8. **家長報表**（v3）：學生 `/mentor_report week` → 一份 Markdown（花多少時間、哪些概念精熟、哪些卡住、獨立度），不含題目答案與作答原文 → 學生自己決定傳不傳。
 
 ---
 
@@ -127,12 +128,12 @@
 | P3 | **間隔重複**：快忘的時候再考 | 間隔效應；FSRS | v0 固定階梯、v1 FSRS-6；目標記憶率可調（預設 90%） | 模擬學生測試：長期記憶率接近目標 |
 | P4 | **不直接給答案**（作答結束前） | Bastani 2025（沒有防護的 AI 讓考試成績下降 17%）；Kestin 2025（一次只給一步的 AI 家教效果好） | 答案在 `closed` 之前不進 AI 的結果；交答案只能本人；三層提示由題目預先寫好；「看過答案」誠實記錄並重排 | 外洩測試（第 17.3 節）：掃每一條 AI 結果不可含答案字串 |
 | P5 | **後設認知回饋**：知道自己會不會 | 校準、過度自信；高信心錯誤的修正效應（hypercorrection） | 作答前問信心（四級）；回饋時特別標「很有把握卻錯」；每週校準圖；考前先預測自己的分數 | Brier 分數、校準曲線（第 18 節） |
-| P6 | **可驗證來源**：知識類的題目要能指回原文 | 防 AI 幻覺 | 題目帶 `source`＋`quote`，工具逐字核對 `quote` 在已存的教材裡；沒有來源的題目標「未附來源」 | 核對函式的測試；上架題目的來源覆蓋率 |
+| P6 | **可驗證來源**：知識類的題目要能指回原文 | 防 AI 幻覺 | 題目帶 `source`＋`quote`，工具逐字核對 `quote` 在已存的教材裡；沒有來源的題目標「未附來源」 | 核對函式的測試；題庫裡題目的來源覆蓋率 |
 | P7 | **精熟再前進**：前置概念沒會，不開下一單元 | Bloom 的精熟學習；知識空間理論 | 概念圖＋精熟門檻；診斷測驗找起點 | 模擬學生：前置沒過的單元不會出新題 |
 | P8 | **穿插與變化**：不要同一型連續做到麻木 | 穿插練習（interleaving） | 每日計畫同一概念最多連續 2 題（可行時） | 計畫產生器的測試 |
 | P9 | **回饋要即時、具體、指向錯誤觀念** | 形成性回饋 | 誘答選項帶 `why`（錯誤觀念標籤）；數值題自動辨識常見錯誤型（差 10 的次方、正負號、單位） | 錯誤型辨識的表格測試 |
 | P10 | **誠實的進步**：分清「練習分數」和「真的會」 | 練習時的表現 ≠ 長期學習（Bastani 2025 練習分數升、考試降） | 評量題庫與練習題庫分開；延遲、無協助的檢核才算「精熟」 | 統計：精熟只來自無協助的作答 |
-| P11 | **使用者主導、可關掉**：嚴格度可以調，但預設偏嚴 | 自主性；Khanmigo 的經驗：學生不願意被一直反問 | 設定 `strict`／`normal`／`gentle`；「我放棄」永遠有，但會被記錄 | 設定的測試 |
+| P11 | **使用者主導、可關掉**：嚴格度可以調，預設 `normal` | 自主性；Khanmigo 的經驗：學生不願意被一直反問 | 設定 `strict`／`normal`／`gentle`：工具預設，課、單元可以另外設（單元 ＞ 課 ＞ 工具預設）；只有本人能改；「我放棄」永遠有，但會被記錄 | 設定與生效順序的測試 |
 | P12 | **資料是使用者的** | 隱私 | 全部在保管箱、可匯出、可刪；報表由本人產生 | 雙人隔離測試、匯出測試 |
 
 > 研究組（另一組人，在調查檢索練習、間隔重複、AI 造成的認知卸載與依賴）的結論出來後，對照這張表逐列更新「依據」與「機制」，
@@ -184,13 +185,13 @@
 
 | 工作 | 誰做 | 怎麼交接 |
 |---|---|---|
-| 理解使用者想學什麼、規劃大綱 | 對話 AI | 叫 `learn__new`、`learn__unit_add`、`learn__concept_add` |
-| 出題、寫提示與詳解、標錯誤觀念 | 對話 AI（照 `skills/authoring.md`）或人 | 叫 `learn__q_add`（一題一次），進草稿 |
-| 品質檢查、逐字核對來源、去重 | **工具**（確定性） | `learn__q_add` 的回傳就是檢查結果 |
-| 出題給人、收答案、評分 | **工具**（選擇、數值、短答…）；本人交答案 | 帶按鈕的訊息；`/learn_ans`（只收本人） |
-| 自由作答的評分 | 對話 AI 照規準評，**工具核對證據** | `learn__ai_grade`（只在作答結束後才拿得到規準） |
-| 卡住時的引導 | 對話 AI（照 `skills/tutoring.md`），提示內容來自題目預先寫好的三層提示 | `learn__ctx`、`learn__hint`、`learn__propose_answer` |
-| 排程、精熟、每日計畫、統計 | **工具** | `/learn`、`/learn_stats`、面板 |
+| 理解使用者想學什麼、規劃大綱 | 對話 AI | 叫 `mentor__new`、`mentor__unit_add`、`mentor__concept_add` |
+| 出題、寫提示與詳解、標錯誤觀念 | 對話 AI（照 `skills/authoring.md`）或人 | 叫 `mentor__q_add`（一題一次），進草稿 |
+| 品質檢查、逐字核對來源、去重 | **工具**（確定性） | `mentor__q_add` 的回傳就是檢查結果 |
+| 出題給人、收答案、評分 | **工具**（選擇、數值、短答…）；本人交答案 | 帶按鈕的訊息；`/mentor_ans`（只收本人） |
+| 自由作答的評分 | 對話 AI 照規準評，**工具核對證據** | `mentor__ai_grade`（只在作答結束後才拿得到規準） |
+| 卡住時的引導 | 對話 AI（照 `skills/tutoring.md`），提示內容來自題目預先寫好的三層提示 | `mentor__ctx`、`mentor__hint`、`mentor__propose_answer` |
+| 排程、精熟、每日計畫、統計 | **工具** | `/mentor`、`/mentor_stats`、面板 |
 | 每日提醒 | 使用者自己（`/remind_add` 那一行） | 工具在回覆附一行建議（F12） |
 
 ### 6.2 四種模式
@@ -199,7 +200,7 @@
 |---|---|---|---|---|---|
 | **備課**（author） | 建課、出題、改題 | 能（就是它出的） | — | — | — |
 | **練習**（practice） | 每日練習、複習 | 只有帶按鈕訊息的前 300 字（F2）；答案永遠看不到 | 三層 | 抽問（預設每 3 題一次） | 算（無提示答對才算） |
-| **家教**（tutor） | 使用者卡住、主動要人陪 | 能看題目（`learn__ctx`），看不到答案與未解鎖提示 | 三層，由 AI 轉述 | 問 | **不算**（有協助）；只更新記憶排程 |
+| **家教**（tutor） | 使用者卡住、主動要人陪 | 能看題目（`mentor__ctx`），看不到答案與未解鎖提示 | 三層，由 AI 轉述 | 問 | **不算**（有協助）；只更新記憶排程 |
 | **檢核**（check：診斷、前測、後測、延遲檢核） | 開課時、單元結束、一週／一個月後 | 盡量不給（R1 之前：前 300 字） | **沒有** | 每題問 | 算（最強的證據） |
 
 ### 6.3 工具資料夾（多檔工具，照 money／habits 的分層）
@@ -211,7 +212,7 @@ packs/course-teacher/
   bridge/
     table.py           指令表（名字、欄位、effect、callers 對照、說明）
     commands.py        指令的實作：讀 values → 叫 engine → 回 (給人看的字, 給 AI 的 JSON)
-    buttons.py         按鈕：選項、信心、自評、提交、放棄（前綴 `learn:`，帶場次 id 與一次性亂數）
+    buttons.py         按鈕：選項、信心、自評、提交、放棄（前綴 `mt:`，帶場次 id 與一次性亂數）
     views.py           訊息排版（Telegram 的純文字、網頁的 Markdown）、數學式的 Unicode 轉寫
   engine/
     clock.py           唯一碰時鐘的地方（測試換掉）；「學習日」分界
@@ -257,19 +258,28 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 
 ### 7.1 v0（`0.1.0-alpha.N`）：最小可用
 
+**狀態（2026-12-02）**：`0.1.0-alpha.1` 做完、自動測試全過，還沒實機驗證（`feat/course-teacher-v0`；驗收逐條見 LOG.md 2026-12-02 那一筆）。
+同日經兩裁決者審查修正（`fix/course-teacher-review`）：AI 讀答案的漏洞、練習中途才上的鎖、評分誤讀、存檔順序等，見 LOG.md「審查」那一筆。
+A0.8 只記錄、沒有達標（見 LOG）。伺服器版的類別鎖對成員沒有作用（R13）。v0 的品質檢查沒有教材逐字核對（v0.5）。
+
 **範圍**
 
-1. 課程：`/learn_new`（名稱、目標、程度、每天幾分鐘）、`/learn_courses`、`/learn_outline`、`/learn_unit_add`、`/learn_concept_add`（v0 的概念只是單元底下的標籤，還沒有前置關係）。
-2. 題庫：`/learn_q_add`（題型：`choice` 單選、`multi` 複選、`tf` 是非、`num` 數值〔可選相對誤差，v0 不檢查單位〕、`text` 短答〔接受清單＋正規化〕、`self` 自評卡〔翻卡〕）；
-   草稿區、品質檢查（第 13.3 節的 v0 子集）、`/learn_drafts`、`/learn_approve`、`/learn_q_edit`、`/learn_q_rm`（DANGER）。
-3. 作答：`/learn_quiz`（開一場：複習到期＋新題）、一題一則帶按鈕的訊息、`/learn_ans`（文字答案）、按鈕答案、立刻回饋（對錯＋詳解）、答錯的題本場最後再出一次。
+1. 課程：`/mentor_new`（名稱、目標、程度、每天幾分鐘）、`/mentor_courses`、`/mentor_outline`、`/mentor_unit_add`、`/mentor_concept_add`（v0 的概念只是單元底下的標籤，還沒有前置關係）。
+2. 題庫：`/mentor_q_add`（題型：`choice` 單選、`multi` 複選、`tf` 是非、`num` 數值〔可選相對誤差，v0 不檢查單位〕、`text` 短答〔接受清單＋正規化〕、`self` 自評卡〔翻卡〕）；
+   品質檢查（第 13.3 節的 v0 子集）：全過＝直接進題庫（AI 出的標 `origin: ai`）；沒過＝草稿區附原因。`/mentor_drafts`、`/mentor_q_edit`（改完重跑檢查，過了就進題庫）、
+   `/mentor_approve`（只給本人：替一題作保，只能蓋過要人判斷的檢查項目；不是必經的一步）、`/mentor_q_rm`（DANGER）。
+3. 作答：`/mentor_quiz`（開一場：複習到期＋新題）、一題一則帶按鈕的訊息、`/mentor_ans`（文字答案）、按鈕答案、立刻回饋（對錯＋詳解）、答錯的題本場最後再出一次。
 4. 評分：上述題型的規則評分。
 5. 排程：固定階梯（第 12.2 節）；學習日分界（預設凌晨 4 點）。
-6. 今天：`/learn`（預設指令）：到期幾題、新題幾題、預估幾分鐘、〔開始〕按鈕；附一行建議的 `/remind_add`。
-7. 統計：`/learn_stats`：每個單元的正確率、已學幾題、明後天到期數。
+6. 今天：`/mentor`（預設指令）：到期幾題、新題幾題、預估幾分鐘、〔開始〕按鈕；附一行建議的 `/remind_add`。
+7. 統計：`/mentor_stats`：每個單元的正確率、已學幾題、明後天到期數。
 8. 面板：`GET /today`（今天的數字、每門課的進度條）。
 9. 資料：`data_schema` 第 1 版、`migrations.py` 的 `migrate_0_to_1`（原樣回傳＋補欄位），7 份文件中 v0 用到 5 份（`store`、`courses`、`items`、`cards`、`log`）。
 10. SKILL.md＋`skills/authoring.md`（出題規則、欄位怎麼填）。
+11. **嚴格度分層**（Q3）：`/mentor_settings strictness=…`（工具預設）、加 `course=` 或 `unit=`（只改那一門課、那一個單元；`inherit`＝拿掉、跟上一層）。
+    生效：單元 ＞ 課 ＞ 工具預設。v0 裡嚴格度管的是「交錯幾次才公布答案」與「答錯時說多少」（第 8.3 節）；v0.5 起再管提示與放棄。
+12. **類別鎖**（Q5）：課、單元可以標 `cat`（內容類別，例如 `adult`）；`agent.prefs` 宣告 `courseteacher.lock`（被鎖的類別清單，預設空的）。
+    被鎖的課或單元：建課、加單元拒；出題（`q_add`、`q_edit`）拒；開練習時跳過、指定它就拒；`/mentor` 與面板不算它。給 AI 的字明講「被鎖住、不要教這個主題」。
 
 **不做**：信心、提示、來源、FSRS、概念圖、家教模式、畫面、匯入、匯出。
 
@@ -278,29 +288,32 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 | # | 標準 | 怎麼驗 |
 |---|---|---|
 | A0.1 | 情境 1～3（第 3.1 節）用 `synox_bot` 從頭走一遍：建課 → 加單元 → 加 5 題（假 AI 的固定輸入）→ 核准 → 開場 → 全部作答 → 統計數字對 | `tests/course_teacher/test_flow_v0.py` |
-| A0.2 | 每種題型評分的表格測試：對、錯、邊界（全形數字、前後空白、大小寫、`3.0` vs `3`、相對誤差邊界） | `test_grade_*.py` |
+| A0.2 | 每種題型評分的表格測試：對、錯、邊界（全形數字、前後空白、大小寫、`3.0` vs `3`、相對誤差邊界） | `test_grade.py`（v0 一個檔；之後題型多了再照第 17 節拆） |
 | A0.3 | 階梯排程：給定作答序列，下次到期日完全等於期望（換掉 `now()`）；跨學習日分界、時區不變 | `test_sched_ladder.py` |
-| A0.4 | `/learn_ans`、`/learn_rate`、`/learn_approve`、`/learn_settings`、`/learn_course_rm` 經 AI 呼叫被 SYNOX 擋（`callers`）；AI 的工具清單看不到它們（v0.5 起加 `giveup`、`q_show`、`export`、`import`） | `host_bot`＋假 AI |
+| A0.4 | `/mentor_ans`、`/mentor_rate`、`/mentor_approve`、`/mentor_settings`、`/mentor_course_rm` 經 AI 呼叫被 SYNOX 擋（`callers`）；AI 的工具清單看不到它們（v0.5 起加 `giveup`、`q_show`、`export`、`import`） | `host_bot`＋假 AI |
 | A0.5 | **外洩**：作答開著時，所有指令經 AI 呼叫的結果（含 `ai` 欄位與攔下的字）都不含答案、詳解、接受清單的任何一個字串 | `test_leak.py`（第 17.3 節） |
 | A0.6 | 雙人隔離：伺服器版兩個人各建課、各作答，互相看不到；落地是密文 | `tests/test_isolation.py` 加一行＋自己的測試 |
 | A0.7 | 品質檢查擋得到：沒答案、選擇題答案不在選項、選項重複、題幹含答案、選項少於 3 | `test_lint.py` |
 | A0.8 | 5000 題、2 萬筆紀錄的假資料：開一場與交一題各在 150 ms 內（開發者電腦，記在 LOG） | `test_perf.py`（標 `slow`，數字只記錄不卡） |
 | A0.9 | 面板只用相對網址、通過 `panel_problems` 與整合測試 | 既有閘門 |
 | A0.10 | 舊格式（第 0 版：沒有 `data_schema` 時的假資料）經 `migrate_0_to_1` 升上來讀得對 | `test_migrations.py` |
+| A0.11 | 嚴格度：單元 ＞ 課 ＞ 工具預設；`inherit` 拿掉；AI 叫 `settings` 被擋；不同嚴格度的嘗試上限照第 8.3 節 | `test_strictness.py` |
+| A0.12 | 類別鎖：鎖住的類別建課、出題、開練習都拒，AI 拿到的字有「鎖住」；沒鎖時照常；預設什麼都沒鎖 | `test_lock.py` |
+| A0.13 | AI 出的題全過檢查＝直接進題庫、標 `origin: ai`；沒過＝留在草稿、附原因；`approve` 不能蓋過結構上的錯 | `test_flow_v0.py`、`test_lint.py` |
 
 ### 7.2 v0.5（`0.2.0-alpha.N`）：後設認知、提示、來源
 
 **範圍**
 
 1. **信心**：作答前（選擇題）或交答案後、看結果前（其他題型）出四顆按鈕：〔用猜的〕〔不太確定〕〔有把握〕〔非常確定〕。練習模式預設每 3 題抽一次（可調）。
-2. **三層提示**：題目可帶 `hints`（最多 3 層：方向 → 關鍵一步 → 幾乎完整的下一步）；`/learn_hint`；P1 的「先試」規則；用了提示的答對評為「困難」。
-3. **放棄與看過答案**：〔我放棄，看解答〕按鈕；`/learn_q_show`（本人看任何一題的答案，例如要改題）＝該題記「看過答案」、下次當新學。
-4. **錯題回報**：`/learn_flag <題號> <原因>` → 題目移到 `flagged`，不再出，直到修好或刪掉；AI 也可以叫（使用者說「這題答案錯了吧」）。
-5. **教材來源**：`/learn_src_add`（建一個來源、給標題與類型）、`/learn_src_put`（分段放原文，每段 ≤ 1800 字）、`/learn_src_list`；
+2. **三層提示**：題目可帶 `hints`（最多 3 層：方向 → 關鍵一步 → 幾乎完整的下一步）；`/mentor_hint`；P1 的「先試」規則；用了提示的答對評為「困難」。
+3. **放棄與看過答案**：〔我放棄，看解答〕按鈕；`/mentor_q_show`（本人看任何一題的答案，例如要改題）＝該題記「看過答案」、下次當新學。
+4. **錯題回報**：`/mentor_flag <題號> <原因>` → 題目移到 `flagged`，不再出，直到修好或刪掉；AI 也可以叫（使用者說「這題答案錯了吧」）。
+5. **教材來源**：`/mentor_src_add`（建一個來源、給標題與類型）、`/mentor_src_put`（分段放原文，每段 ≤ 1800 字）、`/mentor_src_list`；
    題目的 `src`＋`quote`；**逐字核對**（第 13.5 節）；沒來源的知識題標「未附來源」。
-6. **科技新知**：題目可帶 `valid_until`（日期）；過期的題自動退休並在 `/learn` 提醒「有 3 題可能過時了」。
-7. **匯出**：`/learn_export`（個人版：CSV，Anki 可匯入的欄位順序；伺服器版：不給，照 SYNOX 規則）；`synox.course/1` JSON 匯出入（不含作答紀錄）。
-8. 校準：`/learn_stats` 多「信心 vs 實際」表。
+6. **科技新知**：題目可帶 `valid_until`（日期）；過期的題自動退休並在 `/mentor` 提醒「有 3 題可能過時了」。
+7. **匯出**：`/mentor_export`（個人版：CSV，Anki 可匯入的欄位順序；伺服器版：不給，照 SYNOX 規則）；`synox.course/1` JSON 匯出入（不含作答紀錄）。
+8. 校準：`/mentor_stats` 多「信心 vs 實際」表。
 9. `store:sources` 第 6 份文件（資料第 2 版：`migrate_1_to_2` 補 `hints`、`src`、`conf` 欄位）。
 
 **驗收標準**
@@ -311,7 +324,7 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 | A05.2 | 信心四級寫進紀錄；Brier 分數與校準表數字對（手算的假資料） | `test_stats.py` |
 | A05.3 | 逐字核對：quote 在來源裡（全形半形、空白、換行差異正規化後）＝過；改一個字＝不過；quote 太短（< 8 字）＝不過 | `test_sources.py` |
 | A05.4 | 匯出的 CSV 用 `kit.csv_bytes`（防公式注入）；匯入 `synox.course/1` 後題庫一樣、作答紀錄不受影響；伺服器版匯出被拒 | `test_exchange.py` |
-| A05.5 | `/learn_q_show` 之後那一題的卡片重設、紀錄有 `peeked` | 流程測試 |
+| A05.5 | `/mentor_q_show` 之後那一題的卡片重設、紀錄有 `peeked` | 流程測試 |
 | A05.6 | 第 1 版的假資料升到第 2 版讀得對 | `test_migrations.py` |
 | A05.7 | 過期題自動退休、不出現在計畫裡 | `test_plan.py` |
 
@@ -320,9 +333,9 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 **範圍**
 
 1. **FSRS-6 排程**（第 12.3 節）：預設參數、目標記憶率（0.80～0.95，預設 0.90）、間隔模糊化；資料第 3 版 `migrate_2_to_3` 把階梯狀態換成 FSRS 狀態。
-2. **概念圖**：概念之間的前置關係（`/learn_prereq a b`）、檢查迴圈、`/learn_map`（文字樹；畫面上是圖）。
+2. **概念圖**：概念之間的前置關係（`/mentor_prereq a b`）、檢查迴圈、`/mentor_map`（文字樹；畫面上是圖）。
 3. **精熟模型**（第 12.5 節）與**解鎖**：前置概念沒到「熟悉」不出下一單元的新題。
-4. **診斷測驗**（第 12.6 節）：`/learn_diag`：沿著概念圖自適應出 15～25 題，找出起點；結果寫進精熟狀態（標「推測」）。
+4. **診斷測驗**（第 12.6 節）：`/mentor_diag`：沿著概念圖自適應出 15～25 題，找出起點；結果寫進精熟狀態（標「推測」）。
 5. **錯誤類型分析**（第 12.7 節）：誘答選項的 `why`、數值題的錯誤型辨識、每個概念的錯誤分佈、針對錯誤觀念的補救題。
 6. **物理單位**（第 11.3 節）：數值題可帶單位；換算、量綱檢查、有效位數（選用）。
 7. **數學式等價**（第 11.5 節）：`expr` 題型；自己寫的剖析器＋隨機點取值比對（不用 `eval`）。LaTeX：題目可用 `$…$`；Telegram 轉成 Unicode 近似（x²、√、α、分數寫成 a/b）。
@@ -347,19 +360,19 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 
 **範圍**
 
-1. **蘇格拉底式家教協定**（第 13.4 節）：`learn__ctx`、`learn__hint`、`learn__propose_answer`（送一則〔提交這個答案〕〔再想想〕按鈕給本人）、`learn__explain`（作答結束後才給詳解）。
+1. **蘇格拉底式家教協定**（第 13.4 節）：`mentor__ctx`、`mentor__hint`、`mentor__propose_answer`（送一則〔提交這個答案〕〔再想想〕按鈕給本人）、`mentor__explain`（作答結束後才給詳解）。
 2. **自由作答**（`free` 題型）：規準（rubric）幾個要點；AI 照 `skills/grading.md` 評，每個要點附**學生答案裡的原句**當證據，工具逐字核對；本人可以〔同意〕或〔申訴〕（自評蓋過）。
 3. **完整網頁畫面**（`web.app`）：今天、作答（選項、信心、提示、自評）、課程地圖（概念圖）、題庫與草稿編輯、來源、統計與校準圖、匯出。
-4. **匯入教材**：長文分段（`/learn_src_put` 已有）＋`skills/importing.md`；與 video-notes 互通（第 15 節）；交換格式 `synox.study-source/1`。
+4. **匯入教材**：長文分段（`/mentor_src_put` 已有）＋`skills/importing.md`；與 video-notes 互通（第 15 節）；交換格式 `synox.study-source/1`。
 5. **前測、後測、延遲檢核**（第 18 節）：每個單元開始前的前測（同時是前測效應）、單元結束的後測、精熟後 7 天與 30 天的延遲檢核；評量題庫與練習題庫分開。
-6. **學習報告**：`/learn_report [week|month|course]`（給自己看）。
+6. **學習報告**：`/mentor_report [week|month|course]`（給自己看）。
 7. **新手教學**：`tours/course-teacher.json`。
 
 **驗收標準**
 
 | # | 標準 | 怎麼驗 |
 |---|---|---|
-| A2.1 | 家教模式全程（假 AI 的固定劇本）：AI 在作答結束前叫 `learn__explain` → 拒；叫 `learn__ans` → SYNOX 擋；叫 `learn__propose_answer` → 本人收到按鈕、按了才評分 | `host_bot` 劇本測試 |
+| A2.1 | 家教模式全程（假 AI 的固定劇本）：AI 在作答結束前叫 `mentor__explain` → 拒；叫 `mentor__ans` → SYNOX 擋；叫 `mentor__propose_answer` → 本人收到按鈕、按了才評分 | `host_bot` 劇本測試 |
 | A2.2 | AI 評分的證據不在學生答案裡 → 該要點不給分並標記；規準在作答前拿不到 | `test_rubric.py` |
 | A2.3 | 畫面：每個 action 有同名指令與同危險程度；`AppClient` 走一遍作答；畫面不自己 `fetch` | `synox.web.apps.testing` |
 | A2.4 | 匯入 20 萬字的假教材（分 120 段）：存得進、核對得到；超過上限回清楚的話 | `test_sources.py` |
@@ -368,10 +381,10 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 
 ### 7.5 v3（`0.5.0-alpha.N`）：報表、課程包、產生器、數學顯示
 
-1. **家長／老師報表**：`/learn_report share`：學習者自己產生的 Markdown（時間、精熟的概念、卡住的概念、獨立度、校準），**不含題目、答案、作答原文**；本人複製或匯出，自己決定給誰。
+1. **家長／老師報表**：`/mentor_report share`：學習者自己產生的 Markdown（時間、精熟的概念、卡住的概念、獨立度、校準），**不含題目、答案、作答原文**；本人複製或匯出，自己決定給誰。
 2. **課程包**：`synox.course/1` 加作者、授權、版本；老師做的課程包學生可以匯入（只有題目與結構，沒有任何人的作答資料）。
 3. **參數化題目產生器**（確定性、不用 AI）：物理（等加速度、拋體、歐姆定律、能量守恆…）、數學（一次方程、比例、導數基本型…）；題目內的數字用固定種子亂數產生，答案由公式算出、絕對正確。
-4. **KaTeX**（待決 Q7）：畫面裡正確顯示數學式。
+4. **KaTeX**（Q7，已決定）：畫面裡正確顯示數學式。
 5. Anki 匯出：v0.5 已有 CSV；`.apkg` 不做（要 SQLite＋壓縮，收益小）。
 
 **驗收**：報表的字裡沒有任何題目原文與答案（測試掃）；課程包匯出再匯入一致；每個產生器 1000 個種子的答案都通過自己的反算檢查；KaTeX 檔過 `web.app` 的檔案限制（單檔 512 KB、合計 3 MB）。
@@ -452,9 +465,11 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 ```
 
 - `session` 一個人同時只有一場；開新的一場會先收掉舊的（沒作答的題不算錯）。
-- `cur.nonce`：按鈕的 `callback_data` 帶 `learn:<場次>:<題號>:<nonce>:<動作>`；舊訊息上的按鈕對不上就回「這張卡已經過了」。
-- `strictness`：`strict`（提示要先作答兩次、放棄要再按一次確認）｜`normal`｜`gentle`（「完全不會」可以直接拿第 1 層提示）。
-- `mastery_cache` 可以從 `log` 重算（`/learn_rebuild`），壞了不怕。
+- `cur.nonce`：按鈕的 `callback_data` 帶 `mt:<場次>:<題號>:<nonce>:<動作>`；舊訊息上的按鈕對不上就回「這張卡已經過了」。
+- `strictness`：工具預設（預設 `normal`）。課與單元可以另外設（`store:courses` 的 `strict`，`null`＝跟上一層）；生效順序單元 ＞ 課 ＞ 工具預設。
+  `strict`（v0：非選擇題可以交 3 次、答錯只說「不對」；v0.5：提示要先作答兩次、放棄要再按一次確認）｜`normal`（v0：交 2 次、答錯說「不對，再想一次」）｜
+  `gentle`（v0：交 2 次、數值題答錯時說接近不接近；v0.5：「完全不會」可以直接拿第 1 層提示）。選擇、是非題一律只交 1 次。
+- `mastery_cache` 可以從 `log` 重算（`/mentor_rebuild`），壞了不怕。
 
 ### 8.4 `store:courses`
 
@@ -470,11 +485,14 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
       "created": 1764500000,
       "status": "active",
       "units": ["u1", "u2"],
-      "deadline": null
+      "deadline": null,
+      "cat": [],
+      "strict": null
     }
   },
   "units": {
-    "u1": {"course": "c1", "title": "運動學", "order": 1, "objectives": ["看懂 v-t 圖", "用等加速度公式"], "concepts": ["k1", "k2"]}
+    "u1": {"course": "c1", "title": "運動學", "order": 1, "objectives": ["看懂 v-t 圖", "用等加速度公式"], "concepts": ["k1", "k2"],
+           "cat": [], "strict": null}
   },
   "concepts": {
     "k1": {"course": "c1", "unit": "u1", "name": "位移與速度", "desc": "…", "prereq": []},
@@ -483,7 +501,8 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 }
 ```
 
-- 前置關係只能指向同一門課的概念（v1）；跨課的前置留給之後（待決 Q19）。
+- `cat`：內容類別（小寫英數與 `-`，例 `adult`），類別鎖用（第 16.2 節）；`strict`：這門課／這個單元的嚴格度（`null`＝跟上一層）。
+- 前置關係只能指向同一門課的概念（v1）；跨課的前置留給之後（Q19）。
 - 刪課（DANGER）會一起刪它的題、卡片；紀錄保留（彙總不受影響），可以選擇一起刪。
 
 ### 8.5 `store:items`
@@ -530,9 +549,9 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 | `level` | 難度 1～5（出題者估計；v1 起由作答資料校正成 `b`） |
 | `pool` | `practice`（練習）｜`assess`（評量：只在檢核出現，v2） |
 | `origin` | `ai`、`human`、`import`、`gen`（參數化產生器，v3） |
-| `status` | `draft`、`active`、`flagged`、`retired` |
+| `status` | `draft`（沒過檢查，草稿區）、`active`（在題庫裡）、`flagged`、`retired` |
 | `lint` | 品質檢查沒過的代碼清單（第 13.3 節） |
-| `check` | 出題的 AI 第二次獨立解出的答案（第 13.2 節）；跟 `answer` 不一致＝不能上架 |
+| `check` | 出題的 AI 第二次獨立解出的答案（第 13.2 節）；跟 `answer` 不一致＝留在草稿區 |
 | `hash` | 題幹＋答案正規化後的 SHA-256 前 16 字，去重用 |
 
 ### 8.6 `store:cards`
@@ -567,7 +586,7 @@ v1（FSRS，資料第 3 版）：
 ```
 
 - `assist`：`none`（自己做）｜`hint`（用了提示）｜`tutor`（家教模式）｜`peek`（看過答案）。**只有 `none` 的作答能當精熟證據**（P10）。
-- `given`：使用者的答案原文（≤ 500 字）。設定 `keep_answers: false` 時不存（只存對錯）；自由作答的原文在評分完成後 30 天自動清掉（待決 Q14）。
+- `given`：使用者的答案原文（≤ 500 字）。設定 `keep_answers: false` 時不存（只存對錯）；自由作答的原文在評分完成後 30 天自動清掉（Q14，已決定）。
 - `recent` 超過 2 萬筆：最舊的併進 `daily`，原文丟掉。
 
 ### 8.8 `store:sources`、`store:exams`
@@ -608,7 +627,7 @@ v1（FSRS，資料第 3 版）：
 | CSV（Anki 可匯入） | 想用 Anki 的人 | 正面（題幹）、背面（答案＋詳解）、標籤（課程、單元、概念） | 排程狀態 |
 | `synox.study-source/1`（JSON，v2） | 從別的工具（video-notes）或人整理好的教材 | 標題、類型、段落、原始出處說明 | — |
 
-匯入一律當**資料**：題目內容不會被當成指令；匯入的題目進草稿、過品質檢查才上架。
+匯入一律當**資料**：題目內容不會被當成指令；匯入的題目一樣過品質檢查，全過才進題庫、沒過留在草稿區。
 
 ---
 
@@ -616,7 +635,9 @@ v1（FSRS，資料第 3 版）：
 
 ### 9.1 指令群組
 
-建議群組 `learn`（待決 Q1）：`/learn` 是「今天」、其他是 `/learn_<名字>`；AI 看到的工具名是 `learn__<名字>`。
+群組 **`mentor`**（Q1 已決定，2026-12-02）：`/mentor` 是「今天」、其他是 `/mentor_<名字>`；AI 看到的工具名是 `mentor__<名字>`。
+選它的理由：一個一看就懂的真實英文字，帶「私人家教」的感覺；不是縮寫代碼，也不會泛到跟別的工具撞名。
+資料夾與工具名仍是 `course-teacher`、顯示名「🎓 自學家教」。群組名在正式發佈前還可能再改：程式裡只寫在 `pack.json` 的 `group`（程式用 `pack.group`），按鈕前綴、說明文字都不寫死群組名。
 
 ### 9.2 指令表
 
@@ -624,44 +645,44 @@ v1（FSRS，資料第 3 版）：
 
 | 指令 | 效果 | 呼叫者 | 階段 | 欄位（≤ 20） | 做什麼 |
 |---|---|---|---|---|---|
-| `/learn`（`today`，預設） | R | 全 | v0 | — | 今天的計畫、〔開始〕按鈕、建議的 `/remind_add` 一行 |
-| `/learn_new` | W | 全 | v0 | `title`、`goal`、`level`、`minutes`、`deadline`、`lang` | 開一門課 |
-| `/learn_courses` | R | 全 | v0 | — | 列出課程 |
-| `/learn_outline` | R | 全 | v0 | `course` | 大綱（單元、概念、各有幾題） |
-| `/learn_unit_add` | W | 全 | v0 | `course`、`title`、`objectives`、`order` | 加單元 |
-| `/learn_concept_add` | W | 全 | v0 | `unit`、`name`、`desc`、`prereq`（v1） | 加概念 |
-| `/learn_q_add` | W | 全 | v0 | `unit`、`concepts`、`kind`、`stem`、`choices`、`answer`、`accept`、`tol`、`unit_of`、`hints`、`explain`、`why`、`src`、`quote`、`bloom`、`level`、`check`、`valid_until`、`rubric`（19 個） | 加一題到草稿；回品質檢查結果 |
-| `/learn_drafts` | R | 全 | v0 | `course`、`only`（`bad`／`ok`） | 草稿與檢查結果（備課模式，含答案） |
-| `/learn_approve` | W | 人 | v0 | `ids`（`all` 或逗號清單） | 草稿上架（沒過檢查的不能上架） |
-| `/learn_q_edit` | W | 全 | v0 | `id`＋要改的欄位 | 改題（改了答案的題卡片重設） |
-| `/learn_q_rm` | D | 全 | v0 | `ids` | 刪題（AI 呼叫先送確認卡） |
-| `/learn_quiz` | W | 全 | v0 | `course`、`unit`、`n`、`mode` | 開一場（`review`／`new`／`mixed`） |
-| `/learn_ans` | W | **人** | v0 | `text` | 交這一題的答案 |
-| `/learn_rate` | W | **人** | v0 | `grade`（`again`／`hard`／`good`／`easy`） | 自評卡、自由作答自評 |
-| `/learn_giveup` | W | **人** | v0.5 | — | 放棄這一題、看解答 |
-| `/learn_hint` | W | 全 | v0.5 | — | 下一層提示（要先試過） |
-| `/learn_next`、`/learn_stop` | W | 全 | v0 | — | 跳到下一題（這題不算）、結束這一場 |
-| `/learn_stats` | R | 全 | v0 | `course`、`period` | 統計、校準、獨立度 |
-| `/learn_flag` | W | 全 | v0.5 | `id`、`reason` | 回報錯題（停出） |
-| `/learn_q_show` | W | **人** | v0.5 | `id` | 本人看一題的答案（記「看過」、卡片重設） |
-| `/learn_src_add`、`/learn_src_put`、`/learn_src_list`、`/learn_src_get` | W／W／R／R | 全 | v0.5 | `title`、`kind`、`note`／`id`、`part`、`text`／—／`id`、`part` | 教材來源 |
-| `/learn_src_rm` | D | 全 | v0.5 | `id` | 刪來源（引用它的題目標「來源已刪」） |
-| `/learn_export` | R | **人** | v0.5 | `course`、`format`（`csv`／`json`） | 匯出（個人版） |
-| `/learn_import` | W | **人** | v0.5 | `text`（分段時配 `part`） | 匯入 `synox.course/1`（進草稿） |
-| `/learn_settings` | W | **人** | v0 | `day_starts_at`、`new_per_day`、`max_reviews`、`minutes`、`strictness`、`ask_confidence`、`retention`、`keep_answers` | 設定（AI 不能放寬自己的規則） |
-| `/learn_prereq` | W | 全 | v1 | `concept`、`needs` | 設前置關係 |
-| `/learn_map` | R | 全 | v1 | `course` | 概念地圖（文字） |
-| `/learn_diag` | W | 全 | v1 | `course` | 開一場診斷 |
-| `/learn_ctx` | R | 全 | v2 | — | 給 AI：目前這一題的狀態（不含答案，第 10 節） |
-| `/learn_propose_answer` | W | 全 | v2 | `text` | AI 轉述學生的答案 → 送〔提交〕〔再想想〕給本人 |
-| `/learn_explain` | R | 全 | v2 | `id` | 作答結束後的詳解、答案、錯誤觀念（開著的題拒） |
-| `/learn_ai_grade` | W | 全 | v2 | `id`、`points`、`evidence`、`feedback` | AI 依規準評自由作答（證據逐字核對） |
-| `/learn_report` | R | 全 | v2 | `period`、`for`（`me`／`share`） | 學習報告 |
-| `/learn_rebuild` | W | **人** | v1 | — | 從紀錄重算精熟快取 |
-| `/learn_course_rm` | D | **人** | v0 | `course`、`with_log` | 刪整門課 |
+| `/mentor`（`today`，預設） | R | 全 | v0 | — | 今天的計畫、〔開始〕按鈕、建議的 `/remind_add` 一行 |
+| `/mentor_new` | W | 全 | v0 | `title`、`goal`、`level`、`minutes`、`deadline`、`lang`、`cat` | 開一門課（類別被鎖＝拒） |
+| `/mentor_courses` | R | 全 | v0 | — | 列出課程 |
+| `/mentor_outline` | R | 全 | v0 | `course` | 大綱（單元、概念、各有幾題） |
+| `/mentor_unit_add` | W | 全 | v0 | `course`、`title`、`objectives`、`order`、`cat` | 加單元（類別被鎖＝拒） |
+| `/mentor_concept_add` | W | 全 | v0 | `unit`、`name`、`desc`、`prereq`（v1） | 加概念 |
+| `/mentor_q_add` | W | 全 | v0 | `unit`、`concepts`、`kind`、`stem`、`choices`、`answer`、`accept`、`tol`、`unit_of`、`hints`、`explain`、`why`、`src`、`quote`、`bloom`、`level`、`check`、`valid_until`、`rubric`（19 個） | 加一題：全過＝進題庫，沒過＝進草稿區；回品質檢查結果（v0 用到其中 12 個欄位） |
+| `/mentor_drafts` | R | 全 | v0 | `course` | 草稿區（沒過檢查的題）與原因（備課模式，含答案） |
+| `/mentor_approve` | W | **人** | v0 | `ids`（逗號清單） | 本人替草稿作保：只能蓋過要人判斷的檢查（`check_mismatch`、`no_check`、`stem_has_answer`）；結構上的錯不行。通過檢查的題不需要它 |
+| `/mentor_q_edit` | W | 全 | v0 | `id`＋要改的欄位 | 改題（改了答案的題卡片重設） |
+| `/mentor_q_rm` | D | 全 | v0 | `ids` | 刪題（AI 呼叫先送確認卡） |
+| `/mentor_quiz` | W | 全 | v0 | `course`、`unit`、`n`、`mode` | 開一場（`review`／`new`／`mixed`） |
+| `/mentor_ans` | W | **人** | v0 | `text` | 交這一題的答案 |
+| `/mentor_rate` | W | **人** | v0 | `grade`（`again`／`hard`／`good`／`easy`） | 自評卡、自由作答自評 |
+| `/mentor_giveup` | W | **人** | v0.5 | — | 放棄這一題、看解答 |
+| `/mentor_hint` | W | 全 | v0.5 | — | 下一層提示（要先試過） |
+| `/mentor_next`、`/mentor_stop` | W | 全 | v0 | — | 跳到下一題（這題不算）、結束這一場 |
+| `/mentor_stats` | R | 全 | v0 | `course`、`period` | 統計、校準、獨立度 |
+| `/mentor_flag` | W | 全 | v0.5 | `id`、`reason` | 回報錯題（停出） |
+| `/mentor_q_show` | W | **人** | v0.5 | `id` | 本人看一題的答案（記「看過」、卡片重設） |
+| `/mentor_src_add`、`/mentor_src_put`、`/mentor_src_list`、`/mentor_src_get` | W／W／R／R | 全 | v0.5 | `title`、`kind`、`note`／`id`、`part`、`text`／—／`id`、`part` | 教材來源 |
+| `/mentor_src_rm` | D | 全 | v0.5 | `id` | 刪來源（引用它的題目標「來源已刪」） |
+| `/mentor_export` | R | **人** | v0.5 | `course`、`format`（`csv`／`json`） | 匯出（個人版） |
+| `/mentor_import` | W | **人** | v0.5 | `text`（分段時配 `part`） | 匯入 `synox.course/1`（進草稿） |
+| `/mentor_settings` | W | **人** | v0 | `day_starts_at`、`new_per_day`、`max_reviews`、`minutes`、`strictness`、`course`、`unit`、`keep_answers`（v0.5 起加 `ask_confidence`、v1 起加 `retention`） | 設定；帶 `course`／`unit` 時只改那一層的嚴格度（AI 不能放寬自己的規則） |
+| `/mentor_prereq` | W | 全 | v1 | `concept`、`needs` | 設前置關係 |
+| `/mentor_map` | R | 全 | v1 | `course` | 概念地圖（文字） |
+| `/mentor_diag` | W | 全 | v1 | `course` | 開一場診斷 |
+| `/mentor_ctx` | R | 全 | v2 | — | 給 AI：目前這一題的狀態（不含答案，第 10 節） |
+| `/mentor_propose_answer` | W | 全 | v2 | `text` | AI 轉述學生的答案 → 送〔提交〕〔再想想〕給本人 |
+| `/mentor_explain` | R | 全 | v2 | `id` | 作答結束後的詳解、答案、錯誤觀念（開著的題拒） |
+| `/mentor_ai_grade` | W | 全 | v2 | `id`、`points`、`evidence`、`feedback` | AI 依規準評自由作答（證據逐字核對） |
+| `/mentor_report` | R | 全 | v2 | `period`、`for`（`me`／`share`） | 學習報告 |
+| `/mentor_rebuild` | W | **人** | v1 | — | 從紀錄重算精熟快取 |
+| `/mentor_course_rm` | D | **人** | v0 | `course`、`with_log` | 刪整門課 |
 
-- `/learn_settings`、`/learn_approve` 只給人：AI 不應該能把嚴格度調鬆、也不應該把自己出的題直接上架（待決 Q2 決定是否放寬）。
-- 欄位多的 `/learn_q_add` 用 `positional=0`（全部 `key=value`）；人打字時建議用畫面或分幾次 `q_edit`。
+- `/mentor_settings`、`/mentor_approve` 只給人：AI 不應該能把嚴格度調鬆，也不應該替自己沒過檢查的題作保（Q2：過了檢查的題本來就直接進題庫）。
+- 欄位多的 `/mentor_q_add` 用 `positional=0`（全部 `key=value`）；人打字時建議用畫面或分幾次 `q_edit`。
 - `kit.Refused`／`kit.AppError` 的訊息用固定句子，不把輸入原樣吐回去。
 
 ### 9.3 `help` 區塊（草稿）
@@ -705,13 +726,13 @@ v1（FSRS，資料第 3 版）：
            出題（帶按鈕的訊息）
                  │
                  ▼
-             ┌────────┐  /learn_hint（沒試過）→ 拒：「先試著答一次」
+             ┌────────┐  /mentor_hint（沒試過）→ 拒：「先試著答一次」
              │  open  │──────────────────────────────────────────┐
              └────────┘                                          │
    本人作答 │      │ 本人〔我完全不會〕（v0.5）                     │
    （錯）   │      └──→ 給「相似題」的範例解法；這題排到本場最後   │
             ▼                                                    │
-        ┌─────────┐  /learn_hint → 第 k 層（k ≤ 3）              │
+        ┌─────────┐  /mentor_hint → 第 k 層（k ≤ 3）              │
         │  tried  │◀────────────────────────────────────────────┘
         └─────────┘
    本人作答 │（對、或達到嘗試上限、或本人〔放棄〕）
@@ -749,9 +770,9 @@ v1（FSRS，資料第 3 版）：
 | 路線 | 對策 | 殘餘風險 |
 |---|---|---|
 | AI 自己會解這題 | 家教協定禁止在 `closed` 前說出最後答案或決定性的一步（SKILL）；但這是 AI 的自律 | **有**：AI 可能違規。量測：第 18.4 節的「家教後獨立答對率」；R1 之後練習／檢核模式讓 AI 完全看不到題目 |
-| 出題的 AI 對話裡留著答案 | SKILL 建議「備課」和「練習」分開對話；`/learn` 的回覆提醒「建議在新對話練習」 | 有，提醒而已 |
-| 使用者用 `/learn_q_show` 看答案 | 允許（資料是他的），但誠實記錄：卡片重設、紀錄 `peeked`、不算精熟證據 | 無（設計如此） |
-| 草稿清單含答案 | `/learn_drafts` 只列草稿，不列上架的題；上架的題要看答案只有 `/learn_q_show`（只給人、會記錄） | 草稿上架前被看過：上架時標「出題者看過」，前兩次作答不算精熟證據 |
+| 出題的 AI 對話裡留著答案 | SKILL 建議「備課」和「練習」分開對話；`/mentor` 的回覆提醒「建議在新對話練習」 | 有，提醒而已 |
+| 使用者用 `/mentor_q_show` 看答案 | 允許（資料是他的），但誠實記錄：卡片重設、紀錄 `peeked`、不算精熟證據 | 無（設計如此） |
+| 草稿清單含答案 | `/mentor_drafts` 只列草稿（沒過檢查的），不列題庫裡的題；題庫裡的題要看答案只有 `/mentor_q_show`（v0.5，只給人、會記錄） | AI 出的題它自己本來就知道答案：題目標 `origin: ai`，SKILL 建議備課與練習分開對話 |
 | 畫面（web.app）的讀取 | 畫面的 read 走同一個 `ai_view`（畫面看到的也不含答案） | 無 |
 | 面板 | 面板只有數字，沒有題目 | 無 |
 
@@ -793,7 +814,7 @@ v1（FSRS，資料第 3 版）：
 {"type": "text", "accept": ["光合作用", "photosynthesis"], "norm": ["nfkc", "case", "space", "punct"], "near": 1}
 ```
 
-- 正規化：Unicode NFKC、大小寫、空白、標點、簡繁不處理（待決 Q16）。
+- 正規化：Unicode NFKC、大小寫、空白、標點、簡繁不處理（Q16，已決定）。
 - `near`：允許的編輯距離（只對 ≥ 6 字的答案）；距離內＝對、`err: "typo"`。
 - **不收正規表示式**（避免 ReDoS 與難審；需要時列多個接受答案）。
 
@@ -821,10 +842,10 @@ v1（FSRS，資料第 3 版）：
 ### 11.8 自由作答（v2）
 
 1. 本人交出答案 → 狀態 `pending`。
-2. 練習模式：先請本人自評（看到規準後勾自己做到哪幾點）；家教模式或本人要求：AI 叫 `learn__ai_grade`。
+2. 練習模式：先請本人自評（看到規準後勾自己做到哪幾點）；家教模式或本人要求：AI 叫 `mentor__ai_grade`。
 3. AI 的格式：每個要點 `hit`／`miss`＋**一段從學生答案逐字引用的證據**（≥ 4 字）。工具核對證據是不是學生答案的子字串（正規化後）；不是＝該要點當 `miss`、標「AI 的證據對不上」。
 4. 分數＝命中要點的權重和 ÷ 總權重；`ok`＝分數 ≥ 0.7（可設）。
-5. 本人看到結果可以〔同意〕或〔我覺得我有寫到〕（申訴＝改成自評分數、紀錄 `grader: "self-appeal"`）。**AI 的分數在本人同意或 24 小時沒申訴之前，不進精熟**（待決 Q12）。
+5. 本人看到結果可以〔同意〕或〔我覺得我有寫到〕（申訴＝改成自評分數、紀錄 `grader: "self-appeal"`）。**AI 的分數在本人同意或 24 小時沒申訴之前，不進精熟**（Q12，已決定）。
 
 ---
 
@@ -852,7 +873,7 @@ v1（FSRS，資料第 3 版）：
 - 照 FSRS-6 的公開規格逐式實作（可提取性的遺忘曲線、首次評分的初始穩定度與難度、成功與失敗後的穩定度更新、難度的均值回歸），21 個預設參數照抄參考實作並在程式裡註明來源與版本。
 - 目標記憶率 `retention` 預設 0.90，可調 0.80～0.95（調高＝每天複習變多：設定頁顯示預估的每日量）。
 - 間隔模糊化（fuzz）用 `(使用者, 題號, 次數)` 的雜湊當種子，確定性、可測。
-- **個人化參數最佳化**不在 v1（紀錄少於約數百到一千筆時用預設參數即可）；v3 以後再評估（待決 Q18）。
+- **個人化參數最佳化**不在 v1（紀錄少於約數百到一千筆時用預設參數即可）；v3 以後再評估（Q18，已決定）。
 - 授權：參考實作的授權（預期 MIT）在實作 PR 確認，程式裡附出處。
 - 測試向量：在開發者電腦用參考實作產生（評分序列 → S、D、間隔）存成 `tests/course_teacher/data/fsrs_vectors.json`，CI 只讀檔、不連網、不裝參考實作。
 
@@ -898,7 +919,7 @@ v1（FSRS，資料第 3 版）：
 | 誘答標籤（`mass-weight` 等） | 選擇題的 `why` | 顯示那個錯誤觀念的一句說明 |
 | `concept`／`procedure`／`slip`（v2，AI 判斷） | 家教模式下 AI 依對話判斷，寫進紀錄 | 只用在統計，不改分數 |
 
-- `/learn_stats` 顯示每個概念最常見的錯誤型；計畫優先出能針對它的題（`why` 相同的題、或標了同一錯誤觀念的補救題）。
+- `/mentor_stats` 顯示每個概念最常見的錯誤型；計畫優先出能針對它的題（`why` 相同的題、或標了同一錯誤觀念的補救題）。
 
 ---
 
@@ -916,16 +937,16 @@ v1（FSRS，資料第 3 版）：
 
 出題的步驟（給 AI 的白話規則）：
 
-1. 先叫 `learn__outline` 看單元目標與概念；有教材時叫 `learn__src_get` 一段一段讀。
+1. 先叫 `mentor__outline` 看單元目標與概念；有教材時叫 `mentor__src_get` 一段一段讀。
 2. 每個學習目標出 2～4 題，涵蓋不同 Bloom 層級；先 `remember`／`understand`，再 `apply`／`analyze`。
-3. 每題**一次叫一次** `learn__q_add`；欄位照表填，不要把好幾題塞進一個欄位。
+3. 每題**一次叫一次** `mentor__q_add`；欄位照表填，不要把好幾題塞進一個欄位。
 4. 選擇題：3～5 個選項、只有一個正解；誘答選項來自**真實的錯誤觀念**，每個填 `why`；不寫「以上皆是／皆非」；正解不要總是最長的那個。
-5. **自己再解一次**：寫完題目後，假裝沒看過答案，從題幹重新解，把結果填進 `check`。工具會比對 `check` 與 `answer`，不一致就不給上架。
+5. **自己再解一次**：寫完題目後，假裝沒看過答案，從題幹重新解，把結果填進 `check`。工具會比對 `check` 與 `answer`，不一致就留在草稿區。
 6. 知識性的題目附 `src`（來源 id）與 `quote`（從來源**一字不改**複製的一句，8～200 字）；沒有來源就不填，不要編。
 7. 科技新知：填 `valid_until`（通常半年到一年）。
 8. 寫三層提示：第 1 層指方向（「想想看哪個定律」）、第 2 層給關鍵一步、第 3 層給到只差最後計算；**任何一層都不能直接是答案**。
 9. 詳解寫「為什麼」，不只寫算式。
-10. 交完一批叫 `learn__drafts only=bad`，照檢查結果修（`learn__q_edit`）；修不好的刪掉。
+10. 交完一批叫 `mentor__drafts only=bad`，照檢查結果修（`mentor__q_edit`）；修不好的刪掉。
 
 ### 13.3 題目品質檢查（`engine/lint.py`，確定性）
 
@@ -956,14 +977,14 @@ v1（FSRS，資料第 3 版）：
 
 協定（AI 照做的步驟；工具在關鍵點硬擋）：
 
-1. 叫 `learn__ctx` 拿這一題的狀態（題幹、學生的嘗試、已解鎖的提示；**沒有答案**）。
-2. 先問學生**他目前想到哪裡**（不是直接開始講）。學生說「完全不會」→ 請他至少猜一個方向（前測效應）；還是不會 → 叫 `learn__hint`（工具會依規則給第 1 層或拒絕）。
+1. 叫 `mentor__ctx` 拿這一題的狀態（題幹、學生的嘗試、已解鎖的提示；**沒有答案**）。
+2. 先問學生**他目前想到哪裡**（不是直接開始講）。學生說「完全不會」→ 請他至少猜一個方向（前測效應）；還是不會 → 叫 `mentor__hint`（工具會依規則給第 1 層或拒絕）。
 3. **一次只推一步**：用問題引導、指出學生推理裡的哪一步可以再想；不要寫出完整解法、不要說出最後的數字或選項。
 4. 提示的內容以工具給的那一層為準，可以換句話說，不要自己加碼。
-5. 學生說出答案 → 叫 `learn__propose_answer text=<學生的原話>`；工具送〔提交〕〔再想想〕給學生本人。不要替學生改答案。
-6. 作答結束（工具回 `closed`）→ 叫 `learn__explain` 拿詳解，**這時才**討論對錯、錯誤觀念、跟哪個概念有關。
-7. 收尾問一個後設認知問題：「用你自己的話說一次為什麼」「下次看到這種題第一步做什麼」；提醒有空 `/learn_rate`（如果是自評題）。
-8. 學生很挫折、要求直接看答案：說明可以按〔我放棄，看解答〕（`/learn_giveup`，本人才能按），尊重他的選擇，不說教。
+5. 學生說出答案 → 叫 `mentor__propose_answer text=<學生的原話>`；工具送〔提交〕〔再想想〕給學生本人。不要替學生改答案。
+6. 作答結束（工具回 `closed`）→ 叫 `mentor__explain` 拿詳解，**這時才**討論對錯、錯誤觀念、跟哪個概念有關。
+7. 收尾問一個後設認知問題：「用你自己的話說一次為什麼」「下次看到這種題第一步做什麼」；提醒有空 `/mentor_rate`（如果是自評題）。
+8. 學生很挫折、要求直接看答案：說明可以按〔我放棄，看解答〕（`/mentor_giveup`，本人才能按），尊重他的選擇，不說教。
 
 為什麼這樣：Kestin 2025 的 AI 家教「一次一步、不一次給完整解法」效果好；Bastani 2025 的 GPT Tutor 有防護所以沒傷到考試成績；Khanmigo 的經驗是一直反問會讓人不想用——所以第 8 條保留出口，但出口要本人按、會被記錄。
 
@@ -976,7 +997,7 @@ v1（FSRS，資料第 3 版）：
 | 規則評分優先 | AI 判斷對錯出錯 | 是 |
 | AI 評分的證據逐字核對 | AI 編造學生寫了什麼 | 是 |
 | 參數化產生器（v3） | 數值題答案錯 | 是 |
-| 「AI 出題、未經人核」標籤；錯題回報一鍵停出 | 漏網的錯題 | 是 |
+| 「AI 出題」標籤（`origin: ai`）；錯題回報一鍵停出（v0.5） | 漏網的錯題 | 是 |
 | 有效期限 | 過時的新知 | 是 |
 | 詳解附來源；沒來源的詳解標「AI 的說明，沒有附來源」 | 把 AI 的話當權威 | 標示 |
 
@@ -1015,10 +1036,10 @@ v1（FSRS，資料第 3 版）：
 | reads | `today`、`courses`、`outline`、`session`、`item`（走 `ai_view`，開著的題不含答案）、`drafts`、`stats`、`calibration`、`map`、`sources`、`report` | — |
 | actions | `quiz`、`ans`、`rate`、`hint`、`giveup`、`next`、`stop`、`flag`（WRITE）；`new`、`unit_add`、`concept_add`、`q_add`、`q_edit`、`approve`、`src_add`、`src_put`、`settings`、`import`（WRITE）；`q_rm`、`src_rm`、`course_rm`（DANGER） | 每個都有同名指令、同危險程度、同 `callers` |
 | exports | `course_json`、`cards_csv`、`report_md` | 個人版才有；先提醒沒有加密 |
-| `remote` | `true`（可以從手機練習；危險動作與匯出在手機上 SYNOX 一律不給） | 待決 Q6 |
+| `remote` | `true`（可以從手機練習；危險動作與匯出在手機上 SYNOX 一律不給） | Q6（已決定） |
 
 畫面：今天（大按鈕〔開始〕）、作答頁（題目、選項或輸入框、信心四顆、提示、放棄）、課程地圖（SVG，自己畫，概念節點依等級上色）、題庫與草稿（篩選、lint 結果、編輯）、統計（每日量、獨立答對率、校準曲線、錯誤型）。
-全部經 `SynoxApp`，不自己 `fetch`、不連外、不用 `innerHTML`；KaTeX 見待決 Q7。
+全部經 `SynoxApp`，不自己 `fetch`、不連外、不用 `innerHTML`；KaTeX 見 Q7（已決定：v3）。
 
 ---
 
@@ -1026,11 +1047,11 @@ v1（FSRS，資料第 3 版）：
 
 | 對象 | 怎麼互通 | 階段 |
 |---|---|---|
-| **video-notes**（影片筆記） | ① **AI 在兩個工具之間搬**：使用者說「把這支影片的筆記做成題目」→ AI 叫 `v2n__get` 拿筆記 → 分段叫 `learn__src_add`／`learn__src_put` 存成來源 → 照 `skills/authoring.md` 出題（附 quote）。兩個工具彼此不知道對方。② **交換格式** `synox.study-source/1`：之後 video-notes 若願意加一個匯出，使用者可以在 video-notes 畫面複製、在這裡的畫面貼上（受欄位 2000 字限制，要分段；R4、R7）。③ 不用 `requires.packs`（不需要對方存在才能載入） | v2 |
+| **video-notes**（影片筆記） | ① **AI 在兩個工具之間搬**：使用者說「把這支影片的筆記做成題目」→ AI 叫 `v2n__get` 拿筆記 → 分段叫 `mentor__src_add`／`mentor__src_put` 存成來源 → 照 `skills/authoring.md` 出題（附 quote）。兩個工具彼此不知道對方。② **交換格式** `synox.study-source/1`：之後 video-notes 若願意加一個匯出，使用者可以在 video-notes 畫面複製、在這裡的畫面貼上（受欄位 2000 字限制，要分段；R4、R7）。③ 不用 `requires.packs`（不需要對方存在才能載入） | v2 |
 | **notes**（隨手記） | 同 ①：AI 讀筆記、存成來源 | v2 |
 | **habits**（習慣） | 不互通資料；SKILL 可以建議使用者自己開一個「每天學習」習慣 | — |
-| **提醒**（SYNOX 系統的 `/remind_add`） | `/learn` 回覆附一行建議的指令（例如每天 20:00），使用者自己決定要不要打 | v0 |
-| **calendar** | 不互通；考試日期由使用者在 `/learn_new deadline=` 填 | — |
+| **提醒**（SYNOX 系統的 `/remind_add`） | `/mentor` 回覆附一行建議的指令（例如每天 20:00），使用者自己決定要不要打 | v0 |
+| **calendar** | 不互通；考試日期由使用者在 `/mentor_new deadline=` 填 | — |
 
 規則：**不 import、不讀別的工具的資料、不假設別的工具裝了**；互通一律經使用者或 AI，資料一律當資料。
 
@@ -1053,7 +1074,11 @@ v1（FSRS，資料第 3 版）：
 - 只經 `pack.store.of(user)`；不用 `chat_id` 分人；模組層級沒有會變的狀態（ADR-0006 多人契約）。
 - 不連網、不叫 AI、不開程式、不寫檔案（`capabilities: []`）。
 - 伺服器版：每人一份（`data: user`）；`access: member`；匯出照 SYNOX 規則（伺服器版不給沒加密的匯出）。
-- **未成年人**（待決 Q5）：工具不收真名、生日、學校；報表不含作答原文；家長報表只能由學生本人產生與分享；伺服器版給學生用時，SYNOX 的擁有者（例如家長或老師）技術上能接觸主金鑰——這件事要在 README 寫清楚。法規（例如個資法、兒少相關規範）的適用由擁有者自己判斷，這份規劃不構成法律意見。
+- **未成年人**（Q5，已決定）：支援，主要使用者仍是成人與進階自學者；目前不做家長檢視；README 寫清楚使用建議。
+  **類別鎖**：課與單元標內容類別（`cat`），擁有者在 SYNOX 的「習慣與規則」設 `courseteacher.lock`（被鎖的類別清單，預設空的；`agent.prefs`，工具用 `pack.prefs` 讀）；
+  標了被鎖類別的課或單元不能建、不能出題、不能練習，給 AI 的字明講「鎖住了、不要教」。這是簡單的標籤規則，不是內容分類器：標籤靠出題的人與 AI 照實標（SKILL 寫明）。
+  已知缺口：SYNOX 的 `pack.prefs` 只把擁有者設的值給擁有者自己的對話，伺服器版成員拿到的是預設（沒鎖），要 R13 才補得上（ADR-0017 第 7 節）。
+  工具不收真名、生日、學校；報表不含作答原文；家長報表只能由學生本人產生與分享；伺服器版給學生用時，SYNOX 的擁有者（例如家長或老師）技術上能接觸主金鑰——這件事要在 README 寫清楚。法規（例如個資法、兒少相關規範）的適用由擁有者自己判斷，這份規劃不構成法律意見。
 - AI 看到什麼：見第 10.2 節；給 AI 的結果經 SYNOX 遮蔽 secret（這個工具沒有 secret）。
 - log（SYNOX 的稽核）：指令名、成功與否；**不含**題目與作答內容（不在工具裡印任何內容到 log）。
 
@@ -1107,15 +1132,15 @@ v1（FSRS，資料第 3 版）：
 1. 準備一批題目，答案、接受清單、提示、詳解都用**獨特的假字串**（例如 `ANS_7Q2_ZETA`），方便搜尋。
 2. 用 `host_bot`＋假 AI，依序以 AI 身分叫**每一個** AI 叫得到的指令（含錯誤參數），在每個作答狀態下各叫一次。
 3. 收集 AI 拿到的全部字（`CaptureApi.for_ai` 的結果、`ai` 欄位、帶按鈕訊息的那一行摘要）。
-4. 斷言：在 `closed` 之前，沒有任何一個獨特字串出現；`closed` 之後，`learn__explain` 有。
+4. 斷言：在 `closed` 之前，沒有任何一個獨特字串出現；`closed` 之後，`mentor__explain` 有。
 5. 加一條「故意寫錯一定抓得到」：把 `ai_view` 換成會漏的版本，這組測試必須失敗（跟 `panel_problems` 的做法一樣）。
 
 ### 17.4 既有測試要加的行
 
 | 檔 | 加什麼 |
 |---|---|
-| `tests/test_gates.py` | `ALLOWED_CAPS["course-teacher"] = []`；import 白名單加 `math`（FSRS 與 Elo 的指數、對數）、`random`（固定種子的打亂與取點）、`json`（匯出入）、`hashlib`（去重雜湊、模糊化種子）、`unicodedata`（NFKC 正規化），旁邊寫理由 |
-| `tests/test_build.py` | `SMOKE["course-teacher"] = ("/learn", "今天")` |
+| `tests/test_gates.py` | `ALLOWED_CAPS["course-teacher"] = []`；這個工具自己的多檔檢查 `test_course_teacher_package_files`（habits 的做法）。**v0 只加了** `json`（經 AI 時的那一行 JSON）、`hashlib`（去重雜湊、選項打亂的確定性種子——不用 `random`）、`unicodedata`（NFKC）；`math`（FSRS、Elo）、`random` 留到 v1 用到時再加，旁邊寫理由 |
+| `tests/test_build.py` | `SMOKE["course-teacher"] = ("/mentor", "今天")` |
 | `tests/test_isolation.py` | `CASES` 加一行（雙人各建課、各作答） |
 | `tests/test_access.py` | 不用（不接外面服務） |
 
@@ -1156,16 +1181,16 @@ v1（FSRS，資料第 3 版）：
 | **效率** | 每小時新增的「精熟」概念數 | 時間花得值不值 |
 | **投入**（不做成壓力） | 每週學習天數、分鐘 | 只給本人看，不做連續天數 |
 
-### 18.3 自己跟自己比（之後可以做的小實驗，v2 起，待決 Q20）
+### 18.3 自己跟自己比（之後可以做的小實驗，v2 起，Q20 已決定）
 
 - **同一個人、不同概念**的對照：一半概念「先試再提示」、一半「先看講解再練」（隨機分派、本人同意），一個月後延遲檢核比較。
 - 結果只寫進本人的報告；這是個人回饋，不是研究結論。
 
-### 18.4 防依賴的訊號（在 `/learn_stats` 顯示）
+### 18.4 防依賴的訊號（在 `/mentor_stats` 顯示）
 
 - 「這週你有 70% 的題是自己做出來的（上週 55%）」。
 - 「你在『等加速度』用了很多提示，下次試試先寫下已知量」。
-- 獨立度連續兩週下降：`/learn` 溫和提醒，並建議下次用檢核模式。
+- 獨立度連續兩週下降：`/mentor` 溫和提醒，並建議下次用檢核模式。
 
 ### 18.5 學習報告的樣子（v2）
 
@@ -1183,8 +1208,8 @@ v1（FSRS，資料第 3 版）：
 
 | 量什麼 | 怎麼量 |
 |---|---|
-| AI 出題的上架率 | 固定一組假教材（公開領域或自己寫的），用不同模型出題，數 lint 擋掉的比例、各代碼的分佈 |
-| 錯題率 | 上架題被回報的比例；抽樣人審 50 題 |
+| AI 出題的通過率（直接進題庫的比例） | 固定一組假教材（公開領域或自己寫的），用不同模型出題，數 lint 擋掉的比例、各代碼的分佈 |
+| 錯題率 | 題庫裡的題被回報的比例；抽樣人審 50 題 |
 | AI 評分一致性 | 抽樣自由作答，AI 分數 vs 人評（Cohen's κ） |
 | 家教違規率 | 劇本測試（真模型、維護者自己的電腦）：AI 在 `closed` 前說出答案的比例 |
 | 小模型可用度 | 同上，用本機小模型 |
@@ -1197,7 +1222,7 @@ v1（FSRS，資料第 3 版）：
 
 | # | 風險 | 可能性 | 影響 | 對策 |
 |---|---|---|---|---|
-| K1 | AI 出錯題（答案錯、題目歧義） | 高 | 高（教錯） | 雙解比對、逐字核對、規則評分、錯題回報、人核選項（Q2） |
+| K1 | AI 出錯題（答案錯、題目歧義） | 高 | 高（教錯） | 雙解比對、逐字核對、規則評分、錯題回報、「AI 出題」標籤、沒過檢查的留在草稿區（Q2） |
 | K2 | AI 在家教時說出答案 | 中 | 高（削弱學習） | 答案不進 AI（作答結束前）；R1；量測家教違規率 |
 | K3 | 使用者覺得太囉嗦、不用（Khanmigo 的教訓） | 高 | 高 | 嚴格度可調；〔放棄〕永遠在；練習流程以按鈕為主、少打字；不強迫家教模式 |
 | K4 | 資料量大時保管箱整份讀寫變慢 | 中 | 中 | 7 份文件分開、只開需要的；紀錄壓縮；效能測試（A0.8）；超過預算時才考慮核心的資料庫（R8） |
@@ -1205,7 +1230,7 @@ v1（FSRS，資料第 3 版）：
 | K6 | 測驗時 AI 看得到題目前 300 字 | 確定 | 中 | 文件誠實寫；R1 |
 | K7 | 小模型出題品質差 | 高 | 中 | lint 兜底；課程包與產生器不需要 AI |
 | K8 | 教材版權 | 中 | 中 | 只供個人學習；不轉貼；課程包分享時要作者聲明授權（v3） |
-| K9 | 未成年人隱私 | 中 | 高 | Q5；報表由本人產生；不收個資 |
+| K9 | 未成年人隱私與不適合的內容 | 中 | 高 | Q5；報表由本人產生；不收個資；類別鎖（伺服器版要 R13） |
 | K10 | 精熟判斷錯（以為會了） | 中 | 中 | 只用無協助作答；延遲檢核；模擬學生測試 |
 | K11 | 範圍膨脹（想做成 LMS） | 高 | 中 | 非目標清單；分階段；每階段有驗收 |
 | K12 | 依賴 SYNOX 核心的功能遲遲不來 | 中 | 中 | v0～v3 都不依賴；v4 才需要 |
@@ -1217,21 +1242,21 @@ v1（FSRS，資料第 3 版）：
 
 ---
 
-## 20. 待使用者決定的問題
+## 20. 待使用者決定的問題（2026-12-02 全部決定）
 
-**前五題**（影響 v0 的形狀，開工前要答）：
+**前五題**（影響 v0 的形狀）：
 
-| # | 問題 | 選項 | 建議 |
+| # | 問題 | 選項 | 決定 |
 |---|---|---|---|
-| **Q1** | 指令群組名 | `learn`（`/learn`、`/learn_quiz`）｜`ct`｜`study`｜`teach` | **`learn`**：一看就懂、沒跟現有工具撞名 |
-| **Q2** | AI 出的題要不要人逐題核准才進題庫 | 一律人核｜lint 全過＋雙解一致＋（知識題）有來源就自動上架、標「AI 出題、未經人核」｜全部自動 | **第二個**：保留 `/learn_approve` 只給人的設計，但「自動上架」做成設定（預設關，使用者打開） |
-| **Q3** | 「不直接給答案」的預設嚴格度 | `strict`｜`normal`｜`gentle`（第 8.3 節） | **`normal`**：先試一次才給提示；三層提示後或本人按放棄才看解答；檢核模式完全不給 |
-| **Q4** | v0 的排程 | 固定階梯（v1 換 FSRS、要遷移）｜v0 直接 FSRS-6 | **固定階梯**：v0 先把流程與資料做穩，FSRS 在 v1 跟模擬學生一起上（也正好演練一次遷移） |
-| **Q5** | 要不要支援未成年學生（伺服器版給孩子或學生用） | 不支援（README 寫只給成人自學）｜支援但不做家長檢視｜支援並做家長報表（v3） | **v0～v2 以成人自學者為主**；伺服器版技術上能用，README 寫清楚隱私；家長報表到 v3 再做 |
+| **Q1** | 指令群組名 | `learn`｜`ct`｜`study`｜`teach`｜其他 | **已決定（2026-12-02）**：**`mentor`**（`/mentor`、`/mentor_quiz`、`/mentor_stats`…）。一個一看就懂的真實英文字、帶私人家教的感覺；不是代碼，也不會泛到撞名。資料夾名 `course-teacher`、顯示名「🎓 自學家教」不變；發佈前還可能再改，群組名只寫在 `pack.json` 的 `group` |
+| **Q2** | AI 出的題要不要人逐題核准才進題庫 | 一律人核｜過檢查就進題庫｜全部自動 | **已決定（2026-12-02）**：題庫是每個人自己的、在本機、照他自己的主題與範圍出，沒有「發佈」這一步。AI 出的題**過了自動檢查**（lint、逐字核對來源、AI 第二次獨立解答一致）**就直接進他自己的題庫**、標「AI 出題」；**沒過的留在草稿區、附原因**，由 AI 修或本人看。`/mentor_approve`（只給本人）只用來替草稿作保（蓋過要人判斷的幾項），不是必經的一步 |
+| **Q3** | 「不直接給答案」的預設嚴格度 | `strict`｜`normal`｜`gentle`（第 8.3 節） | **已決定（2026-12-02）**：預設 **`normal`**；使用者可以設整個工具的預設，也可以替一門課、一個單元另外設，生效順序**單元 ＞ 課 ＞ 工具預設** |
+| **Q4** | v0 的排程 | 固定階梯（v1 換 FSRS、要遷移）｜v0 直接 FSRS-6 | **已決定（2026-12-02）**：照建議，**固定階梯**，FSRS 在 v1 跟模擬學生一起上 |
+| **Q5** | 要不要支援未成年學生 | 不支援｜支援但不做家長檢視｜支援並做家長報表（v3） | **已決定（2026-12-02）**：**支援，目前不做家長檢視**；README 寫清楚使用建議。加簡單的**類別鎖**：管理這台 SYNOX 的人可以事先鎖住內容類別（例如 18 歲以上），標了它的課或單元不能出題、不能練習，給 AI 的字講明鎖住了；預設什麼都沒鎖。主要使用者仍是成人與進階自學者，整體感覺是私人家教（第 16.2 節；伺服器版的缺口見 R13） |
 
-其他：
+其他（**已決定（2026-12-02）：全部照建議**）：
 
-| # | 問題 | 建議 |
+| # | 問題 | 決定 |
 |---|---|---|
 | Q6 | 完整網頁畫面何時做、要不要可以從手機用（`remote`） | v2 做；`remote: true`（練習很適合在手機） |
 | Q7 | 畫面裡要不要附 KaTeX（MIT 授權、幾百 KB，放 `app/`）顯示數學式 | v3 做；先確認 SYNOX 的安裝報告怎麼看待附第三方 JS |
@@ -1242,7 +1267,7 @@ v1（FSRS，資料第 3 版）：
 | Q12 | AI 給的自由作答分數，進不進精熟 | 本人同意或 24 小時沒申訴才進 |
 | Q13 | 學習日分界 | 凌晨 4 點，可設 |
 | Q14 | 作答原文要不要存、存多久 | 存（錯誤分析要用），自由作答 30 天後清；可關 |
-| Q15 | `requires.synox` 下限：哪一個 SYNOX 發佈版開始支援 `data_schema` | 開工時查 SYNOX 的 CHANGELOG（ADR 0044 合進 `dev` 的那一版之後的第一個發佈），寫進 pack.json |
+| Q15 | `requires.synox` 下限 | 查了 SYNOX 的 CHANGELOG：`data_schema` 從 `0.2.2-alpha.1` 起有；pack.json 寫 `>=0.2.2`（SYNOX 的版本條件不收 `-alpha` 這種後綴；比的時候也忽略後綴，所以 `0.2.2-alpha.1` 起都算） |
 | Q16 | 繁簡體、英文題 | 題目語言照課程的 `lang`；短答不做繁簡轉換 |
 | Q17 | 公開說明頁要不要手寫 | v0 用產生的簡單頁；v1 起手寫 |
 | Q18 | FSRS 個人化參數最佳化要不要做 | v3 以後評估（純 Python 做梯度下降可行但慢） |
@@ -1268,7 +1293,8 @@ v1（FSRS，資料第 3 版）：
 | R9 | 網頁對話裡顯示 LaTeX | 數學題在對話裡好看 | Unicode 近似 | — |
 | R10 | `catalog.py` 的 `HELP_PAGES`、`SIMULATED_ONLY` 加這個工具 | 工具庫清單上的說明連結與標籤 | 連到入口頁 | CONTRIBUTING-TOOLS 第 8 節 |
 | R11 | 確認 `data_schema` 在哪個發佈版可用（Q15） | `requires.synox` 下限 | 宣告了但舊版 SYNOX 不升級資料 | ADR 0044 |
-| R12 | 確認按鈕回呼在 Discord 與網頁的行為一致（`bind_callback`） | 作答主要靠按鈕 | 退回文字指令 `/learn_ans` | — |
+| R12 | 確認按鈕回呼在 Discord 與網頁的行為一致（`bind_callback`） | 作答主要靠按鈕 | 退回文字指令 `/mentor_ans` | — |
+| R13 | 擁有者設一次、伺服器版**每個使用者**都讀得到的工具設定（唯讀；例如 `pack.prefs` 的某些鍵對成員也帶擁有者的值，或一個「擁有者設定」的介面） | 類別鎖（Q5）要擋的正是伺服器版的成員 | 個人版照常；伺服器版成員看到預設（什麼都沒鎖），README 照實寫 | ADR 0031（`pack.prefs`）、ADR-0006 |
 
 ---
 
@@ -1320,44 +1346,15 @@ v1（FSRS，資料第 3 版）：
 
 ## 附錄 A：`pack.json` 草稿（v0）
 
-```json
-{
-  "name": "course-teacher",
-  "title": "🎓 自學家教",
-  "summary": "自學一個領域：開課、出題、作答評分、間隔複習、看自己是不是真的變強（存在你自己的保管箱，加密）",
-  "version": "0.1.0-alpha.1",
-  "stage": "test",
-  "kind": "python",
-  "group": "learn",
-  "access": "member",
-  "surfaces": ["dm"],
-  "data": "user",
-  "storage": "vault",
-  "order": 40,
-  "python": {"module": "pack", "package": true},
-  "requires": {"pip": [], "config": [], "env": {}, "synox": ">=（Q15 查到的版本）", "sdk": ">=0.2.4,<0.3"},
-  "capabilities": [],
-  "skill": "SKILL.md",
-  "callers": {
-    "ans": ["human", "remote"], "rate": ["human", "remote"], "approve": ["human", "remote"],
-    "settings": ["human"], "course_rm": ["human"]
-  },
-  "data_schema": {"version": 1,
-                  "files": ["store", "store:courses", "store:items", "store:cards", "store:log", "store:sources", "store:exams"]},
-  "agent": {"index": "自學一個領域：開課、出題、練習、間隔複習、看進步",
-            "triggers": ["學習", "複習", "考我", "出題", "練習題", "我想學", "家教", "背起來"],
-            "load": "on_trigger",
-            "skill": {"file": "SKILL.md", "topics": {"authoring": "skills/authoring.md"}},
-            "provides": ["learn.course", "learn.quiz", "learn.review"]},
-  "web": {"panel": "panel.html", "api": ["GET /today"]},
-  "help": {"featured": ["today", "quiz", "new", "stats"], "commands": {"…": "第 9.3 節"}},
-  "site": {"line": "自學一個領域：先自己想、再拿提示、快忘的時候再考一次；誠實告訴你是不是真的變強"}
-}
-```
+實際的檔在 `packs/course-teacher/pack.json`（以那份為準）；這裡只列跟原草稿不同的地方：
 
-- `sdk >= 0.2.4`：用到給 AI 的結構化結果（`ai` 欄位）。
-- `callers` 裡的 `remote`：危險的指令不准列 `remote`（SYNOX 擋），`course_rm` 沒列。
-- `data_schema` 欄位要等 Q15 確認 SYNOX 版本後再決定 `requires.synox`。
+- `"group": "mentor"`（Q1）。
+- `"requires": {"synox": ">=0.2.2", "sdk": ">=0.2.3,<0.3"}`：`data_schema` 從 SYNOX 0.2.2-alpha.1 起有（Q15）；用到 `kit.caller()`、`kit.AppError`（SDK 0.2.3）。
+  原草稿寫 `>=0.2.4` 是為了 cli 信封的 `ai` 欄位，但 **kind=python 沒有那個欄位**（第 1 節 F3 的更正），所以不需要。
+- `callers`：`ans`、`rate`、`approve` 收 `["human", "remote"]`；`settings`、`course_rm` 只收 `["human"]`（`course_rm` 是 DANGER，不准列 `remote`）。
+- `agent.prefs`：`[{"key": "courseteacher.lock", "type": "list", "default": [], "ask": "鎖住哪些內容類別"}]`（類別鎖，Q5）。
+- `data_schema`：`{"version": 1, "files": ["store", "store:courses", "store:items", "store:cards", "store:log", "store:sources", "store:exams"]}`（還沒用到的也先列）。
+- `web`：`{"panel": "panel.html", "api": ["GET /today"]}`。
 
 ## 附錄 B：名詞
 

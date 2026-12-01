@@ -45,6 +45,7 @@ LOCAL_PROGRAM = ("video-notes", "claude-resetter")
 LOCAL_PROGRAM_OPENS = {"video-notes": ["launch", "read_note"], "claude-resetter": []}
 # pack 名稱 → 宣告的 capabilities（其他一律不准；每個都要明寫，沒有就寫 []——ADR-0006 C5）
 ALLOWED_CAPS = {"calendar": ["filesystem:own"], "todo": [], "bullet": [], "money": ["filesystem:own"], "notes": [], "habits": [],
+                "course-teacher": [],
                 "diary": ["filesystem:own"],
                 "guitar": [],
                 "projects": ["filesystem:any"],
@@ -282,7 +283,7 @@ def test_local_program_tools_only_use_app_jobs(name):
     assert sorted(owners.get(id(n)) for n in opens) == LOCAL_PROGRAM_OPENS[name]
 
 
-@pytest.mark.parametrize("name", [n for n in PYTHON_PACKS if n not in ("money", "projects", "habits") and n not in LOCAL_PROGRAM])    # projects：tests/test_projects.py 自己的靜態規則；habits：test_habits_no_network_subprocess_exec_or_files
+@pytest.mark.parametrize("name", [n for n in PYTHON_PACKS if n not in ("money", "projects", "habits", "course-teacher") and n not in LOCAL_PROGRAM])    # projects：tests/test_projects.py 自己的靜態規則；habits、course-teacher：下面各自的多檔工具檢查
 def test_no_network_subprocess_exec_or_stray_files(name):
     text = source(name)
     tree = ast.parse(text)
@@ -416,6 +417,45 @@ def test_habits_no_network_subprocess_exec_or_files():
                 assert top in HABITS_IMPORTS, f"habits/{rel}: unexpected import {mod}"
         for pattern in FORBIDDEN_TEXT:
             assert not re.search(pattern, text), f"habits/{rel}: {pattern}"
+
+
+# 自學家教（多檔工具：pack.py＋bridge/＋engine/＋migrations.py；ADR-0017）：只准標準庫的純計算。多准的（都不連網、不開程式）：
+# json（經 AI 呼叫時給 AI 的那一行精簡 JSON）、hashlib（題目去重的雜湊、選項打亂的確定性種子，不用 random）、
+# unicodedata（NFKC：全形數字、全形字母的評分正規化）、typing、__future__。不碰檔案、不碰 pack.path——資料只走 pack.store.of(user)；
+# engine／bridge 連 pack.store 都不碰（pack.py 交進來）；自己的評分不用 eval／compile。
+COURSE_TEACHER_IMPORTS = ALLOWED_IMPORTS + ("__future__", "typing", "json", "hashlib", "unicodedata")
+
+
+def test_course_teacher_package_files():
+    sources = python_sources("course-teacher")
+    assert {"pack.py", "migrations.py", "bridge/commands.py", "engine/attempt.py", "engine/grade.py"} <= set(sources)
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                mods = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    assert rel != "migrations.py", "migrations.py 不能 import 工具自己的模組（SYNOX ADR 0044）"
+                    continue
+                mods = [node.module or ""]
+            elif isinstance(node, ast.Call):
+                assert _call_name(node) not in ("open", "os.remove", "os.listdir", "os.makedirs", "eval", "exec",
+                                                "compile", "__import__"), f"course-teacher/{rel}:{node.lineno}"
+                continue
+            else:
+                continue
+            for mod in mods:
+                top = mod.split(".")[0]
+                assert top not in FORBIDDEN_IMPORTS, f"course-teacher/{rel}: import {mod}"
+                assert top in COURSE_TEACHER_IMPORTS and top != "os", f"course-teacher/{rel}: unexpected import {mod}"
+        for pattern in FORBIDDEN_TEXT + (r"innerHTML",):
+            assert not re.search(pattern, text), f"course-teacher/{rel}: {pattern}"
+        touches = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                   and n.value.id == "pack" and n.attr in ("store", "path", "path_of", "secret")}
+        assert "path" not in touches and "path_of" not in touches and "secret" not in touches, f"course-teacher/{rel}"
+        if rel != "pack.py":
+            assert not touches, f"course-teacher/{rel}: 只有 pack.py 碰 pack.store"
 
 
 def test_calendar_package_files():

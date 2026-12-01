@@ -299,6 +299,22 @@
       "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX dev: 68 passed"
     },
     {
+      "id": "course-teacher-tests",
+      "what": "course-teacher（自學家教 v0）：評分、品質檢查、作答狀態機與 ai_view、階梯排程、計畫、嚴格度、類別鎖、遷移；真的 SYNOX＋假 AI 的整套流程、callers、外洩測試（每個狀態）、效能（只記錄）（tests/course_teacher/）",
+      "run": ["python", "-m", "pytest", "-q", "tests/course_teacher"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-02",
+      "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX 0.2.2-alpha.4: 200 passed after the review fixes; full run on the branch merged with main 2988 passed, 15 skipped"
+    },
+    {
+      "id": "course-teacher-sdk-check",
+      "what": "course-teacher 過 SYNOX 安裝時的第 1、2 關（宣告、靜態掃描、data_schema 的遷移步驟沒有洞）",
+      "run": ["python", "-m", "synox.sdk", "check", "packs/course-teacher"],
+      "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-02",
+      "status": "pass", "last_run": "2026-12-02", "last_result": "exit 0 (can install)"
+    },
+    {
       "id": "artifact-sync-headers",
       "what": "公開頁同步標頭：每一頁剛好一段 artifact-url／rev／lock、值＝docs/artifacts.json、commit 的鎖是空的；lock／release／bump／set-url／compare 在暫存工具庫上（tests/test_artifact_meta.py）＋頁尾與產生器（test_site_pages、test_build_site）",
       "run": ["python", "-m", "pytest", "-q", "tests/test_artifact_meta.py", "tests/test_site_pages.py", "tests/test_build_site.py"],

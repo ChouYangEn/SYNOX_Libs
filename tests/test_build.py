@@ -25,6 +25,7 @@ SMOKE = {"money": ("/money 120 午餐", "120"), "notes": ("/note 買牛奶", "�
          "guitar": ("/chord Am", "🎸 Am · 開放"),          # 0.4 起只回圖：圖說＝名稱＋短標籤（不再附按法文字）
          "projects": ("/proj 範例專案", "開始追蹤"),
          "habits": ("/habit_today", "今天"),
+         "course-teacher": ("/mentor", "還沒有課"),
          # 工作區：還沒設定時只說怎麼設（不會自己去碰任何資料夾）
          "workspace": ("/ws_status", "還沒設定工作區"),
          # 檔案：出廠什麼資料夾都沒允許，只說怎麼加（不會自己去碰任何資料夾）

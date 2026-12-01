@@ -6,6 +6,81 @@
 
 ---
 
+## 2026-12-02｜審查｜兩裁決者審查 v0 後的修正（仍是 0.1.0-alpha.1）
+
+- **誰**：Claude（本機 session，worktree；裁判角色）
+- **分支／commit**：`fix/course-teacher-review`（從 `feat/course-teacher-v0`；commit 見 git log；沒有推送、沒有合併）
+- **審查**：兩位裁決者各從一個角度只讀不改（A：安全、隔離、外洩；B：正確性、資料安全、測試、文件），裁判逐條核對後修。
+- **修了什麼**：
+  - 外洩（A1、A5、A8）：AI 能用 `q_edit` 把練習中或本人出的題改成草稿、再從 `drafts` 讀答案，也能中途換答案。
+    現在 AI 只能改「答案是 AI 寫的、從來沒進過題庫、不在進行中的練習裡」的草稿（`items.ai_may_edit`）；草稿區給 AI 看只有這種附答案；
+    去重的雜湊不再含答案（不然照抄題目、換著猜答案就能從「重複」試出答案）。`test_leak.py` 加兩條。
+  - 練習中途才上的鎖（A4、A7）：按鈕每次重讀 `pack.prefs`；作答、翻面、自評、下一題都檢查鎖；`concept_add` 也檢查。
+  - 評分（B1～B4）：`10^-3`、`10⁻³`、`1/-2`、`½` 讀對；`1,5`、`2x10`、`5-3` 這種只讀得懂一半的算「看不懂、再寫一次」；
+    短答保留數字前的負號、數字中的小數點與分數線；筆誤容忍只給 6 個字母以上的拼音文字；選項是數字時，打數字＝選那個數字的選項。
+  - 存檔（B5）：主檔先寫；讀到不是文件的東西拒絕，不當成空的再蓋回去。
+  - 場次（B6、B8）：上一題剛結束 3 秒內又來一模一樣的打字答案＝重送，不拿去評下一題；刪題不再動 queue（會錯位、跳題）；
+    刪掉或改回草稿的目前這一題會直接換下一題，〔繼續〕也會。
+  - 文件（B7、B9～B11、A2、A3）：`course_rm` 講清楚紀錄怎麼處理；README 加「v0 對題目做哪些檢查」（`check` 不是真的獨立解題、
+    沒有教材逐字核對＝v0.5）；ADR 的狀態名照實作、`test_lint` 的 quote 標 v0.5；README／ADR 明寫類別鎖只擋標了類別的內容、
+    **伺服器版成員目前不受保護**；新增 SYNOX 需求單 R7（`docs/synox-requests/20261202-r7-owner-set-pref-for-members.md`，對應 PLAN R13）。
+- **決定**：D-014、D-015（決定表）。
+- **沒修、交給擁有者決定**：伺服器版類別鎖的語意（現在照預設：維持 per-prefs、文件照實寫、開 R7）；誰可以設、拿掉 `cat`；
+  AI 能不能在題目開著時叫 `next`／`stop`／`quiz`（PLAN 第 9 節表是「全」）。
+- **驗證**：見這次的 commit 與回報（tests/course_teacher 全過、閘門、全套測試）。
+- **沒驗證的**：全部只在自動測試裡，還沒實機（HumanTestList 加了一條）。
+
+## 2026-12-02｜v0｜packs/course-teacher 0.1.0-alpha.1
+
+- **誰**：Claude（本機 session，worktree）
+- **分支／commit**：`feat/course-teacher-v0`（commit 見 git log；沒有推送、沒有合併）
+- **做了什麼**：
+  - engine（純函式）：評分（choice／multi／tf／num／text／self）、lint（v0 子集）、作答狀態機與 `ai_view`、固定階梯、每日計畫（上限、時間預算、穿插）、
+    統計與 v0 精熟、嚴格度分層、類別鎖、`migrations.py`（`migrate_0_to_1`）。
+  - bridge＋`pack.py`：群組 `mentor` 的 19 個指令、`mt:` 按鈕（綁在只給本人的 `ans` 上）、面板 `GET /today`；
+    AI 叫得到的指令經單一出口，經 AI 時多送一行精簡 JSON（D-013）。
+  - 登記：`tests/test_gates.py`（自己的多檔檢查）、`test_build.py`（SMOKE）、`test_isolation.py`（CASES）、`catalog.json`（「自學」）、
+    README 工具表、CHANGELOG、`docs/site/`（`build_site.py` 產生）、VerifyList、HumanTestList。
+- **v0 驗收（PLAN 7.1）**：
+  - A0.1 ✅ `test_flow_v0.py::test_scenarios_1_to_3_end_to_end`（真的 SYNOX＋假 AI 劇本；6 種題型、按鈕與 `/mentor_ans`、統計數字）
+  - A0.2 ✅ `test_grade.py`；A0.3 ✅ `test_sched_ladder.py`；A0.4 ✅ `test_callers.py`；A0.5 ✅ `test_leak.py`（含「故意漏」一定抓到）
+  - A0.6 ✅ `tests/test_isolation.py` 的 CASES（伺服器版雙人＋擁有者、落地密文、面板）
+  - A0.7 ✅ `test_lint.py`；A0.9 ✅ 既有閘門（`panel_problems`、整合測試的面板票）；A0.10 ✅ `test_migrations.py`
+  - A0.8 ⚠️ 只記錄：5000 題、2 萬筆紀錄（記憶體裡的 JSON，不含保管箱加密）開一場約 166 ms、交一題約 235 ms，比 PLAN 的 150 ms 目標慢；
+    主要花在整份讀寫 `store:log`（2 萬筆）與 `store:items`。之後可以把每日彙總跟原始紀錄分開、或交題時不讀題庫全文（R8 之前的優化）。
+  - A0.11 ✅ `test_strictness.py`＋`test_flow_v0.py`；A0.12 ✅ `test_lock.py`＋`test_flow_v0.py`（個人版，經真的 `pack.prefs`）；A0.13 ✅
+- **決定**：沿用 D-009～D-013。另外：選項打亂用（場次、題號）的 SHA-256 排序，不用 `random`；`test_gates` 只多准 `json`、`hashlib`、`unicodedata`。
+  按鈕回呼拿不到 `pack.prefs`（要擁有者的使用者物件），所以每次指令把看到的鎖存進這個人的主檔（`locks`），按鈕用那一份。
+  `pack.json` 的 `help` 不寫預設指令 `today`（＝`/mentor`）：公開頁產生器（`scripts/build_site.py` 的 `slash`）只把 `add` 或跟群組同名的指令當成 `/<群組>`，
+  寫了會在公開頁列出不存在的 `/mentor_today`；`site.example` 另外寫。
+- **驗證**（Windows、SYNOX `main` 0.2.2-alpha.4／SDK 0.2.5）：全部測試 **2892 passed、15 skipped、0 failed**（開工前基準 2718 passed、15 skipped；多的 174 條是這個工具的）；
+  `tests/course_teacher`＋`test_gates`＋`test_synox_integration`＋`test_isolation` 430 passed；`test_build`、`test_access`、`test_links`、`test_site_pages`、`test_build_site`、`test_public_check` 203 passed；
+  `synox.sdk check packs/course-teacher` 結束碼 0（「✅ 可以裝」）；`scripts/build.py --check`、`scripts/public_check.py` 乾淨。
+- **沒驗證的**：沒在真的 SYNOX／Telegram／Discord／網頁上試過（HumanTestList 6 項）；伺服器版的類別鎖（R13，已知缺口）。
+- **待決問題的變化**：無新增；R13 等擁有者決定。
+- **下一步**：實機走 HumanTestList；之後 v0.5（信心、三層提示、放棄、錯題回報、來源與逐字核對）。
+
+---
+
+## 2026-12-02｜決定｜待決問題回答、ADR-0017 改「已採用」
+
+- **誰**：Claude（本機 session，`feat/course-teacher-v0`）
+- **分支／commit**：`feat/course-teacher-v0`（這一筆跟 ADR、PLAN 的改動同一個 commit）
+- **做了什麼**：
+  - 待決問題 Q1～Q22 全部決定（PLAN 第 20 節）；ADR-0017 改「已採用」並把決定寫進第 3 節（#2、#5、#12～#15）與第 7 節。
+  - PLAN 全文的群組從 `learn` 改成 `mentor`（`/mentor`、`/mentor_<指令>`、AI 工具 `mentor__<指令>`、按鈕前綴 `mt:`）。
+  - Q2 的說法改掉「上架」：題庫是每個人自己的，過檢查的 AI 題直接進自己的題庫、標 `origin: ai`；沒過的留在草稿區附原因；`approve` 只剩「本人替草稿作保」。
+  - v0 範圍加兩項（PLAN 7.1 第 11、12 項，驗收 A0.11～A0.13）：嚴格度分層（單元 ＞ 課 ＞ 工具預設）、類別鎖。
+  - 重查第 1 節的事實時發現 F3 要更正：`ai` 結構化欄位只在 kind=cli 的信封；kind=python 經 AI 呼叫時 AI 拿到的是送回聊天的純文字。改成「AI 叫得到的指令一律經 bridge 的單一出口、跟目前這題有關的只來自 `ai_view`」。
+  - 查到 SYNOX 給 kind=python 的介面沒有「擁有者設一次、伺服器版每個成員都讀得到」的設定：類別鎖在個人版可以照設計做（`pack.prefs` 的 `courseteacher.lock`），伺服器版成員拿到預設值（沒鎖）。寫進 ADR-0017 第 7 節與 PLAN 第 21 節 R13。
+- **決定**：D-009～D-013（下面的決定表）；ADR-0017 #12～#15。
+- **驗證**：只改文件；`scripts/public_check.py`、連結檢查在 v0 的程式 commit 一起跑。
+- **沒驗證的**：類別鎖的伺服器版缺口要 SYNOX 核心配合（R13），等擁有者決定。
+- **待決問題的變化**：Q1～Q22 全部「已決定」；新增 SYNOX 配合項 R13。
+- **下一步**：照 PLAN 7.1 做 v0：先 engine 的純函式與測試，再 bridge 與指令，最後面板。
+
+---
+
 ## 2026-12-02｜整合｜規劃合進 main、ADR 改號 0017
 
 - **誰**：Claude（本機 session，整合分支）
@@ -65,3 +140,10 @@
 | D-006 | 2026-12-01 | 短答不收正規表示式；算式剖析器自己寫、不用 `eval` | ReDoS、閘門 | PLAN 第 11 節 |
 | D-007 | 2026-12-01 | 只有無協助的作答算精熟證據；評量題與練習題分開 | 練習分數≠真的會（Bastani 2025） | PLAN 第 12.5、18 節 |
 | D-008 | 2026-12-01 | 跟 video-notes 互通靠 AI 搬或交換格式，不 import、不用 `requires.packs` | 工具庫規矩 | PLAN 第 15 節 |
+| D-009 | 2026-12-02 | 群組 `mentor`；按鈕前綴 `mt:`；群組名只寫在 `pack.json`，程式用 `pack.group` | Q1；發佈前還可能改名 | ADR-0017 #12、PLAN 第 9.1 節 |
+| D-010 | 2026-12-02 | 過檢查的 AI 題直接進這個人自己的題庫（`origin: ai`）；沒過留草稿附原因；`approve` 只能蓋過 `check_mismatch`、`no_check`、`stem_has_answer` | Q2：題庫在本機、每人一份，沒有發佈 | ADR-0017 #5、PLAN 第 7.1、9.2 節 |
+| D-011 | 2026-12-02 | 嚴格度預設 `normal`，單元 ＞ 課 ＞ 工具預設；只有本人能改 | Q3 | ADR-0017 #13、PLAN 第 8.3 節 |
+| D-012 | 2026-12-02 | 類別鎖：`cat` 標籤＋`agent.prefs` 的 `courseteacher.lock`；鎖住＝不能建、不能出題、不能練習；伺服器版要 R13 | Q5；不自己做權限系統 | ADR-0017 #14、PLAN 第 16.2、21 節 |
+| D-013 | 2026-12-02 | kind=python 沒有 `ai` 欄位：AI 叫得到的指令經單一出口送字，跟目前這題有關的只來自 `ai_view`，經 AI 時附一行精簡 JSON | F3 更正 | PLAN 第 1、10 節 |
+| D-014 | 2026-12-02 | AI 的 `q_edit` 只能改自己寫答案、沒進過題庫、不在練習裡的草稿；去重不含答案 | 審查 A1／A5：堵住「改成草稿再讀答案」「換 check 試答案」「照抄題目猜答案」 | ADR-0017 #5、`items.ai_may_edit` |
+| D-015 | 2026-12-02 | 選項是數字的選擇題，打數字＝選項原文；看不懂的數字一律請再寫一次 | 審查 B1、B4：寧可多問一次，不要悄悄判錯 | `engine/grade.py` |
