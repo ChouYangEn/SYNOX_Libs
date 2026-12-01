@@ -14,10 +14,10 @@
     {"title": "Google 日曆", "url": "https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx", "local": "docs/site/google-calendar.html", "tool": "google-calendar", "made_by": "手寫", "rev": "2026-12-02.0", "lock": ""},
     {"title": "Apple 提醒事項", "url": "https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp", "local": "docs/site/apple-reminders.html", "tool": "apple-reminders", "made_by": "手寫", "rev": "2026-12-02.0", "lock": ""},
     {"title": "Google 試算表（只加列）", "url": "https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r", "local": "docs/site/google-sheets.html", "tool": "google-sheets", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.0", "lock": ""},
-    {"title": "Claude 重置計時", "url": "https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x", "local": "docs/site/claude-resetter.html", "tool": "claude-resetter", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""}
+    {"title": "Claude 重置計時", "url": "https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x", "local": "docs/site/claude-resetter.html", "tool": "claude-resetter", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "檔案", "url": "https://claude.ai/artifact/1TWEFo6CnWs8kvtaqhQegr", "local": "docs/site/files.html", "tool": "files", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""}
   ],
   "unpublished": [
-    {"title": "檔案", "local": "docs/site/files.html", "tool": "files", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.0", "lock": ""},
     {"title": "吉他和弦", "local": "docs/site/guitar.html", "tool": "guitar", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.0", "lock": ""},
     {"title": "里程碑與習慣", "local": "docs/site/habits.html", "tool": "habits", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.0", "lock": ""},
     {"title": "網頁轉長圖", "local": "docs/site/html-snap.html", "tool": "html-snap", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.0", "lock": ""},
