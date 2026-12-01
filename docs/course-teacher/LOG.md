@@ -6,6 +6,38 @@
 
 ---
 
+## 2026-12-02｜v0｜packs/course-teacher 0.1.0-alpha.1
+
+- **誰**：Claude（本機 session，worktree）
+- **分支／commit**：`feat/course-teacher-v0`（commit 見 git log；沒有推送、沒有合併）
+- **做了什麼**：
+  - engine（純函式）：評分（choice／multi／tf／num／text／self）、lint（v0 子集）、作答狀態機與 `ai_view`、固定階梯、每日計畫（上限、時間預算、穿插）、
+    統計與 v0 精熟、嚴格度分層、類別鎖、`migrations.py`（`migrate_0_to_1`）。
+  - bridge＋`pack.py`：群組 `mentor` 的 19 個指令、`mt:` 按鈕（綁在只給本人的 `ans` 上）、面板 `GET /today`；
+    AI 叫得到的指令經單一出口，經 AI 時多送一行精簡 JSON（D-013）。
+  - 登記：`tests/test_gates.py`（自己的多檔檢查）、`test_build.py`（SMOKE）、`test_isolation.py`（CASES）、`catalog.json`（「自學」）、
+    README 工具表、CHANGELOG、`docs/site/`（`build_site.py` 產生）、VerifyList、HumanTestList。
+- **v0 驗收（PLAN 7.1）**：
+  - A0.1 ✅ `test_flow_v0.py::test_scenarios_1_to_3_end_to_end`（真的 SYNOX＋假 AI 劇本；6 種題型、按鈕與 `/mentor_ans`、統計數字）
+  - A0.2 ✅ `test_grade.py`；A0.3 ✅ `test_sched_ladder.py`；A0.4 ✅ `test_callers.py`；A0.5 ✅ `test_leak.py`（含「故意漏」一定抓到）
+  - A0.6 ✅ `tests/test_isolation.py` 的 CASES（伺服器版雙人＋擁有者、落地密文、面板）
+  - A0.7 ✅ `test_lint.py`；A0.9 ✅ 既有閘門（`panel_problems`、整合測試的面板票）；A0.10 ✅ `test_migrations.py`
+  - A0.8 ⚠️ 只記錄：5000 題、2 萬筆紀錄（記憶體裡的 JSON，不含保管箱加密）開一場約 166 ms、交一題約 235 ms，比 PLAN 的 150 ms 目標慢；
+    主要花在整份讀寫 `store:log`（2 萬筆）與 `store:items`。之後可以把每日彙總跟原始紀錄分開、或交題時不讀題庫全文（R8 之前的優化）。
+  - A0.11 ✅ `test_strictness.py`＋`test_flow_v0.py`；A0.12 ✅ `test_lock.py`＋`test_flow_v0.py`（個人版，經真的 `pack.prefs`）；A0.13 ✅
+- **決定**：沿用 D-009～D-013。另外：選項打亂用（場次、題號）的 SHA-256 排序，不用 `random`；`test_gates` 只多准 `json`、`hashlib`、`unicodedata`。
+  按鈕回呼拿不到 `pack.prefs`（要擁有者的使用者物件），所以每次指令把看到的鎖存進這個人的主檔（`locks`），按鈕用那一份。
+  `pack.json` 的 `help` 不寫預設指令 `today`（＝`/mentor`）：公開頁產生器（`scripts/build_site.py` 的 `slash`）只把 `add` 或跟群組同名的指令當成 `/<群組>`，
+  寫了會在公開頁列出不存在的 `/mentor_today`；`site.example` 另外寫。
+- **驗證**（Windows、SYNOX `main` 0.2.2-alpha.4／SDK 0.2.5）：全部測試 **2892 passed、15 skipped、0 failed**（開工前基準 2718 passed、15 skipped；多的 174 條是這個工具的）；
+  `tests/course_teacher`＋`test_gates`＋`test_synox_integration`＋`test_isolation` 430 passed；`test_build`、`test_access`、`test_links`、`test_site_pages`、`test_build_site`、`test_public_check` 203 passed；
+  `synox.sdk check packs/course-teacher` 結束碼 0（「✅ 可以裝」）；`scripts/build.py --check`、`scripts/public_check.py` 乾淨。
+- **沒驗證的**：沒在真的 SYNOX／Telegram／Discord／網頁上試過（HumanTestList 6 項）；伺服器版的類別鎖（R13，已知缺口）。
+- **待決問題的變化**：無新增；R13 等擁有者決定。
+- **下一步**：實機走 HumanTestList；之後 v0.5（信心、三層提示、放棄、錯題回報、來源與逐字核對）。
+
+---
+
 ## 2026-12-02｜決定｜待決問題回答、ADR-0017 改「已採用」
 
 - **誰**：Claude（本機 session，`feat/course-teacher-v0`）

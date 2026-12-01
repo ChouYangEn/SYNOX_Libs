@@ -45,7 +45,7 @@
 | 6 | 資料 | 全部在 `pack.store.of(user)`（保管箱、密文），固定 7 份文件（`store`、`store:courses`、`store:items`、`store:cards`、`store:log`、`store:sources`、`store:exams`），各有大小預算。**從第一版就宣告 `data_schema`**（SYNOX ADR 0044），`migrations.py` 一步一版；不用 `path_of`（不加密） |
 | 7 | 排程 | v0 固定階梯 `[1, 3, 7, 16, 35, 80, 180]` 天；v1 換 FSRS-6（預設參數、目標記憶率 0.9 可調），用資料遷移 `2→3` 轉換 |
 | 8 | 精熟 | 只有**無協助**（沒提示、不是家教、沒看過答案）的作答算精熟證據；精熟要跨天、多題、通過延遲檢核 |
-| 9 | 程式與 import | 多檔工具（`engine/`、`bridge/`）。`tests/test_gates.py` 的白名單要加 `math`（FSRS 與能力值的指數、對數）、`random`（固定種子的打亂與取點）、`json`（匯出入）、`hashlib`（去重、模糊化種子）、`unicodedata`（NFKC 正規化），旁邊寫理由。自己的算式剖析器**不用 `eval`／`compile`**、不收正規表示式 |
+| 9 | 程式與 import | 多檔工具（`engine/`、`bridge/`）。`tests/test_gates.py` 的白名單要加 `math`（FSRS 與能力值的指數、對數）、`random`（固定種子的打亂與取點）、`json`（匯出入）、`hashlib`（去重、模糊化種子）、`unicodedata`（NFKC 正規化），旁邊寫理由（v0 只用到 `json`、`hashlib`、`unicodedata`，其餘用到的那一版才加）。自己的算式剖析器**不用 `eval`／`compile`**、不收正規表示式 |
 | 10 | 跟別的工具 | 不 import、不讀別的工具的資料、不用 `requires.packs`。跟 video-notes、notes 互通靠對話 AI 在兩邊搬（讀筆記 → 分段存成來源）或交換格式 `synox.study-source/1` |
 | 11 | 提醒 | 工具不排程；`/mentor` 的回覆附一行建議的 `/remind_add`（工具庫慣例），等 SYNOX 有工具發通知的介面再說 |
 | 12 | 群組 | **`mentor`**（`/mentor`＝今天、`/mentor_quiz`、`/mentor_ans`…；AI 看到 `mentor__<指令>`）。一個一看就懂的真實英文字、帶私人家教的感覺；不是代碼，也不會泛到撞名。資料夾名 `course-teacher`、顯示名「🎓 自學家教」不變。發佈前還可能改名：群組名只寫在 `pack.json` 的 `group`，程式一律用 `pack.group` |

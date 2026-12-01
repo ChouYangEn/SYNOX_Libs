@@ -258,6 +258,8 @@ tests/course_teacher/  測試（照 tests/money/ 的做法開子資料夾，第 
 
 ### 7.1 v0（`0.1.0-alpha.N`）：最小可用
 
+**狀態（2026-12-02）**：`0.1.0-alpha.1` 做完、自動測試全過，還沒實機驗證（`feat/course-teacher-v0`；驗收逐條見 LOG.md 2026-12-02 那一筆）。
+
 **範圍**
 
 1. 課程：`/mentor_new`（名稱、目標、程度、每天幾分鐘）、`/mentor_courses`、`/mentor_outline`、`/mentor_unit_add`、`/mentor_concept_add`（v0 的概念只是單元底下的標籤，還沒有前置關係）。
@@ -1135,7 +1137,7 @@ v1（FSRS，資料第 3 版）：
 
 | 檔 | 加什麼 |
 |---|---|
-| `tests/test_gates.py` | `ALLOWED_CAPS["course-teacher"] = []`；import 白名單加 `math`（FSRS 與 Elo 的指數、對數）、`random`（固定種子的打亂與取點）、`json`（匯出入）、`hashlib`（去重雜湊、模糊化種子）、`unicodedata`（NFKC 正規化），旁邊寫理由 |
+| `tests/test_gates.py` | `ALLOWED_CAPS["course-teacher"] = []`；這個工具自己的多檔檢查 `test_course_teacher_package_files`（habits 的做法）。**v0 只加了** `json`（經 AI 時的那一行 JSON）、`hashlib`（去重雜湊、選項打亂的確定性種子——不用 `random`）、`unicodedata`（NFKC）；`math`（FSRS、Elo）、`random` 留到 v1 用到時再加，旁邊寫理由 |
 | `tests/test_build.py` | `SMOKE["course-teacher"] = ("/mentor", "今天")` |
 | `tests/test_isolation.py` | `CASES` 加一行（雙人各建課、各作答） |
 | `tests/test_access.py` | 不用（不接外面服務） |

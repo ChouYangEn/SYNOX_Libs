@@ -304,7 +304,7 @@
       "run": ["python", "-m", "pytest", "-q", "tests/course_teacher"],
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-12-02",
-      "status": "pending", "last_run": null, "last_result": null
+      "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX 0.2.2-alpha.4: passes (part of the full run 2892 passed, 15 skipped)"
     },
     {
       "id": "course-teacher-sdk-check",
@@ -312,7 +312,7 @@
       "run": ["python", "-m", "synox.sdk", "check", "packs/course-teacher"],
       "cwd": ".", "env": {"PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-12-02",
-      "status": "pending", "last_run": null, "last_result": null
+      "status": "pass", "last_run": "2026-12-02", "last_result": "exit 0 (can install)"
     }
   ]
 }
