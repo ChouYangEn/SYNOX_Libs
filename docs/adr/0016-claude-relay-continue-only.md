@@ -96,3 +96,16 @@ Claude Code 的對話因為額度（session limit）停住時，會告訴你大�
 不是讓別人操作你的 Claude。是別人在**他自己的電腦**裝 SYNOX、裝 ClaudeTimerResetter、註冊**他自己的**手機驗證器，
 操作**他自己的** Claude Code 對話。這個工具 `access: owner`：伺服器版的成員、訪客都看不到它；資料（授權名單、稽核）每人一份、在保管箱裡。
 要公開（`publish: true`）之前：先實機驗過、把 stage 升上去，並在這份 ADR 記下決定。
+
+## 8. 決定紀錄
+
+### 2026-12-02：可以簽章的範圍
+
+- **可以簽**：這一版（只送 `continue` 的低風險層）的 `claude-relay`，以及 `claude-resetter`。
+  - `claude-relay` 仍是私人工具（`publish: false`、`stage: test`），簽的是**指名打包**的那一份：`scripts/build.py claude-relay` → `dist/private/`，
+    給擁有者自己安裝用；不進 `index.json`、tools zip、公開頁。
+  - `claude-resetter` 是公開工具，跟著一般發佈流程由 `scripts/sign_dist.py` 一起簽（`docs/RELEASING.md`「簽章」）。
+- **還不能簽**：高風險層（帶任意文字的 resume、開新對話／task_opener，第 6.1 節）。等另外做決定、並在這份 ADR 記下來之前，不簽、不打包給人裝。
+- **怎麼簽私人工具**：`scripts/sign_dist.py` 只處理全部打包的 `dist/`（要有 `index.json`、tools zip、`SHA256SUMS` 互相對得上），
+  不會碰 `dist/private/`。私人工具的那一個檔要擁有者在自己的電腦用 SYNOX 的 `synox-sdk sign` 單獨簽、`synox-sdk verify` 驗，
+  指令寫在 `packs/claude-relay/README.md`「打包、簽章與安裝」。簽章只在擁有者手上做，代理不簽、不讀私鑰。

@@ -111,12 +111,39 @@ Claude Code 跳出「You've hit your session limit」時會告訴你大概幾點
 | 搶佔（接管、釋放佔用） | 會關掉你正在用的 Claude Code，沒存的東西會沒掉 |
 | 現在送、被佔用時自動補試 | resetter 只在 `--at` 的工作補試；現在送被佔用時，這個工具直接告訴你，不留一筆沒人管的等待中工作 |
 
+## 已知限制（還沒解決的）
+
+- **原始碼看得到**：`publish: false` 只讓它不進打包目錄、下載連結與公開頁，**不會讓程式碼變機密**——這個 repo 是公開的。
+- **權限模式從外面看不出來**、**`at=` 不保證準時也不保證在授權期限內**：見上面「安全模型」；後者真正的解法在 resetter（ADR-0016 第 6.0 節）。
+- **失敗是惰性發現的**：沒有背景執行緒，自動凍結要等下一次 `continue`／`jobs`／`job` 才會觸發（見「次數、上限、失敗」）。
+- **resetter 那邊的事（不在這個 repo）**：開新對話（task_opener）目前只是 resumer 命令列的 `new` 子指令、沒有獨立入口，
+  之後要由橋單獨管它得先在 resetter 加旗標或子指令；resetter 的 `--permission-mode` 沒有限定可選值、命令列只在 Windows 完整運作
+  （工作排程器、結束程序都用 Windows 的指令），幾處 docstring／help 跟現在的行為對不上。這些只回報、這一版沒改 resetter。
+- 沒宣告 `data_schema`（SYNOX 的檢查會建議；工具庫其他工具也都還沒宣告）。
+
 ## 設定
 
 1. 在 Windows 上 clone ClaudeTimerResetter、跑一次它的 `scripts\setup.bat`（建好 `.venv`）。
 2. 在 SYNOX 設定好手機驗證器，`/unlock <6 位數>`。
 3. `/relay_setup home=<ClaudeTimerResetter 的資料夾>`（要別的 Python 再加 `python=…`；`budget=1.5` 改每筆花費上限）。
 4. `/relay_check` 確認叫得動。
+
+## 打包、簽章與安裝（只給擁有者自己裝）
+
+1. 打包：`<SYNOX>\.venv\Scripts\python.exe scriptsuild.py claude-relay` → `dist\private\claude-relay-<版本>.synoxpack`
+   （私人工具指名打包預設寫到 `dist\private\`；全部打包不會帶到它）。
+2. 簽章（**選擇性、只在擁有者自己的電腦**；ADR-0016 第 8 節：只送 `continue` 的這一版可以簽）。`scripts/sign_dist.py` 只處理全部打包的 `dist/`
+   （要有 `index.json`、tools zip、`SHA256SUMS`），**不會簽 `dist\private\` 的檔**，所以這一個檔用 SYNOX 的 `synox-sdk` 單獨簽：
+
+   ```powershell
+   # 密語：沒設環境變數 SYNOX_PACK_KEY_PASSWORD 時，synox-sdk sign 會在終端機問一次（打字不顯示）；不要把密語寫進指令
+   <SYNOX>\.venv\Scripts\synox-sdk.exe sign dist\private\claude-relay-<版本>.synoxpack --key <私鑰路徑>
+   <SYNOX>\.venv\Scripts\synox-sdk.exe verify dist\private\claude-relay-<版本>.synoxpack   # 第一行要是「✅ 官方（official）」
+   ```
+
+   `sign` 預設覆寫原檔（要另存加 `--out <檔>`）；私鑰放在任何 git 資料夾以外。簽完之後再跑一次 `build.py claude-relay` 會打回沒簽的檔，要重簽。
+   高風險層（任意文字、開新對話）之後就算做了，在另外決定之前也不簽。
+3. 安裝：照 SYNOX 的安裝方法（點兩下、拖進網頁、或 `python -m synox install <檔>`）。安裝報告列的能力應該只有 `subprocess`＋`filesystem:own`，看過再確認。
 
 ## 資料存哪
 
