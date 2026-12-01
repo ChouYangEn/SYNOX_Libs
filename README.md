@@ -32,6 +32,7 @@
 | [🌤️ weather](packs/weather/README.md) | `/wx 台北`、`/wx_wear 上班`、`/wx_typhoon 台北`、`/wx_set 地點 台北` | 現在天氣與預報、依體感與活動給穿衣建議、空氣品質與紫外線、颱風假停班停課；免金鑰（Open-Meteo、人事總處公開頁），要上網、只給擁有者 | 🧪 alpha | 天氣與穿衣 | （還沒有說明頁） |
 | [🚗 road](packs/road/README.md) | `/road 國1 北 林口 五股`、`/road_events 國3`、`/road_eta 台北車站 到 桃園機場`、`/road_routes` | 台灣國道即時路況（速度、旅行時間、壅塞）、事故施工；起點到終點的行車時間（TDX 或 Google 地圖金鑰）；常用路線一次查（只給擁有者） | 🧪 alpha | 路況 | （還沒有說明頁） |
 | [🎙️ speech](packs/speech/README.md) | `/speech 今天天氣很好`、`/speech_stt meeting.mp3 format=srt`、`/speech_set tts openai` | 文字唸成音檔、音檔轉成文字或字幕；Azure、OpenAI、Google 三家任選，用你自己的金鑰（只給擁有者） | 🧪 alpha | 語音 | （還沒有說明頁） |
+| [🖼️ html-snap](packs/html-snap/README.md) | `/snap https://example.com`、`/snap file=report.html`、`/snap_set width 1024` | 把網址或你資料夾裡的網頁檔截成一整張不截斷的長圖（PNG／JPEG）；第一個 kind=cli 工具，安裝時自動建環境（只給擁有者） | 🧪 alpha | 網頁截圖 | （還沒有說明頁） |
 
 - `usb-keys`（2026-11-18 新寫）：不連網；只給擁有者（`access: owner`）。加密與驗證隨身碟全部由 usbtether 0.3.0 函式庫做
   （`requires.pip` 釘版本＋雜湊；SYNOX 不替 kind=python 的工具裝套件，要照工具 README 自己裝一次）；解開、登記、撤銷只有本人，密碼只在工具畫面輸入。
