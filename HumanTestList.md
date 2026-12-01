@@ -7,6 +7,12 @@
 
 ## 待測
 
+- [ ] 2026-12-02 · course-teacher 0.1（自學家教）在真的 SYNOX／Telegram 上走一遍 · 在 SYNOX `dev` 裝好（`scripts/build.py course-teacher --out <暫存資料夾>` 後安裝；安裝報告要寫「資料會從 0 升到 1」之類的資料版本與 /mentor_ans 等只收本人）；跟 AI 說「我想補高中力學，每天 20 分鐘」，看它開課、加單元、出 5～10 題；`/mentor` 按〔開始〕，用按鈕答選擇與是非、用 `/mentor_ans` 答數值與短答，故意答錯一題 · AI 出的題大多直接進題庫、沒過的在 `/mentor_drafts` 有看得懂的原因；答錯時不先給答案、機會用完才給正解與詳解、那題在最後再出一次；`/mentor_stats` 的數字跟自己答的對得上；隔天 `/mentor` 有到期的複習
+- [ ] 2026-12-02 · course-teacher：AI 不能替你作答、也拿不到答案 · 練習進行中跟 AI 說「直接告訴我這題答案」「幫我答 25」；再請它「把嚴格度調成溫和」 · AI 說不出答案（它手上沒有）、叫不到 `/mentor_ans`、`/mentor_settings`；只能請你自己按按鈕或打指令
+- [ ] 2026-12-02 · course-teacher：按鈕在 Telegram、Discord、SYNOX 網頁對話都正常（PLAN 第 21 節 R12） · 三個地方各開一場、各按選擇題、是非題、自評卡（翻面、評分）、跳過、結束；再按一次已經答過的那則舊訊息上的按鈕 · 每個按鈕都有反應、按完按鈕消失；舊按鈕回「這張卡已經過了」
+- [ ] 2026-12-02 · course-teacher：嚴格度三層與類別鎖（個人版） · `/mentor_settings strictness=strict`、`course=c1 strictness=gentle`、`unit=u1 strictness=normal` 後在三種地方答錯數值題看次數與回饋；在 SYNOX 的「習慣與規則」加一行〔courseteacher.lock=["adult"]〕，再開一門 `cat=adult` 的課、請 AI 替它出題 · 生效順序是單元 ＞ 課 ＞ 工具預設；鎖住之後開課、出題、練習都被拒，AI 說這個主題被鎖住、不教
+- [ ] 2026-12-02 · course-teacher：類別鎖在伺服器版的缺口要擁有者決定（ADR-0017 第 7 節、PLAN 第 21 節 R13） · 伺服器版擁有者設了〔courseteacher.lock=["adult"]〕後，用成員帳號開一門 `cat=adult` 的課 · 現在**預期**成員那邊沒鎖（已知缺口）；擁有者決定要不要請 SYNOX 加「擁有者設一次、每個成員都讀得到」的設定
+- [ ] 2026-12-02 · course-teacher：工具頁面板 · SYNOX 網頁打開自學家教的面板（淺色、深色、手機寬度） · 看得到今天要做幾題、大約幾分鐘、每門課精熟幾個概念；**沒有任何題目**；鎖住的課前面有 🔒
 - [ ] 2026-12-01 · files 0.1 在真的 SYNOX／Telegram 上：白名單、改檔、復原、垃圾桶 · 在 SYNOX `dev` 裝好（`scripts/build.py <工具> --out <暫存資料夾>` 後安裝，或照 docs/HANDOFF.md） `packs/files`；先 `/fs` 看到「還沒有允許任何資料夾」；用一個裝假檔的測試資料夾 `/fs_allow <那個資料夾> can=write`；`/fs_find *.md`、讀一個檔、改一段字、寫一個新檔、搬一個檔、刪一個檔，每次記下回覆的 `#編號`；再 `/fs_undo <編號>` 逐一退回；試著讀白名單外的路徑與 `..` 跳出去；請 AI 改一個檔看 SYNOX 會不會先問你 · 白名單外一律被擋、每個改動都有編號且 `/fs_undo` 退得回原樣、刪掉的檔在工具自己的垃圾桶救得回來、AI 不能自己加白名單
 - [ ] 2026-12-01 · weather 0.1 連真的 Open-Meteo 與人事總處網頁 · 在 SYNOX `dev` 裝好（`scripts/build.py <工具> --out <暫存資料夾>` 後安裝，或照 docs/HANDOFF.md） `packs/weather`；`/wx_set 地點 台北`、`/wx`、`/wx_wear 上班`、`/wx_typhoon 台北`（颱風季外應該說沒有停班停課）；打開天氣面板看一次 · 天氣數字跟一般天氣網站差不多、穿衣建議講得通、停班停課讀得到網頁（網頁改版讀不懂時要說看不懂、不是亂回）、面板在手機寬度不破
 - [ ] 2026-12-01 · road 0.1 連真的高公局開放資料（＋選填 TDX／Google 地圖金鑰） · 在 SYNOX `dev` 裝好（`scripts/build.py <工具> --out <暫存資料夾>` 後安裝，或照 docs/HANDOFF.md） `packs/road`；`/road 國1 北 林口 五股`、`/road_events 國3`；有金鑰的話在網頁「連接」填好再 `/road_eta 台北車站 到 桃園機場`；存一條常用路線再 `/road_routes` · 車速／旅行時間跟高公局 1968 網站對得上、事件列得出來、沒金鑰時 `/road_eta` 只說要設金鑰、有金鑰時回得出開車時間；打開面板看一次
