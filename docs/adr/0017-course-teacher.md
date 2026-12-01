@@ -1,4 +1,4 @@
-# ADR-0010：自學家教（course-teacher）——工具不叫 AI、作答只給本人、答案在作答結束前不進 AI
+# ADR-0017：自學家教（course-teacher）——工具不叫 AI、作答只給本人、答案在作答結束前不進 AI
 
 - 狀態：**提議**（2026-12-01）。還沒有程式；完整規劃在 [course-teacher/PLAN.md](../course-teacher/PLAN.md)，開發紀錄在 [course-teacher/LOG.md](../course-teacher/LOG.md)。
 - 範圍：新工具 `packs/course-teacher/`（之後才建）與它的測試；`tests/test_gates.py` 的 import 白名單要加幾個標準函式庫（第 3 節 #9）。**不改 SYNOX**。
