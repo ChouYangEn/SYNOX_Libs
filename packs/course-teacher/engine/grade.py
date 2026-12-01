@@ -15,7 +15,14 @@ LETTERS = "ABCDEFGHIJ"
 DEFAULT_TOL_REL = 0.01
 NUM_RE = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?")
 TIMES_TEN_RE = re.compile(r"^\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*[x*·]\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?")
-FRACTION_RE = re.compile(r"^\s*([-+]?\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)(?![\d.])")
+FRACTION_RE = re.compile(r"^\s*([-+]?\d+(?:\.\d+)?)\s*/\s*([-+]?\d+(?:\.\d+)?)(?![\d.])")
+POWER_RE = re.compile(r"^\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*\^\s*\(?\s*([-+]?\d+)\s*\)?")   # 10^-3、2^10
+# 數字後面剩下的字如果是這些開頭＝其實是數字的一部分但看不懂（1,5、2x10、1/-2 以外的寫法、5-3、1.2.3）→ 看不懂，不要悄悄只取前半段
+BAD_TAIL_RE = re.compile(r"^(?:[\d.,/^]|[x*·]\s*[-+]?\d|e[-+]?\d|[-+]\s*\d)")
+VULGAR_RE = re.compile("[¼-¾⅐-⅞]")   # ½ ¼ ⅓…：NFKC 變成 1⁄2（分數斜線），先隔開再換成 /
+# 短答比對時要留著的符號：數字前面的負號、數字中間的小數點與分數線（-5≠5、1.5≠15、1/2≠12）
+KEEP_RE = re.compile(r"(?<![0-9a-z])-(?=\d)|(?<=\d)[./](?=\d)")
+KEEP = {"-": "", ".": "", "/": ""}
 PUNCT_RE = re.compile(r"[\s\.,，。、;；:：!！?？'\"“”‘’`()（）\[\]［］{}「」『』<>《》\-_—–~～/\\|]+")
 SUPERSCRIPT = ("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")         # 上標數字 → 一般數字（str.maketrans 的兩個參數）
 SUPERSCRIPT_RE = re.compile(r"[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+")   # 10³ 要先變成 10^3（NFKC 會把它變成 103）
@@ -35,7 +42,8 @@ def nfkc(text) -> str:
 
 def norm_text(text) -> str:
     """短答與比對用的正規化：NFKC（全形→半形）、小寫、拿掉空白與標點。"""
-    return PUNCT_RE.sub("", nfkc(text).casefold())
+    s = nfkc(text).casefold().replace("−", "-")
+    return PUNCT_RE.sub("", KEEP_RE.sub(lambda m: KEEP[m.group(0)], s))
 
 
 def norm_space(text) -> str:
@@ -46,28 +54,38 @@ def norm_space(text) -> str:
 # ── 數值 ────────────────────────────────────────────────────────────────
 
 def parse_number(text) -> Optional[float]:
-    """全形、千分位、科學記號（2.5e3、2.5×10^3、2.5·10³）、分數（1/3）、各種負號；後面的單位字樣忽略。看不懂回 None。"""
-    raw = SUPERSCRIPT_RE.sub(lambda m: "^" + m.group(0).translate(str.maketrans(*SUPERSCRIPT)), str(text or ""))
+    """全形、千分位、科學記號（2.5e3、2.5×10^3、2.5·10³、10^-3、10⁻³）、分數（1/3、1/-2、½）、各種負號；後面的單位字樣忽略。
+    看不懂回 None——數字後面剩下的東西看起來還是數字（1,5、2x10、5-3）也算看不懂，不悄悄只取前半段。"""
+    raw = VULGAR_RE.sub(lambda m: " " + nfkc(m.group(0)), str(text or ""))
+    raw = SUPERSCRIPT_RE.sub(lambda m: "^" + m.group(0).translate(str.maketrans(*SUPERSCRIPT)), raw)
     s = nfkc(raw).strip()
-    s = s.replace("−", "-").replace("–", "-").replace("—", "-").replace("×", "x").replace("＊", "*")
+    s = s.replace("−", "-").replace("–", "-").replace("—", "-").replace("×", "x").replace("＊", "*").replace("⁄", "/")
     s = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", s)
-    s = s.lower()
-    m = TIMES_TEN_RE.match(s)
-    if m:
-        try:
-            return float(m.group(1)) * (10.0 ** int(m.group(2)))
-        except (ValueError, OverflowError):
-            return None
-    m = FRACTION_RE.match(s)
-    if m:
-        den = float(m.group(2))
-        return None if den == 0 else float(m.group(1)) / den
-    m = NUM_RE.match(s.strip())
-    if not m:
-        return None
+    s = s.lower().strip()
+    value = None
     try:
-        value = float(m.group(0))
-    except (ValueError, OverflowError):
+        m = TIMES_TEN_RE.match(s)
+        if m:
+            value = float(m.group(1)) * (10.0 ** int(m.group(2)))
+        if m is None:
+            m = POWER_RE.match(s)
+            if m:
+                exp = int(m.group(2))
+                value = None if abs(exp) > 400 else float(m.group(1)) ** exp
+        if m is None:
+            m = FRACTION_RE.match(s)
+            if m:
+                den = float(m.group(2))
+                value = None if den == 0 else float(m.group(1)) / den
+        if m is None:
+            m = NUM_RE.match(s)
+            if m:
+                value = float(m.group(0))
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return None
+    if m is None or value is None or isinstance(value, complex):
+        return None
+    if BAD_TAIL_RE.match(s[m.end():].strip()):
         return None
     return value if value == value and abs(value) != float("inf") else None
 
@@ -94,16 +112,24 @@ def num_near(x: float, answer: dict) -> bool:
 # ── 選擇、是非 ───────────────────────────────────────────────────────────
 
 def parse_choice(text, choices: List[str]) -> Optional[int]:
-    """A／a／1／選項原文 → 第幾個（從 0 算）。"""
+    """A／a／1／選項原文 → 第幾個（從 0 算）。字母一律是位置（按鈕送的也是字母）；
+    數字：選項裡有一模一樣的數字就是那個選項，選項有數字但對不上＝看不懂，選項都不是數字才當第幾個。"""
     s = nfkc(text).strip()
     if not s:
         return None
     up = s.upper().rstrip(".)、")
     if len(up) == 1 and up in LETTERS[:len(choices)]:
         return LETTERS.index(up)
-    if up.isdigit() and 1 <= int(up) <= len(choices):
-        return int(up) - 1
     target = norm_text(s)
+    if up.isdigit():
+        # 選項本身就是數字（例 2、3、1）：打「2」是選「2」那個選項，不是第 2 個；選項都不是數字時才當位置
+        hits = [i for i, c in enumerate(choices) if norm_text(c) == target]
+        if hits:
+            return hits[0]
+        if any(norm_text(c).isdigit() for c in choices):
+            return None
+        if 1 <= int(up) <= len(choices):
+            return int(up) - 1
     for i, c in enumerate(choices):
         if target and norm_text(c) == target:
             return i
@@ -151,6 +177,12 @@ def edit_distance(a: str, b: str, limit: int = 2) -> int:
     return prev[-1]
 
 
+def typo_ok(accepted: str) -> bool:
+    """筆誤容忍只給拼音文字的字（6 個字母以上、全部是字母、沒有數字與漢字）：
+    123457≠123456、交感神經系統≠副交感神經系統這種差一個字就是另一個答案的，一律不容忍。"""
+    return len(accepted) >= 6 and all(ch.isalpha() and ord(ch) < 0x2E80 for ch in accepted)
+
+
 # ── 主函式 ──────────────────────────────────────────────────────────────
 
 def grade(item: dict, given) -> Result:
@@ -190,7 +222,7 @@ def grade(item: dict, given) -> Result:
         if g in accept:
             return Result(True, 1.0)
         near = int(ans.get("near", 1) or 0)
-        if near and any(len(a) >= 6 and edit_distance(g, a, near) <= near for a in accept):
+        if near and any(typo_ok(a) and edit_distance(g, a, near) <= near for a in accept):
             return Result(True, 1.0, "typo", "有一點筆誤")
         return Result(False, 0.0)
     if kind == "self":

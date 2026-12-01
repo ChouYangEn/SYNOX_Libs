@@ -53,11 +53,18 @@ def test_num_near_is_flagged_for_gentle_feedback():
 CHOICE = {"kind": "choice", "choices": ["4", "6", "7", "9"], "answer": {"type": "choice", "index": 2}}
 
 
-@pytest.mark.parametrize("given,ok", [("C", True), ("c", True), (" c ", True), ("Ｃ", True), ("3", True), ("7", True),
+@pytest.mark.parametrize("given,ok", [("C", True), ("c", True), (" c ", True), ("Ｃ", True), ("7", True),
                                       ("C.", True), ("A", False),
-                                      ("4", False)])     # 數字先當位置：4＝第 4 個（9），不是選項原文「4」
+                                      ("4", False)])     # 選項是數字：4＝選項原文「4」（不是第 4 個）
 def test_choice(given, ok):
     assert grade.grade(CHOICE, given).ok is ok
+
+
+def test_choice_number_that_is_no_option_is_format_when_options_are_numbers():
+    """選項是數字時，打一個不是選項的數字（3）看不懂、再寫一次（不悄悄當成第 3 個）。"""
+    assert grade.grade(CHOICE, "3").err == "format"
+    assert grade.parse_choice("2", ["2", "3", "1"]) == 0          # 打「2」選的是「2」那個選項
+    assert grade.parse_choice("2", ["甲", "乙", "丙"]) == 1       # 選項都不是數字：數字是第幾個
 
 
 def test_choice_unknown_is_format():
@@ -112,3 +119,46 @@ def test_canonical_answer():
     assert grade.canonical_answer(CHOICE) == "C. 7"
     assert grade.canonical_answer(MULTI) == "A. 甲、C. 丙"
     assert grade.canonical_answer({"kind": "num", "answer": {"value": 25.0, "unit": "m"}}) == "25 m"
+
+
+# ── 審查修正（B1–B4）：看不懂的不悄悄只讀前半段；短答不把 -5／1.5／1/2 當成 5／15／12 ──────────────
+
+@pytest.mark.parametrize("text,value", [
+    ("10⁻³", 0.001), ("10^-3", 0.001), ("10^(-3)", 0.001), ("10³", 1000.0), ("2^10", 1024.0), ("1/-2", -0.5),
+    ("½", 0.5), ("¾ kg", 0.75), ("6.02×10²³", 6.02e23), ("9.8 m/s²", 9.8), ("5 m/s", 5.0), ("50%", 50.0),
+    ("1,000 m", 1000.0), ("3/4 kg", 0.75),
+])
+def test_parse_number_reads_powers_and_fractions(text, value):
+    assert abs(grade.parse_number(text) - value) <= 1e-9 * max(1.0, abs(value))
+
+
+@pytest.mark.parametrize("text", ["1,5", "2x10", "5-3", "1.2.3", "1 1/2", "2½", "10^999", "3 4"])
+def test_parse_number_refuses_half_read_numbers(text):
+    assert grade.parse_number(text) is None
+
+
+def test_half_read_number_is_format_not_wrong():
+    assert grade.grade(num(1.5), "1,5").err == "format"
+
+
+@pytest.mark.parametrize("answer,given", [("-5", "5"), ("1.5", "15"), ("1/2", "12"), ("−5", "5")])
+def test_text_keeps_sign_point_and_slash(answer, given):
+    item = {"kind": "text", "answer": {"type": "text", "accept": [answer], "near": 1}}
+    assert not grade.grade(item, given).ok
+    assert grade.grade(item, answer).ok
+
+
+def test_text_still_ignores_ordinary_punctuation():
+    item = {"kind": "text", "answer": {"type": "text", "accept": ["self-study"], "near": 1}}
+    assert grade.grade(item, "Self Study").ok and grade.grade(item, "selfstudy").ok
+
+
+@pytest.mark.parametrize("answer,given,ok", [
+    ("photosynthesis", "photosynthesys", True),              # 拼音文字的筆誤照樣容忍
+    ("123456", "123457", False),                             # 有數字：不容忍
+    ("交感神經系統", "副交感神經系統", False),                  # 漢字：差一個字就是另一個詞
+    ("H2SO4ab", "H2SO4ac", False),
+])
+def test_typo_tolerance_only_for_alphabetic_words(answer, given, ok):
+    item = {"kind": "text", "answer": {"type": "text", "accept": [answer], "near": 1}}
+    assert grade.grade(item, given).ok is ok
