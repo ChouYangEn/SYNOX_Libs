@@ -187,6 +187,7 @@ SYNOX 那邊的 theme pack 實作如果跟這個格式不一樣：改 `build_cos
 | `scripts/build_costumes.py` | 衣櫃：產生、檢查、打包外觀，產生公開頁 `docs/site/wardrobe.html`（樣板 `scripts/wardrobe_template.html`） |
 | `scripts/build_site.py` | 入口頁 `docs/site/index.html`（樣板 `scripts/site_index_template.html`）＋沒有手寫說明頁的工具頁（樣板 `scripts/site_tool_template.html`）；`--list-republish` |
 | `scripts/links.py`、`scripts/site_stamp.py` | 下載連結永遠指到最新版；頁尾的頁面版本 |
+| `scripts/artifact_meta.py` | 每一頁 `<head>` 的同步標頭（網址、版次、鎖）：發佈線上頁時上鎖、解鎖、第一次發佈登記網址（[docs/ARTIFACTS.md](docs/ARTIFACTS.md)） |
 | `docs/site/` | 公開頁（線上 Artifact 的本機正本）；網址登記在 `docs/artifacts.json`，卡片的字在 `docs/site-tools.json` |
 | `scripts/public_check.py` | 公開版檢查（隱私、token、私人資料檔） |
 | `scripts/sync_shared.py` | `packs/_shared/` 的共用程式複製進用到的工具（`zhdate`：calendar、todo、google-calendar、todoist；`googleauth`：google-sheets） |

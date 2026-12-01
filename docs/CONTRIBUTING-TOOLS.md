@@ -152,7 +152,8 @@ tests/test_<名字>.py          測試（第 4 節）
   （名字、版本、標籤、`help` 裡的指令、下載連結、「說明頁還沒寫，先看 README」），頁尾寫「線上版：還沒發佈」。
 - **要寫手寫頁**：照 `docs/site/notes.html` 的版面（同一套 CSS），頁尾那一行 `<p class="stamp" data-online="…">` 照抄、換網址與檔名。
   手寫頁沒有 `generated: scripts/build_site.py` 那行註解，產生器就**永遠不會動它**（原本的 9 頁都是手寫的）。
-  下載連結直接寫完整網址也沒關係，`scripts/links.py` 會改成現在的版本。改完 `python scripts/site_stamp.py <名字>.html`。
+  下載連結直接寫完整網址也沒關係，`scripts/links.py` 會改成現在的版本。`<head>` 的同步標頭（artifact-url／rev／lock）不用自己寫：
+  `python scripts/build_site.py` 會登記這一頁、放上標頭（值在 `docs/artifacts.json`，見 [ARTIFACTS.md](ARTIFACTS.md)「同步標頭」）。改完 `python scripts/site_stamp.py <名字>.html`。
 - 第一次發佈到線上、登記網址：見 [ARTIFACTS.md](ARTIFACTS.md)「新增一頁」。
 
 ## 4. 測試

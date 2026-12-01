@@ -29,3 +29,4 @@
 | `build_costumes.py page` | `docs/site/wardrobe.html`（衣櫃頁） | `build_costumes.py check`（外觀包本身） |
 | `build_costumes.py tokens --write` | [costume-token-usage.md](costume-token-usage.md)（每套用到的顏色變數、寫死的顏色；給 SYNOX 套用前的缺漏檢查；`--json` 給程式讀） | `tests/test_costumes.py` |
 | `site_stamp.py [檔名]` | 頁尾的頁面版本 | `tests/test_site_pages.py` |
+| `artifact_meta.py show／compare／lock／release／bump／set-url` | 每一頁 `<head>` 的同步標頭（artifact-url／rev／lock；正本 `docs/artifacts.json`）：發佈時上鎖、解鎖、第一次發佈登記網址 | `tests/test_artifact_meta.py`、`build_site.py --check` |
