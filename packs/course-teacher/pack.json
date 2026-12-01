@@ -27,9 +27,8 @@
     "files": ["store", "store:courses", "store:items", "store:cards", "store:log", "store:sources", "store:exams"]
   },
   "help": {
-    "featured": ["today", "quiz", "new", "stats"],
+    "featured": ["quiz", "new", "ans", "stats"],
     "commands": {
-      "today": {"plain": "今天該複習幾題、學幾題新的", "alias_suggest": ["今天學什麼"]},
       "quiz": {"plain": "開始練習，複習到期的題目再加新題", "examples": [{"text": "n=10", "note": "這一場 10 題"}]},
       "new": {"plain": "開一門新的課", "examples": [{"text": "高中力學 minutes=20", "note": "每天 20 分鐘"}]},
       "ans": {"plain": "交這一題的答案", "examples": ["25", {"text": "25 m", "note": "數值題可以帶單位"}]},
@@ -48,6 +47,7 @@
   },
   "web": { "panel": "panel.html", "api": ["GET /today"] },
   "site": {
-    "line": "自學一個領域：先自己想、再拿回饋、快忘的時候再考一次；誠實告訴你是不是真的變強"
+    "line": "自學一個領域：先自己想、再拿回饋、快忘的時候再考一次；誠實告訴你是不是真的變強",
+    "example": "/mentor_new 高中力學 minutes=20"
   }
 }

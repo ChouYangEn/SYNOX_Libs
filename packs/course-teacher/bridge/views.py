@@ -13,6 +13,7 @@ from ..engine import attempt, grade, lint
 
 PREFIX = "mt:"
 LEVEL_NAMES = {"strict": "嚴格", "normal": "一般", "gentle": "溫和"}
+STATE_NAMES = {"open": "還沒作答", "tried": "答錯過、還能再答", "flipped": "翻面了、還沒自評", "closed": "答完了"}
 RATE_BUTTONS = (("😵 忘了", "r1"), ("😓 困難", "r2"), ("🙂 記得", "r3"), ("😎 太簡單", "r4"))
 
 
@@ -109,7 +110,7 @@ def today(g: str, s: dict, session: Optional[dict], ai_cur: dict, n_courses: int
         lines.append(f"今天已經做了 {s['done_today']} 題。")
     if session and session.get("cur"):
         lines.append(f"▶ 有一場還沒做完（第 {min(session['pos'] + 1, session['main'])}／{session['main']} 題，"
-                     f"狀態：{ai_cur.get('state')}）。")
+                     f"{STATE_NAMES.get(ai_cur.get('state'), '進行中')}）。按〔繼續〕把這一題再送一次。")
     if not s["due"] and not s["new"] and not (session and session.get("cur")):
         lines.append("今天沒有要做的了 🎉 想多練：/" + g + "_quiz mode=new n=5")
     lines.append(f"要每天提醒的話：/remind_add 20:00 自學家教的練習（/{g}） repeat=daily")
