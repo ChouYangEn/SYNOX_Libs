@@ -297,6 +297,14 @@
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-12-02",
       "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX dev: 68 passed"
+    },
+    {
+      "id": "artifact-sync-headers",
+      "what": "公開頁同步標頭：每一頁剛好一段 artifact-url／rev／lock、值＝docs/artifacts.json、commit 的鎖是空的；lock／release／bump／set-url／compare 在暫存工具庫上（tests/test_artifact_meta.py）＋頁尾與產生器（test_site_pages、test_build_site）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_artifact_meta.py", "tests/test_site_pages.py", "tests/test_build_site.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-02",
+      "status": "pass", "last_run": "2026-12-02", "last_result": "Windows, SYNOX dev: 49 new tests pass; full suite 2767 passed, 15 skipped"
     }
   ]
 }
