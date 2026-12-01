@@ -8,7 +8,7 @@
 頁面太長就分片截圖，再用 Pillow 拼成一張。
 
 這是工具庫第一個 **kind=cli** 工具：SYNOX 每次開一個子程序跑 `tool.py`（用附在旁邊的 `synox_sdk.py` 的 `@tool`），
-設計與取捨見 `docs/adr/0014-first-cli-tool-html-snap.md`。
+設計與取捨見 `docs/adr/0015-first-cli-tool-html-snap.md`。
 
 ## 指令
 
@@ -61,7 +61,7 @@
 ## 需要什麼
 
 - SYNOX 安裝時照 `requires.pip` 建 venv（`runtime.python: "auto"`）：`playwright==1.65.2`、`greenlet==3.5.6`、`pillow==13.0.0`。
-  這是 **T2** 工具：安裝時要輸入發行者 `SYNOX_Libs`。版本有釘死，**沒有附雜湊**（理由見 ADR-0014）。
+  這是 **T2** 工具：安裝時要輸入發行者 `SYNOX_Libs`。版本有釘死，**沒有附雜湊**（理由見 ADR-0015）。
 - 這台電腦有 Microsoft Edge 或 Google Chrome（或自己裝 Playwright 內建 Chromium）。
 
 ## 目前不完善的地方（alpha）

@@ -1,4 +1,4 @@
-# ADR-0014：第一個 kind=cli 工具（html-snap 網頁轉長圖）——子程序＋自動建環境，以及工具庫要跟著改的地方
+# ADR-0015：第一個 kind=cli 工具（html-snap 網頁轉長圖）——子程序＋自動建環境，以及工具庫要跟著改的地方
 
 - 狀態：**提案（v0 已做）**（2026-11-26：`packs/html-snap` 0.1.0-alpha.1，工具本身在 Windows＋Edge 直接跑過，尚未在 SYNOX 實機驗證）。
 - 範圍：新工具 `packs/html-snap`；工具庫的打包與測試基礎設施對 kind=cli 的最小支援。不改 SYNOX 核心。

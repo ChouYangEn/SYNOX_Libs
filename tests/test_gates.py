@@ -31,12 +31,12 @@ SCAN_SEES = {"projects": ["filesystem:own"],
              # workspace 也一樣：路徑全是變數（使用者設的工作區），掃描器只看得出 filesystem:own；宣告 filesystem:any 是因為它真的
              # 讀寫工具自己資料夾以外的地方，安裝報告要標紅給使用者看（ADR-0009 #7）
              "workspace": ["filesystem:own"],
-             # files 也一樣：讀寫使用者白名單裡的資料夾（ADR-0010），路徑全是變數
+             # files 也一樣：讀寫使用者白名單裡的資料夾（ADR-0012），路徑全是變數
              "files": ["filesystem:own"]}
 CONNECT = ("notion", "todoist", "google-calendar", "google-sheets", "apple-reminders")
 CONNECT += ("weather",)          # Open-Meteo、人事總處公開頁：免金鑰，但一樣連網，所以只給擁有者
 CONNECT += ("road",)             # 國道路況（交通部公開資料）：一樣連網，所以只給擁有者
-# speech（ADR-0011）：接 Azure／OpenAI／Google 的語音 API；另外讀寫自己的語音資料夾（音檔進出），所以多宣告 filesystem:own
+# speech（ADR-0013）：接 Azure／OpenAI／Google 的語音 API；另外讀寫自己的語音資料夾（音檔進出），所以多宣告 filesystem:own
 CONNECT = CONNECT + ("speech",)
 # 叫這台電腦上另外裝好的程式（video-notes：使用者自己裝的 Video Notes）：只給擁有者、只經 SYNOX 的 JobRunner（app.jobs）開程式，
 # 自己不連網、不動態執行；讀檔只讀那支程式產生的筆記。規則在 test_local_program_tools_only_use_app_jobs。
@@ -58,21 +58,21 @@ ALLOWED_CAPS = {"calendar": ["filesystem:own"], "todo": [], "bullet": [], "money
                 # usb-keys：自己的程式不開檔、不開程式，但它叫的 usbtether 會（讀寫使用者選的檔、在隨身碟寫 .usbtether；
                 # Windows 用 PowerShell 讀隨身碟的硬體資訊）——照實宣告，掃描器看不到函式庫裡面（見 DECLARED_BEYOND_SCAN）
                 "usb-keys": ["filesystem:any", "subprocess"],
-                # html-snap（kind=cli，ADR-0014）：開瀏覽器（Playwright 開別的程式）、連網截網頁、寫截圖到自己的資料夾
+                # html-snap（kind=cli，ADR-0015）：開瀏覽器（Playwright 開別的程式）、連網截網頁、寫截圖到自己的資料夾
                 "html-snap": ["network", "subprocess", "filesystem:own"]}
 # 宣告得比掃描看到的多（誠實的超集合）：{工具: (掃描會看到的, 理由)}
 SCAN_CAPS = {"video-notes": (["filesystem:own", "subprocess"],
                              "讀的筆記在 Video Notes 自己的輸出資料夾（SYNOX 外面），路徑是執行時才知道的變數，掃描只看得出 filesystem:own")}
 # 只給擁有者（access: owner）的本機工具：接外面服務的以外，碰到硬體或使用者電腦上任意檔案的
 # workspace：讀寫使用者設的工作區資料夾（ADR-0009：單人版專用）
-# files：讀寫使用者白名單裡的資料夾（ADR-0010：單人版專用）
+# files：讀寫使用者白名單裡的資料夾（ADR-0012：單人版專用）
 OWNER_LOCAL = ("usb-keys", "workspace", "files") + OWNER_LOCAL
 # 宣告了、但第 2 關在工具自己的 .py 裡掃不到的能力：{工具: 理由}（能力是第三方函式庫用的；照實宣告比掃描結果多）
 DECLARED_BEYOND_SCAN = {
     "usb-keys": "usbtether（requires.pip，釘版本＋雜湊）讀寫使用者選的檔、在隨身碟寫 .usbtether、用 PowerShell 讀隨身碟資訊",
     "html-snap": "playwright（requires.pip，釘版本）開瀏覽器、連網；掃描只看得到 urllib.parse 與寫自己資料夾的檔",
 }
-# kind=cli、只給擁有者的工具（會開瀏覽器、會連網；ADR-0014）
+# kind=cli、只給擁有者的工具（會開瀏覽器、會連網；ADR-0015）
 OWNER_CLI = ("html-snap",)
 ALLOWED_IMPORTS = ("re", "time", "datetime", "dataclasses", "collections", "os", "isdtelekit", "synox")
 # 本機工具個別多准的（calendar：匯出檔名的亂數，ADR-0006 P1）
@@ -178,7 +178,7 @@ def test_declares_scope(name):
     """ADR-0006 入口標準：只能私訊、資料每人一份、落地是密文；access、surfaces、data、storage、capabilities 都明寫
     （SYNOX 有預設值的也寫，預設值改了不會悄悄變）。"""
     m = synox_manifest.read(folder(name), strict=True)
-    # kind=cli 沒有 pack.store：設定與檔案是子程序自己寫在 {user_data_dir}/<name>/ 的一般檔，照實寫 plain（ADR-0014）
+    # kind=cli 沒有 pack.store：設定與檔案是子程序自己寫在 {user_data_dir}/<name>/ 的一般檔，照實寫 plain（ADR-0015）
     storage = "plain" if name in CLI_PACKS else "vault"
     assert m.surfaces == ["dm"] and m.data == "user" and m.storage == storage
     assert m.surfaces_declared and m.data_declared and m.capabilities_declared
@@ -308,7 +308,7 @@ def test_no_network_subprocess_exec_or_stray_files(name):
         assert sorted({n.func.attr for n in os_calls}) == ["listdir", "lstat", "mkdir"]
         assert "pack.path(" not in text and "pack.path_of(" not in text
     elif name == "files":
-        # 讀寫使用者白名單裡的資料夾（ADR-0010）：open 只有兩個——read_bytes（"rb"）與 write_new_bytes（"xb"＝只建新檔，
+        # 讀寫使用者白名單裡的資料夾（ADR-0012）：open 只有兩個——read_bytes（"rb"）與 write_new_bytes（"xb"＝只建新檔，
         # 覆寫是寫暫存檔再 os.replace）；os.* 沒有建連結、改權限、開程式；備份與垃圾桶只在 pack.path_of(user, …)（tests/test_files.py 細測）
         owners = {}
         for fn in ast.walk(tree):
@@ -321,7 +321,7 @@ def test_no_network_subprocess_exec_or_stray_files(name):
                                                      "fsync", "fspath"}
         assert "pack.path(" not in text and "pack.path_of(user" in text
     elif name == "speech":
-        # 接外面服務的工具裡唯一碰檔案的（ADR-0011）：open 只有兩個——_write_own（"wb"，寫做好的音檔／字幕）與
+        # 接外面服務的工具裡唯一碰檔案的（ADR-0013）：open 只有兩個——_write_own（"wb"，寫做好的音檔／字幕）與
         # _read_audio（"rb"，讀使用者放的音檔）；os.* 只有 makedirs（inbox/、out/）、listdir（列檔、清舊檔）、
         # remove（out/ 只留最新的）；路徑一律來自 pack.path_of(user, …)，不用共用資料夾
         owners = {}
@@ -738,7 +738,7 @@ CLI_FORBIDDEN_TEXT = (r"\bsubprocess\b", r"\bos\.system\b", r"\bos\.popen\b", r"
 
 @pytest.mark.parametrize("name", CLI_PACKS)
 def test_cli_tool_shape(name):
-    """kind=cli 的工具（ADR-0014）：SYNOX 開子程序跑 {python} ./<腳本>.py；
+    """kind=cli 的工具（ADR-0015）：SYNOX 開子程序跑 {python} ./<腳本>.py；
     runtime.python 是 auto 時 requires.pip 每一項釘死版本（SYNOX 第 1 關也擋）、一定有唯讀的 health.check；
     附的 synox_sdk.py 跟拿來測試的 SYNOX 的單檔 SDK 一字不差；工具自己的 .py 不開程式、不動態執行（開瀏覽器交給 requires.pip 的套件）。"""
     from synox.packs import envs

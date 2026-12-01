@@ -34,7 +34,7 @@ from synox.packs import manifest as synox_manifest  # noqa: E402
 # docs/CONTRIBUTING-TOOLS.md「私人工具」）不在這裡：它們只在自己電腦打包，由自己的 tests/test_<名字>.py 測。
 PACK_NAMES = tuple(os.path.basename(f) for f in _synox.pack_folders(private=False))
 ALL_PACK_NAMES = tuple(os.path.basename(f) for f in _synox.pack_folders())  # 連私人工具
-# kind=cli 的工具（html-snap，ADR-0014）：子程序跑，沒有 pack.py；只對 kind=python 有意義的規則（pack.py 的 import、
+# kind=cli 的工具（html-snap，ADR-0015）：子程序跑，沒有 pack.py；只對 kind=python 有意義的規則（pack.py 的 import、
 # 模組層級狀態…）看 PYTHON_PACKS，其餘的關卡照樣每個工具都跑
 CLI_PACKS = tuple(n for n in ALL_PACK_NAMES if synox_manifest.read(os.path.join(PACKS, n)).kind == "cli")
 PYTHON_PACKS = tuple(n for n in PACK_NAMES if n not in CLI_PACKS)
@@ -235,7 +235,7 @@ def _stdlib_venv():
 
 
 def build_fake_envs(data_dir, folders=None):
-    """runtime.python = "auto" 的工具（kind=cli，ADR-0014）：SYNOX 裝好之後會建 venv、照 requires.pip 裝套件（要連網）。
+    """runtime.python = "auto" 的工具（kind=cli，ADR-0015）：SYNOX 裝好之後會建 venv、照 requires.pip 裝套件（要連網）。
     測試不連網、不裝套件：放一份只有標準函式庫的 venv 到 data/envs/<name>/venv，狀態檔用 SYNOX 自己的 envs.write_state
     （spec 對得上 pack.json，SYNOX 就當作建好了）。工具要的第三方套件不在裡面：會用到的指令要自己說「沒裝」。"""
     import shutil

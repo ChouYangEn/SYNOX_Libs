@@ -1,4 +1,4 @@
-"""📁 檔案（packs/files，ADR-0010）：白名單裡的幾個資料夾找、讀、改、搬、刪，每一次改動都能復原。
+"""📁 檔案（packs/files，ADR-0012）：白名單裡的幾個資料夾找、讀、改、搬、刪，每一次改動都能復原。
 
 - 功能：白名單（只有本人加減）、find／grep／read／tree／stat、write／edit（版本號、dry-run、備份）、
   move／delete（預覽卡、垃圾桶）、undo、log、trash、stop／resume、settings／set。

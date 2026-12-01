@@ -4,7 +4,7 @@
 
 讓 SYNOX（你自己打指令，或你的 AI）在**你允許的幾個資料夾**裡找檔、搜內容、讀檔、改一段字、寫新檔、搬移、刪除。
 每一次改動都先備份、有編號、可以 `/fs_undo` 退回；刪除只是搬進這個工具自己的垃圾桶。不執行任何程式、不連網。
-設計與理由見 [ADR-0010](../../docs/adr/0010-files-tool.md)；跟 [workspace](../workspace/README.md) 的差別：workspace 只碰一個資料夾、
+設計與理由見 [ADR-0012](../../docs/adr/0012-files-tool.md)；跟 [workspace](../workspace/README.md) 的差別：workspace 只碰一個資料夾、
 固定菜單、不改既有的檔；files 可以有好幾個資料夾、可以改既有的檔，但一定可以復原。
 
 ## 第一次用：允許資料夾（只有你本人）

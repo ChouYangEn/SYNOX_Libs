@@ -126,4 +126,4 @@ AI：跟 AI 說「幫我把這段唸出來」「把 meeting.mp3 轉成字幕」�
 - 設定：`pack.store.of(user)` 一份 `{"v": 1, "tts", "stt", "lang", "rate", "audio", "text", "voices": {供應商: 聲音}}`。
 - Azure 區域會變成網址的一部分：只收英文小寫與數字（`REGION_RE`），不合就不連。
 - 測試：工具庫的 `tests/test_speech.py`，換掉 `new_session`（假的 HTTP）與 `now`，不連網；含雙人隔離、權限、金鑰不外洩。
-- 設計：[ADR-0011](../../docs/adr/0011-speech-tool.md)。
+- 設計：[ADR-0013](../../docs/adr/0013-speech-tool.md)。
