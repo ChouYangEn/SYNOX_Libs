@@ -37,6 +37,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import artifact_meta  # noqa: E402
 import links  # noqa: E402
 import pack_warnings  # noqa: E402
 
@@ -45,6 +46,7 @@ COSTUMES = os.path.join(ROOT, "costumes")
 SITE = os.path.join(ROOT, "docs", "site")
 REPO_URL = links.REPO_URL
 ONLINE_URL = "https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR"           # 公開頁的線上版（Artifact）
+WARDROBE_PAGE = "docs/site/wardrobe.html"                                  # docs/artifacts.json 裡的本機檔（同步標頭）
 COLLECTION = {"id": "wardrobe", "title": "SYNOX 衣櫃", "category": "衣櫃／外觀",
               "summary": "26 套外觀：整個聊天介面的顏色、吉祥物、開場一起換。不帶任何程式，換回預設隨時可以。"}
 VERSION = "1.0.0"
@@ -514,6 +516,7 @@ def page_html() -> str:
         "{{RELEASE}}": links.release_page_url(), "{{SUMS}}": links.asset_url("SHA256SUMS"), "{{NAV}}": "".join(nav),
         "{{TOKENS_CSS}}": "\n".join(tokens_css), "{{THEME_CSS}}": "\n".join(theme_css),
         "{{CARDS}}": "\n".join(cards), "{{STAMP}}": stamp_old, "{{ONLINE}}": ONLINE_URL,
+        "{{ARTIFACT_META}}": artifact_meta.block(artifact_meta.meta_for(WARDROBE_PAGE)),   # 同步標頭：值在 docs/artifacts.json
     }
     for k, v in repl.items():
         page = page.replace(k, v)

@@ -23,7 +23,7 @@
 | (d) | commit（`dist/` 不進 git）、合併到 main。合併出來的那個 commit 就是**發佈 commit**：tag 會指到它 | |
 | (d2) | **只在擁有者自己的電腦**：checkout 發佈 commit、重新 `build.py`、`sign_dist.py` 簽每個 `.synoxpack` 並用**簽過的檔**重算 `index.json`／`SHA256SUMS`／tools zip、`sign_dist.py --check` | 下面「簽章」 |
 | (e) | 備份發佈頁上的 `index.json` → 上傳 `.synoxpack`、zip、`SHA256SUMS` → **最後**才換 `index.json` → tag 指到發佈 commit、發佈頁標 pre-release → 每個連結 HEAD 200 | 下面「上傳到發佈頁」 |
-| (f) | 列出改到的頁、用 Artifact 重新發佈到同一個網址、看頁面版本一樣 | `python scripts/build_site.py --list-republish --since <上一個 tag>`；[ARTIFACTS.md](ARTIFACTS.md) |
+| (f) | 列出改到的頁；每一頁照同步標頭的順序重新發佈到同一個網址（讀線上版 → `compare` → `lock` → 發佈 → `release` → 發佈 → 讀回來一致 → commit） | `python scripts/build_site.py --list-republish --since <上一個 tag>`、`python scripts/artifact_meta.py`；[ARTIFACTS.md](ARTIFACTS.md)「更新一頁」第 5 步 |
 | (g) | 發佈頁標成 Latest 之後（只做一次）：`LINK_MODE = "latest"`、重新產生頁面、重新發佈全部線上頁 | 下面「標成 Latest」 |
 
 檢查清單（照順序）：
@@ -39,8 +39,8 @@
 - [ ] 備份 `index.json` → 上傳檔、zip、`SHA256SUMS` → 最後換 `index.json`
 - [ ] tag `v<VERSION>` 指到發佈 commit（`git rev-parse v<VERSION>^{commit}` ＝ 發佈 commit）、發佈頁是 pre-release
 - [ ] 每個連結 HEAD 都 200
-- [ ] `--list-republish` 列出的每一頁都重新發佈了，線上頁尾的頁面版本＝本機
-- [ ] 新工具第一次上線：網址登記進 `docs/artifacts.json`、`build_site.py`、再發佈一次（[ARTIFACTS.md](ARTIFACTS.md)「新增一頁」）
+- [ ] `--list-republish` 列出的每一頁都照 lock → 發佈 → release → 發佈 重新發佈了，`artifact_meta.py compare` 都是「一致」（rev 新、lock 空、頁面版本＝本機），`docs/artifacts.json` 與頁面已 commit
+- [ ] 新工具第一次上線：`artifact_meta.py bump` → 不帶 url 發佈 → `artifact_meta.py set-url` → 帶 url 再發佈一次（[ARTIFACTS.md](ARTIFACTS.md)「新增一頁」）
 
 擁有者的規矩：**每個公開頁**（`docs/site/*.html`、衣櫃頁 `docs/site/wardrobe.html`、`README.md`）上的下載連結，
 永遠指到最新版。做法是「版本只寫在一個地方」：

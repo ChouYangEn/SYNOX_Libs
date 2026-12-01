@@ -1,18 +1,33 @@
 {
-  "說明": "SYNOX_Libs 的每一份線上頁（claude.ai Artifact）↔ 本機檔。scripts/build_site.py 用它把工具卡片連到線上說明頁、--list-republish 列出要重新發佈的頁；tests/test_site_pages.py 檢查每一頁頁尾的線上網址跟這裡一樣。新增一頁：先用 Artifact 發佈本機檔，拿到網址寫進來（tool＝packs/ 底下的工具名；不是工具的頁寫 null），再跑 python scripts/build_site.py。規則見 docs/ARTIFACTS.md。SYNOX 那邊的 docs/artifacts.json 也列了這些頁（repo=SYNOX_Libs），網址改了兩邊一起改。",
+  "說明": "SYNOX_Libs 的每一份線上頁（claude.ai Artifact）↔ 本機檔，也是每一頁同步標頭（artifact-url／artifact-rev／artifact-lock）的正本。pages＝已發佈（有網址）；unpublished＝還沒第一次發佈（頁面上寫「尚無」），scripts/build_site.py 會自動把沒登記的頁登記進來。rev＝YYYY-MM-DD.N（UTC+8，每次發佈 +1，.0＝標頭在本機加上、還沒帶著標頭發佈過）；lock＝空字串表示沒人在改，commit 時一定是空的。rev、lock、第一次發佈的網址用 python scripts/artifact_meta.py 改（lock／release／bump／set-url），不要手改頁面。scripts/build_site.py 用它把工具卡片連到線上說明頁、--list-republish 列出要重新發佈的頁；tests/test_site_pages.py 檢查每一頁的頁尾與標頭跟這裡一樣。tool＝packs/ 底下的工具名；不是工具的頁寫 null。規則見 docs/ARTIFACTS.md。SYNOX 那邊的 docs/artifacts.json 也列了這些頁（repo=SYNOX_Libs），網址改了兩邊一起改。",
   "pages": [
-    {"title": "SYNOX 工具庫（入口）", "url": "https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL", "local": "docs/site/index.html", "tool": null, "made_by": "scripts/build_site.py（樣板 scripts/site_index_template.html）"},
-    {"title": "SYNOX 衣櫃", "url": "https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR", "local": "docs/site/wardrobe.html", "tool": null, "made_by": "scripts/build_costumes.py page（樣板 scripts/wardrobe_template.html）"},
-    {"title": "隨手記", "url": "https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh", "local": "docs/site/notes.html", "tool": "notes", "made_by": "手寫"},
-    {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫"},
-    {"title": "記帳", "url": "https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d", "local": "docs/site/money.html", "tool": "money", "made_by": "手寫"},
-    {"title": "行事曆", "url": "https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5", "local": "docs/site/calendar.html", "tool": "calendar", "made_by": "手寫"},
-    {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫"},
-    {"title": "每日日記", "url": "https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt", "local": "docs/site/diary.html", "tool": "diary", "made_by": "手寫"},
-    {"title": "Notion", "url": "https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ", "local": "docs/site/notion.html", "tool": "notion", "made_by": "手寫"},
-    {"title": "Todoist", "url": "https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw", "local": "docs/site/todoist.html", "tool": "todoist", "made_by": "手寫"},
-    {"title": "Google 日曆", "url": "https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx", "local": "docs/site/google-calendar.html", "tool": "google-calendar", "made_by": "手寫"},
-    {"title": "Apple 提醒事項", "url": "https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp", "local": "docs/site/apple-reminders.html", "tool": "apple-reminders", "made_by": "手寫"},
-    {"title": "Google 試算表（只加列）", "url": "https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r", "local": "docs/site/google-sheets.html", "tool": "google-sheets", "made_by": "scripts/build_site.py（產生）"}
+    {"title": "SYNOX 工具庫（入口）", "url": "https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL", "local": "docs/site/index.html", "tool": null, "made_by": "scripts/build_site.py（樣板 scripts/site_index_template.html）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "SYNOX 衣櫃", "url": "https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR", "local": "docs/site/wardrobe.html", "tool": null, "made_by": "scripts/build_costumes.py page（樣板 scripts/wardrobe_template.html）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "隨手記", "url": "https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh", "local": "docs/site/notes.html", "tool": "notes", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "記帳", "url": "https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d", "local": "docs/site/money.html", "tool": "money", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "行事曆", "url": "https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5", "local": "docs/site/calendar.html", "tool": "calendar", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "每日日記", "url": "https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt", "local": "docs/site/diary.html", "tool": "diary", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Notion", "url": "https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ", "local": "docs/site/notion.html", "tool": "notion", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Todoist", "url": "https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw", "local": "docs/site/todoist.html", "tool": "todoist", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Google 日曆", "url": "https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx", "local": "docs/site/google-calendar.html", "tool": "google-calendar", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Apple 提醒事項", "url": "https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp", "local": "docs/site/apple-reminders.html", "tool": "apple-reminders", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Google 試算表（只加列）", "url": "https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r", "local": "docs/site/google-sheets.html", "tool": "google-sheets", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Claude 重置計時", "url": "https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x", "local": "docs/site/claude-resetter.html", "tool": "claude-resetter", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "檔案", "url": "https://claude.ai/artifact/1TWEFo6CnWs8kvtaqhQegr", "local": "docs/site/files.html", "tool": "files", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "吉他和弦", "url": "https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W", "local": "docs/site/guitar.html", "tool": "guitar", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "里程碑與習慣", "url": "https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx", "local": "docs/site/habits.html", "tool": "habits", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "網頁轉長圖", "url": "https://claude.ai/artifact/QFSfSdudvkYrXUdNE68NUU", "local": "docs/site/html-snap.html", "tool": "html-snap", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "專案", "url": "https://claude.ai/artifact/WQ7VJLJFWVEBDgjZjU7owt", "local": "docs/site/projects.html", "tool": "projects", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "路況", "url": "https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj", "local": "docs/site/road.html", "tool": "road", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "語音", "url": "https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a", "local": "docs/site/speech.html", "tool": "speech", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "USB 鑰匙", "url": "https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4", "local": "docs/site/usb-keys.html", "tool": "usb-keys", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "影片筆記", "url": "https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo", "local": "docs/site/video-notes.html", "tool": "video-notes", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "天氣與穿衣", "url": "https://claude.ai/artifact/ER354vSaimgmJuRZPba42H", "local": "docs/site/weather.html", "tool": "weather", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "工作區", "url": "https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82", "local": "docs/site/workspace.html", "tool": "workspace", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""}
+  ],
+  "unpublished": [
+    {"title": "自學家教", "local": "docs/site/course-teacher.html", "tool": "course-teacher", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.0", "lock": ""}
   ]
 }

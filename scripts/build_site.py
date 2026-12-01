@@ -10,13 +10,15 @@
   選填的 `site` 區塊：{"emoji", "name", "line", "example", "status", "network"}（說明見 docs/CONTRIBUTING-TOOLS.md）；
 - docs/site-tools.json：同樣的欄位，優先於 pack.json 的 site（不打包進 .synoxpack，改它不用升版）＋卡片順序 order；
 - docs/artifacts.json：每一頁的線上網址（Artifact）；工具卡片連到它，沒有就連到 GitHub 上的 README；
+  也是每一頁同步標頭（artifact-url／rev／lock，scripts/artifact_meta.py）的正本：產生的頁由樣板的 {{{artifact_meta}}} 放進去，
+  手寫頁（與衣櫃頁）由這支換掉頁面上那一段；沒登記的頁這支會自動登記成還沒發佈（unpublished，rev＝今天.0）；
 - catalog.json（建議群組）、VERSION（發佈 tag）、costumes/（衣櫃幾套）。
 pack.json 寫了 `warnings`（作者標的警告，SYNOX ADR 0041；整理規則在 scripts/pack_warnings.py）：入口頁卡片、產生的工具頁
 在標題下面用紅色框列出每一條（字＋建議）；這種工具的標題、徽章不准有「官方」兩個字（不能看起來像官方背書；有就不產生、報錯）。
 手寫的工具頁要自己把每一條警告的字寫進頁面，--check 會查。沒有工具帶警告時，頁面跟以前逐位元組相同（警告的 CSS 也只在有警告時才印）。
 樣板（給設計的人改）：scripts/site_index_template.html、scripts/site_tool_template.html。
   {{名字}}＝跳脫過的字，{{{名字}}}＝組好的 HTML；<!-- BEGIN:x -->…<!-- END:x --> 是重複用的片段；<!--# … --> 是只在樣板裡的註解。
-docs/site/<名字>.html 已經有手寫的（沒有 GENERATED 那行註解）就不動；只有沒有頁、或頁是這支產生的，才（重新）產生。
+docs/site/<名字>.html 已經有手寫的（沒有 GENERATED 那行註解）就不動內容（只換 <head> 的同步標頭那一段）；只有沒有頁、或頁是這支產生的，才（重新）產生。
 下載連結都走 scripts/links.py（LINK_MODE），頁尾的線上網址與頁面版本照 scripts/site_stamp.py。只用標準函式庫，不連網。
 """
 from __future__ import annotations
@@ -31,6 +33,7 @@ import sys
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPTS)
+import artifact_meta  # noqa: E402
 import links  # noqa: E402
 import pack_warnings  # noqa: E402
 import site_stamp  # noqa: E402
@@ -274,6 +277,7 @@ def index_data(all_tools: list, blocks: dict, root: str = ROOT) -> dict:
         "wardrobe_url": urls.get(WARDROBE_PAGE, "wardrobe.html"),
         "online_url": urls.get(INDEX_PAGE, ""),
         "warn_css": warn_css(all_tools, blocks),
+        "artifact_meta": artifact_meta.block(artifact_meta.meta_for(INDEX_PAGE, root)),
     }
     for stage in STAGES:
         data[f"now_{stage}"] = ' class="now"' if stage in present else ""
@@ -321,8 +325,9 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
         "tools_url": links.tools_url(root=root), "tools_zip": links.tools_zip(root), "tag": links.release_tag(root),
         "readme_url": readme_url(t["name"]), "source_url": f"{links.REPO_URL}/tree/main/packs/{t['name']}",
         "overview_url": urls.get(INDEX_PAGE, "index.html"), "online_url": online,
+        "artifact_meta": artifact_meta.block(artifact_meta.meta_for(t["local"], root)),
         "online_link": (f'<a href="{html.escape(online, quote=True)}">{html.escape(online)}</a>' if online
-                        else "還沒發佈（發佈後把網址寫進 docs/artifacts.json，再跑 python scripts/build_site.py）"),
+                        else f"還沒發佈（第一次發佈後：python scripts/artifact_meta.py set-url {t['name']} &lt;網址&gt;）"),
     }
 
 
@@ -358,9 +363,70 @@ def orphans(root: str = ROOT) -> list:
     return out
 
 
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _page_title(path: str) -> str:
+    m = re.search(r"<title>(.*?)</title>", _read(path), re.S) if os.path.isfile(path) else None
+    return html.unescape(m.group(1)).strip() if m else ""
+
+
+def page_infos(root: str = ROOT, all_tools: list = None) -> dict:
+    """{本機檔: {"title", "tool", "made_by"}}：產生之後 docs/site/ 會有的每一頁（給 docs/artifacts.json 登記用）。"""
+    all_tools = tools(root) if all_tools is None else all_tools
+    names = {t["name"] for t in all_tools}
+    gone = set(orphans(root))
+    infos = {}
+    for rel in artifact_meta.site_pages(root):
+        if rel in gone:
+            continue
+        path = os.path.join(root, rel)
+        name = os.path.basename(rel)[:-5]
+        infos[rel] = {"title": _page_title(path), "tool": name if name in names else None,
+                      "made_by": artifact_meta.HAND if is_hand_written(path) else artifact_meta.GENERATED_BY}
+    for t in all_tools:
+        if not t["hand_written"]:
+            infos[t["local"]] = {"title": t["title"], "tool": t["name"], "made_by": artifact_meta.GENERATED_BY}
+    infos.setdefault(INDEX_PAGE, {"title": "SYNOX 工具庫（入口）", "tool": None, "made_by": artifact_meta.GENERATED_BY})
+    return infos
+
+
+def register(root: str = ROOT) -> bool:
+    """docs/artifacts.json 跟 docs/site/ 對齊：沒登記的頁登記成還沒發佈（rev＝今天.0）、拿掉已經不在的還沒發佈的頁
+    （scripts/artifact_meta.py 的 normalize）。回有沒有改。"""
+    data = artifact_meta.load(root)
+    if artifact_meta.normalize(data, page_infos(root)):
+        return artifact_meta.save(data, root)
+    return False
+
+
+def meta_problems(root: str = ROOT, generated=None) -> list:
+    """同步標頭（docs/ARTIFACTS.md）：每一頁都有登記；不是這支產生的頁（手寫頁、衣櫃頁）頁面上剛好一段、值＝docs/artifacts.json。
+    這支產生的頁，標頭在樣板裡，跟著「是不是產生器現在的輸出」一起比。"""
+    generated = set(outputs(root)) if generated is None else set(generated)
+    data = artifact_meta.load(root)
+    infos = page_infos(root)
+    problems = []
+    if artifact_meta.normalize(json.loads(json.dumps(data)), infos):
+        problems.append("docs/artifacts.json: 跟 docs/site/ 對不上（有頁沒登記、重複登記或缺 rev；跑 python scripts/build_site.py）")
+    for rel in artifact_meta.site_pages(root):
+        if rel in generated or rel not in infos:
+            continue
+        text = _read(os.path.join(root, rel))
+        if artifact_meta.count_blocks(text) != 1:
+            problems.append(f"{rel}: 同步標頭（artifact-url／rev／lock）要剛好一段（跑 python scripts/build_site.py）")
+        elif artifact_meta.read(text) != artifact_meta.meta_for(rel, root, data):
+            problems.append(f"{rel}: 同步標頭跟 docs/artifacts.json 不一樣（值只改 docs/artifacts.json 或用 scripts/artifact_meta.py，"
+                            "再跑 python scripts/build_site.py）")
+    return problems
+
+
 def check(root: str = ROOT) -> list:
     problems = []
-    for rel, want in outputs(root).items():
+    outs = outputs(root)
+    for rel, want in outs.items():
         path = os.path.join(root, rel)
         if not os.path.isfile(path):
             problems.append(f"{rel}: 還沒產生（跑 python scripts/build_site.py）")
@@ -370,13 +436,17 @@ def check(root: str = ROOT) -> list:
                 problems.append(f"{rel}: 不是產生器現在的輸出（跑 python scripts/build_site.py；要改版面就改樣板，不要改這一頁）")
     problems += [f"{rel}: 工具已經不在了，這一頁是產生的（跑 python scripts/build_site.py 會刪掉）" for rel in orphans(root)]
     problems += [p for t in tools(root) for p in hand_written_warning_problems(t, root)]
+    problems += meta_problems(root, outs)
     return problems
 
 
 def write(root: str = ROOT) -> list:
-    """產生每一頁；有變才寫、寫了重新蓋頁面版本。回有改到的檔（相對 root）。"""
+    """產生每一頁；有變才寫、寫了重新蓋頁面版本。回有改到的頁（相對 root）。
+    先把 docs/artifacts.json 對齊 docs/site/（register）；不是這支產生的頁只換同步標頭那一段（有變才寫、重新蓋頁面版本）。"""
+    register(root)
     changed = []
-    for rel, want in outputs(root).items():
+    outs = outputs(root)
+    for rel, want in outs.items():
         path = os.path.join(root, rel)
         old = ""
         if os.path.isfile(path):
@@ -392,6 +462,18 @@ def write(root: str = ROOT) -> list:
     for rel in orphans(root):
         os.remove(os.path.join(root, rel))
         changed.append(rel + "（刪掉）")
+    data = artifact_meta.load(root)
+    for rel in artifact_meta.site_pages(root):
+        if rel in outs:
+            continue
+        path = os.path.join(root, rel)
+        old = _read(path)
+        new = artifact_meta.apply(old, artifact_meta.meta_for(rel, root, data))
+        if new != old:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(new)
+            site_stamp.stamp(path)
+            changed.append(rel)
     return changed
 
 
@@ -425,7 +507,7 @@ def main(argv=None) -> int:
     if args.list_republish:
         rows = republish_list(since=args.since)
         for rel, url in rows:
-            print(f"{rel} → {url or '（還沒有網址：用 Artifact 第一次發佈，網址寫進 docs/artifacts.json，再跑一次 build_site.py）'}")
+            print(f"{rel} → {url or '（還沒有網址：第一次發佈見 docs/ARTIFACTS.md「新增一頁」，發佈後 python scripts/artifact_meta.py set-url）'}")
         if not rows:
             print("沒有要重新發佈的頁")
         return 0
@@ -435,6 +517,8 @@ def main(argv=None) -> int:
             print("  - " + p)
         print("❌ 公開頁不是最新的" if problems else "✅ 公開頁是產生器現在的輸出")
         return 2 if problems else 0
+    if register():
+        print("登記：docs/artifacts.json（還沒登記的頁登記成還沒發佈）")
     changed = write()
     for rel in changed:
         print("產生：" + rel)

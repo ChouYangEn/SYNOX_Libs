@@ -2,7 +2,7 @@
 
 **👉 [先看工具庫說明頁：每個工具做什麼、怎麼裝、完成到哪](https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL)**
 （每個工具各有一頁，從說明頁點進去；同一份也在 repo 裡：[docs/site/](docs/site/)，下載後雙擊 `index.html` 就能開）
-下載：[發佈頁 v0.3.1](https://github.com/ChouYangEn0401/SYNOX_Libs/releases/tag/v0.3.1)（每個工具一個 `.synoxpack`，或全部的 `tools-0.3.1.zip`）
+下載：[發佈頁 v0.4.0](https://github.com/ChouYangEn0401/SYNOX_Libs/releases/tag/v0.4.0)（每個工具一個 `.synoxpack`，或全部的 `tools-0.4.0.zip`）
 下載連結永遠是最新版：版本只寫在 `pack.json`，頁面上的連結由 `scripts/links.py` 產生，發佈步驟見 [docs/RELEASING.md](docs/RELEASING.md)。
 文件索引：[docs/README.md](docs/README.md)——新增一個工具：[docs/CONTRIBUTING-TOOLS.md](docs/CONTRIBUTING-TOOLS.md)（加一個 `packs/<名字>/` 資料夾，入口頁就自動多一張卡片）；
 線上頁與網址：[docs/ARTIFACTS.md](docs/ARTIFACTS.md)。
@@ -188,6 +188,7 @@ SYNOX 那邊的 theme pack 實作如果跟這個格式不一樣：改 `build_cos
 | `scripts/build_costumes.py` | 衣櫃：產生、檢查、打包外觀，產生公開頁 `docs/site/wardrobe.html`（樣板 `scripts/wardrobe_template.html`） |
 | `scripts/build_site.py` | 入口頁 `docs/site/index.html`（樣板 `scripts/site_index_template.html`）＋沒有手寫說明頁的工具頁（樣板 `scripts/site_tool_template.html`）；`--list-republish` |
 | `scripts/links.py`、`scripts/site_stamp.py` | 下載連結永遠指到最新版；頁尾的頁面版本 |
+| `scripts/artifact_meta.py` | 每一頁 `<head>` 的同步標頭（網址、版次、鎖）：發佈線上頁時上鎖、解鎖、第一次發佈登記網址（[docs/ARTIFACTS.md](docs/ARTIFACTS.md)） |
 | `docs/site/` | 公開頁（線上 Artifact 的本機正本）；網址登記在 `docs/artifacts.json`，卡片的字在 `docs/site-tools.json` |
 | `scripts/public_check.py` | 公開版檢查（隱私、token、私人資料檔） |
 | `scripts/sync_shared.py` | `packs/_shared/` 的共用程式複製進用到的工具（`zhdate`：calendar、todo、google-calendar、todoist；`googleauth`：google-sheets） |

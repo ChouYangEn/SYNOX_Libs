@@ -59,6 +59,8 @@
 - [ ] 2026-11-19 · guitar 面板的「複製」鈕在隔開的 iframe 裡能不能用 · 在上一項打開的 guitar 面板貼一段譜、移調，按「移調後的譜」旁的「複製」，再到記事本貼上；和弦圖那頁的「複製文字」也試一次 · 記下結果：貼得出來＝過；貼不出來時，面板要提示改用手動選取（全選後 Ctrl+C），而且手動選取真的複製得到；兩種情況都把結果寫進這行
 - [ ] 2026-11-19 · Linux 從零走一遍 docs/HANDOFF.md，記 Linux 基準 · 開一個乾淨的 Linux 雲端 session，只照 docs/HANDOFF.md 第 5 節：clone 這個 repo 與並排的 SYNOX（`dev`）、建 venv、設 `SYNOX_HOME`／`SYNOX_SRC`、跑 `python -m pytest -q`、`scripts/build.py --check`、`scripts/public_check.py` · 每一步照文件都做得到（做不到或跟文件不同的地方逐條回報、修文件）；記下 Linux 的 passed／skipped／failed 數字與失敗清單，寫回 docs/HANDOFF.md 5.3 節
 - [ ] 2026-11-23 · 排程板的線框圖：電腦與真的手機各看一次 · 用瀏覽器打開 `docs/design/planner/wireframe.html`（不用連網）；電腦上四個檢視（看板、清單、月曆、今日）各按一輪、看板拖一張卡片到別欄、點一張卡片開細節再按 Esc、按「外觀」切深色；手機（或把視窗拉到 390px）看板用上面那排切欄、用卡片右邊的選單移動、月曆點一天看下面的清單 · 四個檢視都畫得出來、沒有跑版或看不清楚的字、深色下每個標籤都讀得到；看完決定 `docs/handoff/open-questions/` 的五題（或回「照建議」）
+- [ ] 2026-12-02 · 公開頁同步標頭：第一次真的照新流程更新一頁（Artifact 工具） · 有 Artifact 工具的 session 照 docs/ARTIFACTS.md「更新一頁」第 5 步發佈一頁已上線的頁（例 notes）：`artifact_meta.py show` → read 線上版 → `compare`（舊頁會說「線上沒有標頭」）→ `lock` → 發佈帶 url → read → `compare --session` → `release` → 發佈 → read → `compare` → commit · read 回來的 HTML 跟本機檔一字不差、`compare` 說「一致」、線上 artifact-rev 是今天的 .2 以上、lock 空、頁尾頁面版本一樣；若 Artifact read 回來的 HTML 被平台改過（多了包裝或空白），記下差異，`compare` 要改成只比標頭＋頁面版本
+- [ ] 2026-12-02 · 公開頁同步標頭：第一次發佈一個還沒上線的頁 · 挑一頁 `artifact_meta.py show` 標「還沒發佈」的產生頁：`bump` → 不帶 url 發佈 → `set-url <頁> <新網址>` → 帶 url 再發佈 → read → `compare`；入口頁再照上一項發佈 · 線上那頁的 artifact-url 是真網址、rev .2、lock 空；入口頁卡片連到新網址；`build_site.py --check` 與 pytest 全過
 
 ## 測過了
 
