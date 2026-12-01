@@ -143,6 +143,8 @@ def lib(tmp_path):
     shutil.copy(os.path.join(ROOT, "docs", "site-tools.json"), root / "docs" / "site-tools.json")
     data = am.load(ROOT)
     data["pages"] = [e for e in data["pages"] if e["local"] in (build_site.INDEX_PAGE, "docs/site/notes.html")]
+    for e in data["pages"]:                    # 固定起點：真的登記表會隨每次發佈前進，測試不能跟著它變
+        e.update(rev="2026-12-02.0", lock="")
     data["unpublished"] = []
     am.save(data, str(root))
     shutil.copy(os.path.join(SITE, "notes.html"), root / "docs" / "site" / "notes.html")
@@ -328,6 +330,18 @@ def test_compare_verdicts(lib, tmp_path):
     assert am.compare("notes", _online(tmp_path, taken), root=lib, session="someone-else")["ok"]
     bare = am.BLOCK.sub("", local)
     assert am.compare("notes", _online(tmp_path, bare), root=lib)["verdict"].startswith("線上沒有標頭")
+
+
+def test_compare_strips_the_platform_wrapper(lib, tmp_path):
+    """Artifact 的 read 讀回來的頁外面多一層平台的殼；拆掉後跟本機一樣才算「一致」，殼裡面有改就不是。"""
+    local = _page(lib, "notes.html")
+    shell = "<!doctype html><html><head><meta charset=utf8><style>body{margin:0}</style></head><body>\n"
+    wrapped = shell + local + "\n</body></html>"
+    assert am.unwrap_online(wrapped) == local
+    assert am.unwrap_online(local) == local                              # 沒有殼就原樣
+    assert am.compare("notes", _online(tmp_path, wrapped), root=lib)["verdict"].startswith("一致")
+    edited = shell + local.replace("</body>", "<p>線上多一行</p></body>", 1) + "\n</body></html>"
+    assert not am.compare("notes", _online(tmp_path, edited), root=lib)["verdict"].startswith("一致")
     no_rev = local.replace('name="artifact-rev"', 'name="artifact-revision"')
     assert am.compare("notes", _online(tmp_path, no_rev), root=lib)["verdict"].startswith("衝突")
     edited = local.replace("<title>", "<title>改過 ")
