@@ -9,7 +9,7 @@
     {"title": "行事曆", "url": "https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5", "local": "docs/site/calendar.html", "tool": "calendar", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "每日日記", "url": "https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt", "local": "docs/site/diary.html", "tool": "diary", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
-    {"title": "Notion", "url": "https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ", "local": "docs/site/notion.html", "tool": "notion", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "Notion", "url": "https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ", "local": "docs/site/notion.html", "tool": "notion", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "Todoist", "url": "https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw", "local": "docs/site/todoist.html", "tool": "todoist", "made_by": "手寫", "rev": "2026-12-02.2", "lock": ""},
     {"title": "Google 日曆", "url": "https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx", "local": "docs/site/google-calendar.html", "tool": "google-calendar", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "Apple 提醒事項", "url": "https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp", "local": "docs/site/apple-reminders.html", "tool": "apple-reminders", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
