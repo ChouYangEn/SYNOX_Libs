@@ -18,7 +18,7 @@
     {"title": "檔案", "url": "https://claude.ai/artifact/1TWEFo6CnWs8kvtaqhQegr", "local": "docs/site/files.html", "tool": "files", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""},
     {"title": "吉他和弦", "url": "https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W", "local": "docs/site/guitar.html", "tool": "guitar", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""},
     {"title": "里程碑與習慣", "url": "https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx", "local": "docs/site/habits.html", "tool": "habits", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""},
-    {"title": "網頁轉長圖", "url": "https://claude.ai/artifact/QFSfSdudvkYrXUdNE68NUU", "local": "docs/site/html-snap.html", "tool": "html-snap", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
+    {"title": "網頁轉長圖", "url": "https://claude.ai/artifact/QFSfSdudvkYrXUdNE68NUU", "local": "docs/site/html-snap.html", "tool": "html-snap", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""},
     {"title": "專案", "url": "https://claude.ai/artifact/WQ7VJLJFWVEBDgjZjU7owt", "local": "docs/site/projects.html", "tool": "projects", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
     {"title": "路況", "url": "https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj", "local": "docs/site/road.html", "tool": "road", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
     {"title": "語音", "url": "https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a", "local": "docs/site/speech.html", "tool": "speech", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.2", "lock": ""},
