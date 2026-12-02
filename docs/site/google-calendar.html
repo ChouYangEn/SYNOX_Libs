@@ -156,7 +156,7 @@ footer a { color: var(--muted); }
     <li><code>/gcal_status</code><span>連上了沒、唯讀還是可以寫</span><i class="fx read">唯讀</i></li>
     <li><code>/gcal_setup</code><span>開始連接：填用戶端 ID、密鑰，拿登入連結（只有你能打）</span><i class="fx write">會寫入</i></li>
     <li><code>/gcal_code</code><span>貼回登入後瀏覽器網址列的整串網址（只有你能打）</span><i class="fx write">會寫入</i></li>
-    <li><code>/gcal_token</code><span>（進階）直接貼 refresh token（只有你能打）</span><i class="fx write">會寫入</i></li>
+    <li><code>/gcal_token</code><span>（進階）直接貼 refresh token（只有你能打；請在這台電腦的終端機或網頁打）</span><i class="fx write">會寫入</i></li>
     <li><code>/gcal_logout</code><span>中斷：刪掉授權、請 Google 收回（只有你能打）</span><i class="fx write">會寫入</i></li>
   </ul>
 </section>
@@ -167,7 +167,7 @@ footer a { color: var(--muted); }
     <li><div><b>在 Google Cloud 建自己的用戶端</b>
       <p>開一個專案、啟用 Google Calendar API、設定 OAuth 同意畫面，建一個「電腦版應用程式」用戶端，拿到用戶端 ID 和密鑰。免費、不用信用卡；詳細步驟見 README。</p></div></li>
     <li><div><b>打 <code>/gcal_setup &lt;用戶端 ID&gt; &lt;用戶端密鑰&gt;</code></b>
-      <p>只想讓 SYNOX 看、不能改：最後加 <code>readonly</code>。建議在這台電腦的 SYNOX 終端機或網頁打，不要用 Telegram。</p></div></li>
+      <p>只想讓 SYNOX 看、不能改：最後加 <code>readonly</code>。這幾步（還有 <code>/gcal_code</code>、<code>/gcal_token</code>）會貼出密鑰或憑證，<b>請在這台電腦的 SYNOX 終端機（<code>Console.bat</code>）或網頁打，不要用 Telegram</b>；真的在 Telegram 打了，完成後把那幾則訊息刪掉（Telegram 的訊息不是端對端加密）。</p></div></li>
     <li><div><b>打開它給的連結，登入、同意</b>
       <p>最後瀏覽器顯示「無法連上這個網站」是正常的。連結 15 分鐘內有效。</p></div></li>
     <li><div><b>把網址列整串貼回來：<code>/gcal_code &lt;網址&gt;</code></b>
@@ -204,6 +204,7 @@ footer a { color: var(--muted); }
     <li><span>🤖</span><span><b>AI 碰不到憑證</b>：連接用的四個指令只有你能打；AI 只能看、加、刪行程。</span></li>
     <li><span>⚠️</span><span><b>危險動作</b>：<code>/gcal_rm</code> 刪的是雲端上的行程，AI 要刪會先送確認卡。</span></li>
     <li><span>👥</span><span><b>伺服器版</b>：只給擁有者；其他成員看不到這個工具。</span></li>
+    <li><span>™️</span><span><b>不是官方工具</b>：這不是 Google 的官方工具，與 Google 沒有關係；Google、Google 日曆是 Google LLC 的商標。</span></li>
   </ul>
 </section>
 
@@ -212,7 +213,7 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><i class="sim">🧪 未實測</i><b>還沒對真的 Google 日曆長時間用過</b>：目前只用假的連線測過（所以標 alpha）。</li>
     <li><i class="sim">🧪 未實測</i><b>登入轉址的網址</b>（<code>http://127.0.0.1:47231/</code>）Google 會不會接受，是照 Google 的文件推斷的，還沒真的試過。</li>
-    <li><b>自動測試</b>：<code>tests/test_gcal.py</code> 25 個，全部通過：涵蓋登入流程（貼網址、state 不對或過期、貼 refresh token）、看今天／這週、加行程、刪行程、唯讀模式、token 過期自動更新、AI 拿不到憑證指令、刪除要先確認、伺服器版成員看不到。全部用假的 HTTP，不連 Google。</li>
+    <li><b>自動測試</b>：<code>tests/test_gcal.py</code> 全部通過：涵蓋登入流程（貼網址、state 不對或過期、貼 refresh token）、看今天／這週、加行程、刪行程、唯讀模式、token 過期自動更新、AI 拿不到憑證指令、刪除要先確認、伺服器版成員看不到。全部用假的 HTTP，不連 Google。</li>
   </ul>
 </section>
 
@@ -222,7 +223,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/google-calendar/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx">線上版 <a href="https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx">https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx</a> · 本機版 docs/site/google-calendar.html · 頁面版本 <span data-stamp>dda4075e95 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx">線上版 <a href="https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx">https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx</a> · 本機版 docs/site/google-calendar.html · 頁面版本 <span data-stamp>b230cc61a5 · 2026-12-02</span></p>
 
 </div>
 </body>

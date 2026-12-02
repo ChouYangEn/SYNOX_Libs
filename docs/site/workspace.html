@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -138,7 +142,7 @@ footer a { color: var(--muted); }
     <p class="lede">在你指定的一個工作區資料夾裡看資料夾、讀文字檔、用內建範本建新專案；只有一份固定的菜單，不執行任何程式</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge">alpha（尚未實機驗證）：只在自動測試裡跑過</span>
+      <span class="badge">只在自動測試裡跑過，還沒在真的 SYNOX 上試過</span>
       <span class="badge good">不連網</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
@@ -148,7 +152,7 @@ footer a { color: var(--muted); }
 <section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/ws_ls my-app</code><span>看工作區裡一個資料夾有什麼</span></li>
+    <li><code>/ws my-app</code><span>看工作區裡一個資料夾有什麼</span></li>
     <li><code>/ws_read my-app/notes.txt</code><span>讀工作區裡的一個文字檔</span></li>
     <li><code>/ws_tree my-app</code><span>看一個資料夾的樹狀圖</span></li>
     <li><code>/ws_new python-cli my-app</code><span>用內建範本建新專案，先給你看清單再建</span></li>
@@ -173,6 +177,13 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
     <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/workspace/README.md" target="_blank" rel="noopener">README</a>。</li>
@@ -185,7 +196,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/workspace/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82">線上版 <a href="https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82">https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82</a> · 本機版 docs/site/workspace.html · 頁面版本 <span data-stamp>0440c681de · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82">線上版 <a href="https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82">https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82</a> · 本機版 docs/site/workspace.html · 頁面版本 <span data-stamp>ec57fa47d3 · 2026-12-02</span></p>
 
 </div>
 </body>

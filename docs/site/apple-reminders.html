@@ -200,6 +200,7 @@ footer a { color: var(--muted); }
     <li><span>🛡️</span><span><b>伺服器回的東西</b>：回應上限 5 MB，含 DOCTYPE／ENTITY 的 XML 拒讀；你打的字跳脫後才寫進去。</span></li>
     <li><span>⚠️</span><span><b>危險動作</b>：沒有。<code>/applerem_logout</code> 只清這台電腦存的帳號，記得也到 appleid.apple.com 撤銷那組 App 專用密碼。</span></li>
     <li><span>👥</span><span><b>伺服器版</b>：只給擁有者用（<code>access: owner</code>），只在私訊裡。</span></li>
+    <li><span>™️</span><span><b>不是官方工具</b>：這不是 Apple 的官方工具，與 Apple 沒有關係；Apple、iPhone、iCloud 是 Apple Inc. 的商標。</span></li>
   </ul>
 </section>
 
@@ -208,7 +209,7 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><i class="sim">🧪 未實測</i><b>還沒對真的 CalDAV／iCloud 伺服器跑過</b>，測試全部用假的 HTTP 傳輸（所以標 alpha）。</li>
     <li><b>Apple 的限制</b>：升級過的 iCloud 提醒事項用不了，這不是這個工具能修的；重複的提醒事項不能在這裡打勾，要在 iPhone 上做。</li>
-    <li><b>自動測試</b>：<code>tests/test_apple_reminders.py</code> 24 個，全部通過：安裝檢查、存帳號（密文）、密碼錯、升級過的 iCloud 說明、列出／加入／打勾（含跳脫、到時提醒、重複項目、版本衝突）、只連設定的主機、拒絕 http、XML 與過大回應、日期解析。<code>/applerem_lists</code> 沒有專門的測試。</li>
+    <li><b>自動測試</b>：<code>tests/test_apple_reminders.py</code> 全部通過：安裝檢查、存帳號（密文）、密碼錯、升級過的 iCloud 說明、列出／加入／打勾（含跳脫、到時提醒、重複項目、版本衝突）、只連設定的主機、拒絕 http、XML 與過大回應、日期解析。<code>/applerem_lists</code> 沒有專門的測試。</li>
   </ul>
 </section>
 
@@ -218,7 +219,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/apple-reminders/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp">線上版 <a href="https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp">https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp</a> · 本機版 docs/site/apple-reminders.html · 頁面版本 <span data-stamp>2e0fefd9e3 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp">線上版 <a href="https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp">https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp</a> · 本機版 docs/site/apple-reminders.html · 頁面版本 <span data-stamp>73d206e8ba · 2026-12-02</span></p>
 
 </div>
 </body>

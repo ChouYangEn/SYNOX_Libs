@@ -1,5 +1,5 @@
 {
-  "說明": "工具在公開入口頁（docs/site/index.html）卡片上的字，scripts/build_site.py 讀。不打包進 .synoxpack，所以改這裡不用升工具的 version。每一欄都可以不寫：沒寫就用 pack.json 的 site 區塊，再沒有就從 pack.json 猜（title 的 emoji 與名字、summary、help 的第一個範例、capabilities 有沒有 network）。欄位與優先順序見 docs/CONTRIBUTING-TOOLS.md「公開頁上的樣子」。order：卡片順序（沒列的照 pack.json 的 order、再照名字排在後面）。",
+  "說明": "工具在公開頁上的字，scripts/build_site.py 讀：入口頁（docs/site/index.html）的卡片，和產生的工具頁（沒有手寫頁的工具，docs/site/<名字>.html）。不打包進 .synoxpack，所以改這裡不用升工具的 version。每一欄都可以不寫：卡片的欄位（emoji、name、line、example、status、network）沒寫就用 pack.json 的 site 區塊，再沒有就從 pack.json 猜（title 的 emoji 與名字、summary、help 的第一個範例、capabilities 有沒有 network）。產生的工具頁還收：default（哪一個 help 指令是群組的預設、打 /群組）、examples（{指令: 範例}，換掉 help 的範例）、effects（{指令: read／write／danger}，跟 SYNOX 宣告的一樣，測試會比）、commands（help 沒寫指令時的清單：[打的字, 做什麼, read／write／danger]）、disclaimer（非官方聲明）、about（這是什麼，一段一個）、needs（要先準備）、facts（資料與安全：[圖示, 標題, 內容]）、net（連不連網那一條後面的細節）、notes（現在的狀態）；字裡可以寫 `程式碼`、**粗體**、[字](https://網址)。有 about 的頁就不再標「說明頁還沒寫」。欄位與優先順序見 docs/CONTRIBUTING-TOOLS.md「公開頁上的樣子」。order：卡片順序（沒列的照 pack.json 的 order、再照名字排在後面）。",
   "order": ["notes", "todo", "money", "calendar", "bullet", "diary", "notion", "todoist", "google-calendar", "google-sheets", "apple-reminders", "usb-keys"],
   "tools": {
     "notes": {"line": "記一筆、找、刪", "example": "/note 買牛奶"},
@@ -11,8 +11,245 @@
     "notion": {"line": "搜尋、讀頁面、加一列、改欄位", "example": "/notion 會議", "status": "還沒真的連上去測過，只用假資料試過"},
     "todoist": {"line": "看、加、完成、改期 Todoist 的待辦", "example": "/todoist !! 繳電費 明天", "status": "還沒真的連上去測過，只用假資料試過"},
     "google-calendar": {"line": "看今天／這週、加行程、刪行程", "example": "/gcal 明天 14:00 看牙醫", "status": "還沒真的連上去測過，只用假資料試過"},
-    "google-sheets": {"line": "建試算表、看、往後加列；先預覽、你自己打確認碼才寫，不改、不刪格子", "example": "/gsheet 2026-11-16|午餐|120", "status": "還沒在真的 SYNOX／Google 帳號上實機試過，只用假資料試過"},
     "apple-reminders": {"line": "看、加、完成提醒事項（新版 iCloud 的讀不到）", "example": "/applerem_add 買牛奶", "status": "還沒真的連上去測過，只用假資料試過"},
-    "usb-keys": {"line": "把隨身碟登記成鑰匙，選一把鎖訊息或檔案；解開時那支碟要插著", "example": "/usb_keys", "status": "還沒在真的隨身碟上實機試過，只用假的隨身碟試過；要另外裝 usbtether 函式庫"}
+    "usb-keys": {"line": "把隨身碟登記成鑰匙，選一把鎖訊息或檔案；解開時那支碟要插著", "example": "/usb_keys", "status": "還沒在真的隨身碟上實機試過，只用假的隨身碟試過；要另外裝 usbtether 函式庫", "net": "這裡會執行的是它用的 usbtether 函式庫：在 Windows 用 PowerShell 讀隨身碟的硬體資訊；不連網、不開網路埠。"},
+
+    "files": {"default": "status", "status": "只在自動測試裡跑過，還沒在真的 SYNOX 上試過"},
+    "workspace": {"default": "ls", "status": "只在自動測試裡跑過，還沒在真的 SYNOX 上試過"},
+    "html-snap": {"status": "還沒在真的 SYNOX 上試過，只用 Edge 實測過"},
+
+    "google-sheets": {
+      "line": "建試算表、看、往後加列；先預覽、你自己打確認碼才寫，不改、不刪格子",
+      "example": "/gsheet 2026-11-16|午餐|120",
+      "status": "還沒在真的 SYNOX／Google 帳號上實機試過，只用假資料試過",
+      "disclaimer": "這不是 Google 的官方工具，與 Google 沒有關係；Google、Google 試算表（Google Sheets）是 Google LLC 的商標。",
+      "about": [
+        "讓 SYNOX 在**你自己的 Google 試算表**裡建新的試算表、看最後幾列、**往後加列**。它不會改格子、不會刪列、不會清除——程式裡沒有這些功能；記錯了就再加一列「作廢」標記。",
+        "每一次寫入都要你自己打確認碼：`/gsheet` 先預覽、回你一組碼，你打 `/gsheet_ok <碼>` 才真的寫；AI 自己永遠寫不進去。每一列都有 id，同一筆送兩次不會變兩列。",
+        "權限只有 `drive.file`：SYNOX 只看得到、寫得到**它自己用 `/gsheet_new` 建的**試算表，你雲端硬碟裡其他東西都看不到。"
+      ],
+      "needs": [
+        "一個 Google 帳號，和**你自己的 Google Cloud OAuth 用戶端**（免費、不用信用卡，第一次大約 10 分鐘）：建專案、啟用 Google Sheets API 與 Google Drive API、設定同意畫面、建一個「**電視和輸入受限裝置**」類型的用戶端。步驟見 README。",
+        "同意畫面停在「測試」狀態的話，Google 每 7 天會讓授權失效；README 寫了怎麼改成正式版。",
+        "連接：`/gsheet_setup <用戶端 ID> <用戶端密鑰>` → 用瀏覽器打開 `google.com/device`、輸入那組碼、按允許 → `/gsheet_login`。**建議在這台電腦的 SYNOX 終端機或網頁打 `/gsheet_setup`**；在 Telegram 打的話，完成後把那則訊息刪掉（Telegram 的訊息不是端對端加密）。"
+      ],
+      "commands": [
+        ["/gsheet_new 記帳 日期|項目|金額", "建一個新的試算表（第一列是欄位，SYNOX 會在最前面加 id、寫入時間兩欄）", "write"],
+        ["/gsheet 2026-11-16|午餐|120", "預覽要加的列（還沒寫），回你一組確認碼", "danger"],
+        ["/gsheet_ok K7P2Q9", "真的寫進去（只有你自己打得了，10 分鐘內有效）", "write"],
+        ["/gsheet_void lunch1116 金額打錯", "預覽一列「作廢」標記；原本那一列不改、不刪", "danger"],
+        ["/gsheet_read n=20", "看最後幾列", "read"],
+        ["/gsheet_list", "SYNOX 建過的試算表", "read"],
+        ["/gsheet_use 1", "之後預設加到哪一個試算表", "write"],
+        ["/gsheet_status", "連上了沒、預設是哪一個、有幾筆等你確認", "read"],
+        ["/gsheet_setup", "連接：填用戶端 ID 與密鑰，拿登入碼（只有你能打）", "write"],
+        ["/gsheet_login", "在 Google 按完允許之後完成登入（只有你能打）", "write"],
+        ["/gsheet_logout", "中斷：刪掉這台電腦上的授權、請 Google 收回（只有你能打）", "write"]
+      ],
+      "net": "只連 Google 的登入（`oauth2.googleapis.com`）、試算表（`sheets.googleapis.com`）與雲端硬碟（`www.googleapis.com/drive/v3`，只用來列出 SYNOX 建的試算表）；不在你電腦上開網路埠。",
+      "facts": [
+        ["🔒", "存在哪", "用戶端 ID／密鑰、token 都加密存在 SYNOX 的保管箱；不寫進設定檔或 log，不出現在回覆或 AI 看到的結果裡。試算表本身在你的 Google 雲端硬碟。"],
+        ["📤", "資料送到哪", "你加的列送到你的 Google 試算表；叫 AI 看試算表時，那幾列會送到你在 SYNOX 設定的 AI 服務。"],
+        ["🤖", "AI 能做什麼", "看、建新的試算表、做預覽；加列與作廢的預覽會先送確認卡，真的寫入只有你自己打 `/gsheet_ok`。連接用的指令 AI 碰不到。"],
+        ["👤", "誰能用", "只給擁有者；伺服器版的成員看不到這個工具。"]
+      ],
+      "notes": [
+        "**🧪 alpha**：只對「假的 Google」測過，**還沒在真的 Google 帳號上試過**；先不要拿來放重要的資料。",
+        "故意只做「加列」：要改或刪格子，請到 Google 試算表裡自己改。"
+      ]
+    },
+
+    "claude-resetter": {
+      "disclaimer": "這不是 Anthropic 的官方工具，與 Anthropic 沒有關係；Claude、Claude Code 是 Anthropic 的商標。",
+      "about": [
+        "Claude 的用量是 5 小時一個視窗，倒數從那個視窗的**第一次呼叫**才開始跑。這個工具在你預計要大量使用之前，先送出一次極便宜的請求，讓倒數**提早開始**；也能隨時看用量用了多少、幾點重置。",
+        "`/resetter_refresh` 會先（免費）查一次用量再決定：視窗還沒開始計時才打；已經在跑就不打、不花錢；再 15 分鐘內就要重置時預設先不打。重複叫、排程每天叫都不會多花。",
+        "這個工具只是一座橋：真正做事的是你電腦上**另外裝好的** [ClaudeTimerResetter](https://github.com/ChouYangEn0401/ClaudeTimerResetter)（MIT 授權）。**沒有裝它就不能用**。"
+      ],
+      "needs": [
+        "電腦上有 Claude Code 命令列，而且登入過（命令列打 `claude` 要能跑）。",
+        "clone ClaudeTimerResetter 並跑過它的 `scripts\\setup.bat`（要有它自己的 `.venv`；只有視窗版 exe 的不能用）。",
+        "裝好這個工具後，你本人打 `/resetter_setup home=<ClaudeTimerResetter 的資料夾>`，再打 `/resetter_check` 確認讀得到用量。"
+      ],
+      "effects": {"usage": "read", "refresh": "write", "check": "read", "setup": "write"},
+      "net": "查用量與打請求都是 ClaudeTimerResetter 在你電腦上做的：查用量讀本機的 Claude 登入憑證、打 Claude Code 自己查用量用的端點（不是公開文件化的 API，之後可能改，壞了只會說「讀不到」）；請求經官方 `claude` 命令列送出。",
+      "facts": [
+        ["💰", "會花錢嗎", "真的打了才花：每次約 **US$0.00025**（照 ClaudeTimerResetter 的實測；模型、提示、單次上限 $0.02 都寫死在它那邊），算在你登入 `claude` 的那個帳號。看用量、檢查不花錢。`force=是` 不管狀態強制打一次，只有你本人能下。"],
+        ["🔒", "存在哪", "設定（資料夾、Python 路徑）加密存在 SYNOX 的保管箱。這個工具自己不讀寫檔、不讀 `~/.claude`、不讀 token；交給子程序的環境會拿掉名字像密鑰的變數。"],
+        ["🤖", "誰能叫", "人、AI、排程都能叫 `usage`、`refresh`；`setup` 與 `force=是` 只有你本人能打（設定決定 SYNOX 會執行哪個 Python）。"],
+        ["👤", "誰能用", "只給擁有者，只能私訊。"]
+      ],
+      "notes": [
+        "**🔧 test**：只對假的 ClaudeTimerResetter 測過（叫法、參數、權限、逾時與失敗訊息），**還沒在真的 SYNOX＋真的 ClaudeTimerResetter＋真的登入上試過**。",
+        "這個工具不自己排程；要每天定時刷新，用 SYNOX 內建的 `/schedule_add 08:40 /resetter_refresh`。"
+      ]
+    },
+
+    "video-notes": {
+      "examples": {"add": "<影片網址>", "list": "新聞"},
+      "about": [
+        "把影片網址交給**你電腦上已經裝好的 Video Notes**，讓它下載影片、轉逐字稿、用 AI 整理成筆記；在 SYNOX 裡看進度、拿 Markdown 筆記、列出筆記庫、把好幾支合併成一份。做完會通知你。",
+        "這個工具只是一座橋：不附下載、語音辨識、AI 套件；下載、語音辨識、AI 服務與金鑰、輸出位置全部照 Video Notes 自己的設定。**沒有裝 Video Notes 就不能用**。",
+        "SYNOX 網頁的工具頁有一個畫面：做筆記的表單、工作清單、筆記全文與「複製 Markdown」、筆記庫與合併。"
+      ],
+      "needs": [
+        "Video Notes（[PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn0401/PersonalToolZoo/releases) 的 `VideoNotes_v…`，或從原始碼跑），要 v2 以後（有 `--json`）。照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，跑一次 `VideoNotes --check` 沒有錯誤。",
+        "裝好這個工具後，你本人打 `/v2n_setup program=<Video Notes 的位置>`，再打 `/v2n_check`。"
+      ],
+      "effects": {"add": "write", "status": "read", "get": "read", "list": "read", "combine": "danger", "cancel": "write", "setup": "write", "check": "read"},
+      "net": "Video Notes 會下載影片、呼叫你在它那邊選的 AI 服務（還有雲端語音辨識，如果你選了）——那是 Video Notes 做的事。",
+      "facts": [
+        ["💰", "會花錢嗎", "做筆記與合併會用到你在 Video Notes 設定的 AI 服務，**可能收費**（照那家服務的價錢，算在你的帳號）。AI 想合併時會先送確認卡給你按。"],
+        ["📤", "資料送到哪", "影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。"],
+        ["🔒", "存在哪", "設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。"],
+        ["📂", "讀哪些檔", "只讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`，不改不刪（所以安裝報告會列 `filesystem:any`）。"],
+        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 只有你本人能打（它決定 SYNOX 會執行哪支程式）。"]
+      ],
+      "notes": [
+        "**🔧 test**：只對假的 Video Notes 測過（不下載影片、不跑語音辨識、不叫 AI），**還沒在真的 SYNOX＋真的 Video Notes 上試過**。",
+        "一次只跑一個工作，其他排隊；SYNOX 關掉時工作會中斷，再做一次會沿用做好的部分。"
+      ]
+    },
+
+    "road": {
+      "default": "now",
+      "status": "只用假資料試過，還沒在真的 SYNOX 上試過",
+      "disclaimer": "這不是交通部高速公路局、TDX（交通部運輸資料流通服務）或 Google 的官方工具，與它們沒有關係；Google 是 Google LLC 的商標。路況、事故與施工資訊**以官方公告與現場標示為準**。",
+      "about": [
+        "在 SYNOX 裡查台灣國道：每一段現在的車速、旅行時間、壅塞程度，1968 的即時事件（事故、施工、管制），起點到終點開車要多久，還有「上班路線」這種常用路線一次查。",
+        "查國道路況與事件**不用金鑰**；只有 `/road_eta`（和「起點 到 終點」的常用路線）要 TDX 或 Google 地圖的金鑰。"
+      ],
+      "needs": [
+        "查國道路況、事件：什麼都不用準備。",
+        "要查起點到終點（`/road_eta`）：TDX 會員的 API 金鑰（免費註冊），或 Google 地圖 API 金鑰（要在 Google Cloud 啟用 Routes API、**綁帳單**）。",
+        "金鑰**不要貼在聊天裡**：到 SYNOX 網頁的工具頁「🚗 路況」按「🔌 連接」填，或在跑 SYNOX 的電腦上執行 `python -m synox connect road`。"
+      ],
+      "effects": {"now": "read", "events": "read", "routes": "read", "eta": "read", "settings": "read", "save": "write", "rm": "write", "set": "write"},
+      "net": "國道路況與事件只連高速公路局的開放資料（`tisvcloud.freeway.gov.tw`）；算行車時間時再連 TDX（`tdx.transportdata.tw`）或 Google（`routes.googleapis.com`），起點與終點會送到你選的那一家。",
+      "facts": [
+        ["💰", "會花錢嗎", "國道路況與事件免費。`/road_eta` 用 Google 的話，Routes API 要綁帳單，超過 Google 的免費額度會照它的價錢收費（算在你的帳號）；TDX 會員免費。"],
+        ["📚", "資料來源", "國道路段、即時路況與 1968 即時事件：交通部高速公路局的開放資料（例：「路段即時路況動態資訊」，政府資料開放授權條款-第1版）。行車時間：TDX 或 Google 地圖（照各自的服務條款）。"],
+        ["🔒", "存在哪", "設定與常用路線加密存在 SYNOX 的保管箱；金鑰在 SYNOX 的保管箱，不進工具資料、不進回覆、不寫 log。"],
+        ["👤", "誰能用", "只給擁有者；伺服器版的成員看不到這個工具。"]
+      ],
+      "notes": [
+        "**🧪 alpha**：只用假資料的自動測試跑過，還沒在真的 SYNOX／Telegram 上長時間用過。",
+        "TDX 的開車時間參數是照文件寫的，還沒拿真的金鑰驗過，可能查不到；查不到時改用 `/road_set provider google`。",
+        "只有國道與高公局管的快速公路；路況是「現在」的，沒有預測。沒資料的路段用 90 km/h 估，回覆會標出來。"
+      ]
+    },
+
+    "weather": {
+      "default": "now",
+      "status": "只用假資料測過，還沒在真的 SYNOX 上試過",
+      "disclaimer": "這不是 Open-Meteo、中央氣象署或行政院人事行政總處的官方工具，與它們沒有關係。預報是模式資料、不是官方預報；**停班停課以各縣市政府與人事行政總處的正式公告為準**。",
+      "about": [
+        "現在天氣與未來幾天預報、依體感與活動給穿衣建議（要不要帶傘、防曬、外套…）、空氣品質與紫外線，還有颱風假（各縣市停班停課）。",
+        "**不用申請任何金鑰**。穿衣建議是固定的規則（體感溫度、溫差、降雨、風、UV），不會學你的習慣；覺得太冷太熱可以 `/wx_set 體感 怕冷`。"
+      ],
+      "needs": [
+        "什麼都不用準備；先打 `/wx_set 地點 台北` 設預設地點，之後不用每次寫。"
+      ],
+      "effects": {"now": "read", "wear": "read", "air": "read", "typhoon": "read", "settings": "read", "set": "write"},
+      "net": "只連 Open-Meteo（`api.open-meteo.com`、`geocoding-api.open-meteo.com`、`air-quality-api.open-meteo.com`）與人事行政總處的停班停課網頁（`www.dgpa.gov.tw`）；只送要查的地名或經緯度。",
+      "facts": [
+        ["💰", "會花錢嗎", "不用錢、不用金鑰。"],
+        ["📚", "資料來源", "天氣、地名、空氣品質：[Open-Meteo.com](https://open-meteo.com/)（資料以 CC BY 4.0 授權；免費 API 只限非商業用途）。停班停課：行政院人事行政總處「天然災害停止上班及上課情形」網頁，各縣市的公告原樣列出。"],
+        ["⚠️", "準不準", "預報是 Open-Meteo 的模式資料，不是中央氣象署的官方預報，山區、離島可能差比較多；空氣品質是模式估計值（美國 EPA 分級），不是環境部測站的實測值。停班停課是讀網頁，網頁改版可能看不懂，這時會附原網址給你。"],
+        ["🔒", "存在哪", "設定加密存在 SYNOX 的保管箱（伺服器版每人一份）。"],
+        ["👤", "誰能用", "只給擁有者；伺服器版的成員看不到這個工具。"]
+      ],
+      "notes": [
+        "**🧪 alpha**：只用假資料測過，還沒在真的 SYNOX／Telegram 上長時間用過。",
+        "中文地名常查不到：22 縣市用內建座標；鄉鎮、景點可能查不到或查到別的地方，這時改寫縣市、英文地名或座標。"
+      ]
+    },
+
+    "speech": {
+      "status": "還沒真的連上去測過，只用假資料試過",
+      "disclaimer": "這不是 Microsoft（Azure）、OpenAI 或 Google 的官方工具，與它們沒有關係；Azure、OpenAI、Google Cloud 是各自所有者的商標。",
+      "about": [
+        "讓 SYNOX 把文字**唸成音檔**（文字轉語音），或把音檔**轉成文字、字幕**（srt、vtt）。三家供應商任選：Azure Speech、OpenAI、Google Cloud，**用你自己的金鑰**；唸和轉文字可以分開選不同家。",
+        "唸好的音檔當檔案傳給你（Telegram 收得到；SYNOX 網頁對話目前還不能下載，要到語音資料夾拿）。要轉文字的音檔，先放進語音資料夾的 `inbox/`。"
+      ],
+      "needs": [
+        "至少一家的金鑰：**Azure Speech**（金鑰＋區域；有免費的 F0 定價層）、**OpenAI** API key（**要先儲值**，API 沒有免費額度）、或 **Google Cloud** API 金鑰（專案要**啟用帳單**，有每月免費額度）。申請步驟見 README。",
+        "金鑰**不要貼在聊天裡**：到 SYNOX 網頁的工具頁「🎙️ 語音」按「🔌 連接」填，或在跑 SYNOX 的電腦上執行 `python -m synox connect speech`（輸入時不顯示）。"
+      ],
+      "effects": {"add": "write", "stt": "write", "voices": "read", "status": "read", "settings": "read", "set": "write", "files": "read"},
+      "net": "只連你選的那一家：Azure（`<區域>.tts.speech.microsoft.com`、`<區域>.api.cognitive.microsoft.com`）、OpenAI（`api.openai.com`）、Google（`texttospeech.googleapis.com`、`speech.googleapis.com`）。",
+      "facts": [
+        ["📤", "資料送到哪", "**你唸的文字、轉的錄音會送到你選的那一家雲端**；不想外流的錄音不要轉。"],
+        ["💰", "會花錢嗎", "會用掉你在那一家的額度或費用（照它們的價錢、算在你的帳號）：OpenAI 要先儲值；Google 要啟用帳單（有每月免費額度）；Azure 的 Free F0 有免費額度，S0 是付費的。"],
+        ["🔒", "存在哪", "金鑰加密存在 SYNOX 的保管箱，不進工具資料、不進回覆、不寫 log；設定每人一份。音檔只在你自己的語音資料夾（`out/` 只留最新 30 個）。"],
+        ["👤", "誰能用", "只給擁有者；伺服器版的成員看不到這個工具。"]
+      ],
+      "notes": [
+        "**🧪 alpha**：三家都只對假的 HTTP 測過，還沒拿真的金鑰打過；欄位或預設聲音可能要再對一次。",
+        "上限：唸的文字一次 2000 字；轉文字的音檔 25 MB（Google 約 7 MB、約 1 分鐘）。",
+        "還不能直接收你在聊天裡傳的音檔（SYNOX 還沒有給工具收附件的介面）。"
+      ]
+    },
+
+    "course-teacher": {
+      "about": [
+        "像一個住在你自己電腦裡的私人家教：把一個領域拆成單元，出題讓你**先自己想**，答完立刻回饋，快忘的時候再考一次（間隔複習），並誠實告訴你哪些是真的會了。主要給成人與進階的自學者用。",
+        "出題、排大綱由 SYNOX 的對話 AI 做；這個工具本身**不叫 AI、不連網**，只做存題目、檢查題目、評分、排程、統計。每天打 `/mentor` 看今天要複習幾題、學幾題新的。",
+        "交答案、自評只收你本人；AI 叫得到的指令回的字裡沒有題庫的答案。建議備課和練習分開對話（出題的那段對話裡，AI 看過答案）。"
+      ],
+      "needs": [
+        "SYNOX 0.2.2 以上（SDK 0.2.3 以上）。",
+        "要 AI 幫你開課、出題，要先在 SYNOX 設定好 AI；那會用到你那邊的 AI 額度（照你選的服務計費）。也可以自己用 `/mentor_q_add` 出題。"
+      ],
+      "effects": {"quiz": "write", "new": "write", "ans": "write", "stats": "read"},
+      "facts": [
+        ["🔒", "存在哪", "全部在你自己的保管箱（加密）：設定、課程、題庫、每一題的複習狀態、作答紀錄（最近 2 萬筆）。不寫檔案。"],
+        ["✅", "題目檢查", "每一題進題庫前跑固定的檢查（有沒有答案、選項、重複…），但這一版沒有教材來源的核對，**過了檢查不等於內容一定對**；AI 出的題會標「AI 出的」。"],
+        ["👥", "伺服器版", "成員也能用，每人一份。目前沒有家長檢視；「類別鎖」只在個人版有效，**不要以為開了鎖就保護了伺服器版上的未成年成員**；伺服器版的管理者技術上解得開每個人的保管箱。"]
+      ],
+      "notes": [
+        "**🔧 test（v0）**：只跑過自動測試，**還沒在真的 SYNOX／Telegram 上試過**。群組名 `mentor` 發佈前還可能改。",
+        "還沒做：信心與校準、提示、教材來源與逐字核對、FSRS、完整畫面等（見 README「還沒做」）。"
+      ]
+    },
+
+    "habits": {
+      "about": [
+        "養成習慣（每天、每週、一期幾次、一期幾分鐘；打卡、暫停、「這期夠了」），和有期限的里程碑旅程。**錯過只是記錄，不是失敗**：旅程裡沒做的那天插一格休息，後面的步驟自己順延。",
+        "SYNOX 網頁的工具頁按「打開」有完整畫面（打卡矩陣、旅程的每一格、心情筆記）；小面板顯示今天還沒做的與進行中的旅程。"
+      ],
+      "effects": {"add": "write", "today": "read", "check": "write", "ms_new": "write"},
+      "facts": [
+        ["🔒", "存在哪", "習慣與旅程兩份資料，存在每個人自己的保管箱（加密）。"],
+        ["⏰", "提醒", "工具本身不推播；「該提醒了」的判斷在資料裡，由 SYNOX 的提醒機制使用。"],
+        ["⚠️", "危險動作", "`/habit_rm` 與刪掉旅程，AI 要做會先送確認卡。"],
+        ["👥", "伺服器版", "成員也能用，每人一份，互相看不到。"]
+      ],
+      "notes": [
+        "**🧪 alpha**：還沒有人長時間實際用過；指令與資料格式之後可能會改。",
+        "從較早的一套工具移植過來；番茄鐘、月曆總覽等依賴原本程式的部分沒有搬（見 README）。"
+      ]
+    },
+
+    "guitar": {
+      "default": "show",
+      "about": [
+        "查和弦直接給**和弦圖**（延伸、斜線、省略音和弦都有），貼一份譜就移調，問夾 Capo 怎麼彈最簡單，拿分散和弦 TAB，把和弦進行排成一格一小節的譜。",
+        "按法只來自工具自己的按法資料，不會由 AI 編；圖是程式自己畫的。網頁上有完整的面板（和弦圖、即時移調、小節譜、複製、列印）。"
+      ],
+      "needs": [
+        "SYNOX SDK 0.2.5 以上（回覆要能帶圖）。"
+      ],
+      "effects": {"show": "read", "info": "read", "alt": "read", "easy": "read", "tones": "read", "all": "read", "basic": "read", "change": "read", "strum": "read", "prog": "read", "tp": "write", "capo": "write", "arp": "read", "key": "read", "chart": "write"},
+      "facts": [
+        ["🔒", "存在哪", "只存最後一次貼的譜與小節譜，在你自己的保管箱（加密，每人一份）。"],
+        ["📷", "照片", "網頁面板可以選一張譜的照片、把和弦標上去；照片只在頁面的記憶體裡。"],
+        ["👥", "伺服器版", "成員也能用，每人一份。"]
+      ],
+      "notes": [
+        "**🧪 alpha**：只在自動測試裡跑過，還沒在真的 SYNOX／Telegram 上試過；圖在 Telegram／網頁看起來對不對、冷門按法按不按得到，還要人看過。",
+        "聊天裡貼譜會把換行併成空白；要保留排版、對齊歌詞，請在網頁面板貼。"
+      ]
+    }
   }
 }

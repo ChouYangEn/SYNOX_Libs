@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -145,12 +149,27 @@ footer a { color: var(--muted); }
 </div>
 
 <section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>像一個住在你自己電腦裡的私人家教：把一個領域拆成單元，出題讓你<b>先自己想</b>，答完立刻回饋，快忘的時候再考一次（間隔複習），並誠實告訴你哪些是真的會了。主要給成人與進階的自學者用。</p>
+    <p>出題、排大綱由 SYNOX 的對話 AI 做；這個工具本身<b>不叫 AI、不連網</b>，只做存題目、檢查題目、評分、排程、統計。每天打 <code>/mentor</code> 看今天要複習幾題、學幾題新的。</p>
+    <p>交答案、自評只收你本人；AI 叫得到的指令回的字裡沒有題庫的答案。建議備課和練習分開對話（出題的那段對話裡，AI 看過答案）。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>SYNOX 0.2.2 以上（SDK 0.2.3 以上）。</li>
+    <li>要 AI 幫你開課、出題，要先在 SYNOX 設定好 AI；那會用到你那邊的 AI 額度（照你選的服務計費）。也可以自己用 <code>/mentor_q_add</code> 出題。</li>
+  </ul>
+</section>
+<section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/mentor_quiz n=10</code><span>開始練習，複習到期的題目再加新題</span></li>
-    <li><code>/mentor_new 高中力學 minutes=20</code><span>開一門新的課</span></li>
-    <li><code>/mentor_ans 25</code><span>交這一題的答案</span></li>
-    <li><code>/mentor_stats</code><span>看進步，每個單元答對多少、還記得多少</span></li>
+    <li><code>/mentor_quiz n=10</code><span>開始練習，複習到期的題目再加新題</span><i class="fx write">會寫入</i></li>
+    <li><code>/mentor_new 高中力學 minutes=20</code><span>開一門新的課</span><i class="fx write">會寫入</i></li>
+    <li><code>/mentor_ans 25</code><span>交這一題的答案</span><i class="fx write">會寫入</i></li>
+    <li><code>/mentor_stats</code><span>看進步，每個單元答對多少、還記得多少</span><i class="fx read">唯讀</i></li>
   </ul>
 </section>
 
@@ -167,9 +186,21 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：全部在你自己的保管箱（加密）：設定、課程、題庫、每一題的複習狀態、作答紀錄（最近 2 萬筆）。不寫檔案。</span></li>
+    <li><span>✅</span><span><b>題目檢查</b>：每一題進題庫前跑固定的檢查（有沒有答案、選項、重複…），但這一版沒有教材來源的核對，<b>過了檢查不等於內容一定對</b>；AI 出的題會標「AI 出的」。</span></li>
+    <li><span>👥</span><span><b>伺服器版</b>：成員也能用，每人一份。目前沒有家長檢視；「類別鎖」只在個人版有效，<b>不要以為開了鎖就保護了伺服器版上的未成年成員</b>；伺服器版的管理者技術上解得開每個人的保管箱。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/course-teacher/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🔧 test（v0）</b>：只跑過自動測試，<b>還沒在真的 SYNOX／Telegram 上試過</b>。群組名 <code>mentor</code> 發佈前還可能改。</li>
+    <li>還沒做：信心與校準、提示、教材來源與逐字核對、FSRS、完整畫面等（見 README「還沒做」）。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/course-teacher/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -179,7 +210,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/course-teacher/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn">線上版 <a href="https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn">https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn</a> · 本機版 docs/site/course-teacher.html · 頁面版本 <span data-stamp>6a5f5d07c1 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn">線上版 <a href="https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn">https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn</a> · 本機版 docs/site/course-teacher.html · 頁面版本 <span data-stamp>888b895328 · 2026-12-02</span></p>
 
 </div>
 </body>

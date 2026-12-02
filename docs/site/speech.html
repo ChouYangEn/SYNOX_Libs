@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -138,23 +142,38 @@ footer a { color: var(--muted); }
     <p class="lede">文字轉語音、語音轉文字（Azure Speech、OpenAI、Google Cloud 三家任選，用你自己的金鑰）</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge">alpha（尚未實機驗證）：還沒真的連上去測過，只用假資料試過</span>
+      <span class="badge">還沒真的連上去測過，只用假資料試過</span>
       <span class="badge">要連網</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
   </div>
 </div>
 
+<p class="brand" role="note">這不是 Microsoft（Azure）、OpenAI 或 Google 的官方工具，與它們沒有關係；Azure、OpenAI、Google Cloud 是各自所有者的商標。</p>
+<section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>讓 SYNOX 把文字<b>唸成音檔</b>（文字轉語音），或把音檔<b>轉成文字、字幕</b>（srt、vtt）。三家供應商任選：Azure Speech、OpenAI、Google Cloud，<b>用你自己的金鑰</b>；唸和轉文字可以分開選不同家。</p>
+    <p>唸好的音檔當檔案傳給你（Telegram 收得到；SYNOX 網頁對話目前還不能下載，要到語音資料夾拿）。要轉文字的音檔，先放進語音資料夾的 <code>inbox/</code>。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>至少一家的金鑰：<b>Azure Speech</b>（金鑰＋區域；有免費的 F0 定價層）、<b>OpenAI</b> API key（<b>要先儲值</b>，API 沒有免費額度）、或 <b>Google Cloud</b> API 金鑰（專案要<b>啟用帳單</b>，有每月免費額度）。申請步驟見 README。</li>
+    <li>金鑰<b>不要貼在聊天裡</b>：到 SYNOX 網頁的工具頁「🎙️ 語音」按「🔌 連接」填，或在跑 SYNOX 的電腦上執行 <code>python -m synox connect speech</code>（輸入時不顯示）。</li>
+  </ul>
+</section>
 <section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/speech 今天天氣很好</code><span>把文字唸成音檔傳給你</span></li>
-    <li><code>/speech_stt meeting.mp3</code><span>把語音資料夾裡的音檔轉成文字或字幕</span></li>
-    <li><code>/speech_settings</code><span>看語音的設定</span></li>
-    <li><code>/speech_set tts openai</code><span>改一個語音設定</span></li>
-    <li><code>/speech_status</code><span>看哪幾家設好金鑰、現在用哪一家</span></li>
-    <li><code>/speech_voices azure zh-TW</code><span>列出可以用的聲音</span></li>
-    <li><code>/speech_files</code><span>看語音資料夾裡有哪些檔</span></li>
+    <li><code>/speech 今天天氣很好</code><span>把文字唸成音檔傳給你</span><i class="fx write">會寫入</i></li>
+    <li><code>/speech_stt meeting.mp3</code><span>把語音資料夾裡的音檔轉成文字或字幕</span><i class="fx write">會寫入</i></li>
+    <li><code>/speech_settings</code><span>看語音的設定</span><i class="fx read">唯讀</i></li>
+    <li><code>/speech_set tts openai</code><span>改一個語音設定</span><i class="fx write">會寫入</i></li>
+    <li><code>/speech_status</code><span>看哪幾家設好金鑰、現在用哪一家</span><i class="fx read">唯讀</i></li>
+    <li><code>/speech_voices azure zh-TW</code><span>列出可以用的聲音</span><i class="fx read">唯讀</i></li>
+    <li><code>/speech_files</code><span>看語音資料夾裡有哪些檔</span><i class="fx read">唯讀</i></li>
   </ul>
 </section>
 
@@ -171,9 +190,23 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：要連網。只連你選的那一家：Azure（<code>&lt;區域&gt;.tts.speech.microsoft.com</code>、<code>&lt;區域&gt;.api.cognitive.microsoft.com</code>）、OpenAI（<code>api.openai.com</code>）、Google（<code>texttospeech.googleapis.com</code>、<code>speech.googleapis.com</code>）。</span></li>
+    <li><span>📤</span><span><b>資料送到哪</b>：<b>你唸的文字、轉的錄音會送到你選的那一家雲端</b>；不想外流的錄音不要轉。</span></li>
+    <li><span>💰</span><span><b>會花錢嗎</b>：會用掉你在那一家的額度或費用（照它們的價錢、算在你的帳號）：OpenAI 要先儲值；Google 要啟用帳單（有每月免費額度）；Azure 的 Free F0 有免費額度，S0 是付費的。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：金鑰加密存在 SYNOX 的保管箱，不進工具資料、不進回覆、不寫 log；設定每人一份。音檔只在你自己的語音資料夾（<code>out/</code> 只留最新 30 個）。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者；伺服器版的成員看不到這個工具。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/speech/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🧪 alpha</b>：三家都只對假的 HTTP 測過，還沒拿真的金鑰打過；欄位或預設聲音可能要再對一次。</li>
+    <li>上限：唸的文字一次 2000 字；轉文字的音檔 25 MB（Google 約 7 MB、約 1 分鐘）。</li>
+    <li>還不能直接收你在聊天裡傳的音檔（SYNOX 還沒有給工具收附件的介面）。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/speech/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -183,7 +216,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/speech/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a">線上版 <a href="https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a">https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a</a> · 本機版 docs/site/speech.html · 頁面版本 <span data-stamp>a391523d9d · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a">線上版 <a href="https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a">https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a</a> · 本機版 docs/site/speech.html · 頁面版本 <span data-stamp>d1055a44b1 · 2026-12-02</span></p>
 
 </div>
 </body>

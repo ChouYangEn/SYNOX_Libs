@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -139,7 +143,7 @@ footer a { color: var(--muted); }
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
       <span class="badge">還沒在真的隨身碟上實機試過，只用假的隨身碟試過；要另外裝 usbtether 函式庫</span>
-      <span class="badge good">不連網</span>
+      <span class="badge" title="這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明">本身不連網 · 會執行別的程式</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
   </div>
@@ -159,6 +163,13 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：這個工具本身不連網，但會執行別的程式（例如你另外裝的工具）；<b>那個程式可能連網、可能收費</b>。這裡會執行的是它用的 usbtether 函式庫：在 Windows 用 PowerShell 讀隨身碟的硬體資訊；不連網、不開網路埠。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
     <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/usb-keys/README.md" target="_blank" rel="noopener">README</a>。</li>
@@ -171,7 +182,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/usb-keys/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4">線上版 <a href="https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4">https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4</a> · 本機版 docs/site/usb-keys.html · 頁面版本 <span data-stamp>262f5848fe · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4">線上版 <a href="https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4">https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4</a> · 本機版 docs/site/usb-keys.html · 頁面版本 <span data-stamp>b84723e067 · 2026-12-02</span></p>
 
 </div>
 </body>

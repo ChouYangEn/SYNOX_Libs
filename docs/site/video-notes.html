@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -138,23 +142,38 @@ footer a { color: var(--muted); }
     <p class="lede">把影片網址交給你電腦上已經裝好的 Video Notes 整理成筆記：看進度、拿 Markdown、列筆記庫、合併好幾支（要先另外裝 Video Notes）</p>
     <div class="badges">
       <span class="badge stage">🔧 test 測試中</span>
-      <span class="badge good">不連網</span>
+      <span class="badge" title="這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明">本身不連網 · 會執行別的程式</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
   </div>
 </div>
 
 <section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>把影片網址交給<b>你電腦上已經裝好的 Video Notes</b>，讓它下載影片、轉逐字稿、用 AI 整理成筆記；在 SYNOX 裡看進度、拿 Markdown 筆記、列出筆記庫、把好幾支合併成一份。做完會通知你。</p>
+    <p>這個工具只是一座橋：不附下載、語音辨識、AI 套件；下載、語音辨識、AI 服務與金鑰、輸出位置全部照 Video Notes 自己的設定。<b>沒有裝 Video Notes 就不能用</b>。</p>
+    <p>SYNOX 網頁的工具頁有一個畫面：做筆記的表單、工作清單、筆記全文與「複製 Markdown」、筆記庫與合併。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>Video Notes（<a href="https://github.com/ChouYangEn0401/PersonalToolZoo/releases" target="_blank" rel="noopener">PersonalToolZoo 的發佈頁</a> 的 <code>VideoNotes_v…</code>，或從原始碼跑），要 v2 以後（有 <code>--json</code>）。照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，跑一次 <code>VideoNotes --check</code> 沒有錯誤。</li>
+    <li>裝好這個工具後，你本人打 <code>/v2n_setup program=&lt;Video Notes 的位置&gt;</code>，再打 <code>/v2n_check</code>。</li>
+  </ul>
+</section>
+<section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/v2n</code><span>把一支或好幾支影片整理成筆記，做完通知你</span></li>
-    <li><code>/v2n_status 2</code><span>看工作做到哪裡了</span></li>
-    <li><code>/v2n_get 2</code><span>拿一份做好的筆記</span></li>
-    <li><code>/v2n_list 台積電</code><span>列出已經整理過的影片與合併</span></li>
-    <li><code>/v2n_combine 1,2,3 title=今天的新聞</code><span>把筆記庫裡好幾支合併成一份</span></li>
-    <li><code>/v2n_cancel 2</code><span>停掉一個還在做的工作</span></li>
-    <li><code>/v2n_setup</code><span>告訴我 Video Notes 裝在哪裡</span></li>
-    <li><code>/v2n_check</code><span>檢查 Video Notes 能不能用</span></li>
+    <li><code>/v2n &lt;影片網址&gt;</code><span>把一支或好幾支影片整理成筆記，做完通知你</span><i class="fx write">會寫入</i></li>
+    <li><code>/v2n_status 2</code><span>看工作做到哪裡了</span><i class="fx read">唯讀</i></li>
+    <li><code>/v2n_get 2</code><span>拿一份做好的筆記</span><i class="fx read">唯讀</i></li>
+    <li><code>/v2n_list 新聞</code><span>列出已經整理過的影片與合併</span><i class="fx read">唯讀</i></li>
+    <li><code>/v2n_combine 1,2,3 title=今天的新聞</code><span>把筆記庫裡好幾支合併成一份</span><i class="fx danger" title="AI 要做這件事時，SYNOX 會先送確認卡給你按">危險</i></li>
+    <li><code>/v2n_cancel 2</code><span>停掉一個還在做的工作</span><i class="fx write">會寫入</i></li>
+    <li><code>/v2n_setup</code><span>告訴我 Video Notes 裝在哪裡</span><i class="fx write">會寫入</i></li>
+    <li><code>/v2n_check</code><span>檢查 Video Notes 能不能用</span><i class="fx read">唯讀</i></li>
   </ul>
 </section>
 
@@ -171,9 +190,23 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：這個工具本身不連網，但會執行別的程式（例如你另外裝的工具）；<b>那個程式可能連網、可能收費</b>。Video Notes 會下載影片、呼叫你在它那邊選的 AI 服務（還有雲端語音辨識，如果你選了）——那是 Video Notes 做的事。</span></li>
+    <li><span>💰</span><span><b>會花錢嗎</b>：做筆記與合併會用到你在 Video Notes 設定的 AI 服務，<b>可能收費</b>（照那家服務的價錢，算在你的帳號）。AI 想合併時會先送確認卡給你按。</span></li>
+    <li><span>📤</span><span><b>資料送到哪</b>：影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。</span></li>
+    <li><span>📂</span><span><b>讀哪些檔</b>：只讀 Video Notes 輸出資料夾裡的 <code>notes.&lt;slug&gt;.md</code>，不改不刪（所以安裝報告會列 <code>filesystem:any</code>）。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者，只能私訊；<code>/v2n_setup</code> 只有你本人能打（它決定 SYNOX 會執行哪支程式）。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/video-notes/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🔧 test</b>：只對假的 Video Notes 測過（不下載影片、不跑語音辨識、不叫 AI），<b>還沒在真的 SYNOX＋真的 Video Notes 上試過</b>。</li>
+    <li>一次只跑一個工作，其他排隊；SYNOX 關掉時工作會中斷，再做一次會沿用做好的部分。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/video-notes/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -183,7 +216,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/video-notes/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>de0514e01f · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>23acaf6152 · 2026-12-02</span></p>
 
 </div>
 </body>

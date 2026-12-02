@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -138,19 +142,36 @@ footer a { color: var(--muted); }
     <p class="lede">開工前先打一次最便宜的探針，提早啟動 Claude 5 小時額度的重置時鐘；也能看額度用了多少（要先另外裝 ClaudeTimerResetter）</p>
     <div class="badges">
       <span class="badge stage">🔧 test 測試中</span>
-      <span class="badge good">不連網</span>
+      <span class="badge" title="這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明">本身不連網 · 會執行別的程式</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
   </div>
 </div>
 
+<p class="brand" role="note">這不是 Anthropic 的官方工具，與 Anthropic 沒有關係；Claude、Claude Code 是 Anthropic 的商標。</p>
+<section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>Claude 的用量是 5 小時一個視窗，倒數從那個視窗的<b>第一次呼叫</b>才開始跑。這個工具在你預計要大量使用之前，先送出一次極便宜的請求，讓倒數<b>提早開始</b>；也能隨時看用量用了多少、幾點重置。</p>
+    <p><code>/resetter_refresh</code> 會先（免費）查一次用量再決定：視窗還沒開始計時才打；已經在跑就不打、不花錢；再 15 分鐘內就要重置時預設先不打。重複叫、排程每天叫都不會多花。</p>
+    <p>這個工具只是一座橋：真正做事的是你電腦上<b>另外裝好的</b> <a href="https://github.com/ChouYangEn0401/ClaudeTimerResetter" target="_blank" rel="noopener">ClaudeTimerResetter</a>（MIT 授權）。<b>沒有裝它就不能用</b>。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>電腦上有 Claude Code 命令列，而且登入過（命令列打 <code>claude</code> 要能跑）。</li>
+    <li>clone ClaudeTimerResetter 並跑過它的 <code>scripts\setup.bat</code>（要有它自己的 <code>.venv</code>；只有視窗版 exe 的不能用）。</li>
+    <li>裝好這個工具後，你本人打 <code>/resetter_setup home=&lt;ClaudeTimerResetter 的資料夾&gt;</code>，再打 <code>/resetter_check</code> 確認讀得到用量。</li>
+  </ul>
+</section>
 <section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/resetter_usage</code><span>看額度用了多少，幾點重置</span></li>
-    <li><code>/resetter_refresh wait=是</code><span>該刷新就刷新，不該就不打</span></li>
-    <li><code>/resetter_check</code><span>檢查重置工具能不能用</span></li>
-    <li><code>/resetter_setup</code><span>告訴我重置工具裝在哪個資料夾</span></li>
+    <li><code>/resetter_usage</code><span>看額度用了多少，幾點重置</span><i class="fx read">唯讀</i></li>
+    <li><code>/resetter_refresh wait=是</code><span>該刷新就刷新，不該就不打</span><i class="fx write">會寫入</i></li>
+    <li><code>/resetter_check</code><span>檢查重置工具能不能用</span><i class="fx read">唯讀</i></li>
+    <li><code>/resetter_setup</code><span>告訴我重置工具裝在哪個資料夾</span><i class="fx write">會寫入</i></li>
   </ul>
 </section>
 
@@ -167,9 +188,22 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：這個工具本身不連網，但會執行別的程式（例如你另外裝的工具）；<b>那個程式可能連網、可能收費</b>。查用量與打請求都是 ClaudeTimerResetter 在你電腦上做的：查用量讀本機的 Claude 登入憑證、打 Claude Code 自己查用量用的端點（不是公開文件化的 API，之後可能改，壞了只會說「讀不到」）；請求經官方 <code>claude</code> 命令列送出。</span></li>
+    <li><span>💰</span><span><b>會花錢嗎</b>：真的打了才花：每次約 <b>US$0.00025</b>（照 ClaudeTimerResetter 的實測；模型、提示、單次上限 $0.02 都寫死在它那邊），算在你登入 <code>claude</code> 的那個帳號。看用量、檢查不花錢。<code>force=是</code> 不管狀態強制打一次，只有你本人能下。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：設定（資料夾、Python 路徑）加密存在 SYNOX 的保管箱。這個工具自己不讀寫檔、不讀 <code>~/.claude</code>、不讀 token；交給子程序的環境會拿掉名字像密鑰的變數。</span></li>
+    <li><span>🤖</span><span><b>誰能叫</b>：人、AI、排程都能叫 <code>usage</code>、<code>refresh</code>；<code>setup</code> 與 <code>force=是</code> 只有你本人能打（設定決定 SYNOX 會執行哪個 Python）。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者，只能私訊。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🔧 test</b>：只對假的 ClaudeTimerResetter 測過（叫法、參數、權限、逾時與失敗訊息），<b>還沒在真的 SYNOX＋真的 ClaudeTimerResetter＋真的登入上試過</b>。</li>
+    <li>這個工具不自己排程；要每天定時刷新，用 SYNOX 內建的 <code>/schedule_add 08:40 /resetter_refresh</code>。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -179,7 +213,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">線上版 <a href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x</a> · 本機版 docs/site/claude-resetter.html · 頁面版本 <span data-stamp>506b9cf422 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">線上版 <a href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x</a> · 本機版 docs/site/claude-resetter.html · 頁面版本 <span data-stamp>c22036cf19 · 2026-12-02</span></p>
 
 </div>
 </body>

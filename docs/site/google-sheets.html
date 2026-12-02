@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -145,6 +149,39 @@ footer a { color: var(--muted); }
   </div>
 </div>
 
+<p class="brand" role="note">這不是 Google 的官方工具，與 Google 沒有關係；Google、Google 試算表（Google Sheets）是 Google LLC 的商標。</p>
+<section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>讓 SYNOX 在<b>你自己的 Google 試算表</b>裡建新的試算表、看最後幾列、<b>往後加列</b>。它不會改格子、不會刪列、不會清除——程式裡沒有這些功能；記錯了就再加一列「作廢」標記。</p>
+    <p>每一次寫入都要你自己打確認碼：<code>/gsheet</code> 先預覽、回你一組碼，你打 <code>/gsheet_ok &lt;碼&gt;</code> 才真的寫；AI 自己永遠寫不進去。每一列都有 id，同一筆送兩次不會變兩列。</p>
+    <p>權限只有 <code>drive.file</code>：SYNOX 只看得到、寫得到<b>它自己用 <code>/gsheet_new</code> 建的</b>試算表，你雲端硬碟裡其他東西都看不到。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>一個 Google 帳號，和<b>你自己的 Google Cloud OAuth 用戶端</b>（免費、不用信用卡，第一次大約 10 分鐘）：建專案、啟用 Google Sheets API 與 Google Drive API、設定同意畫面、建一個「<b>電視和輸入受限裝置</b>」類型的用戶端。步驟見 README。</li>
+    <li>同意畫面停在「測試」狀態的話，Google 每 7 天會讓授權失效；README 寫了怎麼改成正式版。</li>
+    <li>連接：<code>/gsheet_setup &lt;用戶端 ID&gt; &lt;用戶端密鑰&gt;</code> → 用瀏覽器打開 <code>google.com/device</code>、輸入那組碼、按允許 → <code>/gsheet_login</code>。<b>建議在這台電腦的 SYNOX 終端機或網頁打 <code>/gsheet_setup</code></b>；在 Telegram 打的話，完成後把那則訊息刪掉（Telegram 的訊息不是端對端加密）。</li>
+  </ul>
+</section>
+<section>
+  <h2>指令</h2>
+  <ul class="cmds">
+    <li><code>/gsheet_new 記帳 日期|項目|金額</code><span>建一個新的試算表（第一列是欄位，SYNOX 會在最前面加 id、寫入時間兩欄）</span><i class="fx write">會寫入</i></li>
+    <li><code>/gsheet 2026-11-16|午餐|120</code><span>預覽要加的列（還沒寫），回你一組確認碼</span><i class="fx danger" title="AI 要做這件事時，SYNOX 會先送確認卡給你按">危險</i></li>
+    <li><code>/gsheet_ok K7P2Q9</code><span>真的寫進去（只有你自己打得了，10 分鐘內有效）</span><i class="fx write">會寫入</i></li>
+    <li><code>/gsheet_void lunch1116 金額打錯</code><span>預覽一列「作廢」標記；原本那一列不改、不刪</span><i class="fx danger" title="AI 要做這件事時，SYNOX 會先送確認卡給你按">危險</i></li>
+    <li><code>/gsheet_read n=20</code><span>看最後幾列</span><i class="fx read">唯讀</i></li>
+    <li><code>/gsheet_list</code><span>SYNOX 建過的試算表</span><i class="fx read">唯讀</i></li>
+    <li><code>/gsheet_use 1</code><span>之後預設加到哪一個試算表</span><i class="fx write">會寫入</i></li>
+    <li><code>/gsheet_status</code><span>連上了沒、預設是哪一個、有幾筆等你確認</span><i class="fx read">唯讀</i></li>
+    <li><code>/gsheet_setup</code><span>連接：填用戶端 ID 與密鑰，拿登入碼（只有你能打）</span><i class="fx write">會寫入</i></li>
+    <li><code>/gsheet_login</code><span>在 Google 按完允許之後完成登入（只有你能打）</span><i class="fx write">會寫入</i></li>
+    <li><code>/gsheet_logout</code><span>中斷：刪掉這台電腦上的授權、請 Google 收回（只有你能打）</span><i class="fx write">會寫入</i></li>
+  </ul>
+</section>
 
 <section>
   <h2>怎麼裝</h2>
@@ -159,9 +196,22 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：要連網。只連 Google 的登入（<code>oauth2.googleapis.com</code>）、試算表（<code>sheets.googleapis.com</code>）與雲端硬碟（<code>www.googleapis.com/drive/v3</code>，只用來列出 SYNOX 建的試算表）；不在你電腦上開網路埠。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：用戶端 ID／密鑰、token 都加密存在 SYNOX 的保管箱；不寫進設定檔或 log，不出現在回覆或 AI 看到的結果裡。試算表本身在你的 Google 雲端硬碟。</span></li>
+    <li><span>📤</span><span><b>資料送到哪</b>：你加的列送到你的 Google 試算表；叫 AI 看試算表時，那幾列會送到你在 SYNOX 設定的 AI 服務。</span></li>
+    <li><span>🤖</span><span><b>AI 能做什麼</b>：看、建新的試算表、做預覽；加列與作廢的預覽會先送確認卡，真的寫入只有你自己打 <code>/gsheet_ok</code>。連接用的指令 AI 碰不到。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者；伺服器版的成員看不到這個工具。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/google-sheets/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🧪 alpha</b>：只對「假的 Google」測過，<b>還沒在真的 Google 帳號上試過</b>；先不要拿來放重要的資料。</li>
+    <li>故意只做「加列」：要改或刪格子，請到 Google 試算表裡自己改。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/google-sheets/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -171,7 +221,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/google-sheets/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r">線上版 <a href="https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r">https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r</a> · 本機版 docs/site/google-sheets.html · 頁面版本 <span data-stamp>edc7a9645b · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r">線上版 <a href="https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r">https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r</a> · 本機版 docs/site/google-sheets.html · 頁面版本 <span data-stamp>1b13123bec · 2026-12-02</span></p>
 
 </div>
 </body>

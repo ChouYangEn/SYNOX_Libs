@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -138,24 +142,40 @@ footer a { color: var(--muted); }
     <p class="lede">台灣國道即時路況（速度、旅行時間、壅塞、事故施工），起點到終點的行車時間，常用路線一次查</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge">alpha（尚未實機驗證）：只用假資料試過</span>
+      <span class="badge">只用假資料試過，還沒在真的 SYNOX 上試過</span>
       <span class="badge">要連網</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
   </div>
 </div>
 
+<p class="brand" role="note">這不是交通部高速公路局、TDX（交通部運輸資料流通服務）或 Google 的官方工具，與它們沒有關係；Google 是 Google LLC 的商標。路況、事故與施工資訊<b>以官方公告與現場標示為準</b>。</p>
+<section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>在 SYNOX 裡查台灣國道：每一段現在的車速、旅行時間、壅塞程度，1968 的即時事件（事故、施工、管制），起點到終點開車要多久，還有「上班路線」這種常用路線一次查。</p>
+    <p>查國道路況與事件<b>不用金鑰</b>；只有 <code>/road_eta</code>（和「起點 到 終點」的常用路線）要 TDX 或 Google 地圖的金鑰。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>查國道路況、事件：什麼都不用準備。</li>
+    <li>要查起點到終點（<code>/road_eta</code>）：TDX 會員的 API 金鑰（免費註冊），或 Google 地圖 API 金鑰（要在 Google Cloud 啟用 Routes API、<b>綁帳單</b>）。</li>
+    <li>金鑰<b>不要貼在聊天裡</b>：到 SYNOX 網頁的工具頁「🚗 路況」按「🔌 連接」填，或在跑 SYNOX 的電腦上執行 <code>python -m synox connect road</code>。</li>
+  </ul>
+</section>
 <section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/road_now 國1 北 林口 五股</code><span>看國道某一段現在的車速和要開多久</span></li>
-    <li><code>/road_events 國1</code><span>看國道現在的事故、施工和管制</span></li>
-    <li><code>/road_routes</code><span>一次查全部常用路線</span></li>
-    <li><code>/road_eta 台北車站 到 桃園機場</code><span>查起點到終點開車要多久</span></li>
-    <li><code>/road_settings</code><span>看路況的設定和常用路線</span></li>
-    <li><code>/road_save 上班 國1 北 林口 五股</code><span>存一條常用路線</span></li>
-    <li><code>/road_rm 上班</code><span>刪掉一條常用路線</span></li>
-    <li><code>/road_set road 國1</code><span>改一項設定</span></li>
+    <li><code>/road 國1 北 林口 五股</code><span>看國道某一段現在的車速和要開多久</span><i class="fx read">唯讀</i></li>
+    <li><code>/road_events 國1</code><span>看國道現在的事故、施工和管制</span><i class="fx read">唯讀</i></li>
+    <li><code>/road_routes</code><span>一次查全部常用路線</span><i class="fx read">唯讀</i></li>
+    <li><code>/road_eta 台北車站 到 桃園機場</code><span>查起點到終點開車要多久</span><i class="fx read">唯讀</i></li>
+    <li><code>/road_settings</code><span>看路況的設定和常用路線</span><i class="fx read">唯讀</i></li>
+    <li><code>/road_save 上班 國1 北 林口 五股</code><span>存一條常用路線</span><i class="fx write">會寫入</i></li>
+    <li><code>/road_rm 上班</code><span>刪掉一條常用路線</span><i class="fx write">會寫入</i></li>
+    <li><code>/road_set road 國1</code><span>改一項設定</span><i class="fx write">會寫入</i></li>
   </ul>
 </section>
 
@@ -172,9 +192,23 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：要連網。國道路況與事件只連高速公路局的開放資料（<code>tisvcloud.freeway.gov.tw</code>）；算行車時間時再連 TDX（<code>tdx.transportdata.tw</code>）或 Google（<code>routes.googleapis.com</code>），起點與終點會送到你選的那一家。</span></li>
+    <li><span>💰</span><span><b>會花錢嗎</b>：國道路況與事件免費。<code>/road_eta</code> 用 Google 的話，Routes API 要綁帳單，超過 Google 的免費額度會照它的價錢收費（算在你的帳號）；TDX 會員免費。</span></li>
+    <li><span>📚</span><span><b>資料來源</b>：國道路段、即時路況與 1968 即時事件：交通部高速公路局的開放資料（例：「路段即時路況動態資訊」，政府資料開放授權條款-第1版）。行車時間：TDX 或 Google 地圖（照各自的服務條款）。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：設定與常用路線加密存在 SYNOX 的保管箱；金鑰在 SYNOX 的保管箱，不進工具資料、不進回覆、不寫 log。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者；伺服器版的成員看不到這個工具。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/road/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🧪 alpha</b>：只用假資料的自動測試跑過，還沒在真的 SYNOX／Telegram 上長時間用過。</li>
+    <li>TDX 的開車時間參數是照文件寫的，還沒拿真的金鑰驗過，可能查不到；查不到時改用 <code>/road_set provider google</code>。</li>
+    <li>只有國道與高公局管的快速公路；路況是「現在」的，沒有預測。沒資料的路段用 90 km/h 估，回覆會標出來。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/road/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -184,7 +218,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/road/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">線上版 <a href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj</a> · 本機版 docs/site/road.html · 頁面版本 <span data-stamp>f61b8f03b0 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">線上版 <a href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj</a> · 本機版 docs/site/road.html · 頁面版本 <span data-stamp>42f8d1c600 · 2026-12-02</span></p>
 
 </div>
 </body>
