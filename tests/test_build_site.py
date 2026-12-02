@@ -6,6 +6,7 @@
   下載連結照 scripts/links.py；登記了線上網址之後卡片改連線上頁；工具拿掉，產生的頁也跟著拿掉。
 """
 import hashlib
+import html as html_lib
 import json
 import os
 import re
@@ -191,3 +192,127 @@ def test_bad_site_block_is_refused(lib):
 
 def test_stamp_module_is_the_one_the_generator_uses():
     assert build_site.site_stamp.STAMP.pattern == site_stamp.STAMP.pattern
+
+
+# ── 產生的工具頁的說明欄位（docs/site-tools.json 的 about、needs、facts、notes、disclaimer、effects…）──────────
+
+CMD_ROW = re.compile(r'<li><code>(.*?)</code><span>.*?</span>(?:<i class="fx (\w+)"[^>]*>)?', re.S)
+
+
+def _cmd_rows(page):
+    block = page.split('<ul class="cmds">', 1)[1].split("</ul>", 1)[0] if '<ul class="cmds">' in page else ""
+    return [(html_lib.unescape(m.group(1)), m.group(2)) for m in CMD_ROW.finditer(block)]
+
+
+def test_generated_pages_show_commands_synox_really_has(synox_bot):
+    """產生的頁上每一個指令，第一個字都是真的 SYNOX 裡打得到的指令（例：預設指令是 /road，不是 /road_now）；
+    標了唯讀／會寫入／危險的，跟工具向 SYNOX 宣告的 effect 一樣。"""
+    bot = synox_bot()
+    for t in build_site.tools():
+        if t["hand_written"]:
+            continue
+        group = bot.app.registry.node(t["group"])
+        assert group is not None, t["name"]
+        effect = {name: n.effect for n in group.walk() if not n.is_group for name in n.names}
+        page = _read(os.path.join(ROOT, t["local"]))
+        rows = _cmd_rows(page)
+        assert rows or not (t["help"].get("commands") or t["site"].get("commands")), t["name"]
+        for typed, fx in rows:
+            word = typed.split()[0]
+            assert word in effect, f"{t['name']}: 頁上的 {word} 不是 SYNOX 裡的指令（site.default 寫對了嗎？）"
+            if fx:
+                assert fx == effect[word], f"{t['name']}: {word} 標 {fx}，SYNOX 宣告的是 {effect[word]}"
+
+
+def test_tools_with_page_text_are_real_pages():
+    """寫了 about 的工具：產生的頁有「這是什麼」「資料與安全」，不再標「說明頁還沒寫」（頁上與入口頁卡片都是）；
+    capabilities 有 subprocess、沒有 network 的工具不能只說「不連網」。"""
+    index = _read(os.path.join(ROOT, "docs", "site", "index.html"))
+    for t in build_site.tools():
+        if t["hand_written"]:
+            continue
+        page = _read(os.path.join(ROOT, t["local"]))
+        assert "<h2>資料與安全</h2>" in page, t["name"]
+        card = index[index.rindex("<article", 0, index.index(f"{t['name']} · v")):]
+        card = card[:card.index("</article>")]
+        if t["site"].get("about"):
+            assert "<h2>這是什麼</h2>" in page and build_site.NO_PAGE not in page, t["name"]
+            assert build_site.NO_PAGE not in card, t["name"]
+        else:
+            assert build_site.NO_PAGE in page and build_site.NO_PAGE in card, t["name"]
+        if build_site.runs_programs(t) and not t["network"]:
+            assert build_site.NET_SUBPROCESS in page and build_site.NET_SUBPROCESS in card, t["name"]
+            assert ">不連網<" not in page and ">不用上網<" not in card, t["name"]
+
+
+def _write_fake(lib, **site):
+    path = os.path.join(lib, "packs", FAKE, "pack.json")
+    raw = json.loads(_read(path))
+    raw["site"] = {"line": "一句話的說明", **site}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(raw, f, ensure_ascii=False)
+    return raw
+
+
+def test_page_fields_render_escaped(lib):
+    _write_fake(lib, default="add", examples={"add": "買雞蛋"}, effects={"add": "write"},
+                disclaimer="這不是 <b>X</b> 的官方工具。",
+                about=["第一段 **重點** 與 `/fake 買雞蛋`。", "看 [說明](https://example.com/a?b=1&c=2)，[壞連結](javascript:alert(1))。"],
+                needs=["一把 <script>alert(1)</script> 金鑰"],
+                facts=[["💰", "會花錢嗎", "不用錢"]], net="只連 `example.com`。", notes=["**🧪 test**：只用假資料試過。"])
+    build_site.write(lib)
+    tool = _read(os.path.join(lib, "docs", "site", f"{FAKE}.html"))
+    assert '<p class="brand" role="note">這不是 &lt;b&gt;X&lt;/b&gt; 的官方工具。</p>' in tool
+    assert "<p>第一段 <b>重點</b> 與 <code>/fake 買雞蛋</code>。</p>" in tool
+    assert '<a href="https://example.com/a?b=1&amp;c=2" target="_blank" rel="noopener">說明</a>' in tool
+    assert "[壞連結](javascript:alert(1))" in tool                                     # 不是 https 的連結原樣留字、不變成 <a>
+    assert '<a href="javascript' not in tool and "<script>" not in tool and "&lt;script&gt;" in tool
+    assert "<b>會花錢嗎</b>：不用錢" in tool and "不連網、不開別的程式。只連 <code>example.com</code>。" in tool
+    assert "<li><b>🧪 test</b>：只用假資料試過。</li>" in tool and build_site.readme_url(FAKE) in tool
+    assert '<li><code>/fake 買雞蛋</code><span>記一筆</span><i class="fx write">會寫入</i></li>' in tool
+    assert build_site.NO_PAGE not in tool
+    order = [tool.index(x) for x in ('<p class="brand"', "<h2>這是什麼</h2>", "<h2>要先準備</h2>", "<h2>指令</h2>",
+                                     "<h2>怎麼裝</h2>", "<h2>資料與安全</h2>", "<h2>現在的狀態</h2>")]
+    assert order == sorted(order)
+    index = _read(os.path.join(lib, "docs", "site", "index.html"))
+    card = index[index.rindex("<article", 0, index.index(f"{FAKE} · v")):]
+    card = card[:card.index("</article>")]
+    assert build_site.NO_PAGE not in card and "/fake 買雞蛋" in card                       # 卡片的範例也照 site.examples
+    assert build_site.check(lib) == []
+
+
+def test_default_command_is_typed_as_the_group(lib):
+    raw = _write_fake(lib)
+    raw["help"]["commands"]["now"] = {"plain": "現在", "examples": ["國1"]}
+    raw["help"]["featured"] = ["now", "add"]
+    raw["site"]["default"] = "now"
+    with open(os.path.join(lib, "packs", FAKE, "pack.json"), "w", encoding="utf-8") as f:
+        json.dump(raw, f, ensure_ascii=False)
+    build_site.write(lib)
+    rows = _cmd_rows(_read(os.path.join(lib, "docs", "site", f"{FAKE}.html")))
+    assert [r[0] for r in rows] == ["/fake 國1", "/fake_add 買牛奶"]
+
+
+@pytest.mark.parametrize("site", [{"default": "nope"}, {"effects": {"add": "delete"}}, {"effects": {"nope": "read"}},
+                                  {"examples": {"nope": "x"}}, {"about": "一段字不是清單"}, {"facts": [["💰", "少一格"]]},
+                                  {"commands": [["fake 少了斜線", "x", "read"]]}, {"disclaimer": ""}])
+def test_bad_page_fields_are_refused(lib, site):
+    _write_fake(lib, **site)
+    with pytest.raises(ValueError):
+        build_site.tools(lib)
+    assert build_script.build(check_only=True, root=lib)["problems"]
+
+
+def test_subprocess_tool_is_not_called_offline(lib):
+    path = os.path.join(lib, "packs", FAKE, "pack.json")
+    raw = json.loads(_read(path))
+    raw["capabilities"] = ["subprocess"]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(raw, f, ensure_ascii=False)
+    build_site.write(lib)
+    tool = _read(os.path.join(lib, "docs", "site", f"{FAKE}.html"))
+    card = _read(os.path.join(lib, "docs", "site", "index.html"))
+    card = card[card.rindex("<article", 0, card.index(f"{FAKE} · v")):]
+    card = card[:card.index("</article>")]
+    assert build_site.NET_SUBPROCESS in tool and ">不連網<" not in tool and "可能連網、可能收費" in tool
+    assert build_site.NET_SUBPROCESS in card and "不用上網" not in card

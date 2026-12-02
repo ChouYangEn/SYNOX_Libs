@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -145,12 +149,19 @@ footer a { color: var(--muted); }
 </div>
 
 <section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>養成習慣（每天、每週、一期幾次、一期幾分鐘；打卡、暫停、「這期夠了」），和有期限的里程碑旅程。<b>錯過只是記錄，不是失敗</b>：旅程裡沒做的那天插一格休息，後面的步驟自己順延。</p>
+    <p>SYNOX 網頁的工具頁按「打開」有完整畫面（打卡矩陣、旅程的每一格、心情筆記）；小面板顯示今天還沒做的與進行中的旅程。</p>
+  </div>
+</section>
+<section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/habit 讀書</code><span>加一個習慣，預設撐 30 天</span></li>
-    <li><code>/habit_today</code><span>今天還有什麼沒做</span></li>
-    <li><code>/habit_check 讀書</code><span>打卡</span></li>
-    <li><code>/habit_ms_new 做小遊戲 steps=畫角色;寫關卡;上架</code><span>開一個有期限的旅程</span></li>
+    <li><code>/habit 讀書</code><span>加一個習慣，預設撐 30 天</span><i class="fx write">會寫入</i></li>
+    <li><code>/habit_today</code><span>今天還有什麼沒做</span><i class="fx read">唯讀</i></li>
+    <li><code>/habit_check 讀書</code><span>打卡</span><i class="fx write">會寫入</i></li>
+    <li><code>/habit_ms_new 做小遊戲 steps=畫角色;寫關卡;上架</code><span>開一個有期限的旅程</span><i class="fx write">會寫入</i></li>
   </ul>
 </section>
 
@@ -167,9 +178,22 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：習慣與旅程兩份資料，存在每個人自己的保管箱（加密）。</span></li>
+    <li><span>⏰</span><span><b>提醒</b>：工具本身不推播；「該提醒了」的判斷在資料裡，由 SYNOX 的提醒機制使用。</span></li>
+    <li><span>⚠️</span><span><b>危險動作</b>：<code>/habit_rm</code> 與刪掉旅程，AI 要做會先送確認卡。</span></li>
+    <li><span>👥</span><span><b>伺服器版</b>：成員也能用，每人一份，互相看不到。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/habits/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🧪 alpha</b>：還沒有人長時間實際用過；指令與資料格式之後可能會改。</li>
+    <li>從較早的一套工具移植過來；番茄鐘、月曆總覽等依賴原本程式的部分沒有搬（見 README）。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/habits/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -179,7 +203,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/habits/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx">線上版 <a href="https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx">https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx</a> · 本機版 docs/site/habits.html · 頁面版本 <span data-stamp>103ae59122 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx">線上版 <a href="https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx">https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx</a> · 本機版 docs/site/habits.html · 頁面版本 <span data-stamp>48b86d0682 · 2026-12-02</span></p>
 
 </div>
 </body>

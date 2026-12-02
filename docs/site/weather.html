@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -138,22 +142,36 @@ footer a { color: var(--muted); }
     <p class="lede">現在天氣與未來幾天預報、穿衣建議、空氣品質與紫外線、颱風假停班停課（免金鑰，要上網）</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge">alpha：只用假資料測過，還沒在真的 SYNOX 上試過</span>
+      <span class="badge">只用假資料測過，還沒在真的 SYNOX 上試過</span>
       <span class="badge">要連網</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
     </div>
   </div>
 </div>
 
+<p class="brand" role="note">這不是 Open-Meteo、中央氣象署或行政院人事行政總處的官方工具，與它們沒有關係。預報是模式資料、不是官方預報；<b>停班停課以各縣市政府與人事行政總處的正式公告為準</b>。</p>
+<section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>現在天氣與未來幾天預報、依體感與活動給穿衣建議（要不要帶傘、防曬、外套…）、空氣品質與紫外線，還有颱風假（各縣市停班停課）。</p>
+    <p><b>不用申請任何金鑰</b>。穿衣建議是固定的規則（體感溫度、溫差、降雨、風、UV），不會學你的習慣；覺得太冷太熱可以 <code>/wx_set 體感 怕冷</code>。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>什麼都不用準備；先打 <code>/wx_set 地點 台北</code> 設預設地點，之後不用每次寫。</li>
+  </ul>
+</section>
 <section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/wx_now 台北</code><span>現在天氣和未來幾天預報，不寫地點就用預設地點</span></li>
-    <li><code>/wx_wear 運動 台北</code><span>今天穿什麼、要帶什麼，可以加活動類型</span></li>
-    <li><code>/wx_typhoon 台北</code><span>颱風假：各縣市停班停課，不寫就看設定的縣市</span></li>
-    <li><code>/wx_settings</code><span>看目前設定</span></li>
-    <li><code>/wx_air 台中</code><span>空氣品質和紫外線</span></li>
-    <li><code>/wx_set 地點 台北</code><span>改一項設定，地點、體感、活動、縣市或天數</span></li>
+    <li><code>/wx 台北</code><span>現在天氣和未來幾天預報，不寫地點就用預設地點</span><i class="fx read">唯讀</i></li>
+    <li><code>/wx_wear 運動 台北</code><span>今天穿什麼、要帶什麼，可以加活動類型</span><i class="fx read">唯讀</i></li>
+    <li><code>/wx_typhoon 台北</code><span>颱風假：各縣市停班停課，不寫就看設定的縣市</span><i class="fx read">唯讀</i></li>
+    <li><code>/wx_settings</code><span>看目前設定</span><i class="fx read">唯讀</i></li>
+    <li><code>/wx_air 台中</code><span>空氣品質和紫外線</span><i class="fx read">唯讀</i></li>
+    <li><code>/wx_set 地點 台北</code><span>改一項設定，地點、體感、活動、縣市或天數</span><i class="fx write">會寫入</i></li>
   </ul>
 </section>
 
@@ -170,9 +188,23 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：要連網。只連 Open-Meteo（<code>api.open-meteo.com</code>、<code>geocoding-api.open-meteo.com</code>、<code>air-quality-api.open-meteo.com</code>）與人事行政總處的停班停課網頁（<code>www.dgpa.gov.tw</code>）；只送要查的地名或經緯度。</span></li>
+    <li><span>💰</span><span><b>會花錢嗎</b>：不用錢、不用金鑰。</span></li>
+    <li><span>📚</span><span><b>資料來源</b>：天氣、地名、空氣品質：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（資料以 CC BY 4.0 授權；免費 API 只限非商業用途）。停班停課：行政院人事行政總處「天然災害停止上班及上課情形」網頁，各縣市的公告原樣列出。</span></li>
+    <li><span>⚠️</span><span><b>準不準</b>：預報是 Open-Meteo 的模式資料，不是中央氣象署的官方預報，山區、離島可能差比較多；空氣品質是模式估計值（美國 EPA 分級），不是環境部測站的實測值。停班停課是讀網頁，網頁改版可能看不懂，這時會附原網址給你。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：設定加密存在 SYNOX 的保管箱（伺服器版每人一份）。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者；伺服器版的成員看不到這個工具。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/weather/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🧪 alpha</b>：只用假資料測過，還沒在真的 SYNOX／Telegram 上長時間用過。</li>
+    <li>中文地名常查不到：22 縣市用內建座標；鄉鎮、景點可能查不到或查到別的地方，這時改寫縣市、英文地名或座標。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/weather/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -182,7 +214,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/weather/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/ER354vSaimgmJuRZPba42H">線上版 <a href="https://claude.ai/artifact/ER354vSaimgmJuRZPba42H">https://claude.ai/artifact/ER354vSaimgmJuRZPba42H</a> · 本機版 docs/site/weather.html · 頁面版本 <span data-stamp>6c02667431 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/ER354vSaimgmJuRZPba42H">線上版 <a href="https://claude.ai/artifact/ER354vSaimgmJuRZPba42H">https://claude.ai/artifact/ER354vSaimgmJuRZPba42H</a> · 本機版 docs/site/weather.html · 頁面版本 <span data-stamp>0bd6e438d3 · 2026-12-02</span></p>
 
 </div>
 </body>

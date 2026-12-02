@@ -9,6 +9,9 @@
 - packs/<名字>/pack.json：name、title（「emoji 名字」）、summary、version、stage、access、capabilities、group、help；
   選填的 `site` 區塊：{"emoji", "name", "line", "example", "status", "network"}（說明見 docs/CONTRIBUTING-TOOLS.md）；
 - docs/site-tools.json：同樣的欄位，優先於 pack.json 的 site（不打包進 .synoxpack，改它不用升版）＋卡片順序 order；
+  產生的工具頁還收 PAGE_KEYS（default、examples、effects、commands、disclaimer、about、needs、facts、net、notes，
+  見 docs/CONTRIBUTING-TOOLS.md 2b；字經 md() 跳脫，只認 `程式碼`、**粗體**、[字](https://…)）；
+  capabilities 有 subprocess、沒有 network 的工具標「本身不連網 · 會執行別的程式」，不標「不用上網」；
 - docs/artifacts.json：每一頁的線上網址（Artifact）；工具卡片連到它，沒有就連到 GitHub 上的 README；
   也是每一頁同步標頭（artifact-url／rev／lock，scripts/artifact_meta.py）的正本：產生的頁由樣板的 {{{artifact_meta}}} 放進去，
   手寫頁（與衣櫃頁）由這支換掉頁面上那一段；沒登記的頁這支會自動登記成還沒發佈（unpublished，rev＝今天.0）；
@@ -42,7 +45,17 @@ ROOT = links.ROOT
 INDEX_TEMPLATE = os.path.join(SCRIPTS, "site_index_template.html")
 TOOL_TEMPLATE = os.path.join(SCRIPTS, "site_tool_template.html")
 GENERATED = "generated: scripts/build_site.py"
-SITE_KEYS = ("emoji", "name", "line", "example", "status", "network")
+CARD_KEYS = ("emoji", "name", "line", "example", "status", "network")         # 入口頁卡片（pack.json 的 site 也收）
+# 產生的工具頁才用的欄位（建議只寫在 docs/site-tools.json：不打包，改字不用升版）。說明見 docs/CONTRIBUTING-TOOLS.md 2b。
+PAGE_KEYS = ("default", "examples", "effects", "commands", "disclaimer", "about", "needs", "facts", "net", "notes")
+SITE_KEYS = CARD_KEYS + PAGE_KEYS
+EFFECTS = {   # 指令右邊的標籤（跟手寫頁同一套 .fx 樣式）；值＝SYNOX registry 的 effect（tests/test_build_site.py 對真的 SYNOX 比）
+    "read": ("read", "唯讀", ""),
+    "write": ("write", "會寫入", ""),
+    "danger": ("danger", "危險", "AI 要做這件事時，SYNOX 會先送確認卡給你按"),
+}
+NET_SUBPROCESS = "本身不連網 · 會執行別的程式"   # capabilities 有 subprocess、沒有 network 的工具（卡片與工具頁的徽章）
+NET_SUBPROCESS_HINT = "這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明"
 INDEX_PAGE = "docs/site/index.html"
 WARDROBE_PAGE = "docs/site/wardrobe.html"
 
@@ -127,22 +140,114 @@ def is_hand_written(path: str) -> bool:
         return GENERATED not in f.read()
 
 
-def help_example(raw: dict) -> str:
-    """help 區塊的第一個範例 → 「/群組 參數」。主要動作（add、或跟群組同名）＝/群組，其他＝/群組_指令（猜的；不對就寫 site.example）。"""
+def _first_example(raw: dict, cmd: str, site: dict = None) -> str:
+    """一個指令頁面上要顯示的範例參數：site.examples 有寫就用它（不用改 pack.json 就能換掉範例），否則 help 的第一個範例。"""
+    override = (site or {}).get("examples") or {}
+    if cmd in override:
+        return override[cmd]
+    examples = (((raw.get("help") or {}).get("commands") or {}).get(cmd) or {}).get("examples") or []
+    if not examples:
+        return ""
+    return examples[0]["text"] if isinstance(examples[0], dict) else str(examples[0])
+
+
+def help_order(raw: dict) -> list:
+    """help 的指令：featured 在前（照它的順序），其他照 pack.json 的順序。"""
     block = raw.get("help") or {}
     commands = block.get("commands") or {}
-    order = list(block.get("featured") or []) + [n for n in commands if n not in (block.get("featured") or [])]
-    for cmd in order:
-        examples = (commands.get(cmd) or {}).get("examples") or []
-        if examples:
-            text = examples[0]["text"] if isinstance(examples[0], dict) else str(examples[0])
-            return f"{slash(raw, cmd)} {text}".strip()
+    featured = list(block.get("featured") or [])
+    return featured + [c for c in commands if c not in featured]
+
+
+def help_example(raw: dict, site: dict = None) -> str:
+    """help 區塊的第一個範例 → 「/群組 參數」（指令名照 slash()；不對就寫 site.example 或 site.default）。"""
+    for cmd in help_order(raw):
+        text = _first_example(raw, cmd, site)
+        if text:
+            return f"{slash(raw, cmd, site)} {text}".strip()
     return ""
 
 
-def slash(raw: dict, cmd: str) -> str:
+def slash(raw: dict, cmd: str, site: dict = None) -> str:
+    """help 的指令名 → 使用者打的字。site.default 寫了＝那一個是群組的預設指令（SYNOX 的 default=True，打 /群組）；
+    沒寫就猜：add、或跟群組同名的＝/群組，其他＝/群組_指令。"""
     group = raw.get("group") or raw["name"]
+    default = (site or {}).get("default")
+    if default:
+        return f"/{group}" if cmd == default else f"/{group}_{cmd}"
     return f"/{group}" if cmd in ("add", group) else f"/{group}_{cmd}"
+
+
+def page_field_problems(name: str, raw: dict, site: dict) -> list:
+    """產生頁用的欄位寫錯（型別、指令名不在 help 裡）→ 問題；tools() 遇到就報錯，build.py --check 也會擋。"""
+    commands = set(((raw.get("help") or {}).get("commands") or {}))
+    out = []
+
+    def check(cond, msg):
+        if not cond:
+            out.append(f"{name}：site.{msg}")
+    if "default" in site:
+        check(isinstance(site["default"], str) and site["default"] in commands,
+              f"default 要是 help 裡的一個指令名（{site['default']!r}）")
+    for key in ("examples", "effects"):
+        if key in site:
+            value = site[key]
+            check(isinstance(value, dict) and all(isinstance(v, str) for v in value.values()), f"{key} 要是 {{指令名: 字}}")
+            if isinstance(value, dict):
+                unknown = sorted(set(value) - commands)
+                check(not unknown, f"{key} 有 help 裡沒有的指令：{'、'.join(unknown)}")
+    if isinstance(site.get("effects"), dict):
+        bad = sorted(k for k, v in site["effects"].items() if v not in EFFECTS)
+        check(not bad, f"effects 只能寫 {'／'.join(EFFECTS)}（{'、'.join(bad)}）")
+    for key in ("disclaimer", "net"):
+        if key in site:
+            check(isinstance(site[key], str) and site[key].strip() != "", f"{key} 要是一段不是空的字")
+    for key in ("about", "needs", "notes"):
+        if key in site:
+            value = site[key]
+            check(isinstance(value, list) and value and all(isinstance(v, str) and v.strip() for v in value),
+                  f"{key} 要是一串（list）不是空的字")
+    if "commands" in site:
+        ok = isinstance(site["commands"], list) and site["commands"] and all(
+            isinstance(c, list) and len(c) == 3 and all(isinstance(x, str) for x in c) and c[0].startswith("/")
+            and c[2] in EFFECTS for c in site["commands"])
+        check(ok, f"commands 要是一串 [打的字（/開頭）, 做什麼, {'／'.join(EFFECTS)}]")
+    if "facts" in site:
+        ok = isinstance(site["facts"], list) and all(
+            isinstance(f, list) and len(f) == 3 and all(isinstance(x, str) and x.strip() for x in f) for f in site["facts"])
+        check(ok, "facts 要是一串 [圖示, 標題, 內容]")
+    return out
+
+
+# 頁面上的字（site 的 about、needs、facts、notes、disclaimer、net）：先整段 html 跳脫，再認三種寫法：
+# `程式碼`、**粗體**、[字](https://網址)（只收 https）。
+_MD_CODE = re.compile(r"`([^`]+)`")
+_MD_BOLD = re.compile(r"\*\*(.+?)\*\*")
+_MD_LINK = re.compile(r"\[([^\]]+)\]\((https://[^\s)\"<>]+)\)")
+
+
+def md(text: str) -> str:
+    out = html.escape(text, quote=True)
+    out = _MD_LINK.sub(lambda m: f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>', out)
+    out = _MD_CODE.sub(r"<code>\1</code>", out)
+    return _MD_BOLD.sub(r"<b>\1</b>", out)
+
+
+def runs_programs(t: dict) -> bool:
+    """capabilities 有 subprocess：會執行別的程式（例如另外裝的工具），那個程式可能自己連網。"""
+    return "subprocess" in ((t.get("raw") or {}).get("capabilities") or [])
+
+
+def net_line(t: dict) -> str:
+    """「資料與安全」第一條：連不連網（照 capabilities 說實話），後面接 site.net 的細節。"""
+    if t["network"]:
+        base = "要連網" + ("，也會執行別的程式" if runs_programs(t) else "") + "。"
+    elif runs_programs(t):
+        base = "這個工具本身不連網，但會執行別的程式（例如你另外裝的工具）；**那個程式可能連網、可能收費**。"
+    else:
+        base = "不連網、不開別的程式。"
+    detail = (t.get("site") or {}).get("net")
+    return md(base) + (md(detail) if detail else "")
 
 
 def tools(root: str = ROOT) -> list:
@@ -159,6 +264,9 @@ def tools(root: str = ROOT) -> list:
         unknown = sorted(set(site) - set(SITE_KEYS))
         if unknown:
             raise ValueError(f"{name}：site 不認得 {'、'.join(unknown)}（只能是 {'、'.join(SITE_KEYS)}）")
+        bad = page_field_problems(name, raw, site)
+        if bad:
+            raise ValueError("；".join(bad))
         emoji, title = split_title(raw.get("title", ""))
         warnings, warning_problems = pack_warnings.of_pack(raw)
         if warnings:
@@ -177,7 +285,8 @@ def tools(root: str = ROOT) -> list:
             "emoji": site.get("emoji") or emoji or "🧩", "title": site.get("name") or title or name,
             "full_title": raw.get("title") or name, "summary": raw.get("summary") or "",
             "line": site.get("line") or raw.get("summary") or "",
-            "example": site["example"] if "example" in site else help_example(raw),
+            "example": site["example"] if "example" in site else help_example(raw, site),
+            "site": site,
             "status": site.get("status") or "", "network": network,
             "bundles": [b.get("title", k).split("：")[0] for k, b in catalog.items() if name in (b.get("packs") or [])],
             "help": raw.get("help") or {}, "group": raw.get("group") or name, "raw": raw,
@@ -194,9 +303,14 @@ def readme_url(name: str) -> str:
     return f"{links.REPO_URL}/blob/main/packs/{name}/README.md"
 
 
+def has_page_text(t: dict) -> bool:
+    """產生的頁有沒有寫說明（site.about）：有＝是一頁真的說明頁，不再標「說明頁還沒寫」。"""
+    return bool((t.get("site") or {}).get("about"))
+
+
 def page_note(t: dict) -> str:
     if not t["hand_written"]:
-        return NO_PAGE
+        return "" if has_page_text(t) else NO_PAGE
     return "" if t["online_url"] else NOT_ONLINE
 
 
@@ -243,7 +357,8 @@ def card_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
             "name": t["name"], "version": t["version"], "line": t["line"], "warnings": warnings_html(t, blocks),
             "example": fill(blocks["example"], {"text": t["example"]}, "example") if t["example"] else "",
             "who": _pill(blocks, label, "", hint),
-            "net": _pill(blocks, NET_WORD[t["network"]], "" if t["network"] else "ok"),
+            "net": (_pill(blocks, NET_SUBPROCESS, "", NET_SUBPROCESS_HINT) if not t["network"] and runs_programs(t)
+                    else _pill(blocks, NET_WORD[t["network"]], "" if t["network"] else "ok")),
             "stage": _pill(blocks, stage, "stage"),
             "tested": t["status"] or TESTED.get(t["stage"], ""),
             "page_note": _pill(blocks, note) if note else "",
@@ -299,18 +414,44 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
     badges = [badge(f"{STAGE_LABEL.get(t['stage'], t['stage'])} {STAGE_WORD.get(t['stage'], '')}".strip(), "stage")]
     if t["status"]:
         badges.append(badge(t["status"]))
-    badges.append(badge("要連網") if t["network"] else badge("不連網", "good"))
+    if t["network"]:
+        badges.append(badge("要連網"))
+    elif runs_programs(t):
+        badges.append(badge(NET_SUBPROCESS, "", NET_SUBPROCESS_HINT))
+    else:
+        badges.append(badge("不連網", "good"))
     label, hint = ACCESS[t["access"]]
     badges.append(badge(label, "", hint))
+    site = t.get("site") or {}
     commands = t["help"].get("commands") or {}
-    featured = list(t["help"].get("featured") or [])
+    effects = site.get("effects") or {}
     items = []
-    for cmd in featured + [c for c in commands if c not in featured]:
+    for typed, plain, effect in site.get("commands") or []:     # 工具的 help 沒寫（或要換掉）時，頁面上的指令清單
+        tone, word, fx_hint = EFFECTS[effect]
+        fx = fill(blocks["fx"], {"tone": tone, "text": word,
+                                 "title_attr": f' title="{html.escape(fx_hint, quote=True)}"' if fx_hint else ""}, "fx")
+        items.append(fill(blocks["cmd"], {"example": typed, "plain": plain, "fx": fx}, "cmd"))
+    for cmd in ([] if site.get("commands") else help_order(t["raw"])):
         entry = commands.get(cmd) or {}
-        examples = entry.get("examples") or []
-        text = (examples[0]["text"] if isinstance(examples[0], dict) else str(examples[0])) if examples else ""
-        items.append(fill(blocks["cmd"], {"example": f"{slash(t['raw'], cmd)} {text}".strip(),
-                                          "plain": entry.get("plain", "")}, "cmd"))
+        fx = ""
+        if cmd in effects:
+            tone, word, fx_hint = EFFECTS[effects[cmd]]
+            fx = fill(blocks["fx"], {"tone": tone, "text": word,
+                                     "title_attr": f' title="{html.escape(fx_hint, quote=True)}"' if fx_hint else ""}, "fx")
+        items.append(fill(blocks["cmd"], {"example": f"{slash(t['raw'], cmd, site)} {_first_example(t['raw'], cmd, site)}".strip(),
+                                          "plain": entry.get("plain", ""), "fx": fx}, "cmd"))
+
+    def paragraphs(key, block):
+        return fill(blocks[block], {"items": "".join(fill(blocks[block + "_item"], {"text": md(x)}, block + "_item")
+                                                     for x in site[key]).rstrip("\n")}, block) if site.get(key) else ""
+    facts = [fill(blocks["fact"], {"icon": "🌐", "label": "連不連網", "text": net_line(t)}, "fact")]
+    facts += [fill(blocks["fact"], {"icon": icon, "label": label_, "text": md(text)}, "fact")
+              for icon, label_, text in site.get("facts") or []]
+    if site.get("notes"):
+        status = "".join(fill(blocks["note_item"], {"text": md(x)}, "note_item") for x in site["notes"])
+        status += fill(blocks["note_readme"], {"readme_url": readme_url(t["name"])}, "note_readme")
+    else:
+        status = fill(blocks["note_nopage"], {"readme_url": readme_url(t["name"]), "no_page": NO_PAGE}, "note_nopage")
     urls = online_urls(root)
     online = t["online_url"]
     version = t["version"]
@@ -321,6 +462,9 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
         "summary": t["summary"], "badges": "\n      ".join(badges),
         "warnings": warnings_html(t, blocks), "warn_css": warn_css([t], blocks),
         "commands": fill(blocks["cmds"], {"items": "".join(items).rstrip("\n")}, "cmds") if items else "",
+        "disclaimer": fill(blocks["disclaimer"], {"text": md(site["disclaimer"])}, "disclaimer") if site.get("disclaimer") else "",
+        "about": paragraphs("about", "about"), "needs": paragraphs("needs", "needs"),
+        "facts": "".join(facts).rstrip("\n"), "status_items": status.rstrip("\n"),
         "pack_file": links.pack_file(t["name"], version), "pack_url": links.pack_url(t["name"], root=root),
         "tools_url": links.tools_url(root=root), "tools_zip": links.tools_zip(root), "tag": links.release_tag(root),
         "readme_url": readme_url(t["name"]), "source_url": f"{links.REPO_URL}/tree/main/packs/{t['name']}",

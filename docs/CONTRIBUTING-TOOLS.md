@@ -107,10 +107,29 @@ tests/test_<名字>.py          測試（第 4 節）
 2. `docs/site-tools.json` 的 `tools.<名字>`：不打包進 `.synoxpack`，**之後只想改公開頁的字、不想升版就改這裡**。
    同一個檔的 `order` 決定卡片順序（沒列到的照 pack.json 的 `order`、再照名字排在後面）。
 
-`site` 只收上面 6 個欄位，寫錯（例 `colour`）`build.py --check` 就擋。SYNOX 安裝時不看 `site`（不認得的上層欄位不影響安裝）。
+`network` 沒寫、`capabilities` 有 `subprocess`（會執行別的程式）的工具，卡片與產生的頁標「本身不連網 · 會執行別的程式」，
+不標「不用上網」：那個程式可能連網、可能收費，細節寫在下面的 `net`。
+
+**產生的工具頁**（沒有手寫頁的工具，`docs/site/<名字>.html`）還收這些欄位（建議寫在 `docs/site-tools.json`：不打包，改字不用升版）。
+字裡可以寫 `` `程式碼` ``、`**粗體**`、`[字](https://網址)`（只收 https），其他一律跳脫：
+
+| 欄位 | 頁上的哪裡 | 格式 |
+|---|---|---|
+| `disclaimer` | 標題下面的小字（非官方聲明：名字裡有公司、產品、機關的工具一定要寫） | 一段字 |
+| `about` | 「這是什麼」：做什麼、給誰用。**寫了 `about` 就是一頁真的說明頁**，頁上與卡片都不再標「說明頁還沒寫」 | 一串字（一段一個） |
+| `needs` | 「要先準備」：帳號、金鑰、要另外裝的程式、版本；金鑰請寫「網頁『🔌 連接』或 `python -m synox connect`」，不要叫人貼在聊天裡 | 一串字 |
+| `default` | `help` 裡哪一個指令是群組的預設（SYNOX 的 `default=True`，打 `/群組`）；沒寫就猜 `add` | 指令名 |
+| `examples` | 換掉某個指令在頁上（與卡片）的範例，例如 `help` 的範例用了真的公司名 | `{指令名: 參數}` |
+| `effects` | 指令右邊的「唯讀／會寫入／危險」 | `{指令名: read／write／danger}`，跟 SYNOX 宣告的一樣（`tests/test_build_site.py` 對真的 SYNOX 比） |
+| `commands` | `help` 沒寫指令時（或要整個換掉）的指令清單 | `[[打的字, 做什麼, read／write／danger], …]` |
+| `net` | 「資料與安全」第一條（連不連網，照 `capabilities` 自動寫）後面的細節：連到哪、送出什麼 | 一段字 |
+| `facts` | 「資料與安全」的其他條：存在哪、會不會花錢、資料送到哪、資料來源與授權、誰能用 | `[[圖示, 標題, 內容], …]` |
+| `notes` | 「現在的狀態」：alpha／test、還沒在真機試過什麼、已知的毛邊（最後一條自動接 README 連結） | 一串字 |
+
+`site` 只收上面這些欄位，寫錯（例 `colour`、`effects` 寫了 `help` 裡沒有的指令）`build.py --check` 就擋。SYNOX 安裝時不看 `site`（不認得的上層欄位不影響安裝）。
 
 卡片連到哪：`docs/artifacts.json` 有這個工具的線上說明頁 → 連過去；沒有 → 連到 GitHub 上的 `packs/<名字>/README.md`，
-並多一個「說明頁還沒寫」（只有產生的簡單頁）或「說明頁還沒上線」（有手寫頁、還沒登記網址）的標籤。
+並多一個「說明頁還沒寫」（只有產生的簡單頁、沒寫 `about`）或「說明頁還沒上線」（有手寫頁、還沒登記網址）的標籤。
 
 ### 2c. 私人工具：`"publish": false`
 
@@ -150,6 +169,7 @@ tests/test_<名字>.py          測試（第 4 節）
 
 - **不寫也可以**：`scripts/build_site.py` 會用 `scripts/site_tool_template.html` 產生 `docs/site/<名字>.html`
   （名字、版本、標籤、`help` 裡的指令、下載連結、「說明頁還沒寫，先看 README」），頁尾寫「線上版：還沒發佈」。
+  在 `docs/site-tools.json` 寫上 `about`、`needs`、`facts`、`notes` 等欄位（上面 2b），產生的頁就是一頁完整的說明頁，不用手寫 HTML。
 - **要寫手寫頁**：照 `docs/site/notes.html` 的版面（同一套 CSS），頁尾那一行 `<p class="stamp" data-online="…">` 照抄、換網址與檔名。
   手寫頁沒有 `generated: scripts/build_site.py` 那行註解，產生器就**永遠不會動它**（原本的 9 頁都是手寫的）。
   下載連結直接寫完整網址也沒關係，`scripts/links.py` 會改成現在的版本。`<head>` 的同步標頭（artifact-url／rev／lock）不用自己寫：

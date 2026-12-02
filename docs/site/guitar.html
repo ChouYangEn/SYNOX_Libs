@@ -84,6 +84,10 @@ section { padding-block: 34px; }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
 
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin: -12px 0 8px; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
+
 .say { display: grid; gap: 10px; }
 .say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
@@ -145,23 +149,36 @@ footer a { color: var(--muted); }
 </div>
 
 <section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>查和弦直接給<b>和弦圖</b>（延伸、斜線、省略音和弦都有），貼一份譜就移調，問夾 Capo 怎麼彈最簡單，拿分散和弦 TAB，把和弦進行排成一格一小節的譜。</p>
+    <p>按法只來自工具自己的按法資料，不會由 AI 編；圖是程式自己畫的。網頁上有完整的面板（和弦圖、即時移調、小節譜、複製、列印）。</p>
+  </div>
+</section>
+<section>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>SYNOX SDK 0.2.5 以上（回覆要能帶圖）。</li>
+  </ul>
+</section>
+<section>
   <h2>指令</h2>
   <ul class="cmds">
-    <li><code>/chord_show F</code><span>只回和弦圖，可以翻其他按法；好幾個排成一張圖</span></li>
-    <li><code>/chord_easy F Bm B</code><span>每個和弦最好按、不用大橫按的按法，一次可以好幾個</span></li>
-    <li><code>/chord_tp +2 C G Am F</code><span>整份譜移調，第一行寫怎麼移，下一行開始貼譜</span></li>
-    <li><code>/chord_chart C G Am F</code><span>把和弦進行排成一格一小節的譜</span></li>
-    <li><code>/chord_info F</code><span>一個和弦的全部按法排成一張圖，每條弦下面寫彈到的音</span></li>
-    <li><code>/chord_alt F 2</code><span>一個和弦的第幾種按法</span></li>
-    <li><code>/chord_tones Cmaj7</code><span>組成音：和弦圖的每條弦下面寫彈到的音</span></li>
-    <li><code>/chord_all C</code><span>一個根音的常用和弦排成一張圖；加「更多」看延伸和弦</span></li>
-    <li><code>/chord_basic</code><span>入門先練的 8 個開放和弦</span></li>
-    <li><code>/chord_change C Am</code><span>從 A 換到 B：兩個和弦圖並排，附難度與不用動的手指</span></li>
-    <li><code>/chord_strum 7</code><span>節奏刷法，不寫就列出全部</span></li>
-    <li><code>/chord_prog G</code><span>一個調的常見和弦進行，附和弦圖</span></li>
-    <li><code>/chord_capo Bb</code><span>夾第幾格、用哪一組手型最好彈</span></li>
-    <li><code>/chord_arp Am F C G</code><span>分散和弦的指彈譜</span></li>
-    <li><code>/chord_key G</code><span>一個調裡有哪些和弦、常見進行，附和弦圖</span></li>
+    <li><code>/chord F</code><span>只回和弦圖，可以翻其他按法；好幾個排成一張圖</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_easy F Bm B</code><span>每個和弦最好按、不用大橫按的按法，一次可以好幾個</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_tp +2 C G Am F</code><span>整份譜移調，第一行寫怎麼移，下一行開始貼譜</span><i class="fx write">會寫入</i></li>
+    <li><code>/chord_chart C G Am F</code><span>把和弦進行排成一格一小節的譜</span><i class="fx write">會寫入</i></li>
+    <li><code>/chord_info F</code><span>一個和弦的全部按法排成一張圖，每條弦下面寫彈到的音</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_alt F 2</code><span>一個和弦的第幾種按法</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_tones Cmaj7</code><span>組成音：和弦圖的每條弦下面寫彈到的音</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_all C</code><span>一個根音的常用和弦排成一張圖；加「更多」看延伸和弦</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_basic</code><span>入門先練的 8 個開放和弦</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_change C Am</code><span>從 A 換到 B：兩個和弦圖並排，附難度與不用動的手指</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_strum 7</code><span>節奏刷法，不寫就列出全部</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_prog G</code><span>一個調的常見和弦進行，附和弦圖</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_capo Bb</code><span>夾第幾格、用哪一組手型最好彈</span><i class="fx write">會寫入</i></li>
+    <li><code>/chord_arp Am F C G</code><span>分散和弦的指彈譜</span><i class="fx read">唯讀</i></li>
+    <li><code>/chord_key G</code><span>一個調裡有哪些和弦、常見進行，附和弦圖</span><i class="fx read">唯讀</i></li>
   </ul>
 </section>
 
@@ -178,9 +195,21 @@ footer a { color: var(--muted); }
 </section>
 
 <section>
+  <h2>資料與安全</h2>
+  <ul class="facts">
+    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：只存最後一次貼的譜與小節譜，在你自己的保管箱（加密，每人一份）。</span></li>
+    <li><span>📷</span><span><b>照片</b>：網頁面板可以選一張譜的照片、把和弦標上去；照片只在頁面的記憶體裡。</span></li>
+    <li><span>👥</span><span><b>伺服器版</b>：成員也能用，每人一份。</span></li>
+  </ul>
+</section>
+
+<section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="wip">說明頁還沒寫</i>這一頁是自動產生的簡單版；指令、設定、資料存哪，先看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/guitar/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li><b>🧪 alpha</b>：只在自動測試裡跑過，還沒在真的 SYNOX／Telegram 上試過；圖在 Telegram／網頁看起來對不對、冷門按法按不按得到，還要人看過。</li>
+    <li>聊天裡貼譜會把換行併成空白；要保留排版、對齊歌詞，請在網頁面板貼。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/guitar/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -190,7 +219,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/guitar/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W">線上版 <a href="https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W">https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W</a> · 本機版 docs/site/guitar.html · 頁面版本 <span data-stamp>9cb762799d · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W">線上版 <a href="https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W">https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W</a> · 本機版 docs/site/guitar.html · 頁面版本 <span data-stamp>c70e588553 · 2026-12-02</span></p>
 
 </div>
 </body>

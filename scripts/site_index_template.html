@@ -119,6 +119,7 @@ summary::-webkit-details-marker { display: none; }
 
 footer { border-top: 1px solid var(--line); margin-top: 18px; padding-block: 20px 14px; color: var(--faint); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
 footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
+.marks { color: var(--faint); font-size: 12.5px; line-height: 1.6; margin-top: 4px; }
 /* 給開發者對版本：線上版和本機版的「頁面版本」一樣＝同一份 */
 .stamp { font-family: var(--mono); font-size: 10px; color: var(--faint); opacity: .55; padding-bottom: 28px; word-break: break-all; }
 .stamp a { color: inherit; }
@@ -222,6 +223,7 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
       <li><b>👤 單人用</b>：只有裝 SYNOX 的那個人能用。SYNOX 開成伺服器版（一台給家人或社團一起用）時，其他人看不到。</li>
       <li><b>👥 伺服器版也能用</b>：伺服器版裡每個人都能用，各自一份資料，互相看不到。只有你自己用的話，兩種沒有差別。</li>
       <li><b>不用上網／要上網</b>：不用上網的，資料只存在你的電腦。要上網的，會連到那個網站（{{online_names}}），要先有那邊的帳號。</li>
+      <li><b>本身不連網 · 會執行別的程式</b>：工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，打開工具的說明頁看細節。</li>
       <li{{{now_test}}}><b>🔧 test 測試中</b>：還在試做，隨時會改。{{{all_here_test}}}</li>
       <li{{{now_alpha}}}><b>🧪 alpha 早期版</b>：能用，但還沒有人長期用過，用法之後可能會改。{{{all_here_alpha}}}</li>
       <li{{{now_beta}}}><b>🚧 beta 公測版</b>：功能齊了，有人實際用過一陣子。{{{all_here_beta}}}</li>
@@ -239,6 +241,7 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
   <a href="https://github.com/ChouYangEn0401/SYNOX/blob/main/docs/tools.md" target="_blank" rel="noopener">自己寫一個工具</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 介紹頁</a>
 </footer>
+<p class="marks">這些工具都不是工具名稱裡提到的公司或機關（例如 Apple、Google、Notion、Todoist、Anthropic）的官方產品，與它們沒有關係；那些名稱是各自所有者的商標。</p>
 <p class="stamp" data-online="{{online_url}}">線上版 <a href="{{online_url}}">{{online_url}}</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp></span></p>
 
 </div>
