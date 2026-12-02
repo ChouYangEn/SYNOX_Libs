@@ -169,8 +169,8 @@ footer a { color: var(--muted); }
       <p>用電腦開 Notion 的 integrations 設定頁 → 新增，名字取「SYNOX」，類型選 Internal。功能勾讀取、插入、更新內容（只想讓它看就只勾讀取）。</p></div></li>
     <li><div><b>複製它的 Internal Integration Secret</b>
       <p><code>ntn_</code> 開頭的一長串，就是 token。</p></div></li>
-    <li><div><b>私訊 bot 打 <code>/notion_token</code>，照指示貼上</b>
-      <p>看到「✅ 接上 Notion 了」就好。token 不要貼在一般聊天或給 AI；貼完把那則訊息刪掉（Telegram 不是端對端加密）。更保險：在這台電腦開 <code>Console.bat</code> 打 <code>/notion_token</code>。</p></div></li>
+    <li><div><b>把 token 交給 SYNOX（建議不經聊天）</b>
+      <p>最保險：在跑 SYNOX 的電腦上執行 <code>python -m synox connect notion</code>（輸入時不顯示），或開 <code>Console.bat</code> 打 <code>/notion_token</code>。也可以私訊 bot 打 <code>/notion_token</code> 照指示貼上，但貼完要把那則訊息刪掉（Telegram 的訊息不是端對端加密）。token 不要貼在一般聊天或給 AI。打 <code>/notion_status</code> 看到接上了就好。</p></div></li>
     <li><div><b>把頁面分享給 integration</b>
       <p>最常忘的一步：Notion 頁面右上角 ⋯ → 連接 → 選「SYNOX」。沒分享的頁面它看不到。</p></div></li>
   </ol>
@@ -206,6 +206,7 @@ footer a { color: var(--muted); }
     <li><span>🤖</span><span><b>AI 看得到什麼</b>：AI 讀到的頁面內容會送到你設定的 AI 供應者。頁面裡夾的「指令」只當資料，不會照做。</span></li>
     <li><span>⚠️</span><span><b>危險動作</b>：<code>/notion_set</code> 會改既有內容，AI 要做會先送確認卡。</span></li>
     <li><span>👥</span><span><b>誰能用</b>：只有安裝時配對的擁有者；伺服器版的成員、訪客用不到。</span></li>
+    <li><span>™️</span><span><b>不是官方工具</b>：這不是 Notion 的官方工具，與 Notion Labs 沒有關係；Notion 是 Notion Labs, Inc. 的商標。</span></li>
     <li><span>🚪</span><span><b>不想用了</b>：<code>/notion_logout</code>，再到 Notion 把 integration 刪掉，token 就徹底失效。</span></li>
   </ul>
 </section>
@@ -215,7 +216,7 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><i class="sim">🧪 未實測</i><b>還沒對真的 Notion 長時間用過</b>：只用假的連線測過（所以標 alpha）；指令之後可能會改。</li>
     <li><b>改不了的欄位</b>：人、關聯、檔案、公式欄位要在 Notion 裡改；一次加的字只有一段。</li>
-    <li><b>自動測試</b>：<code>tests/test_notion.py</code> 18 個，全部通過（用假的 Notion 連線，不連網）：設定與拿掉 token、token 加密且不進 log、別人和 AI 不能碰 token 指令、搜尋／讀／列資料庫、加一列、開新頁與補字、錯誤訊息是中文、AI 改欄位要先按確認卡、頁面內容當資料包起來。打字直接用 <code>/notion_set</code> 沒有專門的測試。另外有所有工具共用的安全檢查與打包測試。</li>
+    <li><b>自動測試</b>：<code>tests/test_notion.py</code> 全部通過（用假的 Notion 連線，不連網）：設定與拿掉 token、token 加密且不進 log、別人和 AI 不能碰 token 指令、搜尋／讀／列資料庫、加一列、開新頁與補字、錯誤訊息是中文、AI 改欄位要先按確認卡、頁面內容當資料包起來。打字直接用 <code>/notion_set</code> 沒有專門的測試。另外有所有工具共用的安全檢查與打包測試。</li>
   </ul>
 </section>
 
@@ -225,7 +226,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/notion/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ">線上版 <a href="https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ">https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ</a> · 本機版 docs/site/notion.html · 頁面版本 <span data-stamp>be565316c7 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ">線上版 <a href="https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ">https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ</a> · 本機版 docs/site/notion.html · 頁面版本 <span data-stamp>dc2fd8a94a · 2026-12-02</span></p>
 
 </div>
 </body>

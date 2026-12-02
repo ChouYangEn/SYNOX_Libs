@@ -154,7 +154,7 @@ footer a { color: var(--muted); }
     <li><code>/cal_rm 3</code><span>刪掉一個（編號看清單上的 [3]）</span><i class="fx write">會寫入</i></li>
     <li><code>/cal_ics</code><span>整本匯出成 .ics 檔，可匯入 Google 日曆或 iPhone</span><i class="fx read">唯讀</i></li>
   </ul>
-  <p style="margin-top:10px;color:var(--muted);font-size:14.5px">還有 <code>/cal_list</code>（接下來的 n 個行程），見 README。</p>
+  <p style="margin-top:10px;color:var(--muted);font-size:14.5px">0.2.0 還有：<code>/cal_list</code>（接下來的 n 個行程）、<code>/cal_month</code>（月曆總覽）、<code>/cal_edit</code>、<code>/cal_status</code>、跨日與每週重複（<code>repeat=</code>）、撞時間提醒、今日清單（<code>/cal_task</code>）與「今天最重要的一件事」（<code>/cal_focus</code>），還有網頁的完整畫面（工具頁按「打開」），見 README。</p>
 </section>
 
 <section>
@@ -194,7 +194,7 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><i class="sim">🧪 未實測</i><b>還沒有人長時間實際用過</b>（所以標 alpha）；指令與資料格式之後可能會改。</li>
     <li><i class="sim">🧪 未實測</i><b>匯出的 .ics</b> 測試只檢查檔案格式，還沒在真的 Google 日曆或 iPhone 上匯入過。</li>
-    <li><b>自動測試</b>：<code>tests/test_calendar.py</code> 8 個，全部通過：一句話加行程、AI 用的欄位、看今天／這週／清單、錯誤訊息、刪除、匯出 .ics 的格式和「送完就刪」、網頁面板。另外有所有工具共用的安全檢查與打包測試。</li>
+    <li><b>自動測試</b>：<code>tests/test_calendar.py</code>、<code>tests/test_calendar_v2.py</code> 全部通過：一句話加行程、AI 用的欄位、看今天／這週／清單、錯誤訊息、刪除、匯出 .ics 的格式和「送完就刪」、網頁面板；0.2.0 的舊資料升級、跨日、重複與跳過一次、撞時間、今日清單、月曆、網頁畫面的動作、每個人互相看不到。另外有所有工具共用的安全檢查與打包測試。</li>
   </ul>
 </section>
 
@@ -204,7 +204,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/calendar/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5">線上版 <a href="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5">https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5</a> · 本機版 docs/site/calendar.html · 頁面版本 <span data-stamp>f2dacadbb5 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5">線上版 <a href="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5">https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5</a> · 本機版 docs/site/calendar.html · 頁面版本 <span data-stamp>52f3968572 · 2026-12-02</span></p>
 
 </div>
 </body>

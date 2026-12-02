@@ -165,9 +165,9 @@ footer a { color: var(--muted); }
   <ol class="steps">
     <li><div><b>到 Todoist 網頁版拿 API token</b>
       <p>登入 <code>app.todoist.com</code> → 頭像 → 設定 → 整合（Integrations）→ 開發者（Developer），複製「API token」。</p></div></li>
-    <li><div><b>回到跟 SYNOX 的對話，自己打 <code>/todoist_token 貼上那串字</code></b>
-      <p>看到「✅ 接上 Todoist 了」就好。token 不要傳給別人、不要貼給 AI。</p></div></li>
-    <li><div><b>把剛剛貼 token 的那則訊息刪掉</b>
+    <li><div><b>把 token 交給 SYNOX（建議不經聊天）</b>
+      <p>最保險：在跑 SYNOX 的電腦上執行 <code>python -m synox connect todoist</code>（輸入時不顯示）。也可以在跟 SYNOX 的對話裡自己打 <code>/todoist_token 貼上那串字</code>，看到「✅ 接上 Todoist 了」就好。token 不要傳給別人、不要貼給 AI。</p></div></li>
+    <li><div><b>在聊天裡貼的話，把那則訊息刪掉</b>
       <p>Telegram 的訊息不是端對端加密。接著試試 <code>/todoist_list</code>。</p></div></li>
   </ol>
 </section>
@@ -203,6 +203,7 @@ footer a { color: var(--muted); }
     <li><span>⚠️</span><span><b>危險動作</b>：<code>/todoist_rm</code> 刪了救不回來，AI 要做會先送確認卡。</span></li>
     <li><span>🤖</span><span><b>AI 看得到什麼</b>：它叫的指令回的那幾行（例如任務標題）。</span></li>
     <li><span>👥</span><span><b>伺服器版</b>：每個人一份 token、用自己的金鑰。</span></li>
+    <li><span>™️</span><span><b>不是官方工具</b>：這不是 Todoist 的官方工具，與 Doist 沒有關係；Todoist 是 Doist Inc. 的商標。</span></li>
   </ul>
 </section>
 
@@ -210,7 +211,7 @@ footer a { color: var(--muted); }
   <h2>現在的狀態</h2>
   <ul class="honest">
     <li><i class="sim">🧪 未實測</i><b>只對假的 Todoist 測過</b>，還沒對真的 Todoist 服務長時間用過（所以標 alpha）；指令與資料格式之後可能會改。</li>
-    <li><b>自動測試</b>：<code>tests/test_todoist.py</code> 26 個，全部用假的連線：token 設定／加密／不進 log／拔掉、AI 不能碰 token、外人看不到、加待辦（符號、到期、AI 叫）、清單篩選與分頁、完成（含重複的）、改期、刪除要確認卡、錯誤訊息、伺服器版每人一份 token。另外有所有工具共用的安全檢查與打包測試。</li>
+    <li><b>自動測試</b>：<code>tests/test_todoist.py</code> 全部用假的連線：token 設定／加密／不進 log／拔掉、AI 不能碰 token、外人看不到、加待辦（符號、到期、AI 叫）、清單篩選與分頁、完成（含重複的）、改期、刪除要確認卡、錯誤訊息、伺服器版每人一份 token。另外有所有工具共用的安全檢查與打包測試。</li>
     <li><b>Todoist 慢的時候</b>：呼叫是同步的（最多等 15 秒），那一則會等。</li>
   </ul>
 </section>
@@ -221,7 +222,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/todoist/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">線上版 <a href="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw</a> · 本機版 docs/site/todoist.html · 頁面版本 <span data-stamp>2cf4a11581 · 2026-12-02</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">線上版 <a href="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw</a> · 本機版 docs/site/todoist.html · 頁面版本 <span data-stamp>a5e62b533f · 2026-12-02</span></p>
 
 </div>
 </body>
