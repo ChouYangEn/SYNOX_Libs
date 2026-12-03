@@ -104,7 +104,7 @@ def test_a17_layers(desk):
     assert "伴侶：要上班（早）" in text and "單日調整（加班）" in text
     desk.say("/workday_swap 伴侶 2026-12-02 還原")
     assert "不用上班（休）\n照月班表" in desk.say("/workday 伴侶")                                  # 月班表蓋過循環
-    assert "要上班（夜）\n照輪班循環" in desk.say("/workday 伴侶 12/3") or "照輪班循環" in desk.say("/workday 伴侶 12/3")  # 空格往下看
+    assert "要上班（夜）\n輪班循環" in desk.say("/workday 伴侶 12/3")  # 空格往下看
     text = desk.say("/workday 伴侶 12/4")                                                     # ? 不往下看
     assert "不確定" in text and "沒寫清楚" in text and "要上班" not in text
     assert "這個月有" not in desk.say("/workday_roster 伴侶 2026-12 2:休")
@@ -126,7 +126,7 @@ def test_a19_a23_ai_draft_is_only_a_draft(aidesk):
     before, n = d.person("伴侶"), len(d.api.sent)
     got = draft(d, days=DEC.replace("8:休", "8:Z"))
     assert d.person("伴侶") == before and len(d.main()["drafts"]) == 1                       # 班表、班別都沒變
-    assert "要上班（早）" in d.say("/workday 伴侶 2026-12-02") and "還沒有" in d.say("/workday_people 伴侶") or True
+    assert "要上班（早）" in d.say("/workday 伴侶 2026-12-02")                           # 回答還是舊的
     assert "還沒存進班表" in got and "你不能替他存" in got and "看不清楚 19" in got and "對象：伴侶；月份：2026-12；31 格" in got
     card = next(x for x in d.api.sent[n:] if x.reply_markup)
     assert card.chat_id == OWNER_ID and card.text.startswith("📋 班表草稿 d1 · 伴侶 · 2026 年 12 月")
@@ -151,7 +151,7 @@ def test_a21_only_the_owner_pressing_save_saves(aidesk):
     assert "照月班表（從照片讀的）" in d.say("/workday 伴侶 2026-12-01")
     d.say("/workday_roster 伴侶 2026-12 清掉")
     d.press(ok, message_id=card)                                                             # 已經存過的舊按鈕
-    assert "不在了" in d.bot.answers()[-1] if callable(d.bot.answers) else "不在了" in d.bot.answers[-1]
+    assert "不在了" in d.api.answers[-1]
     assert d.person("伴侶")["rosters"] == {}
 
 

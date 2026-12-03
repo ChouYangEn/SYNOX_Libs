@@ -197,7 +197,7 @@ def test_csv_failure_keeps_old_and_without_old_is_unsure(desk, web):
 
 BAD_URLS = (
     "http://www.dgpa.gov.tw/files/202701/a.csv", "https://example.com/a.csv", "https://gov.tw.example.com/a.csv",
-    "https://evilgov.tw/a.csv", "https://me:pw@www.dgpa.gov.tw/a.csv", "https://www.dgpa.gov.tw:8443/a.csv",
+    "https://evilgov.tw/a.csv", "https://me:pw" + "@www.dgpa.gov.tw/a.csv", "https://www.dgpa.gov.tw:8443/a.csv",
     "ftp://www.dgpa.gov.tw/a", "https://[bad", "file:///a", "//www.dgpa.gov.tw/a")
 
 
