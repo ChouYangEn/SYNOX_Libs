@@ -27,6 +27,7 @@
 5 抓（唯一碰網路的地方：new_session()）→ 6 排字 → 7 install。now() 是唯一碰時鐘的地方。測試換掉 now 與 new_session，不連網。
 """
 
+import hashlib
 import json
 import re
 import secrets
@@ -738,12 +739,12 @@ def parse_time(text: str):
 
 def shift_from(spec: str) -> dict:
     """'休'、'上班'、'07:00-15:00 早班'、'前晚23:00-07:00 大夜' → 班別；看不懂丟 Oops。"""
-    spec = str(spec or "").strip()
+    spec = str(spec or "").replace("\u3000", " ").strip()
     first, _, rest = spec.partition(" ")
     name = rest.strip()
     if fold(first) in BUILTIN_OFF or first in ("休息",):
         sh = {"name": name, "work": False, "start": None, "minutes": None, "eve": False}
-    elif first in ("上班", "班", "on"):
+    elif fold(first) in ("上班", "班", "on"):
         sh = {"name": name, "work": True, "start": None, "minutes": None, "eve": False}
     else:
         m = re.match(r"^((?:前晚|前一晚)?\s*\d{1,2}:\d{2}\s*[-~～－到至]\s*\d{1,2}:\d{2})\s*(.*)$", spec)
@@ -754,6 +755,13 @@ def shift_from(spec: str) -> dict:
         sh = {"name": name, "work": True, "start": parsed[0], "minutes": parsed[1], "eve": parsed[2]}
     if len(sh["name"]) > SHIFT_NAME_MAX:
         raise Oops(f"班別名稱最多 {SHIFT_NAME_MAX} 個字")
+    said = fold(sh["name"])
+    if not said.isprintable():
+        raise Oops("班別名稱裡有看不見的字，拿掉再試")
+    if sh["work"] and (said in BUILTIN_OFF or said.endswith(("休", "休假", "休息", "放假", "不用上班"))):
+        raise Oops(f"「{spec[:30]}」前後矛盾：寫的是上班，名稱卻是「{sh['name']}」")
+    if not sh["work"] and (said in BUILTIN_ON or said in ("on", "班") or said.rstrip("班") in BUILTIN_ON):
+        raise Oops(f"「{spec[:30]}」前後矛盾：寫的是休，名稱卻是「{sh['name']}」")
     return sh
 
 
@@ -771,6 +779,8 @@ def parse_legend(text: str) -> dict:
         bad = check_code(code)
         if bad:
             raise Oops("圖例：" + bad)
+        if find_key(out, code) is not None:
+            raise Oops(f"圖例的「{code}」寫了兩次（大小寫、全形半形當成同一個代號）")
         out[code] = shift_from(m.group(2))
     if len(out) > MAX_SHIFTS:
         raise Oops(f"圖例最多 {MAX_SHIFTS} 個代號")
@@ -851,15 +861,46 @@ def builtin_shift(code: str):
     return None
 
 
-def resolve_code(shifts: dict, code: str):
-    """代號 → 班別：先查這個人的（再不分大小寫、全形半形），再查內建的；都沒有＝None（不認得）。"""
+def find_key(shifts: dict, code: str):
+    """班別表裡跟這個代號算同一個的鍵（一模一樣的優先，再不分大小寫、全形半形）；沒有＝None。"""
     if code in shifts:
-        return shifts[code]
-    f = fold(code)
-    for key, sh in shifts.items():
-        if fold(key) == f:
-            return sh
-    return builtin_shift(code)
+        return code
+    return next((key for key in shifts if fold(key) == fold(code)), None)
+
+
+def resolve_code(shifts: dict, code: str):
+    """代號 → 班別：先查這個人的，再查內建的；都沒有＝None（不認得）。"""
+    key = find_key(shifts, code)
+    return shifts[key] if key is not None else builtin_shift(code)
+
+
+def merge_legend(shifts: dict, legend: dict) -> tuple:
+    """圖例併進班別表（已經定義過的不蓋掉）→ (要加的, 跟已經定義的不一樣的 [(圖例的代號, 已經有的鍵)], 放不下的代號)。"""
+    add, clash, skipped = {}, [], []
+    for code, sh in legend.items():
+        key = find_key(shifts, code)
+        if key is not None:
+            if meaning(code, shifts[key]) != meaning(code, sh):
+                clash.append((code, key))
+        elif len(shifts) + len(add) >= MAX_SHIFTS:
+            skipped.append(code)
+        else:
+            add[code] = sh
+    return add, clash, skipped
+
+
+def used_in(person: dict, code: str, but_month: str = "") -> list:
+    """這個代號還用在這個人的哪裡（改它的意思，那裡的答案也跟著變）。"""
+    f, out = fold(code), []
+    if any(fold(c) == f for c in person.get("weekly") or []):
+        out.append("固定每週")
+    if any(fold(c) == f for c in (person.get("pattern") or {}).get("cycle") or []):
+        out.append("輪班循環")
+    out += [f"{ym} 月班表" for ym, r in sorted(person["rosters"].items())
+            if ym != but_month and any(fold(c) == f for c in r.get("cells") or [])]
+    if any(fold(o.get("code")) == f for o in person["overrides"].values()):
+        out.append("單日調整")
+    return out
 
 
 def unknown_codes(shifts: dict, cells) -> list:
@@ -882,6 +923,16 @@ def shift_text(code: str, sh: dict) -> str:
     if sh.get("eve"):
         return f"{name} 前一晚 {start} 上班，到{'當天' if end >= 1440 else '前一晚'} {hm(end)}"
     return f"{name} {start}–{'隔天 ' if end >= 1440 else ''}{hm(end)}"
+
+
+def meaning(code: str, sh) -> str:
+    """一個代號的意思，一定寫出是上班還是休（不能只寫名稱：名稱是人或 AI 取的）。"""
+    if sh is None:
+        return "不認得（不確定）"
+    if not sh.get("work"):
+        return "休" + (f"（{sh['name']}）" if sh.get("name") else "")
+    text = shift_text(code, sh)
+    return "上班" if text == "上班" else text + "（上班）"
 
 
 def has_times(person: dict) -> bool:
@@ -1559,7 +1610,7 @@ def grid(year: int, month: int, cells: list) -> list:
     first = date(year, month, 1).weekday()
     row = ["    "] * first
     for d, c in enumerate(cells, start=1):
-        row.append(f"{d:>2}{c}")
+        row.append(f"{d:>2}{':' if c[:1].isdigit() else ''}{c}")        # 代號是數字：11 號的 2 不能看成 112
         if len(row) == 7:
             lines.append(" ".join(row).rstrip())
             row = []
@@ -1617,7 +1668,7 @@ def shifts_text(p: dict) -> str:
         return "（沒有自己定義的；內建：休、例、休假、公休、輪休、OFF＝休；上班、早、中、晚、夜、小夜、大夜、日、白＝上班）"
     parts = []
     for code, sh in p["shifts"].items():
-        parts.append(f"{code}＝" + (shift_text(code, sh) if sh.get("work") else "休" + (f"（{sh['name']}）" if sh.get("name") else "")))
+        parts.append(f"{code}＝{meaning(code, sh)}")
     return "；".join(parts)
 
 
@@ -2054,6 +2105,10 @@ def install(app, pack):
         else:
             anchor = parse_day(start_text, today, 183)
 
+        if via_ai(api) and len(cycle) >= 28 and anchor.day == 1 and len(cycle) == days_in_month(anchor.year, anchor.month):
+            raise Oops(f"從 1 號起剛好一個月（{len(cycle)} 格）：這是月班表，不是循環。用 {cmd}_roster_draft 交草稿給本人確認；"
+                       f"真的是這麼長的循環，請本人自己打 {cmd}_pattern")
+
         def change(d):
             p = need(d, values.get("who"))
             p["pattern"] = {"anchor": anchor.isoformat(), "cycle": cycle}
@@ -2077,20 +2132,20 @@ def install(app, pack):
 
         def change(d):
             p = need(d, values.get("who"))
-            old = p["shifts"].get(code)
+            key = find_key(p["shifts"], code) or code           # N 已經有了，再寫 n 就是改 N，不是多一個
+            old = p["shifts"].get(key)
+            also = used_in(p, key)
+            also = f"\n⚠️ 「{key}」用在：{'、'.join(also)}；那裡的答案也照這個改" if also else ""
             if remove:
                 if old is None:
                     raise Oops(f"{p['name']} 沒有定義「{code}」")
-                del p["shifts"][code]
-                return p["id"], f"{p['name']}：拿掉代號「{code}」"
+                del p["shifts"][key]
+                return p["id"], f"{p['name']}：拿掉代號「{key}」{also}"
             if old is None and len(p["shifts"]) >= MAX_SHIFTS:
                 raise Oops(f"一個人最多 {MAX_SHIFTS} 個代號")
-            p["shifts"][code] = sh
-            now_text = shift_text(code, sh) if sh["work"] else "休" + (f"（{sh['name']}）" if sh["name"] else "")
-            if old is None:
-                return p["id"], f"{p['name']}：{code}＝{now_text}"
-            was = shift_text(code, old) if old.get("work") else "休"
-            return p["id"], f"{p['name']}：{code}　{was} → {now_text}"
+            p["shifts"][key] = sh
+            was = f"　{meaning(key, old)} → " if old is not None else "＝"
+            return p["id"], f"{p['name']}：{key}{was}{meaning(key, sh)}{also}"
 
         pid, said = mutate(user, change)
         api.send_message(chat_id, "\n".join([f"⏰ {said}"] + after_lines(user, pid, today)))
@@ -2177,26 +2232,34 @@ def install(app, pack):
         return ym
 
     def store_roster(d, p, ym, cells, shifts, src, ts):
-        """存進那個人的月班表；圖例的班別併進去（不蓋掉已經定義的）。回 (提醒, 沒併進去的代號)。"""
+        """存進那個人的月班表；圖例的班別併進去（不蓋掉已經定義的；衝突、放不下的在 warn_lines 說）。"""
         key = month_key(*ym)
         if key not in p["rosters"] and len(p["rosters"]) >= MAX_ROSTERS:
             raise Oops(f"一個人最多存 {MAX_ROSTERS} 個月的班表；先刪掉不要的（{cmd}_roster {p['name']} <月份> 清掉）")
-        skipped = []
-        for code, sh in shifts.items():
-            if code in p["shifts"]:
-                continue
-            if len(p["shifts"]) >= MAX_SHIFTS:
-                skipped.append(code)
-                continue
-            p["shifts"][code] = sh
+        add, _clash, skipped = merge_legend(p["shifts"], shifts)
+        p["shifts"].update(add)
         p["rosters"][key] = {"cells": cells, "src": src, "at": ts}
-        return skipped
 
     def warn_lines(p, ym, cells, shifts, unsure=()):
-        """預覽與存好之後都列的提醒：看不清楚、不認得的代號、會蓋掉幾天、留著幾筆單日調整。"""
-        merged = dict(shifts)
-        merged.update(p["shifts"])
+        """預覽與存好之後都列的：每個代號存了之後的意思、圖例跟現有的衝突、看不清楚、不認得的代號、會蓋掉幾天、留著幾筆單日調整。
+        要在併圖例之前叫。"""
+        add, clash, skipped = merge_legend(p["shifts"], shifts)
+        merged = dict(p["shifts"], **add)
         out = []
+        codes = [c for c in dict.fromkeys(cells) if c and c != "?"]
+        if codes:
+            out.append("代號的意思：" + "；".join(f"{c}＝{meaning(c, resolve_code(merged, c))}" for c in codes))
+        for code, key in clash:
+            out.append(f"⚠️ 圖例寫「{code}＝{meaning(code, shifts[code])}」，但 {p['name']} 的「{key}」已經定義成"
+                       f"「{meaning(key, p['shifts'][key])}」：照已經定義的算（要改用 {cmd}_shift）")
+        for code, sh in add.items():
+            plain_one, also = builtin_shift(code), used_in(p, code, month_key(*ym))
+            if plain_one is not None and plain_one["work"] != sh["work"]:
+                out.append(f"⚠️ 圖例把內建的「{code}」從{meaning(code, plain_one)}改成{meaning(code, sh)}")
+            if also:
+                out.append(f"⚠️ 圖例的「{code}」也用在：{'、'.join(also)}；存了之後那裡也照「{meaning(code, sh)}」算")
+        if skipped:
+            out.append(f"⚠️ 班別已經 {MAX_SHIFTS} 個，圖例的 {'、'.join(skipped)} 放不下，不會存")
         blur = [i for i, c in enumerate(cells, start=1) if c == "?"]
         if blur:
             out.append(f"⚠️ 看不清楚：{'、'.join(str(i) for i in blur)}（請對照原圖；存了之後這幾天會回「不確定」）")
@@ -2228,19 +2291,17 @@ def install(app, pack):
                 if month_key(*ym) not in p["rosters"]:
                     raise Oops(f"{p['name']} 沒有 {month_key(*ym)} 的班表")
                 del p["rosters"][month_key(*ym)]
-                return p, [], []
+                return p, []
             warn = warn_lines(p, ym, cells, shifts)
-            skipped = store_roster(d, p, ym, cells, shifts, "text", ts)
-            return p, warn, skipped
+            store_roster(d, p, ym, cells, shifts, "text", ts)
+            return p, warn
 
-        p, warn, skipped = mutate(user, change)
+        p, warn = mutate(user, change)
         if clear:
             api.send_message(chat_id, f"🗑 刪掉了：{p['name']} {month_key(*ym)} 的班表（單日調整沒動）")
             return
         lines = [f"🗓 存好了：{p['name']} · {ym[0]} 年 {ym[1]} 月（{len(cells)} 格，打字的）"]
         lines += grid(ym[0], ym[1], roster_cells_view(cells)) + [counts_line(cells)] + warn
-        if skipped:
-            lines.append(f"⚠️ 班別已經 {MAX_SHIFTS} 個，圖例的 {'、'.join(skipped)} 沒有併進去")
         api.send_message(chat_id, "\n".join(lines))
 
     def draft_buttons(x):
@@ -2261,14 +2322,29 @@ def install(app, pack):
         p = by_id(d, x.get("who"))
         head = f"📋 班表草稿 {x['id']} · " + (f"{p['name']} · " if p else "") + f"{ym[0]} 年 {ym[1]} 月（{src}，還沒存）"
         lines = [head] + grid(ym[0], ym[1], roster_cells_view(x["cells"])) + [counts_line(x["cells"])]
-        if x.get("shifts"):
-            lines.append("圖例（會一起存，你已經定義過的代號不會被蓋掉）：" + shifts_text(x))
+        new = merge_legend(p["shifts"], x.get("shifts") or {})[0] if p else x.get("shifts")
+        if new:
+            lines.append("圖例（會一起存，已經定義過的代號不會被蓋掉）：" + shifts_text({"shifts": new}))
         if p is None:
             lines.append("這是誰的班表？選一個人（選了才會出現「存起來」）。")
             return "\n".join(lines)
         lines += warn_lines(p, ym, x["cells"], x.get("shifts") or {})
         lines.append("請對照原圖。沒問題再按「存起來」。")
         return "\n".join(lines)
+
+    def digest(d, x) -> str:
+        """本人按〔存起來〕時看到的是什麼：整則預覽（含每個代號現在的意思）＋會被蓋掉的那一份。"""
+        p = by_id(d, x.get("who"))
+        old = (p["rosters"].get(x["month"]) or {}).get("cells") if p else None
+        return hashlib.sha256(json.dumps([x.get("who"), preview(d, x), old], ensure_ascii=False).encode("utf-8")).hexdigest()
+
+    def render(d, x) -> tuple:
+        """排一次預覽：換新的 nonce（舊按鈕失效）、記下這次給人看的內容。回 (字, 按鈕)。"""
+        x["nonce"] = secrets.token_hex(3)
+        x["seen"] = digest(d, x)
+        return preview(d, x), (draft_buttons(x) if by_id(d, x.get("who")) else who_buttons(d, x))
+
+    CHANGED = "⚠️ 還沒存：跟你上次看到的預覽不一樣了（對象、代號的意思或現有的班表改過）。這是現在的樣子，請再看一次。\n"
 
     def roster_draft_(api, chat_id, user, values):
         today, ts = today_ts()
@@ -2284,13 +2360,12 @@ def install(app, pack):
         def change(d):
             p = find_person(d, who_text) if who_text else None
             d["draft_seq"] += 1
-            x = {"id": f"d{d['draft_seq']}", "nonce": secrets.token_hex(3), "who": p["id"] if p else None,
+            x = {"id": f"d{d['draft_seq']}", "nonce": "", "who": p["id"] if p else None,
                  "month": month_key(*ym), "cells": cells, "shifts": shifts, "unsure": blur, "src": src, "at": ts}
             d["drafts"].append(x)
             while len(d["drafts"]) > MAX_DRAFTS:
                 d["drafts"].pop(0)
-            return x, preview(d, x), (who_buttons(d, x) if p is None else draft_buttons(x)), \
-                (warn_lines(p, ym, cells, shifts) if p else [])
+            return (x,) + render(d, x) + ((warn_lines(p, ym, cells, shifts) if p else []),)
 
         x, text, markup, warn = mutate(user, change)
         api.send_message(chat_id, text, reply_markup=markup)
@@ -2304,26 +2379,26 @@ def install(app, pack):
                 notes.append("有不認得的代號")
             if any(w.startswith("⚠️ 會蓋掉") for w in warn):
                 notes.append("會蓋掉現有的月班表")
+            if any(w.startswith("⚠️ 圖例") for w in warn):
+                notes.append("圖例跟現有的定義有出入（預覽上有寫，請他看）")
             who_line = f"對象：{p['name']}" if p else "對象：還沒指定（訊息上有按鈕讓本人選）"
             api.send_message(chat_id, AI_LINE + f"草稿 {x['id']} 建好了，還沒存進班表。{who_line}；月份：{x['month']}；"
                                                 f"{len(cells)} 格。" + (f"\n提醒：{'；'.join(notes)}。" if notes else "")
                              + "\n要使用者本人按訊息上的「存起來」才會存；你不能替他存。請他對照原圖。")
 
     def commit(d, x, ts):
+        """存進班表 → (True, 存好的那句話, None)；跟本人看到的預覽不一樣了 → 不存，(False, 新的預覽, 按鈕)。"""
         p = by_id(d, x.get("who"))
         if p is None:
             raise Oops("這份草稿還沒指定是誰的")
-        ym = parse_month(x["month"])
-        skipped = store_roster(d, p, ym, list(x["cells"]), dict(x.get("shifts") or {}), x.get("src") or "photo", ts)
+        if x.get("seen") != digest(d, x):
+            text, markup = render(d, x)
+            return False, CHANGED + text, markup
+        ym, cells = parse_month(x["month"]), list(x["cells"])
+        store_roster(d, p, ym, cells, dict(x.get("shifts") or {}), x.get("src") or "photo", ts)
         d["drafts"] = [y for y in d["drafts"] if y["id"] != x["id"]]
-        return p, ym, skipped
-
-    def saved_text(p, ym, cells, skipped) -> str:
-        lines = [f"✅ 存好了：{p['name']} · {ym[0]} 年 {ym[1]} 月的班表（{len(cells)} 格）",
-                 f"之後問 {cmd} {p['name']} <哪天> 就會照這份回答；有錯用 {cmd}_swap 改一天。"]
-        if skipped:
-            lines.append(f"⚠️ 班別已經 {MAX_SHIFTS} 個，圖例的 {'、'.join(skipped)} 沒有併進去")
-        return "\n".join(lines)
+        return True, (f"✅ 存好了：{p['name']} · {ym[0]} 年 {ym[1]} 月的班表（{len(cells)} 格）\n"
+                      f"之後問 {cmd} {p['name']} <哪天> 就會照這份回答；有錯用 {cmd}_swap 改一天。"), None
 
     def roster_ok_(api, chat_id, user, values):
         human_only(api)
@@ -2340,12 +2415,10 @@ def install(app, pack):
                 x["who"] = p["id"]
             if by_id(d, x.get("who")) is None:
                 raise Oops(f"這份草稿還沒指定是誰的：{cmd}_roster_ok {did} <名字>")
-            cells = list(x["cells"])
-            p, ym, skipped = commit(d, x, ts)
-            return p, ym, cells, skipped
+            return commit(d, x, ts)
 
-        p, ym, cells, skipped = mutate(user, change)
-        api.send_message(chat_id, saved_text(p, ym, cells, skipped))
+        _saved, text, markup = mutate(user, change)
+        api.send_message(chat_id, text, reply_markup=markup)
 
     def roster_drop_(api, chat_id, user, values):
         did = (values.get("id") or "").strip()
@@ -2377,15 +2450,14 @@ def install(app, pack):
                 return "dropped", did
             if act.startswith("who:"):
                 if by_id(d, act[4:]) is None:
-                    return "gone", None
+                    return "nobody", None if by_id(d, x.get("who")) else (preview(d, x), who_buttons(d, x))
                 x["who"] = act[4:]
-                return "who", (preview(d, x), draft_buttons(x))
+                return "who", render(d, x)
             if act == "ok":
                 if by_id(d, x.get("who")) is None:
                     return "needwho", None
-                cells = list(x["cells"])
-                p, ym, skipped = commit(d, x, ts)
-                return "saved", saved_text(p, ym, cells, skipped)
+                saved, text, markup = commit(d, x, ts)
+                return ("saved", text) if saved else ("changed", (text, markup))
             return "bad", None
 
         try:
@@ -2400,13 +2472,15 @@ def install(app, pack):
             api.answer_callback_query(cb.cq_id, text="丟掉了")
             api.remove_buttons(cb.chat_id, cb.message_id)
             api.send_message(cb.chat_id, f"🗑 草稿 {data} 丟掉了，沒有存。")
-        elif what == "who":
-            api.answer_callback_query(cb.cq_id)
+        elif what == "nobody" and data is None:
+            api.answer_callback_query(cb.cq_id, text="這個人已經刪掉了")
+        elif what in ("who", "changed", "nobody"):
+            api.answer_callback_query(cb.cq_id, text={"who": None, "changed": "還沒存：內容改過，請再看一次",
+                                                      "nobody": "這個人已經刪掉了，請選別人"}[what])
             text, markup = data
             edit = getattr(api, "edit_message_text", None)
-            if callable(edit) and cb.message_id:
-                edit(cb.chat_id, cb.message_id, text, reply_markup=markup)
-            else:
+            done = edit(cb.chat_id, cb.message_id, text, reply_markup=markup) if callable(edit) and cb.message_id else {"ok": False}
+            if isinstance(done, dict) and done.get("ok") is False:
                 api.remove_buttons(cb.chat_id, cb.message_id)
                 api.send_message(cb.chat_id, text, reply_markup=markup)
         elif what == "needwho":
@@ -2429,10 +2503,11 @@ def install(app, pack):
                 raise Oops("「我」不能刪；要全部清掉用 " + cmd + "_forget（只有本人）")
             d["people"] = [q for q in d["people"] if q["id"] != p["id"]]
             d["drafts"] = [x for x in d["drafts"] if x.get("who") != p["id"]]
-            return p["name"]
+            return p["name"], [x["id"] for x in d["drafts"] if x.get("who") is None]
 
-        gone = mutate(user, change)
-        api.send_message(chat_id, f"🗑 刪掉了：{gone}（班別、月班表、單日調整、指到他的草稿一起刪）")
+        gone, loose = mutate(user, change)
+        more = f"\n還有沒指定是誰的草稿：{'、'.join(loose)}；是他的就用 {cmd}_roster_drop 丟掉" if loose else ""
+        api.send_message(chat_id, f"🗑 刪掉了：{gone}（班別、月班表、單日調整、指到他的草稿一起刪）{more}")
 
     def forget_(api, chat_id, user, values):
         human_only(api)

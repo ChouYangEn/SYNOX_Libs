@@ -210,6 +210,103 @@ def test_bad_drafts_tell_the_ai_why(aidesk):
     assert aidesk.main()["drafts"] == []
 
 
+# ── 預覽要跟存進去的一樣（兩裁決者審查補的）──────────────────────────────
+
+def card_of(d):
+    return next(x for x in reversed(d.api.sent) if x.reply_markup)
+
+
+def test_meaning_changed_between_preview_and_save_is_shown_again(aidesk):
+    d = aidesk
+    draft(d, days="1-31:A", unsure="", legend="A=休")
+    old = d.button("ok")
+    d.ai(q("shift", who="伴侶", code="A", time="上班"))
+    d.press(old)
+    assert "還沒存" in d.api.answers[-1] and d.person("伴侶")["rosters"] == {}
+    card = card_of(d)
+    assert "還沒存" in card.current and "A＝A（上班）" in card.current and "照已經定義的算" in card.current
+    d.press(old, message_id=1)                                                   # 舊按鈕的 nonce 已經失效
+    assert d.person("伴侶")["rosters"] == {}
+    d.press(d.button("ok"))
+    assert "2026-12" in d.person("伴侶")["rosters"] and "伴侶：要上班" in d.say("/workday 伴侶")
+
+
+def test_typed_ok_also_previews_again_when_person_or_meaning_changed(aidesk):
+    d = aidesk
+    d.say("/workday_roster 我 2026-12 1:早")
+    draft(d, days="1-31:A", unsure="", legend="A=休")
+    text = d.say("/workday_roster_ok d1 我")                                         # 換了人：先看會蓋掉什麼
+    assert "還沒存" in text and "會蓋掉現有的 12 月班表" in text and d.person("我")["rosters"]["2026-12"]["cells"][1] == ""
+    d.say("/workday_roster 我 2026-12 1:晚")                                         # 天數一樣、內容不一樣也算改過
+    assert "還沒存" in d.say("/workday_roster_ok d1")
+    assert "存好了：我" in d.say("/workday_roster_ok d1")
+
+
+def test_preview_always_says_work_or_off_and_refuses_contradictions(aidesk, m):
+    d = aidesk
+    draft(d, days="1-31:例", unsure="", legend="例=上班 早班")
+    text = card_of(d).text
+    assert "例＝早班（上班）" in text and "圖例把內建的「例」從休改成早班（上班）" in text
+    draft(d, days="1-10:早 11-31:公休", unsure="", legend="")
+    assert "早＝早（上班）；公休＝休" in card_of(d).text
+    for bad in ("例=上班 休假", "例=07:00-15:00 補休", "例=上班 OFF", "A=休 早班", "A=休 上班", "A=休 夜"):
+        with pytest.raises(m.Oops, match="矛盾"):
+            m.parse_legend(bad)
+    assert m.parse_legend("A=ON；B=休　空白")["A"]["work"]
+
+
+def test_legend_conflicts_and_folded_codes(aidesk, m):
+    d = aidesk
+    for bad in ("A=休; A=上班", "n=休; N=上班", "Ａ=休; a=休"):
+        with pytest.raises(m.Oops, match="兩次"):
+            m.parse_legend(bad)
+    d.say("/workday_shift 伴侶 N 22:00-06:00 大夜")
+    d.say("/workday_pattern 伴侶 N 甲")
+    got = draft(d, days="1-31:n", unsure="", legend="n=休; 甲=休")
+    text = card_of(d).text
+    assert "圖例寫「n＝休」，但 伴侶 的「N」已經定義成「大夜 22:00–隔天 06:00（上班）」" in text and "n＝大夜" in text
+    assert "圖例的「甲」也用在：輪班循環" in text and "圖例跟現有的定義有出入" in got
+    d.press(d.button("ok"))
+    assert set(d.person("伴侶")["shifts"]) == {"N", "甲"}
+    text = d.say("/workday_shift 伴侶 n 休")
+    assert "N　大夜 22:00–隔天 06:00（上班） → 休" in text and "輪班循環" in text and "2026-12 月班表" in text
+    assert set(d.person("伴侶")["shifts"]) == {"N", "甲"}
+
+
+def test_legend_that_does_not_fit_is_in_the_preview(aidesk):
+    d = aidesk
+    for i in range(24):
+        d.say(f"/workday_shift 伴侶 c{i} 休")
+    draft(d, days="1-31:ZZ", unsure="", legend="ZZ=上班")
+    assert "圖例的 ZZ 放不下" in card_of(d).text and "ZZ＝不認得" in card_of(d).text
+
+
+def test_numeric_codes_are_readable_in_the_grid(m):
+    assert "11:2" in str(m.grid(2026, 12, ["2"] * 31)) and " 1早" in str(m.grid(2026, 12, ["早"] * 31))
+
+
+def test_ai_cannot_enter_a_whole_month_as_a_cycle(aidesk):
+    d = aidesk
+    month = " ".join((["早", "早", "休"] * 11)[:31])
+    assert "roster_draft" in d.ai(q("pattern", who="伴侶", cycle=month, start="2026-12-01"))[0]
+    assert d.person("伴侶")["pattern"] is None
+    d.ai(q("pattern", who="伴侶", cycle=" ".join(["早"] * 14 + ["休"] * 14), start="2026-12-01"))       # 28 天一輪：正常的循環
+    assert len(d.person("伴侶")["pattern"]["cycle"]) == 28
+    d.say(f"/workday_pattern 伴侶 {month} 2026-12-01")                                    # 本人自己打的不擋
+    assert len(d.person("伴侶")["pattern"]["cycle"]) == 31
+
+
+def test_who_button_for_a_deleted_person_keeps_the_draft_usable(aidesk):
+    d = aidesk
+    d.say("/workday_person 家人B")
+    draft(d, who="")
+    gone = next(b for b in d.buttons() if b.endswith("who:" + d.person("家人B")["id"]))
+    assert "沒指定是誰的草稿：d1" in d.say("/workday_person_rm 家人B")
+    d.press(gone)
+    assert "選別人" in d.api.answers[-1] and len(d.main()["drafts"]) == 1
+    assert gone not in d.buttons() and any(b.endswith("who:me") for b in d.buttons())
+
+
 # ── 誰能叫（A20）─────────────────────────────────────────────────────
 
 def test_a20_callers(aidesk):
