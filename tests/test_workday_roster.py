@@ -285,6 +285,16 @@ def test_a25_ai_sees_only_the_person_it_asked_about(aidesk):
     assert "2026-12" in one and "單日調整：1 筆" in one and "丙班" not in one and "2026-12-24" not in one
 
 
+def test_errors_do_not_list_everyone_to_the_ai(aidesk):
+    d = aidesk
+    d.say("/workday_person 家人甲 月班表")
+    d.say("/workday_person 家人甲 alias=密名")
+    out = d.ai(q("day", who="不認識"), q("month", who="不認識"), q("swap", who="不認識", date="明天", to="休"),
+               q("person", name="伴侶", alias="密名"), q("person", name="伴侶", rename="密名"))
+    assert len(out) == 5 and all("❌" in x and "家人甲" not in x for x in out), out
+    assert "家人甲" in d.say("/workday 不認識") and "已經是 家人甲" in d.say("/workday_person 伴侶 alias=密名")
+
+
 # ── 刪除、落地、伺服器版（A26、A27）───────────────────────────────────────
 
 def test_a26_person_rm_and_forget(aidesk):

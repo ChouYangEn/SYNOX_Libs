@@ -721,3 +721,60 @@ def test_pure_part_touches_no_clock_network_or_store():
     whole = ast.parse(text)
     calls = [ast.unparse(n.func) for n in ast.walk(whole) if isinstance(n, ast.Call)]
     assert calls.count("requests.Session") == 1 and calls.count("datetime.now") == 1
+
+
+# ── 日期的寫法（兩裁決者審查補的）──────────────────────────────────────────
+
+@pytest.mark.parametrize("text,back,want", [
+    ("民國116年1月1日", 0, "2027-01-01"), ("116年1月1日", 0, "2027-01-01"), ("民國 116 年 1 月 1 日", 0, "2027-01-01"),
+    ("116/1/1", 0, "2027-01-01"), ("明年1月1日", 0, "2027-01-01"), ("明年1/1 要上班嗎", 0, "2027-01-01"), ("去年12月25日", 0, "2025-12-25"),
+    ("下個月1號", 0, "2027-01-01"), ("上個月30號", 0, "2026-11-30"), ("這個月一號", 0, "2026-12-01"), ("昨天", 0, "2026-12-01"),
+    ("前天", 0, "2026-11-30"), ("十二月一日", 31, "2026-12-01"), ("12/1", 31, "2026-12-01"), ("1號", 31, "2026-12-01"),
+    ("12/1", 0, "2027-12-01"), ("11/1", 31, "2026-11-01"), ("10/1", 31, "2027-10-01"), ("2/29", 0, "2028-02-29"), ("12/25", 31, "2026-12-25"),
+    ("3號", 31, "2026-12-03"), ("週五", 31, "2026-12-04")])
+def test_date_spellings(m, text, back, want):
+    assert m.parse_day(text, date(2026, 12, 2), back).isoformat() == want
+
+
+def test_leap_day_just_past_and_impossible_dates(m):
+    assert m.parse_day("2/29", date(2028, 3, 1), 31) == date(2028, 2, 29)
+    for bad in ("2/30", "民國116年2月30日", "下個月32號", "大前天", "12/24 到 12/26", "家人X昨天"):
+        with pytest.raises(m.Oops):
+            m.parse_day(bad, date(2026, 12, 2), 31)
+
+
+def test_week_and_day_just_past_are_not_next_year(desk):
+    text = desk.say("/workday_week 12/1")
+    assert text.startswith("💼 我：12/01（二）起七天") and "12/02（三）要上班" in text
+    assert desk.say("/workday 12/1").startswith("💼 昨天 12/01（二）")
+    assert desk.say("/workday_week 2027-03-01").startswith("💼 我：2027/03/01（一）起七天")
+    assert desk.say("/workday_week 全部 2027-03-01").startswith("💼 2027/03/01（一）起七天")
+
+
+def test_week_and_month_words(desk):
+    for word, want in (("這周", "11/30"), ("本星期", "11/30"), ("下周", "12/07"), ("下個禮拜", "12/07"), ("下下週", "12/14"), ("上週", "11/23")):
+        assert f"我：{want}（一）起七天" in desk.say("/workday_week " + word), word
+    assert "2027 年 1 月" in desk.say("/workday_month 1月") and "2026 年 11 月" in desk.say("/workday_month 11月")
+
+
+def test_partly_filled_month_says_so(desk):
+    desk.say("/workday_person 家人A")
+    desk.say("/workday_roster 家人A 2026-12 1:早")
+    text = unsure(desk.say("/workday 家人A 12/5"))
+    assert "12 月的班表沒有寫這一天" in text and "還沒有" not in text
+
+
+def test_odd_digits_and_invisible_characters(desk, m):
+    for bad in ("²", "１", "x"):
+        with pytest.raises(m.Oops):
+            m.parse_unsure(bad, 31)
+    assert desk.say("/workday_pattern 我 早 休 pos=²").startswith("❌")
+    for bad in ("早\u200b", "\u2060N"):
+        assert "看不見" in m.check_code(bad)
+    with pytest.raises(m.Oops):
+        m.check_name(m.empty(), "伴\u200b侶")
+
+
+def test_unknown_base_is_unsure(m):
+    d = m.clean({"v": 1, "people": [{"id": "p1", "name": "家人A", "base": "new-kind"}]})
+    assert m.by_id(d, "p1")["base"] == "roster"
