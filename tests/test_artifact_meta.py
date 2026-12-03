@@ -133,8 +133,10 @@ SESSION = "test-session-1"
 
 
 @pytest.fixture
-def lib(tmp_path):
+def lib(tmp_path, monkeypatch):
     """notes（手寫、已發佈）＋ fake-tool（產生的頁、還沒發佈）＋ extra.html（手寫、還沒發佈）。"""
+    real_today = am.today                      # 沒給 now 時的「今天」也固定：新頁登記的 rev 不能跟著真的時鐘走
+    monkeypatch.setattr(am, "today", lambda now=None: real_today(now or _at("2026-12-02")))
     root = tmp_path / "libs"
     (root / "packs").mkdir(parents=True)
     (root / "docs" / "site").mkdir(parents=True)
