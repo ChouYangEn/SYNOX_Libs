@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- **發佈 `v0.6.0`（`VERSION` 0.5.0 → 0.6.0）**：新工具 `workday` 0.1.0-alpha.1（💼 要上班嗎，群組 `/workday`；尚未實機驗證）、`video-notes` 0.1.0-alpha.2；入口頁、每個工具頁、衣櫃頁、README 的下載連結改指 v0.6.0。
+- **`video-notes` 0.1.0-alpha.1 → 0.1.0-alpha.2**：只把說明裡的範例換成一般的詞，功能沒變。
 - **`workday` 0.1.0-alpha.1（新工具「💼 要上班嗎」；stage test、alpha，尚未實機驗證；`requires.sdk` `>=0.2.3,<0.3`；[ADR-0018](docs/adr/0018-workday-tool.md)）**：群組 `/workday`，17 個指令。某一天要不要上班，答案只有要上班／不用上班／不確定（查不到一律不確定）；「我」預設照政府辦公日曆（政府資料開放平臺資料集 14718，執行時抓、快取在自己的保管箱、會跟著官方更正），也能替伴侶、家人記固定每週、輪班循環、月班表、跨夜班、單日調整。照片班表由對話 AI 讀、交草稿，只有本人按〔存起來〕才存（`callers`）；AI 的其他小改動直接生效，回覆排出接下來 14 天。只連 `gov.tw` 底下的 https、自己檢查轉址、限制大小。`tests/test_gates.py`（`CONNECT`；多准 json，旁邊寫理由）、`test_access`、`test_build`（`SMOKE`）、`catalog.json`（「要上班嗎」群組）、`scripts/sync_shared.py`（`zhdate`）一起登記；給 SYNOX 的需求單 R8。發佈前審查補強：堵住反斜線繞過網址檢查、不退回比快取舊的日曆檔、`更新` 真的重抓、看不懂的標記一律不確定、預覽之後內容變了就不存、預覽一定寫上班或休、AI 的錯誤訊息不列別人、日期認得剛過的那一天與民國年。
 - **發佈 `v0.5.0`（`VERSION` 0.4.0 → 0.5.0）**：新工具 `course-teacher` 0.1.0-alpha.1（🎓 自學家教，群組 `/mentor`；尚未實機驗證）、`diary` 0.2.0-alpha.2；入口頁、每個工具頁、衣櫃頁、README 的下載連結改指 v0.5.0。
 - **`diary` 0.2.0-alpha.1 → 0.2.0-alpha.2**：只改工具裡的 README（照 0.2.0 的積木、組合、一天一篇、三個分頁重寫），程式沒變。

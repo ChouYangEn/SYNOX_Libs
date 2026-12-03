@@ -1,6 +1,6 @@
 # 🎬 影片筆記（video-notes）
 
-> 🔧 **test（測試中）**，`0.1.0-alpha.1`（尚未實機驗證：只對假的 Video Notes 測過）。
+> 🔧 **test（測試中）**，`0.1.0-alpha.2`（尚未實機驗證：只對假的 Video Notes 測過）。
 
 把影片網址交給**你電腦上已經裝好的 Video Notes**（命令列＋網頁的影片筆記工具）整理成筆記。
 這個工具只是一座橋：不附 Whisper、yt-dlp、AI 套件（那些約 2 GB，都在 Video Notes 自己的環境裡），
