@@ -272,7 +272,7 @@
       "run": ["python", "-m", "pytest", "-q", "tests/test_workday.py", "tests/test_workday_roster.py"],
       "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
       "needs": [], "since": "2026-12-03",
-      "status": "pass", "last_run": "2026-12-03", "last_result": "Windows, SYNOX main: 93 passed"
+      "status": "pass", "last_run": "2026-12-04", "last_result": "Windows, SYNOX main: 142 passed"
     },
     {
       "id": "speech-tests",
