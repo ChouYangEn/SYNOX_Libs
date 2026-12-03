@@ -73,6 +73,7 @@ DRAFT_TTL = 48 * 3600
 MAX_ROSTERS = 14
 MAX_OVERRIDES = 200
 KEEP_MONTHS = 13                     # 月班表、單日調整留幾個月；月班表也只收前後這麼多個月
+YEAR_MIN, YEAR_MAX = 1912, 2200      # 收的年份（更遠的一定是打錯）
 PREFIX = "wd:"                       # 按鈕的 callback_data：wd:<草稿>:<nonce>:<動作>
 AI_LINE = "〔給 AI 的摘要〕"
 
@@ -116,7 +117,11 @@ ROC_RE = re.compile(r"^\s*(\d{2,3})\s*年")
 FOLDER_RE = re.compile(r"files/(\d{6})/")
 TIME_RE = re.compile(r"^(前晚|前一晚)?\s*(\d{1,2}):(\d{2})\s*[-~～－到至]\s*(\d{1,2}):(\d{2})$")
 SPLIT_CELLS = re.compile(r"[\s,，、;；]+")
-PAIR_RE = re.compile(r"^(\d{1,2}(?:/\d{1,2})?)(?:-(\d{1,2}(?:/\d{1,2})?))?[:：=](.+)$")
+PAIR_RE = re.compile(r"^(\d{1,2}(?:/\d{1,2})?)(?:[-~～–](\d{1,2}(?:/\d{1,2})?))?[:：=](.+)$")
+MD_ONLY = re.compile(r"^\s*(\d{1,2})\s*[/月]\s*(\d{1,2})\s*[日號号]?\s*$")
+D_ONLY = re.compile(r"^\s*(\d{1,2})\s*[號号]\s*$")
+# 問句裡跟日期一起出現、不影響意思的字；剩下別的字＝看不懂（不要把「某某 明天」當成在問我）
+FILLER = re.compile(r"^(?:[我要不用會有是否嗎呢的？?\s]|需要|沒有|上班|放假|休息|補班)*$")
 DAY_REF = re.compile(r"^(?:(\d{1,2})/)?(\d{1,2})$")
 LEGEND_SPLIT = re.compile(r"[;；\n]+")
 LEGEND_ITEM = re.compile(r"^(\S+?)\s*[=＝]\s*(.+)$")
@@ -452,6 +457,8 @@ def pick_resources(catalog) -> tuple:
                                                                      "enc": str(item.get("resourceCharacterEncoding") or "")}))
     out = {year: [c for _f, _p, c in sorted(rows, key=lambda r: (r[0], r[1]), reverse=True)]
            for year, rows in found.items()}
+    if not out:
+        raise GovError("政府資料開放平臺的目錄裡找不到任何一年的日曆")
     return str(result.get("modifiedDate") or ""), out
 
 
@@ -637,7 +644,7 @@ def days_in_month(year: int, month: int) -> int:
 def parse_month(text: str):
     """'2026-12'、'2026/12'、'2026年12月' → (2026, 12)；不是這個形狀回 None。"""
     m = MONTH_RE.match(str(text or ""))
-    if not m or not 1 <= int(m.group(2)) <= 12:
+    if not m or not 1 <= int(m.group(2)) <= 12 or not YEAR_MIN <= int(m.group(1)) <= YEAR_MAX:
         return None
     return int(m.group(1)), int(m.group(2))
 
@@ -811,7 +818,7 @@ def shift_text(code: str, sh: dict) -> str:
     s = int(start[:2]) * 60 + int(start[3:])
     end = s + int(minutes)
     if sh.get("eve"):
-        return f"{name} 前一晚 {start} 上班，到當天 {hm(end)}"
+        return f"{name} 前一晚 {start} 上班，到{'當天' if end >= 1440 else '前一晚'} {hm(end)}"
     return f"{name} {start}–{'隔天 ' if end >= 1440 else ''}{hm(end)}"
 
 
@@ -887,9 +894,20 @@ def gov_answer(person: dict, day: date, gov) -> dict:
 def holiday_hint(day: date, gov) -> list:
     """照循環、每週、月班表的人：那一年的政府日曆剛好在快取裡、那天是節日，多一句（不為了這一句連網）。"""
     g = gov(day, False)
-    if g.get("ok") and gov_kind(g["flag"], g["note"], day) in ("holiday", "bujia", "adjust"):
+    if not g.get("ok"):
+        return []
+    kind = gov_kind(g["flag"], g["note"], day)
+    if kind in ("holiday", "bujia") or (kind == "weekend" and g["note"]):
         return [f"這天是國定假日（{g['note'] or '放假'}）。"]
     return []
+
+
+def with_hint(out: dict, day: date, gov) -> dict:
+    hint = holiday_hint(day, gov)
+    if hint:
+        out["notes"] = out["notes"] + hint
+        out["gov"] = True                       # 這一句來自政府日曆：回答要標來源
+    return out
 
 
 def day_of(person: dict, day: date, gov, cmd: str = "/workday") -> dict:
@@ -911,8 +929,7 @@ def day_of(person: dict, day: date, gov, cmd: str = "/workday") -> dict:
             return answer("unsure", layer=layer, why=f"月班表這一天沒寫清楚；用 {cmd}_swap {name} {iso} <代號> 補上。")
         if cell:
             out = from_code(person, cell, layer, hint)
-            out["notes"] = out["notes"] + holiday_hint(day, gov)
-            return out
+            return with_hint(out, day, gov)
     base = person.get("base")
     if base in ("gov", "private"):
         return gov_answer(person, day, gov)
@@ -931,15 +948,13 @@ def day_of(person: dict, day: date, gov, cmd: str = "/workday") -> dict:
                               label=g["note"] or GOV_TEXT.get(kind, "放假"))
             out["gov"] = True
             return out
-        out["notes"] = out["notes"] + holiday_hint(day, gov)
-        return out
+        return with_hint(out, day, gov)
     if base == "pattern":
         code = pattern_code(person.get("pattern") or {}, day)
         if code is None:
             return answer("unsure", layer=BASES[base], why=f"還沒設輪班循環；用 {cmd}_pattern {name} <循環> <起點>。")
         out = from_code(person, code, BASES[base], hint)
-        out["notes"] = out["notes"] + holiday_hint(day, gov)
-        return out
+        return with_hint(out, day, gov)
     return answer("unsure", layer=BASES["roster"],
                   why=f"還沒有 {day.month} 月的班表；用 {cmd}_roster {name} {month_key(day.year, day.month)} <每一天…>。")
 
@@ -969,6 +984,10 @@ def short(ans: dict) -> str:
     if ans.get("code"):
         return ans["code"]
     return "班" if ans["state"] == "work" else "休"
+
+
+def one_line(text: str) -> str:
+    return " ".join(text.splitlines())
 
 
 def verdict(ans: dict) -> str:
@@ -1099,9 +1118,26 @@ def parse_day(text: str, today: date) -> date:
     w = parse_when(text, today)
     if w.error:
         raise Oops(w.error)
-    if w.day is None:
+    if w.day is None or not FILLER.match(w.rest):
         raise Oops(f"看不懂「{text[:30]}」是哪一天（例：今天、明天、週五、12/25、2026-12-25）")
+    if not YEAR_MIN <= w.day.year <= YEAR_MAX:
+        raise Oops(f"年份只收 {YEAR_MIN}～{YEAR_MAX}")
     return w.day
+
+
+def recent_day(text: str, today: date, back: int) -> date:
+    """改設定用的日期：沒寫年的「12/1」「1號」，如果 back 天以內剛過，就是剛過的那一天（zhdate 會算成明年、下個月）。"""
+    day = parse_day(text, today)
+    if day <= today:
+        return day
+    m, only = MD_ONLY.match(text or ""), D_ONLY.match(text or "")
+    try:
+        past = date(day.year - 1, day.month, day.day) if m else today.replace(day=int(only.group(1))) if only else None
+    except ValueError:
+        return day
+    if past is not None and 0 < (today - past).days <= back:
+        return past
+    return day
 
 
 def looks_like_day(text: str, today: date) -> bool:
@@ -1193,7 +1229,8 @@ class GovCal:
     """一個指令裡的政府日曆：讀快取；要用某一年時才判斷要不要看目錄（一個指令最多一次）、要不要重抓那一年；
     指令結束時 save() 存回這個人的保管箱。每個指令一個新的（不是模組層級的狀態）。"""
 
-    def __init__(self, store, now_ts: int, today: date, version: str, factory=None):
+    def __init__(self, store, now_ts: int, today: date, version: str, factory=None, cmd: str = "/workday"):
+        self.cmd = cmd
         self.store = store
         self.cache = clean_gov(store.load(None, key=GOV_KEY))
         self.now = now_ts
@@ -1240,12 +1277,17 @@ class GovCal:
         y = str(year)
         years = self.cache["years"]
         old = years.get(y)
-        if old is not None and not force and 0 <= self.now - self.cache["checked_at"] < CHECK_TTL:
-            return "ok"
+        if not force and 0 <= self.now - self.cache["checked_at"] < CHECK_TTL:
+            if year not in self.cache["published"]:
+                return "range"                  # 目錄一天最多自動讀一次：剛看過、沒有這一年
+            if old is not None:
+                return "ok"
         self.read_catalog()
         if self.catalog is False:
             if old is None:
                 return "offline"
+            if year not in self.cache["published"]:
+                return "range"
             if self.now - self.cache["checked_at"] > STALE_WARN:
                 self.stale = max(self.stale, (self.now - self.cache["checked_at"]) // 86400)
             return "ok"
@@ -1272,21 +1314,20 @@ class GovCal:
                     before = list((self.cache.get("changed") or {}).get("days") or [])
                     self.cache["changed"] = {"at": self.now, "days": sorted(set(before + diff))[:MAX_CHANGED]}
             years[y] = entry
-            self._trim()
+            self._trim(year)
             self.dirty = True
             return "ok"
         self.cache["error"] = {"at": self.now, "what": "csv", "text": problem}
         self.dirty = True
         return "ok" if old is not None else "nofile"
 
-    def _trim(self) -> None:
+    def _trim(self, year: int) -> None:
+        """最多留 MAX_YEARS 年：先留這個指令正在用的，再留離今年近的。"""
         years = self.cache["years"]
-        if len(years) <= MAX_YEARS:
-            return
-        keep = sorted(years, key=lambda y: (abs(int(y) - self.today.year), -int(y)))[:MAX_YEARS]
-        for y in list(years):
-            if y not in keep:
-                del years[y]
+        using = {year} | {y for y, s in self.status.items() if s == "ok"}
+        keep = sorted(years, key=lambda y: (int(y) not in using, abs(int(y) - self.today.year), -int(y)))
+        for y in keep[max(MAX_YEARS, len(using)):]:
+            del years[y]
 
     def why(self, status: str, year: int) -> str:
         if status == "range":
@@ -1298,13 +1339,13 @@ class GovCal:
             return f"官方日曆目前只公布到 {max(pub)} 年底（通常每年年中公布下一年）。\n{DATASET_PAGE}"
         if status == "offline":
             return "現在連不上政府資料開放平臺，等一下再試。"
-        return "現在抓不到能用的官方日曆檔案，等一下再試（/workday_source 看最近一次失敗）。"
+        return "現在抓不到能用的官方日曆檔案，等一下再試（" + self.cmd + "_source 看最近一次失敗）。"
 
     def lookup(self, day: date, need: bool = True) -> dict:
         """need=False：只看快取（不連網；不在快取＝ok False）。"""
         entry = self.cache["years"].get(str(day.year))
         if not need:
-            if entry is None:
+            if entry is None or day.year not in self.cache["published"]:
                 return {"ok": False, "why": ""}
             flag, note = year_day(entry, day)
             return {"ok": True, "flag": flag, "note": note}
@@ -1421,14 +1462,14 @@ def install(app, pack):
         return clean(store(user).load({}))
 
     def mutate(user, fn):
-        """讀 → 補形狀 → fn(主檔) → 清理 → 存；回 fn 的回傳值。fn 丟 Oops＝什麼都不存。"""
+        """讀 → 補形狀 → 清理 → fn(主檔) → 存；回 fn 的回傳值。fn 丟 Oops＝什麼都不存。"""
         today, ts = today_ts()
         box = {}
 
         def apply(raw):
             d = clean(raw)
+            tidy(d, today, ts)                  # 先清再改：過期的草稿按了也存不進去
             box["result"] = fn(d)
-            tidy(d, today, ts)
             raw.clear()
             raw.update(d)
             return box["result"]
@@ -1437,7 +1478,7 @@ def install(app, pack):
 
     def gov_for(user):
         today, ts = today_ts()
-        return GovCal(store(user), ts, today, version, factory=lambda: new_session())
+        return GovCal(store(user), ts, today, version, factory=lambda: new_session(), cmd=cmd)
 
     def day_at(person, day, gov):
         return day_of(person, day, gov, cmd)
@@ -1478,7 +1519,7 @@ def install(app, pack):
         return lines
 
     def describe(person, day, today, cal, settings) -> tuple:
-        """一個人一天 → (答案那一句, 說明的幾行)。"""
+        """一個人一天 → (答案, 說明的幾行, 給「全部」用的短說明〔不含是哪一層、不含提示〕)。"""
         ans = day_at(person, day, gov_fn(cal))
         if ans["gov"]:
             cal.used = True
@@ -1497,7 +1538,7 @@ def install(app, pack):
         if ans["state"] == "work" and person["base"] in ("gov", "private") and settings["typhoon_hint"] \
                 and 0 <= (day - today).days <= 1:
             lines.append(TYPHOON_TEXT)
-        return ans, lines
+        return ans, lines, [x.replace("\n", " ") for x in extra if x] + near
 
     # ── 查 ────────────────────────────────────────────────────────────
 
@@ -1525,25 +1566,31 @@ def install(app, pack):
         cal = gov_for(user)
         label = day_label(day, today)
         if who == "全部":
-            lines = [f"💼 {label}"]
+            lines, hint = [f"💼 {label}"], False
             for p in d["people"]:
-                ans, more = describe(p, day, today, cal, d["settings"])
-                extra = [x.replace("\n", " ") for x in more if x != TYPHOON_TEXT]
-                lines.append(f"{p['name']}　{verdict(ans)}" + (" · " + " · ".join(extra) if extra else ""))
-            if any(p["base"] in ("gov", "private") for p in d["people"]) and d["settings"]["typhoon_hint"] \
-                    and 0 <= (day - today).days <= 1:
+                ans, more, brief = describe(p, day, today, cal, d["settings"])
+                hint = hint or TYPHOON_TEXT in more
+                mark = "：" if ans["state"] == "unsure" else " · "
+                lines.append(f"{p['name']}　{verdict(ans)}" + (mark + " · ".join(brief) if brief else ""))
+            if hint:
                 lines.append(TYPHOON_TEXT)
         else:
             p = need_person(d, who)
-            ans, more = describe(p, day, today, cal, d["settings"])
+            ans, more, _brief = describe(p, day, today, cal, d["settings"])
             lines = [f"💼 {label}　{p['name']}：{verdict(ans)}"] + more
         api.send_message(chat_id, "\n".join(lines + tail(cal)))
 
     def week_(api, chat_id, user, values):
         today, _ts = today_ts()
         d = load(user)
-        who, when = split_who_date(d, values.get("who"), values.get("date"), today)
-        start = parse_day(when, today)
+        monday = today - timedelta(days=today.weekday())
+        weeks = {"這週": monday, "本週": monday, "這禮拜": monday, "下週": monday + timedelta(days=7),
+                 "下禮拜": monday + timedelta(days=7), "下星期": monday + timedelta(days=7)}
+        who_text, when = (values.get("who") or "").strip(), (values.get("date") or "").strip()
+        if who_text in weeks and not when:
+            who_text, when = "", who_text
+        who, when = split_who_date(d, who_text, when, today)
+        start = weeks.get(when) or parse_day(when, today)
         cal = gov_for(user)
         gov = gov_fn(cal)
         days = [start + timedelta(days=i) for i in range(7)]
@@ -1559,7 +1606,7 @@ def install(app, pack):
                         cal.used = True
                     row.append(short(ans))
                     if ans["state"] == "unsure":
-                        why = f"{p['name']}：{ans['why'].splitlines()[0]}"
+                        why = f"{p['name']}：{one_line(ans['why'])}"
                         if why not in reasons:
                             reasons.append(why)
                 lines.append(f"{md(day)} {WEEKDAYS[day.weekday()]}　" + "　".join(row))
@@ -1572,7 +1619,7 @@ def install(app, pack):
                 ans = day_at(p, day, gov)
                 if ans["gov"]:
                     cal.used = True
-                why = f"：{ans['why'].splitlines()[0]}" if ans["state"] == "unsure" else ""
+                why = f"：{one_line(ans['why'])}" if ans["state"] == "unsure" else ""
                 lines.append(f"{md(day)}（{WEEKDAYS[day.weekday()]}）{verdict(ans)}{why}")
         api.send_message(chat_id, "\n".join(lines + tail(cal)))
 
@@ -1580,7 +1627,8 @@ def install(app, pack):
         today, _ts = today_ts()
         d = load(user)
         who_text, month_text = (values.get("who") or "").strip(), (values.get("month") or "").strip()
-        if who_text and find_person(d, who_text) is None and not month_text:
+        if who_text and not month_text and find_person(d, who_text) is None \
+                and (parse_month(who_text) or re.fullmatch(r"\d{1,2}\s*月|[這本上下]個?月", who_text)):
             who_text, month_text = "", who_text
         p = need_person(d, who_text)
         if not month_text or month_text in ("這個月", "本月"):
@@ -1607,9 +1655,9 @@ def install(app, pack):
         lines.append(f"上班 {sum(a['state'] == 'work' for a in answers)}　休 {sum(a['state'] == 'off' for a in answers)}"
                      f"　不確定 {sum(a['state'] == 'unsure' for a in answers)}")
         reasons = []
-        for i, a in enumerate(answers, start=1):
+        for a in answers:
             if a["state"] == "unsure":
-                why = a["why"].splitlines()[0]
+                why = one_line(a["why"])
                 if why not in reasons:
                     reasons.append(why)
         if reasons:
@@ -1682,13 +1730,11 @@ def install(app, pack):
 
     # ── 改 ────────────────────────────────────────────────────────────
 
-    def after_lines(user, pid, start) -> list:
+    def after_lines(user, pid, start, cal=None) -> list:
         """改完之後：這個人接下來 14 天（給人看 AI 有沒有弄錯）。"""
-        d = load(user)
-        p = by_id(d, pid)
-        cal = gov_for(user)
-        gov = gov_fn(cal)
-        lines = [f"接下來 14 天（{p['name']}）："] + strip14(p, start, gov, cmd=cmd)
+        p = by_id(load(user), pid)
+        cal = cal or gov_for(user)
+        lines = [f"接下來 14 天（{p['name']}）："] + strip14(p, start, gov_fn(cal), cmd=cmd)
         return lines + tail(cal)
 
     def unknown_note(p, cells) -> list:
@@ -1696,6 +1742,10 @@ def install(app, pack):
         if not bad:
             return []
         return [f"⚠️ 不認得的代號：{'、'.join(bad)}（那幾天會回「不確定」）；定義：{cmd}_shift {p['name']} <代號> 休｜上班｜時間"]
+
+    def no_dates(name):
+        if looks_like_day(name, now().date()):
+            raise Oops(f"「{name}」看起來像日期，換一個名字")
 
     def person_(api, chat_id, user, values):
         name = (values.get("name") or "").strip()
@@ -1718,8 +1768,7 @@ def install(app, pack):
                 bad = check_name(d, name)
                 if bad:
                     raise Oops(bad)
-                if looks_like_day(name, now().date()):
-                    raise Oops(f"「{name}」看起來像日期，換一個名字")
+                no_dates(name)
                 if len(d["people"]) >= MAX_PEOPLE:
                     raise Oops(f"最多記 {MAX_PEOPLE} 個人（含我）")
                 d["seq"] += 1
@@ -1740,6 +1789,7 @@ def install(app, pack):
                     bad = check_name(d, alias, None)
                     if bad:
                         raise Oops("別名：" + bad)
+                    no_dates(alias)
                     if len(p["aliases"]) >= MAX_ALIASES:
                         raise Oops(f"別名最多 {MAX_ALIASES} 個（alias=清掉 全部拿掉）")
                     p["aliases"].append(alias)
@@ -1750,6 +1800,7 @@ def install(app, pack):
                 bad = check_name(d, rename, p["id"])
                 if bad:
                     raise Oops(bad)
+                no_dates(rename)
                 said.append(f"改名：{p['name']} → {rename}")
                 p["name"] = rename
             if not said:
@@ -1764,7 +1815,7 @@ def install(app, pack):
             lines.append(f"設循環：{cmd}_pattern <名字> 做二休二 <起點>")
         elif base_now == "roster":
             lines.append(f"還沒有班表的月份會回「不確定」；存班表：{cmd}_roster <名字> <YYYY-MM> <每一天…>，或傳照片給 AI")
-        api.send_message(chat_id, "\n".join(lines))
+        api.send_message(chat_id, "\n".join(lines + after_lines(user, pid, now().date())))
 
     def weekly_(api, chat_id, user, values):
         today, _ts = today_ts()
@@ -1797,8 +1848,7 @@ def install(app, pack):
         tokens = [t for t in SPLIT_CELLS.split((values.get("cycle") or "").strip()) if t]
         start_text = (values.get("start") or "").strip()
         pos = (values.get("pos") or "").strip()
-        if not start_text and not pos and len(tokens) > 1 and tokens[-1] not in BUILTIN_ON + BUILTIN_OFF \
-                and looks_like_day(tokens[-1], today):
+        if not start_text and len(tokens) > 1 and looks_like_day(tokens[-1], today):
             start_text = tokens.pop()
         if not tokens:
             raise Oops("循環寫用空白隔開的代號（日 日 休 休 夜 夜 休 休），或 做二休二、做四休二、做五休二、四班二輪")
@@ -1819,7 +1869,7 @@ def install(app, pack):
                 raise Oops(f"pos 寫 1～{len(cycle)}：今天是一輪裡的第幾格")
             anchor = today - timedelta(days=int(pos) - 1)
         else:
-            anchor = parse_day(start_text, today) if start_text else today
+            anchor = recent_day(start_text, today, 183) if start_text else today
 
         def change(d):
             p = need_person(d, values.get("who"))
@@ -1828,7 +1878,7 @@ def install(app, pack):
             return p["id"], p["name"], unknown_note(p, cycle)
 
         pid, name, warn = mutate(user, change)
-        lines = [f"🔁 {name}：輪班循環，{len(cycle)} 天一輪，{md(anchor)} 是第 1 格（{' '.join(cycle)}）"] + warn
+        lines = [f"🔁 {name}：輪班循環，{len(cycle)} 天一輪，{anchor.isoformat()} 是第 1 格（{' '.join(cycle)}）"] + warn
         api.send_message(chat_id, "\n".join(lines + after_lines(user, pid, today)))
 
     def shift_(api, chat_id, user, values):
@@ -1866,7 +1916,9 @@ def install(app, pack):
         today, _ts = today_ts()
         d0 = load(user)
         p0 = need_person(d0, values.get("who"))
-        day = parse_day(values.get("date"), today)
+        day = recent_day(values.get("date"), today, 31)
+        if month_index(day.year, day.month) < month_index(today.year, today.month) - KEEP_MONTHS:
+            raise Oops(f"只收 {KEEP_MONTHS} 個月以內的日子")
         to = (values.get("to") or "").strip()
         kind_word = (values.get("kind") or "").strip()
         kind = None
@@ -1909,7 +1961,7 @@ def install(app, pack):
                                                                    f"〔{KINDS[p['overrides'][day.isoformat()]['kind']]}〕")]
         if after["state"] == "unsure":
             lines.append(after["why"])
-        api.send_message(chat_id, "\n".join(lines + tail(cal)))
+        api.send_message(chat_id, "\n".join(lines + after_lines(user, p["id"], today, cal)))
 
     def set_(api, chat_id, user, values):
         key = (values.get("key") or "").strip()
@@ -2026,6 +2078,8 @@ def install(app, pack):
         p = by_id(d, x.get("who"))
         head = f"📋 班表草稿 {x['id']} · " + (f"{p['name']} · " if p else "") + f"{ym[0]} 年 {ym[1]} 月（{src}，還沒存）"
         lines = [head] + grid(ym[0], ym[1], roster_cells_view(x["cells"])) + [counts_line(x["cells"])]
+        if x.get("shifts"):
+            lines.append("圖例（會一起存，你已經定義過的代號不會被蓋掉）：" + shifts_text(x))
         if p is None:
             lines.append("這是誰的班表？選一個人（選了才會出現「存起來」）。")
             return "\n".join(lines)
@@ -2205,10 +2259,10 @@ def install(app, pack):
 
     # ── 掛指令 ─────────────────────────────────────────────────────────
 
-    who_f = Field("who", "誰（不寫＝我；全部＝每個人）")
+    who_f = Field("who", "誰（不寫＝我；全部＝每個人）", check=kit.checks.max_len(60))
     kit.command(g, "day", run(day_), "某一天要不要上班（不寫誰＝我、不寫哪天＝今天）", default=True, positional=2,
                 usage="[誰] [哪天]（例：明天、伴侶 週六、全部）",
-                fields=[who_f, Field("date", "哪一天（今天、明天、週五、12/25、2026-12-25…；不寫＝今天）")])
+                fields=[who_f, Field("date", "哪一天（今天、明天、週五、12/25、2026-12-25…；不寫＝今天）", check=kit.checks.max_len(60))])
     kit.command(g, "week", run(week_), "從某天起七天，一天一行（全部＝每個人一欄）", positional=2,
                 usage="[誰] [從哪天]",
                 fields=[who_f, Field("date", "從哪一天起（不寫＝今天）")])
