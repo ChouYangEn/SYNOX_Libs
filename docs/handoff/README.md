@@ -30,6 +30,12 @@ repo 的通用入門是 [../HANDOFF.md](../HANDOFF.md)（從 clone 到開 PR、�
 
 一次只派一份；前一份驗收合併之後才派下一份。
 
+### 線上頁（v0.6.0）
+
+| 交辦單 | 狀態 | 前置 |
+|---|---|---|
+| [26 頁更新＋workday 首次發佈](20261204-120000-site-pages-v0.6.0.md) | 待做 | 能編輯這些頁的 claude.ai 帳號 |
+
 ### [open-questions/](open-questions/)：要維護者決定的題目（一件一檔）
 
 檔頭有狀態（待決定／已決定）。固定內容：問題一句話、脈絡、選項表（標建議）、驗收、不要做的事。**沒回＝照建議做**；開發的人開工前看一遍。
@@ -41,6 +47,8 @@ repo 的通用入門是 [../HANDOFF.md](../HANDOFF.md)（從 clone 到開 PR、�
 | 3 | [家人之間要不要共用](open-questions/20261123-154503-family-sharing-scope.md) | 先每人一份 |
 | 4 | [SYNOX 還沒有提醒介面之前，提醒怎麼做](open-questions/20261123-154504-reminders-before-synox-api.md) | 早報＋附一行 `/remind_add` |
 | 5 | [名字與指令](open-questions/20261123-154505-name-and-command.md) | `planner`、`/plan`、「排程板」 |
+| 6 | [GitHub 帳號改名後，下載連結要不要改成新名字](open-questions/20261204-120100-github-username-in-links.md) | 改成新名字，SYNOX 開需求單 |
+| 7 | [workday 的三個小決定（AI 直接改、結果給誰看、週末遇到國定假日）](open-questions/20261204-120200-workday-ai-edits-and-weekend-holiday.md) | 1 維持、2 工具自己送、3 回不確定 |
 
 ### [synox-requests/](synox-requests/)：需要 SYNOX（另一個 repo）配合的事（一件一檔）
 
