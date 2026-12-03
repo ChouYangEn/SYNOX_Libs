@@ -48,6 +48,8 @@ SMOKE = {"money": ("/money 120 午餐", "120"), "notes": ("/note 買牛奶", "�
          "html-snap": ("/snap_status", "網頁轉長圖")}
 # 語音：還沒在網頁「連接」填任何金鑰時只說怎麼設，不連網（ADR-0013）
 SMOKE["speech"] = ("/speech_status", "還沒設定")
+# 要上班嗎：列出記了哪些人（只讀主檔，不連網）
+SMOKE["workday"] = ("/workday_people", "我")
 
 
 @pytest.fixture(scope="module")

@@ -1,0 +1,53 @@
+{
+  "name": "workday",
+  "title": "💼 要上班嗎",
+  "summary": "今天、明天或某一天要不要上班：照政府辦公日曆，或照你存的班表；也能替伴侶、家人記班表（要上網抓政府日曆）",
+  "version": "0.1.0-alpha.1",
+  "stage": "test",
+  "kind": "python",
+  "group": "workday",
+  "category": "生活",
+  "access": "owner",
+  "surfaces": ["dm"],
+  "data": "user",
+  "storage": "vault",
+  "order": 66,
+  "publisher": "SYNOX_Libs",
+  "python": { "module": "pack" },
+  "requires": { "pip": ["requests"], "config": [], "env": {}, "synox": ">=0.2.2", "sdk": ">=0.2.3,<0.3" },
+  "capabilities": ["network"],
+  "skill": "SKILL.md",
+  "callers": {
+    "roster": ["human", "remote"],
+    "roster_ok": ["human", "remote"],
+    "forget": ["human"]
+  },
+  "data_schema": { "version": 1, "files": ["store"] },
+  "agent": {
+    "index": "今天、明天或某一天要不要上班；自己與重要的人的班表（輪班、月班表、請假換班）",
+    "triggers": ["上班", "放假", "班表", "輪班", "補班", "補假", "連假", "休假", "國定假日"],
+    "load": "on_trigger",
+    "provides": ["workday.query", "workday.roster"]
+  },
+  "help": {
+    "featured": ["day", "week", "roster", "swap", "people"],
+    "commands": {
+      "day": {"plain": "某一天要不要上班，不寫就是我和今天", "examples": ["明天", {"text": "伴侶 週六", "note": "問別人"}, {"text": "全部", "note": "每個人今天"}], "alias_suggest": ["上班"]},
+      "week": {"plain": "接下來七天，哪幾天上班、哪幾天休", "examples": ["伴侶"]},
+      "month": {"plain": "一個人一個月的班，排成月曆", "examples": ["伴侶 2026-12"]},
+      "people": {"plain": "列出記了哪些人，各自怎麼排班"},
+      "person": {"plain": "加一個人，或改他怎麼排班", "examples": [{"text": "伴侶 循環", "note": "之後再設循環"}, "家人A 月班表"]},
+      "pattern": {"plain": "設輪班循環，寫出一輪和第一格是哪天", "examples": [{"text": "伴侶 做二休二 12/1", "note": "12 月 1 日是上班第一天"}]},
+      "weekly": {"plain": "設固定每週，週一到週日各一格", "examples": ["家人A 休 早 早 早 早 早 休"]},
+      "shift": {"plain": "定義一個班別的代號是幾點到幾點", "examples": [{"text": "伴侶 夜 22:00-06:00 大夜", "note": "到隔天早上"}, "伴侶 補 休"]},
+      "roster": {"plain": "自己打一個月的班表，直接存", "examples": [{"text": "伴侶 2026-12 1:早 2:早 3-4:休", "note": "只寫知道的幾天"}]},
+      "swap": {"plain": "某一天請假、換班或加班", "examples": ["我 12/24 休", {"text": "伴侶 明天 夜", "note": "換成大夜"}, "我 12/24 還原"]},
+      "source": {"plain": "政府日曆的來源與現在有到哪一年", "examples": ["更新"]}
+    }
+  },
+  "site": {
+    "line": "今天要不要上班：照政府辦公日曆或你存的班表回答；也能替伴侶、家人記輪班與月班表，拍照交給 AI 讀、你確認才存",
+    "example": "/workday 明天",
+    "status": "test（尚未實機驗證）：只用假資料試過"
+  }
+}

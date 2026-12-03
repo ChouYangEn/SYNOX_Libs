@@ -36,6 +36,7 @@ SCAN_SEES = {"projects": ["filesystem:own"],
 CONNECT = ("notion", "todoist", "google-calendar", "google-sheets", "apple-reminders")
 CONNECT += ("weather",)          # Open-Meteo、人事總處公開頁：免金鑰，但一樣連網，所以只給擁有者
 CONNECT += ("road",)             # 國道路況（交通部公開資料）：一樣連網，所以只給擁有者
+CONNECT += ("workday",)          # 政府資料開放平臺與人事行政總處的公開資料：免金鑰，一樣連網，所以只給擁有者
 # speech（ADR-0013）：接 Azure／OpenAI／Google 的語音 API；另外讀寫自己的語音資料夾（音檔進出），所以多宣告 filesystem:own
 CONNECT = CONNECT + ("speech",)
 # 叫這台電腦上另外裝好的程式（video-notes：使用者自己裝的 Video Notes）：只給擁有者、只經 SYNOX 的 JobRunner（app.jobs）開程式，
@@ -99,7 +100,9 @@ FORBIDDEN_IMPORTS = ("requests", "urllib", "http", "socket", "ssl", "subprocess"
 # hashlib（匯入版型時比對內建的指紋）、typing、__future__——都是標準函式庫、不連網、不開程式
 DIARY_IMPORTS = ALLOWED_IMPORTS + ("json", "html", "xml", "hashlib", "typing", "__future__")
 # road 多准的（標準函式庫、不連網、不開程式）：zlib（解 gzip 壓縮的開放資料，限制解開後的大小）、json（壓縮過的 JSON 要自己解）
-CONNECT_EXTRA_IMPORTS = {"road": ("zlib", "json")}
+CONNECT_EXTRA_IMPORTS = {"road": ("zlib", "json"),
+                         # workday：json（政府日曆的目錄先限制大小讀進來〔stream＋上限〕，再自己解；不連網、不開程式）
+                         "workday": ("json",)}
 CONNECT_FORBIDDEN = tuple(m for m in FORBIDDEN_IMPORTS if m not in ("requests", "urllib"))
 # 記帳（0.4.0 起是多檔工具：pack.py＋bridge/＋engine/，帳本是自己資料夾裡的 SQLite）：多准資料庫、CSV、雜湊、
 # 小數、日期、型別這些標準庫；pathlib／shutil／tempfile／threading 准用，但只准在下面列的檔（見 MONEY_ONLY_IN）。

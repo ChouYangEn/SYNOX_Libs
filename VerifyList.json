@@ -267,6 +267,14 @@
       "status": "pass", "last_run": "2026-12-01", "last_result": "Windows, SYNOX dev: 32 passed"
     },
     {
+      "id": "workday-tests",
+      "what": "workday 工具：政府日曆（抓、編碼、更正、範圍外）、班別與循環、月班表、照片草稿只有本人能存、隱私與隔離，全用假 HTTP（tests/test_workday.py、tests/test_workday_roster.py）",
+      "run": ["python", "-m", "pytest", "-q", "tests/test_workday.py", "tests/test_workday_roster.py"],
+      "cwd": ".", "env": {"SYNOX_SRC": "../SYNOX/src", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}, "expect": "exit 0",
+      "needs": [], "since": "2026-12-03",
+      "status": "pass", "last_run": "2026-12-04", "last_result": "Windows, SYNOX main: 142 passed"
+    },
+    {
       "id": "speech-tests",
       "what": "speech 工具：三家供應商的 TTS／STT、金鑰設定、語音資料夾，全用假 HTTP（tests/test_speech.py）",
       "run": ["python", "-m", "pytest", "-q", "tests/test_speech.py"],

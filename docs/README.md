@@ -17,7 +17,7 @@
 | 行事曆現在做得怎麼樣、拿來安排生活事項還缺什麼（打分表、已知問題） | [design/20261123-calendar-assessment.md](design/20261123-calendar-assessment.md) |
 | 排程板（看板式的生活事項工具 `planner`）：產品設計、資料模型、指令表、分階段（討論稿）；為什麼是新工具 | [design/20261123-planner-design.md](design/20261123-planner-design.md)、[adr/0011-planner-tool.md](adr/0011-planner-tool.md) |
 | 排程板畫面的線框圖（看板、清單、月曆、今日；假資料）與每個控制項叫哪個指令 | [design/planner/](design/planner/README.md) |
-| 要上班嗎（`workday`：今天要不要上班；政府辦公日曆上網抓、自己與重要的人的班表、照片班表由 AI 讀而只有本人能存）：資料來源與規則的調查、產品設計（資料模型、指令表、測試計畫、驗收標準、待決題目；設計稿，還沒有程式） | [research/20261202-taiwan-workday.md](research/20261202-taiwan-workday.md)、[design/20261202-workday-design.md](design/20261202-workday-design.md)、[adr/0018-workday-tool.md](adr/0018-workday-tool.md) |
+| 要上班嗎（`workday`：今天要不要上班；政府辦公日曆上網抓、自己與重要的人的班表、照片班表由 AI 讀而只有本人能存）：資料來源與規則的調查、產品設計（資料模型、指令表、測試計畫、驗收標準、待決題目；v0 的工具在 [packs/workday](../packs/workday/README.md)） | [research/20261202-taiwan-workday.md](research/20261202-taiwan-workday.md)、[design/20261202-workday-design.md](design/20261202-workday-design.md)、[adr/0018-workday-tool.md](adr/0018-workday-tool.md) |
 | 可以直接交給開發 agent 的工作單（六段格式、驗證清單）、要維護者決定的題目、給 SYNOX 的需求單 | [handoff/](handoff/README.md) |
 
 會產生東西的腳本（都在 `scripts/`，都可以 `--check` 只檢查）：

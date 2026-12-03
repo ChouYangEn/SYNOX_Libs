@@ -19,6 +19,7 @@ from conftest import OTHER_ID, PACK_NAMES, PACKS
 CONNECT = ("notion", "todoist", "google-calendar", "google-sheets", "apple-reminders")
 CONNECT += ("weather",)          # 天氣（免金鑰的公開資料，一樣連網）
 CONNECT += ("road",)             # 國道路況（交通部公開資料，一樣連網）
+CONNECT += ("workday",)          # 要上班嗎（政府資料開放平臺的辦公日曆，一樣連網）
 CONNECT = CONNECT + ("speech",)                  # speech：用擁有者的 Azure／OpenAI／Google 金鑰（ADR-0013）
 # 只給擁有者的工具：接外面服務的（用擁有者的帳號）＋叫這台電腦上程式的（video-notes：設定的程式會被 SYNOX 執行）
 # 只給擁有者的本機工具（碰硬體、碰使用者電腦上任意檔案）：權限跟接外面服務的一樣
