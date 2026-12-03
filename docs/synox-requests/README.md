@@ -20,4 +20,10 @@
 |---|---|---|
 | [R7](20261202-r7-owner-set-pref-for-members.md) | 擁有者設一次、伺服器版每個成員的工具都讀得到的設定（類別鎖要用） | 類別鎖只對擁有者自己有效，成員不受保護 |
 
+要上班嗎（`workday`）的需求：
+
+| 單 | 一句話 | 沒有之前 |
+|---|---|---|
+| [R8](20261202-r8-telegram-photo-caption-to-ai.md) | Telegram 照片的說明文字（caption）跟圖一起交給對話 AI | 先說是誰、哪個月，再傳照片 |
+
 另有較早的跨工具需求在 `docs/handoff/synox-requests/`（S1、S2，與日記無關）。

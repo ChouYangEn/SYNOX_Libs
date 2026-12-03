@@ -32,6 +32,7 @@
 | [📁 files](packs/files/README.md) | `/fs_allow D:\Projects\demo can=write`、`/fs_find *.md`、`/fs_undo 3` | 在你允許的幾個資料夾裡找、讀、改、搬、刪檔案；每次改動都能復原，刪除只搬進垃圾桶；不執行任何程式（只給擁有者） | 🧪 alpha | 電腦檔案 | （還沒有說明頁） |
 | [🌤️ weather](packs/weather/README.md) | `/wx 台北`、`/wx_wear 上班`、`/wx_typhoon 台北`、`/wx_set 地點 台北` | 現在天氣與預報、依體感與活動給穿衣建議、空氣品質與紫外線、颱風假停班停課；免金鑰（Open-Meteo、人事總處公開頁），要上網、只給擁有者 | 🧪 alpha | 天氣與穿衣 | （還沒有說明頁） |
 | [🚗 road](packs/road/README.md) | `/road 國1 北 林口 五股`、`/road_events 國3`、`/road_eta 台北車站 到 桃園機場`、`/road_routes` | 台灣國道即時路況（速度、旅行時間、壅塞）、事故施工；起點到終點的行車時間（TDX 或 Google 地圖金鑰）；常用路線一次查（只給擁有者） | 🧪 alpha | 路況 | （還沒有說明頁） |
+| [💼 workday](packs/workday/README.md) | `/workday 明天`、`/workday 伴侶 週六`、`/workday_pattern 伴侶 做二休二 12/1`、`/workday_swap 我 12/24 休` | 今天（或某一天）要不要上班：照政府辦公日曆，或照你存的輪班、每週、月班表；也替伴侶、家人記；拍照的班表由 AI 讀、你按了才存；免金鑰，要上網、只給擁有者 | 🔧 test | 要上班嗎 | （還沒有說明頁） |
 | [🎙️ speech](packs/speech/README.md) | `/speech 今天天氣很好`、`/speech_stt meeting.mp3 format=srt`、`/speech_set tts openai` | 文字唸成音檔、音檔轉成文字或字幕；Azure、OpenAI、Google 三家任選，用你自己的金鑰（只給擁有者） | 🧪 alpha | 語音 | （還沒有說明頁） |
 | [🖼️ html-snap](packs/html-snap/README.md) | `/snap https://example.com`、`/snap file=report.html`、`/snap_set width 1024` | 把網址或你資料夾裡的網頁檔截成一整張不截斷的長圖（PNG／JPEG）；第一個 kind=cli 工具，安裝時自動建環境（只給擁有者） | 🧪 alpha | 網頁截圖 | （還沒有說明頁） |
 | [⏱ claude-resetter](packs/claude-resetter/README.md) | `/resetter_usage`、`/resetter_refresh`、`/resetter_check` | 開工前先打一次最便宜的探針（約 $0.00025），提早啟動 Claude 5 小時額度的重置時鐘；也能看額度用了多少（要先另外裝 ClaudeTimerResetter） | 🔧 test | Claude 額度計時 | （還沒有說明頁） |
@@ -47,6 +48,8 @@
   固定菜單（看、讀、找、用內建範本建專案），不執行任何程式、不刪不改既有的檔；只給擁有者，建東西只能你本人打。還沒在真的 SYNOX 上試過。
 - `road`（2026-11-26 新寫，[ADR-0014](docs/adr/0014-road-tool.md)）：國道路況、事件用高速公路局開放資料（免金鑰）；起點到終點要 TDX 或 Google 地圖金鑰，
   金鑰在網頁「連接」填（SYNOX 收、`pack.secret` 讀）。只用 `requests`、只給擁有者；只對假資料測過，TDX 的開車路徑規劃還沒拿真的金鑰驗過。
+- `workday`（2026-12-03 新寫，[ADR-0018](docs/adr/0018-workday-tool.md)）：政府辦公日曆執行時從政府資料開放平臺抓（免金鑰，只連 `gov.tw` 底下的 https），只給擁有者；
+  月班表的草稿只有本人按了才存。只對假資料測過。資料來源：行政院人事行政總處／政府資料開放平臺（政府資料開放授權條款），以官方公告為準；不是政府機關的官方工具。
 - 全部先標 **🧪 alpha**（維護者決定），意思與升級條件見下面「穩定度」。
 - **個人版與伺服器（多人）版**（[docs/adr/0006](docs/adr/0006-personal-and-server-mode.md)）：不連網的七個兩種都能用，伺服器版每人一份、互相看不到；
   接外面服務的五個伺服器版也能裝，但**只有擁有者用得到**（成員打了跟不存在一樣），要等密鑰改成每個人在網頁自己「連接」才會開給成員。

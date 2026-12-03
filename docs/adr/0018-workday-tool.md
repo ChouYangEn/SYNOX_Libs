@@ -1,6 +1,7 @@
 # ADR-0018：要上班嗎（workday）——政府日曆上網抓、班表自己存、照片班表由 AI 讀但只有本人能存
 
-- 狀態：第 3 節每一列各自標「**已採用**」（擁有者 2026-12-02 決定的）或「**提議**」（設計時定的，等看過）。還沒有任何工具程式。
+- 狀態：第 3 節每一列各自標「**已採用**」（擁有者 2026-12-02 決定的）或「**提議**」（設計時定的，等看過）。v0 的工具程式在 `packs/workday/`（0.1.0-alpha.1、stage test、尚未實機驗證）。
+  擁有者回答了設計文件第 18 節三題：名字用 `workday`（第 6 列）；只有月班表要本人按，AI 的其他改動直接生效、回覆附接下來 14 天（第 5、18 列）；向 SYNOX 提照片說明文字的需求單（[R8](../synox-requests/20261202-r8-telegram-photo-caption-to-ai.md)）——這三件**已採用**。
 - 範圍：新工具 `packs/workday/` 與它的測試；`tests/test_gates.py`、`tests/test_access.py`、`tests/test_build.py` 各加一行，`scripts/sync_shared.py` 的對照加一個名字。**不改 SYNOX、不改 `calendar`**。
 - 讀者：之後接手開發的人與 Claude、維護者。
 - 依據：調查 [research/20261202-taiwan-workday.md](../research/20261202-taiwan-workday.md)（資料來源、規則、SYNOX 的圖片怎麼走；每一條標了查證等級）；

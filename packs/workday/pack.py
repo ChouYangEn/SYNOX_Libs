@@ -48,6 +48,9 @@ LICENSE_NAME = "政府資料開放授權條款－第1版"
 DATASET_NAME = "中華民國政府行政機關辦公日曆表（政府資料開放平臺資料集 14718）"
 PROVIDER = "行政院人事行政總處"
 ATTRIBUTION = "資料來源：行政院人事行政總處／政府資料開放平臺（政府資料開放授權條款）"
+# 授權條款附件「顯名聲明」的格式（條款要求照這個寫，沒寫視同沒有取得授權）：提供機關 [年份] [資料名稱]＋下面這句＋條款網址
+LICENSE_NOTICE = ("此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，"
+                  "使用者於遵守本條款各項規定之前提下，得利用之。")
 SOURCE_LINE = "來源：人事行政總處辦公日曆表"
 GOV_KEY = "govcal"
 
@@ -1421,6 +1424,11 @@ def roster_cells_view(cells: list) -> list:
     return ["·" if c == "" else c for c in cells]
 
 
+def years_text(cache: dict) -> str:
+    pub = cache.get("published") or []
+    return f"{min(pub)}～{max(pub)} 年" if pub else "各年度"
+
+
 def base_text(p: dict) -> str:
     base = p["base"]
     text = BASES[base]
@@ -1709,7 +1717,10 @@ def install(app, pack):
                   f"資料集：{DATASET_NAME}", DATASET_PAGE,
                   f"提供機關：{PROVIDER}",
                   f"授權：{LICENSE_NAME}　{LICENSE_URL}",
-                  ATTRIBUTION]
+                  ATTRIBUTION,
+                  f"{PROVIDER} {years_text(c)} 中華民國政府行政機關辦公日曆表",
+                  LICENSE_NOTICE,
+                  f"政府資料開放授權條款：{LICENSE_URL}"]
         if c["published"]:
             lines.append(f"官方公布到：{max(c['published'])} 年（目錄裡有 {min(c['published'])}～{max(c['published'])} 年）")
         if c["years"]:

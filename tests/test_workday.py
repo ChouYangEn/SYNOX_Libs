@@ -559,6 +559,7 @@ def test_source(desk, web):
     text = desk.say("/workday_source")
     assert web.calls == [] and PAGE in text and "https://data.gov.tw/license" in text and "還沒抓過" in text
     assert "資料來源：行政院人事行政總處／政府資料開放平臺（政府資料開放授權條款）" in text and "以官方公告為準" in text
+    assert "Open Government Data License" in text and "政府資料開放授權條款：https://data.gov.tw/license" in text    # 顯名聲明
     desk.say("/workday")
     text = desk.say("/workday_source 更新")
     assert web.count() == (2, 1) and "官方公布到：2027 年" in text and "115年中華民國政府行政機關辦公日曆表" in text

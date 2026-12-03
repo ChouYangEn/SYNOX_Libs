@@ -28,5 +28,7 @@
     {"title": "工作區", "url": "https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82", "local": "docs/site/workspace.html", "tool": "workspace", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "自學家教", "url": "https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn", "local": "docs/site/course-teacher.html", "tool": "course-teacher", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""}
   ],
-  "unpublished": []
+  "unpublished": [
+    {"title": "要上班嗎", "local": "docs/site/workday.html", "tool": "workday", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-03.0", "lock": ""}
+  ]
 }
