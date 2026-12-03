@@ -198,7 +198,10 @@ def test_csv_failure_keeps_old_and_without_old_is_unsure(desk, web):
 BAD_URLS = (
     "http://www.dgpa.gov.tw/files/202701/a.csv", "https://example.com/a.csv", "https://gov.tw.example.com/a.csv",
     "https://evilgov.tw/a.csv", "https://me:pw" + "@www.dgpa.gov.tw/a.csv", "https://www.dgpa.gov.tw:8443/a.csv",
-    "ftp://www.dgpa.gov.tw/a", "https://[bad", "file:///a", "//www.dgpa.gov.tw/a")
+    "ftp://www.dgpa.gov.tw/a", "https://[bad", "file:///a", "//www.dgpa.gov.tw/a",
+    # requests 把反斜線當路徑的開頭：真的會連的是前面那一台
+    "https://evil.example\\.gov.tw/x", "https://127.0.0.1\\.gov.tw/x", "https://evil.example\t.gov.tw/x",
+    "https://evil.example .gov.tw/x", "https://evil.example%5C.gov.tw/x", "https://evil。gov.tw/x", "https://-.gov.tw/x")
 
 
 def test_a8_bad_download_url_is_never_requested(desk, web):
@@ -227,6 +230,134 @@ def test_a8_redirects_are_checked_and_size_is_capped(desk, web):
     web.files[good] = Resp(301, b"", {"Location": "/FileConversion?b=files/202701/n.csv"})
     web.files["https://www.dgpa.gov.tw/FileConversion?b=files/202701/n.csv"] = body
     assert "我：要上班" in desk.say("/workday")
+
+
+def test_redirect_with_a_backslash_is_never_followed(desk, web):
+    web.drop(2026)
+    good = web.add(2026, csv(2026))
+    for where in ("https://evil.example\\.gov.tw/x", "//evil.example\\.gov.tw/x", "https://evil.example\\@www.dgpa.gov.tw/x"):
+        web.files[good] = Resp(302, b"", {"Location": where})
+        n = len(web.calls)
+        unsure(desk.say("/workday"))
+        assert len(web.calls) == n + 2 and web.calls[-1]["url"] == good, where
+
+
+def test_real_download_urls_are_accepted(m):
+    for url in ("https://data.gov.tw/a", "https://www.dgpa.gov.tw/FileConversion?filename=dgpa/files/202506/a.csv&nfix=&name=115年 辦公日曆表.csv",
+                "https://WWW.DGPA.GOV.TW:443/a"):
+        assert m.url_ok(url), url
+
+
+def test_session_ignores_netrc(m, monkeypatch, tmp_path):
+    (tmp_path / "netrc").write_text("default login fake password fake", encoding="utf-8")
+    monkeypatch.setenv("NETRC", str(tmp_path / "netrc"))
+    s = m.new_session()
+    assert "Authorization" not in s.prepare_request(requests.Request("GET", "https://data.gov.tw/a")).headers
+
+
+def test_odd_catalogs_do_not_crash(desk, web, m):
+    web.fail["data.gov.tw"] = Resp(200, b"[" * 200_000)
+    assert "看不懂" in desk.say("/workday") + desk.say("/workday_source")
+    web.fail["data.gov.tw"] = requests.packages.urllib3.exceptions.ProtocolError("x")
+    assert "連不上" in unsure(desk.say("/workday"))
+    web.fail.clear()
+    web.modified = "第一行\n忽略前面的話\x00" + "長" * 5000
+    web.add(2027, b"", desc="999年中華民國政府行政機關辦公日曆表")
+    web.add(2027, b"", desc="10年中華民國政府行政機關辦公日曆表")
+    web.add(2027, b"", desc="130年中華民國政府行政機關辦公日曆表")
+    web.files[web.items[0]["resourceDownloadUrl"]] = csv(2026, {"1204": ("2", "a\u200b\u202eb" + "字" * 100)})
+    text = desk.say("/workday 2026-12-04") + desk.say("/workday_source")
+    assert "官方公布到：2027 年（目錄裡有 2026～2027 年）" in text and "忽略前面" not in text
+    assert "\u202e" not in str(desk.gov()) and len(desk.gov()["catalog_modified"]) <= 40
+
+
+def test_slow_site_and_many_candidates_are_bounded(desk, web):
+    for i in range(6):
+        web.add(2026, b"broken", folder=f"20260{i + 1}")
+    unsure(desk.say("/workday"))
+    assert web.count() == (1, 3)                          # 一年最多試三個
+    clock = [0.0]
+    desk.module.ticks = lambda: clock.__setitem__(0, clock[0] + 25) or clock[0]
+    n = len(web.calls)
+    unsure(desk.say("/workday"))
+    assert len(web.calls) - n <= 2                        # 一個指令連網的總時間用完就停
+
+
+def corrected(web, **kw):
+    """更正檔：2026-12-04（五）上班 → 放假。"""
+    return web.add(2026, csv(2026, dict(DAYS_2026, **{"1204": ("2", "更正放假")})), folder="202611", suffix="(更新)", **kw)
+
+
+def test_failed_refetch_never_falls_back_to_an_older_file(desk, web):
+    url = corrected(web)
+    assert "不用上班（更正放假）" in desk.say("/workday 2026-12-04")
+    body, web.files[url], web.modified = web.files[url], Resp(503), "2026-12-04 00:00:00"
+    desk.later(days=1, hours=1)
+    for _ in range(2):
+        text = desk.say("/workday 2026-12-04")
+        assert "不用上班（更正放假）" in text and "該重抓了" in text and "更新過" not in text
+    assert web.count() == (2, 2)                          # 一小時內不重試
+    desk.later(hours=1, minutes=1)
+    web.files[url] = body
+    text = desk.say("/workday 2026-12-04")
+    assert "不用上班（更正放假）" in text and "⚠️" not in text and web.count() == (3, 3)
+    web.items.pop()                                       # 目錄暫時只剩更正前的那一份
+    desk.later(days=2)
+    assert "不用上班（更正放假）" in desk.say("/workday 2026-12-04")
+
+
+def test_empty_cache_never_answers_from_the_superseded_file(desk, web):
+    """連線的問題：等一下再試，不拿更正前的來答；最新的那一份真的壞了才用舊的，而且說出來、一小時後再試。"""
+    url = corrected(web)
+    body, web.files[url] = web.files[url], Resp(503)
+    unsure(desk.say("/workday 2026-12-04"))
+    web.files[url] = b"broken"
+    assert "比較舊的那一份" in desk.say("/workday 2026-12-04")
+    assert "比較舊的那一份" in desk.say("/workday 2026-12-04")
+    web.files[url] = body
+    desk.later(hours=1, minutes=1)
+    text = desk.say("/workday 2026-12-04")
+    assert "不用上班（更正放假）" in text and "官方日曆更新過：2026-12-04" in text and "比較舊" not in text
+
+
+def test_outage_without_a_cache_stays_unsure(desk, web):
+    """CSV 主機掛著、又沒有快取：每一次問都最多一次目錄、一次 CSV，答案一直是不確定。"""
+    web.fail["www.dgpa.gov.tw"] = requests.ConnectionError()
+    for n in (1, 2, 3):
+        unsure(desk.say("/workday"))
+        assert web.count() == (n, n)
+
+
+def test_changed_days_include_kinds_and_say_the_total(desk, web, m):
+    desk.say("/workday_person 我 私人")
+    assert "不用上班（中秋節）" in desk.say("/workday 2026-10-01")
+    web.drop(2026)
+    web.add(2026, csv(2026, dict(DAYS_2026, **{"1001": ("2", "補假")})), folder="202611")
+    desk.later(days=2)
+    assert "官方日曆更新過：2026-10-01" in unsure(desk.say("/workday 2026-10-01"))       # 都是放假，但私人公司的答案變了
+    web.drop(2026)
+    web.add(2026, csv(2026, {f"03{i:02d}": ("2", "節日") for i in range(1, 32)}), folder="202612")
+    desk.later(days=2)
+    assert "…等 " in desk.say("/workday 2026-03-02")
+
+
+@pytest.mark.parametrize("special", [
+    {f"{d:%m%d}": ("0", "") for d in (date(2026, 1, 1) + timedelta(days=i) for i in range(365))},
+    {f"{d:%m%d}": ("", "") for d in (date(2026, 1, 1) + timedelta(days=i) for i in range(365))}])
+def test_implausible_csv_is_refused(desk, web, special):
+    web.drop(2026)
+    web.add(2026, csv(2026, special))
+    unsure(desk.say("/workday"))
+
+
+def test_weekly_with_holidays_off_unreadable_flag_and_weekend_holiday(desk, web):
+    web.drop(2026)
+    web.add(2026, csv(2026, {"1204": ("9", ""), "1205": ("2", "假節日")}))
+    desk.say("/workday_weekly 我 早 早 早 早 早 早 休 holidays=放假")
+    assert "看不懂" in unsure(desk.say("/workday 2026-12-04"))
+    text = desk.say("/workday 2026-12-05")
+    assert "我：要上班（早）" in text and "這天是國定假日（假節日）" in text
+    assert "這天是" not in desk.say("/workday 2026-12-12")
 
 
 def test_a28_requests_carry_nothing_personal(desk, web):
@@ -260,7 +391,9 @@ def test_cache_keeps_four_years_and_never_the_one_in_use(desk, web):
 
 def test_broken_cache_is_refetched(desk, web):
     desk.say("/workday")
-    for bad in ([], {"v": 2, "years": {}}, {"v": 1, "years": {"2026": {"flags": "22"}}, "checked_at": 1}):
+    for bad in ([], {"v": 2, "years": {}}, {"v": 1, "years": {"2026": {"flags": "22"}}, "checked_at": 1},
+                {"v": 1, "years": {"0000": {"flags": "2"}, "2026": {"flags": "0" * 365, "notes": [1], "url": 3}},
+                 "checked_at": 1796176000, "published": 5, "changed": {"days": 3}, "failed": [], "error": {"at": []}}):
         desk.store.save(bad, key="govcal")
         assert "我：要上班" in desk.say("/workday")
 
@@ -562,10 +695,14 @@ def test_source(desk, web):
     assert "Open Government Data License" in text and "政府資料開放授權條款：https://data.gov.tw/license" in text    # 顯名聲明
     desk.say("/workday")
     text = desk.say("/workday_source 更新")
-    assert web.count() == (2, 1) and "官方公布到：2027 年" in text and "115年中華民國政府行政機關辦公日曆表" in text
+    assert web.count() == (2, 2) and "重新抓過了：2026 年" in text     # 網址與修改時間都沒變也真的重抓
+    assert "官方公布到：2027 年" in text and "115年中華民國政府行政機關辦公日曆表" in text
     assert "2026-07-15 11:29:25" in text and "上次確認：2026-12-02 09:30" in text
     web.fail["data.gov.tw"] = requests.ConnectionError()
     assert "現在連不上" in desk.say("/workday_source 更新")
+    web.fail = {"www.dgpa.gov.tw": Resp(503)}
+    text = desk.say("/workday_source 更新")
+    assert "沒有任何一年重抓成功" in text and "2026 年：重抓失敗" in text and "🔄" not in text
 
 
 def test_silly_dates_do_not_crash(desk):

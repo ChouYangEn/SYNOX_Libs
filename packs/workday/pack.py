@@ -30,6 +30,7 @@
 import json
 import re
 import secrets
+import time
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urljoin, urlsplit
 
@@ -54,15 +55,20 @@ LICENSE_NOTICE = ("此開放資料依政府資料開放授權條款 (Open Govern
 SOURCE_LINE = "來源：人事行政總處辦公日曆表"
 GOV_KEY = "govcal"
 
-TIMEOUT = 15                         # 秒
+TIMEOUT = 15                         # 秒（連線、每次讀）
+TOTAL_TIME = 40                      # 秒：一個指令連網加起來最多這麼久，超過就當抓不到
+MAX_CANDS = 3                        # 同一年最多試幾個候選檔
 CATALOG_MAX = 2 * 1024 * 1024        # 目錄最多讀多少（現在約 20 KB）
 CSV_MAX = 256 * 1024                 # 一年的 CSV 最多讀多少（現在約 6.5 KB）
 MAX_HOPS = 3                         # 最多跟幾次轉址（每一次都檢查網址）
 CHECK_TTL = 24 * 3600                # 多久再看一次目錄
 REFETCH_AGE = 30 * 24 * 3600         # 那一年多久一定重抓一次
+RETRY = 3600                         # 有快取、該重抓卻沒抓到：隔多久再試（這段時間的回答都會說）
 STALE_WARN = 7 * 24 * 3600           # 連不上、而且上次確認超過這麼久：回答多一句
 MAX_YEARS = 4                        # 快取最多幾年
-MAX_CHANGED = 20                     # 「官方日曆更新了哪幾天」最多記幾天
+MAX_CHANGED = 20                     # 「官方日曆更新了哪幾天」最多列幾天（更多的寫總共幾天）
+OFF_MIN, OFF_MAX = 90, 200           # 一年的放假天數在這之外＝檔案不對（光週末就有 104 天左右）
+BAD_FLAGS_MAX = 10                   # 一年最多幾天的標記看不懂；更多＝檔案不對
 
 MAX_PEOPLE = 12
 MAX_ALIASES = 3
@@ -117,6 +123,8 @@ WEEKDAYS = "一二三四五六日"
 YMD_CN = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日號号]?")
 MONTH_RE = re.compile(r"^\s*(\d{4})\s*[-/.年]\s*(\d{1,2})\s*月?\s*$")
 ROC_RE = re.compile(r"^\s*(\d{2,3})\s*年")
+GOV_HOST_RE = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+gov\.tw|gov\.tw")
+MODIFIED_RE = re.compile(r"[0-9][0-9:/.TZ +-]{7,30}")
 FOLDER_RE = re.compile(r"files/(\d{6})/")
 TIME_RE = re.compile(r"^(前晚|前一晚)?\s*(\d{1,2}):(\d{2})\s*[-~～－到至]\s*(\d{1,2}):(\d{2})$")
 SPLIT_CELLS = re.compile(r"[\s,，、;；]+")
@@ -140,8 +148,16 @@ def tz8():
 
 
 def new_session():
-    """HTTP 傳輸（每個指令一個新的，不共用）。唯一產生傳輸的地方；測試換成假的（不連網）。"""
-    return requests.Session()
+    """HTTP 傳輸（每個指令一個新的，不共用）。唯一產生傳輸的地方；測試換成假的（不連網）。
+    auth 給一個什麼都不做的：requests 就不會去讀這台電腦的 .netrc、把帳密帶出去。"""
+    session = requests.Session()
+    session.auth = lambda request: request
+    return session
+
+
+def ticks() -> float:
+    """量一個指令連網用了多久（不是日期時間）。測試會換掉。"""
+    return time.monotonic()
 
 
 def stamp(when: datetime) -> int:
@@ -163,7 +179,11 @@ class Oops(Exception):
 
 
 class GovError(Exception):
-    """政府日曆抓不到、看不懂（一句話）。"""
+    """政府日曆抓不到、看不懂（一句話）。soon：連線的問題（等一下可能就好），不是檔案本身壞掉。"""
+
+    def __init__(self, text: str, soon: bool = False):
+        super().__init__(text)
+        self.soon = soon
 
 
 # ── 2 zhdate（正本 packs/_shared/zhdate.py；scripts/sync_shared.py 複製）────────────
@@ -422,10 +442,16 @@ def day_label(day, today) -> str:
 # ── 3 政府日曆的純邏輯（不碰網路、不碰 store、不碰時鐘）─────────────────────────
 
 
+def clean_remote(text, limit: int) -> str:
+    """外面抓回來、會存起來或顯示的字：只留看得見的字、空白併成一個、限制長度。"""
+    return "".join(ch if ch.isprintable() else " " for ch in " ".join(str(text or "")[:limit * 4].split()))[:limit].strip()
+
+
 def roc_year(desc: str):
-    """'116年中華民國政府…' → 2027；不是這個形狀回 None。"""
+    """'116年中華民國政府…' → 2027；不是這個形狀、或年份離譜，回 None。"""
     m = ROC_RE.match(str(desc or ""))
-    return int(m.group(1)) + 1911 if m else None
+    year = int(m.group(1)) + 1911 if m else 0
+    return year if 2000 <= year <= YEAR_MAX else None
 
 
 def upload_folder(url: str) -> int:
@@ -456,13 +482,13 @@ def pick_resources(catalog) -> tuple:
         url = str(item.get("resourceDownloadUrl") or "").strip()
         if year is None or not url:
             continue
-        found.setdefault(year, []).append((upload_folder(url), pos, {"url": url, "desc": desc[:80],
+        found.setdefault(year, []).append((upload_folder(url), pos, {"url": url, "desc": clean_remote(desc, 80),
                                                                      "enc": str(item.get("resourceCharacterEncoding") or "")}))
     out = {year: [c for _f, _p, c in sorted(rows, key=lambda r: (r[0], r[1]), reverse=True)]
            for year, rows in found.items()}
     if not out:
         raise GovError("政府資料開放平臺的目錄裡找不到任何一年的日曆")
-    return str(result.get("modifiedDate") or ""), out
+    return clean_remote(result.get("modifiedDate"), 40), out
 
 
 def _header_ok(text: str) -> bool:
@@ -533,8 +559,8 @@ def parse_csv(text: str, year: int) -> dict:
     for line in lines[1:]:
         cells = split_csv_line(line)
         raw_day = cells[col_day] if col_day < len(cells) else ""
-        if not re.fullmatch(r"\d{8}", raw_day):
-            raise GovError(f"官方日曆有一列的日期看不懂（{raw_day[:12]}）")
+        if not re.fullmatch(r"[0-9]{8}", raw_day):
+            raise GovError(f"官方日曆有一列的日期看不懂（{clean_remote(raw_day, 12)}）")
         try:
             day = date(int(raw_day[:4]), int(raw_day[4:6]), int(raw_day[6:]))
         except ValueError:
@@ -547,11 +573,14 @@ def parse_csv(text: str, year: int) -> dict:
         flag = cells[col_flag] if col_flag < len(cells) else ""
         flags[idx] = flag if flag in ("0", "2") else "?"
         note = cells[col_note] if col_note is not None and col_note < len(cells) else ""
+        note = clean_remote(note, 40)
         if note:
-            notes[raw_day[4:]] = note[:40]
+            notes[raw_day[4:]] = note
     missing = sum(1 for f in flags if not f)
     if missing:
         raise GovError(f"{year} 年的官方日曆少了 {missing} 天")
+    if flags.count("?") > BAD_FLAGS_MAX or not OFF_MIN <= flags.count("2") <= OFF_MAX:
+        raise GovError(f"{year} 年的官方日曆不像真的（放假 {flags.count('2')} 天、看不懂 {flags.count('?')} 天）")
     return {"flags": "".join(flags), "notes": notes}
 
 
@@ -580,15 +609,30 @@ def year_day(entry: dict, day: date) -> tuple:
 
 
 def flag_changes(old: dict, new: dict, year: int) -> list:
-    """重抓前後不一樣的日子（YYYY-MM-DD）。"""
-    a, b = str(old.get("flags") or ""), str(new.get("flags") or "")
-    first = date(year, 1, 1)
-    return [(first + timedelta(days=i)).isoformat() for i in range(min(len(a), len(b))) if a[i] != b[i]]
+    """重抓前後不一樣的日子（YYYY-MM-DD）：上班／放假變了，或種類變了（節日 ↔ 補假 ↔ 調整放假，會改變私人公司的答案）。"""
+    out = []
+    for i in range(days_in_year(year)):
+        day = date(year, 1, 1) + timedelta(days=i)
+        if gov_kind(*year_day(old, day), day) != gov_kind(*year_day(new, day), day):
+            out.append(day.isoformat())
+    return out
+
+
+def usable_candidates(cands: list, old) -> list:
+    """這一次可以試的候選（新的在前）。有快取時絕對不退回比快取還舊的檔：
+    快取那一份還在清單上＝只收它與比它新的；不在了＝只收清單最前面那一份，而且上傳資料夾不能比快取的舊。"""
+    if old is None:
+        return cands[:MAX_CANDS]
+    for i, cand in enumerate(cands):
+        if cand["url"] == old.get("url"):
+            return cands[:i + 1][:MAX_CANDS]
+    top, had = upload_folder(cands[0]["url"]), upload_folder(old.get("url"))
+    return [] if top and top < had else cands[:1]
 
 
 def empty_gov() -> dict:
     return {"v": 1, "checked_at": 0, "catalog_modified": "", "published": [], "years": {}, "changed": None,
-            "error": None}
+            "error": None, "failed": {}}
 
 
 def clean_gov(raw) -> dict:
@@ -597,16 +641,27 @@ def clean_gov(raw) -> dict:
         return empty_gov()
     out = empty_gov()
     out["checked_at"] = raw.get("checked_at") if isinstance(raw.get("checked_at"), int) else 0
-    out["catalog_modified"] = str(raw.get("catalog_modified") or "")
-    out["published"] = sorted(y for y in raw.get("published") or [] if isinstance(y, int))
+    out["catalog_modified"] = clean_remote(raw.get("catalog_modified"), 40)
+    published = raw.get("published") if isinstance(raw.get("published"), list) else []
+    out["published"] = sorted(y for y in published if isinstance(y, int) and YEAR_MIN <= y <= YEAR_MAX)
     for y, entry in raw["years"].items():
-        if isinstance(entry, dict) and isinstance(entry.get("flags"), str) and str(y).isdigit() \
-                and len(entry["flags"]) == days_in_year(int(y)):
-            out["years"][str(y)] = entry
-    if isinstance(raw.get("changed"), dict):
-        out["changed"] = raw["changed"]
-    if isinstance(raw.get("error"), dict):
-        out["error"] = raw["error"]
+        if not re.fullmatch(r"[0-9]{4}", str(y)) or not YEAR_MIN <= int(y) <= YEAR_MAX or not isinstance(entry, dict):
+            continue
+        flags, notes = entry.get("flags"), entry.get("notes")
+        if not isinstance(flags, str) or len(flags) != days_in_year(int(y)) or not isinstance(notes, dict) \
+                or not isinstance(entry.get("fetched_at"), int):
+            continue
+        out["years"][str(y)] = {"flags": flags, "notes": {str(k): clean_remote(v, 40) for k, v in notes.items()},
+                                "desc": clean_remote(entry.get("desc"), 80), "url": str(entry.get("url") or ""),
+                                "fetched_at": entry["fetched_at"], "older": entry.get("older") is True,
+                                "catalog_modified": clean_remote(entry.get("catalog_modified"), 40)}
+    changed, error, failed = raw.get("changed"), raw.get("error"), raw.get("failed")
+    if isinstance(changed, dict) and isinstance(changed.get("days"), list):
+        out["changed"] = {"at": changed.get("at"), "days": [x for x in changed["days"] if isinstance(x, str)]}
+    if isinstance(error, dict):
+        out["error"] = {"at": error.get("at"), "what": str(error.get("what") or ""), "text": str(error.get("text") or "")}
+    if isinstance(failed, dict):
+        out["failed"] = {str(y): at for y, at in failed.items() if isinstance(at, int)}
     return out
 
 
@@ -946,11 +1001,13 @@ def day_of(person: dict, day: date, gov, cmd: str = "/workday") -> dict:
             if not g.get("ok"):
                 return answer("unsure", layer=BASES[base], why=g.get("why") or "現在查不到官方日曆。")
             kind = gov_kind(g["flag"], g["note"], day)
+            if kind == "unknown":
+                return answer("unsure", layer=BASES[base], gov=True, kind=kind, why="官方資料這一天的標記看不懂。")
             if kind in ("holiday", "bujia", "adjust"):
                 return answer("off", layer=BASES[base] + "（遇到國定假日放假）", gov=True, kind=kind,
                               label=g["note"] or GOV_TEXT.get(kind, "放假"))
             out["gov"] = True
-            return out
+            return with_hint(out, day, gov)      # 國定假日剛好在週末：答案照每週，但要說
         return with_hint(out, day, gov)
     if base == "pattern":
         code = pattern_code(person.get("pattern") or {}, day)
@@ -1157,42 +1214,58 @@ def looks_like_day(text: str, today: date) -> bool:
 
 
 def url_ok(url: str) -> bool:
-    """一定 https、主機是 gov.tw 或 *.gov.tw、網址裡沒有帳密、埠只能是 443。"""
+    """一定 https、主機是 gov.tw 或 *.gov.tw、網址裡沒有帳密、埠只能是 443。
+    urlsplit 與 requests（urllib3）拆網址的方式不一樣（反斜線：前者當主機的一部分、後者當路徑），所以反斜線與看不見的字
+    一律不收、主機只准英數字與 - .，最後再看 requests 真的會連的那個網址是不是同一台主機。"""
+    url = str(url or "")
+    if "\\" in url or any(ord(ch) < 32 or 127 <= ord(ch) < 160 for ch in url):
+        return False
     try:
-        parts = urlsplit(str(url or ""))
+        parts = urlsplit(url)
         host = (parts.hostname or "").lower()
         port = parts.port
-    except ValueError:
+        real = urlsplit(requests.Request("GET", url).prepare().url)
+    except (ValueError, requests.RequestException):
+        return False
+    if real.scheme != "https" or (real.hostname or "").lower() != host or real.port != port or "@" in real.netloc:
         return False
     if parts.scheme != "https" or parts.username or parts.password or "@" in parts.netloc:
         return False
     if port not in (None, 443):
         return False
-    return host == "gov.tw" or host.endswith(".gov.tw")
+    return GOV_HOST_RE.fullmatch(host) is not None
 
 
-def get_capped(session, url: str, limit: int, version: str) -> bytes:
-    """GET 一個 gov.tw 底下的 https 網址；自己跟轉址（每一次都檢查網址）、超過 limit 就不讀。失敗丟 GovError。"""
+# requests 會把大部分的錯包成 RequestException，但 urllib3 自己的錯有時候會漏出來
+NET_ERRORS = (requests.RequestException, requests.packages.urllib3.exceptions.HTTPError, OSError, ValueError)
+
+
+def get_capped(session, url: str, limit: int, version: str, left=None) -> bytes:
+    """GET 一個 gov.tw 底下的 https 網址；自己跟轉址（每一次都檢查網址）、超過 limit 就不讀。失敗丟 GovError。
+    left()：這個指令連網還剩幾秒（用完就不再等）。"""
+    left = left or (lambda: TIMEOUT)
     current = url
     for _hop in range(MAX_HOPS + 1):
         if not url_ok(current):
             raise GovError("下載網址不是 gov.tw 底下的 https 網址，不抓")
+        if left() <= 0:
+            raise GovError("政府網站太慢，這次不等了", soon=True)
         try:
-            resp = session.get(current, timeout=TIMEOUT, allow_redirects=False, stream=True,
+            resp = session.get(current, timeout=min(TIMEOUT, max(1, left())), allow_redirects=False, stream=True,
                                headers={"User-Agent": f"SYNOX-workday-pack/{version}"})
         except requests.Timeout:
-            raise GovError("政府資料開放平臺逾時沒回應")
-        except (requests.RequestException, OSError):
-            raise GovError("連不上政府資料開放平臺")
+            raise GovError("政府資料開放平臺逾時沒回應", soon=True)
+        except NET_ERRORS:
+            raise GovError("連不上政府資料開放平臺", soon=True)
         try:
             code = int(getattr(resp, "status_code", 0) or 0)
             if code in (301, 302, 303, 307, 308):
                 current = urljoin(current, str((resp.headers or {}).get("Location") or ""))
                 continue
             if code != 200:
-                raise GovError(f"政府資料開放平臺回錯誤（{code}）")
+                raise GovError(f"政府資料開放平臺回錯誤（{code}）", soon=code == 429 or code >= 500)
             length = str((resp.headers or {}).get("Content-Length") or "")
-            if length.isdigit() and int(length) > limit:
+            if re.fullmatch(r"[0-9]+", length) and int(length) > limit:
                 raise GovError("官方資料太大，不讀")
             chunks, size = [], 0
             try:
@@ -1201,8 +1274,10 @@ def get_capped(session, url: str, limit: int, version: str) -> bytes:
                     if size > limit:
                         raise GovError("官方資料太大，不讀")
                     chunks.append(chunk or b"")
-            except (requests.RequestException, OSError):
-                raise GovError("讀官方資料讀到一半斷了")
+                    if left() <= 0:
+                        raise GovError("政府網站太慢，這次不等了", soon=True)
+            except NET_ERRORS:
+                raise GovError("讀官方資料讀到一半斷了", soon=True)
             return b"".join(chunks)
         finally:
             close = getattr(resp, "close", None)
@@ -1211,17 +1286,17 @@ def get_capped(session, url: str, limit: int, version: str) -> bytes:
     raise GovError("轉址太多次，不抓")
 
 
-def fetch_catalog(session, version: str) -> tuple:
-    raw = get_capped(session, CATALOG_URL, CATALOG_MAX, version)
+def fetch_catalog(session, version: str, left=None) -> tuple:
+    raw = get_capped(session, CATALOG_URL, CATALOG_MAX, version, left)
     try:
         doc = json.loads(raw.decode("utf-8-sig"))
-    except (UnicodeDecodeError, ValueError):
+    except (ValueError, RecursionError):                # RecursionError：故意疊很多層的 JSON
         raise GovError("政府資料開放平臺回的目錄看不懂")
     return pick_resources(doc)
 
 
-def fetch_year(session, cand: dict, year: int, version: str) -> dict:
-    raw = get_capped(session, cand["url"], CSV_MAX, version)
+def fetch_year(session, cand: dict, year: int, version: str, left=None) -> dict:
+    raw = get_capped(session, cand["url"], CSV_MAX, version, left)
     text = decode_csv(raw, cand.get("enc") or "")
     if text is None:
         raise GovError("官方日曆的檔案解不開（編碼或表頭不對）")
@@ -1246,6 +1321,14 @@ class GovCal:
         self.dirty = False
         self.used = False            # 這個指令的回答有沒有用到政府日曆
         self.stale = 0               # 連不上、照用快取：上次確認是幾天前（0＝不用說）
+        self.warn = {}               # 年 → 這一年的表為什麼可能不是最新的（回答要說）
+        self.problems = {}           # 年 → 這個指令裡重抓失敗的原因
+        self._started = None         # 第一次連網的時刻（算總共花了多久）
+
+    def left(self) -> float:
+        if self._started is None:
+            self._started = ticks()
+        return TOTAL_TIME - (ticks() - self._started)
 
     def session(self):
         if self._session is None:
@@ -1256,13 +1339,13 @@ class GovCal:
         if self.catalog is not None:
             return
         try:
-            modified, cands = fetch_catalog(self.session(), self.version)
+            modified, cands = fetch_catalog(self.session(), self.version, self.left)
         except GovError as e:
             self.catalog = False
             self.cache["error"] = {"at": self.now, "what": "catalog", "text": str(e)}
             self.dirty = True
             return
-        self.catalog = cands
+        self.catalog = cands = {y: c for y, c in cands.items() if y <= self.today.year + 5}     # 更遠的一定是寫錯
         self.cache["checked_at"] = self.now
         self.cache["catalog_modified"] = modified
         self.cache["published"] = sorted(cands)
@@ -1283,46 +1366,71 @@ class GovCal:
         if not force and 0 <= self.now - self.cache["checked_at"] < CHECK_TTL:
             if year not in self.cache["published"]:
                 return "range"                  # 目錄一天最多自動讀一次：剛看過、沒有這一年
-            if old is not None:
+            if old is not None and (y not in self.cache["failed"] or 0 <= self.now - self.cache["failed"][y] < RETRY):
+                self._note(y, old)
                 return "ok"
         self.read_catalog()
         if self.catalog is False:
+            self.problems[year] = (self.cache.get("error") or {}).get("text") or "連不上政府資料開放平臺"
             if old is None:
                 return "offline"
             if year not in self.cache["published"]:
                 return "range"
             if self.now - self.cache["checked_at"] > STALE_WARN:
                 self.stale = max(self.stale, (self.now - self.cache["checked_at"]) // 86400)
+            self._note(y, old)
             return "ok"
         cands = self.catalog.get(year) or []
         if not cands:
             return "range"
-        refetch = (old is None or cands[0]["url"] != old.get("url")
+        refetch = (force or old is None or y in self.cache["failed"] or cands[0]["url"] != old.get("url")
                    or self.cache["catalog_modified"] != old.get("catalog_modified")
-                   or self.now - int(old.get("fetched_at") or 0) > REFETCH_AGE)
+                   or not 0 <= self.now - old["fetched_at"] <= REFETCH_AGE)
         if not refetch:
             return "ok"
-        problem = "抓不到官方日曆的檔案"
-        for cand in cands:
+        problem = "目錄現在列的檔比之前抓的舊"
+        for cand in usable_candidates(cands, old):
             try:
-                parsed = fetch_year(self.session(), cand, year, self.version)
+                parsed = fetch_year(self.session(), cand, year, self.version, self.left)
             except GovError as e:
                 problem = str(e)
+                if e.soon:
+                    break                       # 只是現在連不上：不要拿比較舊、可能已經更正過的那一份來回答
                 continue
             entry = {"flags": parsed["flags"], "notes": parsed["notes"], "desc": cand["desc"], "url": cand["url"],
-                     "fetched_at": self.now, "catalog_modified": self.cache["catalog_modified"]}
+                     "fetched_at": self.now, "catalog_modified": self.cache["catalog_modified"],
+                     "older": cand["url"] != cands[0]["url"]}
             if old is not None:
                 diff = flag_changes(old, entry, year)
                 if diff:
                     before = list((self.cache.get("changed") or {}).get("days") or [])
-                    self.cache["changed"] = {"at": self.now, "days": sorted(set(before + diff))[:MAX_CHANGED]}
+                    self.cache["changed"] = {"at": self.now, "days": sorted(set(before + diff))}
             years[y] = entry
+            self.cache["failed"].pop(y, None)
+            if entry["older"]:                  # 最新的那一份壞了、用比較舊的：說出來，過一陣子再試最新的
+                self.cache["failed"][y] = self.now
+                self.cache["error"] = {"at": self.now, "what": "csv", "text": problem}
+                self.problems[year] = problem
+            self._note(y, entry)
             self._trim(year)
             self.dirty = True
             return "ok"
         self.cache["error"] = {"at": self.now, "what": "csv", "text": problem}
+        self.problems[year] = problem
         self.dirty = True
-        return "ok" if old is not None else "nofile"
+        if old is None:
+            return "nofile"
+        self.cache["failed"][y] = self.now
+        self._note(y, old)
+        return "ok"
+
+    def _note(self, y: str, entry: dict) -> None:
+        """這一年的表可能不是最新的：記下要說的那一句。"""
+        if entry.get("older"):
+            self.warn[y] = f"⚠️ {y} 年官方最新的檔現在不能用，這是照比較舊的那一份回答的，之後更正過的日子可能不對。"
+        elif y in self.cache["failed"]:
+            self.warn[y] = (f"⚠️ {y} 年的官方日曆該重抓了（可能更正過），但現在抓不到；"
+                            f"先照 {clock(entry.get('fetched_at'))} 抓的回答。")
 
     def _trim(self, year: int) -> None:
         """最多留 MAX_YEARS 年：先留這個指令正在用的，再留離今年近的。"""
@@ -1331,6 +1439,7 @@ class GovCal:
         keep = sorted(years, key=lambda y: (int(y) not in using, abs(int(y) - self.today.year), -int(y)))
         for y in keep[max(MAX_YEARS, len(using)):]:
             del years[y]
+            self.cache["failed"].pop(y, None)
 
     def why(self, status: str, year: int) -> str:
         if status == "range":
@@ -1363,9 +1472,12 @@ class GovCal:
         out = []
         changed = self.cache.get("changed")
         if changed and changed.get("days"):
-            out.append("📢 官方日曆更新過：" + "、".join(changed["days"]) + " 跟之前抓的不一樣（已經照新的回答）。")
+            days = changed["days"]
+            more = f"…等 {len(days)} 天" if len(days) > MAX_CHANGED else ""
+            out.append("📢 官方日曆更新過：" + "、".join(days[:MAX_CHANGED]) + more + " 跟之前抓的不一樣（已經照新的回答）。")
             self.cache["changed"] = None
             self.dirty = True
+        out += [self.warn[y] for y in sorted(self.warn)]
         if self.stale:
             out.append(f"（官方資料上次確認是 {self.stale} 天前；現在連不上，照之前抓的回答。）")
         return out
@@ -1708,8 +1820,14 @@ def install(app, pack):
             if cal.catalog is False:
                 lines.append("⚠️ 現在連不上政府資料開放平臺；下面是之前抓的。")
             else:
-                ok = [str(y) for y, s in results.items() if s == "ok"]
-                lines.append("🔄 重新確認過了" + (f"：{'、'.join(ok)} 年可以用" if ok else "") + "。")
+                ok = [str(y) for y, s in results.items() if s == "ok" and y not in cal.problems]
+                lines.append(f"🔄 重新抓過了：{'、'.join(ok)} 年。" if ok else "⚠️ 沒有任何一年重抓成功。")
+                for y, s in results.items():
+                    if s == "range":
+                        lines.append(f"⚠️ {y} 年：官方目錄裡現在沒有")
+                    elif y in cal.problems:
+                        kept = "；先用手上那一份" if s == "ok" else ""
+                        lines.append(f"⚠️ {y} 年：重抓失敗（{cal.problems[y]}）{kept}")
             notes = cal.notices()
             lines += notes
         c = cal.cache
@@ -1728,7 +1846,7 @@ def install(app, pack):
                                           for y, e in sorted(c["years"].items())))
         else:
             lines.append(f"快取：還沒抓過（問一次 {cmd}，或打 {cmd}_source 更新）")
-        if c["catalog_modified"]:
+        if MODIFIED_RE.fullmatch(c["catalog_modified"]):
             lines.append(f"目錄的修改時間：{c['catalog_modified']}")
         if c["checked_at"]:
             lines.append(f"上次確認：{clock(c['checked_at'])}")
