@@ -69,10 +69,10 @@
 
 ## 連結的兩種模式（`scripts/links.py` 的 `LINK_MODE`）
 
-- **`"tag"`（現在）**：`https://github.com/ChouYangEn0401/SYNOX_Libs/releases/download/v0.2.0/money-0.3.1.synoxpack`
+- **`"tag"`（現在）**：`https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.2.0/money-0.3.1.synoxpack`
   ——帶版本的檔名、掛在現在的 tag。因為 v0.2.0 是 **pre-release**，GitHub 的 `releases/latest` 不會指到 pre-release
   （SYNOX 那邊也是釘 v0.2.0）。
-- **`"latest"`**：`https://github.com/ChouYangEn0401/SYNOX_Libs/releases/latest/download/money.synoxpack`
+- **`"latest"`**：`https://github.com/ChouYangEn/SYNOX_Libs/releases/latest/download/money.synoxpack`
   ——別名，網址永遠不用改。擁有者把發佈頁標成 Latest 之後才切（下面「標成 Latest」）。
 
 兩種模式 build 產生的檔都一樣（帶版本＋別名都有），切換只改那一個常數、重新產生頁面。
@@ -206,7 +206,7 @@ python scripts/build_site.py --list-republish --since <上一個 tag>
 ```bash
 gh release edit "$TAG" -R "$REPO" --prerelease=false --latest
 # REST： gh api -X PATCH repos/$REPO/releases/<release id> -F prerelease=false -f make_latest=true
-curl -sI https://github.com/ChouYangEn0401/SYNOX_Libs/releases/latest/download/money.synoxpack | head -1   # 302＝好了
+curl -sI https://github.com/ChouYangEn/SYNOX_Libs/releases/latest/download/money.synoxpack | head -1   # 302＝好了
 ```
 
 確認 `releases/latest/download/<name>.synoxpack` 會轉到檔案之後：
