@@ -64,7 +64,7 @@
       "about": [
         "Claude 的用量是 5 小時一個視窗，倒數從那個視窗的**第一次呼叫**才開始跑。這個工具在你預計要大量使用之前，先送出一次極便宜的請求，讓倒數**提早開始**；也能隨時看用量用了多少、幾點重置。",
         "`/resetter_refresh` 會先（免費）查一次用量再決定：視窗還沒開始計時才打；已經在跑就不打、不花錢；再 15 分鐘內就要重置時預設先不打。重複叫、排程每天叫都不會多花。",
-        "這個工具只是一座橋：真正做事的是你電腦上**另外裝好的** [ClaudeTimerResetter](https://github.com/ChouYangEn0401/ClaudeTimerResetter)（MIT 授權）。**沒有裝它就不能用**。"
+        "這個工具只是一座橋：真正做事的是你電腦上**另外裝好的** [ClaudeTimerResetter](https://github.com/ChouYangEn/ClaudeTimerResetter)（MIT 授權）。**沒有裝它就不能用**。"
       ],
       "needs": [
         "電腦上有 Claude Code 命令列，而且登入過（命令列打 `claude` 要能跑）。",
@@ -93,7 +93,7 @@
         "SYNOX 網頁的工具頁有一個畫面：做筆記的表單、工作清單、筆記全文與「複製 Markdown」、筆記庫與合併。"
       ],
       "needs": [
-        "Video Notes（[PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn0401/PersonalToolZoo/releases) 的 `VideoNotes_v…`，或從原始碼跑），要 v2 以後（有 `--json`）。照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，跑一次 `VideoNotes --check` 沒有錯誤。",
+        "Video Notes（[PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn/PersonalToolZoo/releases) 的 `VideoNotes_v…`，或從原始碼跑），要 v2 以後（有 `--json`）。照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，跑一次 `VideoNotes --check` 沒有錯誤。",
         "裝好這個工具後，你本人打 `/v2n_setup program=<Video Notes 的位置>`，再打 `/v2n_check`。"
       ],
       "effects": {"add": "write", "status": "read", "get": "read", "list": "read", "combine": "danger", "cancel": "write", "setup": "write", "check": "read"},

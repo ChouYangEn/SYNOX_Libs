@@ -25,7 +25,7 @@ import _synox  # noqa: E402  （只用標準函式庫；這裡只拿 is_publishe
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "docs", "site")
-REPO_URL = "https://github.com/ChouYangEn0401/SYNOX_Libs"
+REPO_URL = "https://github.com/ChouYangEn/SYNOX_Libs"
 LINK_MODE = "tag"                     # "tag" | "latest"（見上面）
 MODES = ("tag", "latest")
 
