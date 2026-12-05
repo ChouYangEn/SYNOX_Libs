@@ -131,7 +131,7 @@ footer a { color: var(--muted); }
 
 <header class="top">
   <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">← SYNOX 工具庫</a>
-  <a class="src" href="https://github.com/ChouYangEn0401/SYNOX_Libs/tree/main/packs/claude-resetter" target="_blank" rel="noopener">原始碼（GitHub）</a>
+  <a class="src" href="https://github.com/ChouYangEn/SYNOX_Libs/tree/main/packs/claude-resetter" target="_blank" rel="noopener">原始碼（GitHub）</a>
 </header>
 
 <div class="hero">
@@ -154,7 +154,7 @@ footer a { color: var(--muted); }
   <div class="prose">
     <p>Claude 的用量是 5 小時一個視窗，倒數從那個視窗的<b>第一次呼叫</b>才開始跑。這個工具在你預計要大量使用之前，先送出一次極便宜的請求，讓倒數<b>提早開始</b>；也能隨時看用量用了多少、幾點重置。</p>
     <p><code>/resetter_refresh</code> 會先（免費）查一次用量再決定：視窗還沒開始計時才打；已經在跑就不打、不花錢；再 15 分鐘內就要重置時預設先不打。重複叫、排程每天叫都不會多花。</p>
-    <p>這個工具只是一座橋：真正做事的是你電腦上<b>另外裝好的</b> <a href="https://github.com/ChouYangEn0401/ClaudeTimerResetter" target="_blank" rel="noopener">ClaudeTimerResetter</a>（MIT 授權）。<b>沒有裝它就不能用</b>。</p>
+    <p>這個工具只是一座橋：真正做事的是你電腦上<b>另外裝好的</b> <a href="https://github.com/ChouYangEn/ClaudeTimerResetter" target="_blank" rel="noopener">ClaudeTimerResetter</a>（MIT 授權）。<b>沒有裝它就不能用</b>。</p>
   </div>
 </section>
 <section>
@@ -179,7 +179,7 @@ footer a { color: var(--muted); }
   <h2>怎麼裝</h2>
   <ol class="steps">
     <li><div><b>拿到 <code>claude-resetter-0.1.0-alpha.1.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn0401/SYNOX_Libs/releases/download/v0.6.0/claude-resetter-0.1.0-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
+      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/claude-resetter-0.1.0-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install claude-resetter</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
@@ -203,17 +203,17 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><b>🔧 test</b>：只對假的 ClaudeTimerResetter 測過（叫法、參數、權限、逾時與失敗訊息），<b>還沒在真的 SYNOX＋真的 ClaudeTimerResetter＋真的登入上試過</b>。</li>
     <li>這個工具不自己排程；要每天定時刷新，用 SYNOX 內建的 <code>/schedule_add 08:40 /resetter_refresh</code>。</li>
-    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>。</li>
+    <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
 <footer>
   <span>SYNOX 工具庫 · claude-resetter</span>
   <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">所有工具</a>
-  <a href="https://github.com/ChouYangEn0401/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>
+  <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">線上版 <a href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x</a> · 本機版 docs/site/claude-resetter.html · 頁面版本 <span data-stamp>933da9ad74 · 2026-12-04</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">線上版 <a href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x</a> · 本機版 docs/site/claude-resetter.html · 頁面版本 <span data-stamp>362b2d14e6 · 2026-12-05</span></p>
 
 </div>
 </body>

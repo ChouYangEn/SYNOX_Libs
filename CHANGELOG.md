@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **GitHub 帳號改名，連結改用新帳號名（不動任何工具的版本）**：`scripts/links.py` 的 `REPO_URL`、入口頁與衣櫃頁的樣板、`docs/site/*.html`、`docs/site-tools.json`、`README.md`、`docs/RELEASING.md` 裡 `github.com/<帳號>/…` 的網址都換成新帳號名，不再靠 GitHub 的舊名轉址（舊名被別人註冊後轉址就失效）。改到的頁重新蓋頁面版本；線上頁的 rev 不動，跟下一次發佈一起上線。已發佈的 v0.6.0 檔案與 `index.json` 不重做。工具內 README 連到其他 repo 的三處（`claude-resetter`、`usb-keys`、`video-notes`）要升工具版本，這次沒動。
+
 ### Added
 - **發佈 `v0.6.0`（`VERSION` 0.5.0 → 0.6.0）**：新工具 `workday` 0.1.0-alpha.1（💼 要上班嗎，群組 `/workday`；尚未實機驗證）、`video-notes` 0.1.0-alpha.2；入口頁、每個工具頁、衣櫃頁、README 的下載連結改指 v0.6.0。
 - **`video-notes` 0.1.0-alpha.1 → 0.1.0-alpha.2**：只把說明裡的範例換成一般的詞，功能沒變。
