@@ -1,4 +1,4 @@
-"""SYNOX 衣櫃（costumes/）：26 套外觀都是「只有圖和顏色、不帶程式」的 theme pack。
+"""SYNOX 衣櫃（costumes/）：28 套外觀（A–Z 加上 FANCY I、II）都是「只有圖和顏色、不帶程式」的 theme pack。
 
 規則（scripts/build_costumes.py 的 pack_problems，打包時也擋）：
 - 不准 <script、on…= 事件屬性、javascript:、外部網址（http；SVG 的 xmlns 命名空間例外）、@import、foreignObject、data: 網址；
@@ -26,10 +26,17 @@ FOLDERS = bc.costume_folders()
 NAMES = [os.path.basename(f) for f in FOLDERS]
 
 
-def test_there_are_26_costumes_a_to_z():
-    letters = [re.match(r"^costume-([a-z])-", n).group(1) for n in NAMES]
-    assert letters == [chr(c) for c in range(ord("a"), ord("z") + 1)]
-    assert NAMES == [bc.costume_id(chr(c)) for c in range(ord("A"), ord("Z") + 1)]
+def test_there_are_28_costumes_a_to_z_then_fancy():
+    """A–Z 照字母排，多個字母的 FANCY 系列排在最後（公開頁、index.json 都照這個順序）。"""
+    series = [re.match(r"^costume-([a-z]+)-", n).group(1) for n in NAMES]
+    assert series == [chr(c) for c in range(ord("a"), ord("z") + 1)] + ["fi", "fii"]
+    assert [bc.series_of(f) for f in FOLDERS][-2:] == ["FI", "FII"]
+    for folder in FOLDERS[-2:]:
+        info = bc.about(folder)
+        assert info["letter"] == bc.series_of(folder) and bc.series_label(info).startswith("FANCY ")
+        assert bc.costume_id(info["letter"]) == os.path.basename(folder)
+    assert NAMES == [bc.costume_id(chr(c)) for c in range(ord("A"), ord("Z") + 1)] + [bc.costume_id("FI"), bc.costume_id("FII")]
+    assert all(len(n.replace("-", "")) <= 16 for n in NAMES)   # SYNOX 用名字去掉 - 當 group：小寫英數字 16 字內
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -248,7 +255,7 @@ def test_css_fixups_are_already_in_the_costumes_and_versions_match():
         for old, new in bc.CSS_FIXUPS[letter]:
             assert old not in css and new in css
     for name in NAMES:
-        letter = re.match(r"^costume-([a-z])-", name).group(1).upper()
+        letter = bc.series_of(name)
         with open(os.path.join(bc.COSTUMES, name, "pack.json"), encoding="utf-8") as f:
             assert json.load(f)["version"] == bc.VERSIONS.get(letter, bc.VERSION), name
 
@@ -301,7 +308,7 @@ def test_generator_helpers_make_svg_that_survives_synox_sanitizer():
 
 
 def test_public_page_keeps_series_variables_scoped():
-    """theme.css 的 :root（--th- 變數）不能原樣搬到公開頁（26 套的同名變數會互蓋）：公開頁在 .cw-<字母> 上設。"""
+    """theme.css 的 :root（--th- 變數）不能原樣搬到公開頁（每一套的同名變數會互蓋）：公開頁在 .cw-<字母> 上設。"""
     with open(os.path.join(bc.SITE, "wardrobe.html"), encoding="utf-8") as f:
         page = f.read()
     assert not re.search(r"(^|[}\s]):root\s*\{\s*--th-", page)

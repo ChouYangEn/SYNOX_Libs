@@ -1,0 +1,67 @@
+{
+  "name": "costume-fi-aurora",
+  "kind": "theme",
+  "version": "1.0.0",
+  "title": "極光",
+  "summary": "石墨色的夜裡亮著一道冷光：寫程式、看數字的人會喜歡的樣子。SYNOX 衣櫃 · 系列 FANCY I：整個聊天介面的顏色、吉祥物、開場一起換（只有圖和顏色，不帶程式）。",
+  "publisher": "SYNOX 衣櫃",
+  "stage": "alpha",
+  "theme": {
+    "contract": 1,
+    "tokens": {
+      "light": {
+        "--bg": "#eef2f6",
+        "--surface": "#ffffff",
+        "--text": "#0b1220",
+        "--muted": "#5a6678",
+        "--line": "#d8dfe8",
+        "--accent": "#0087a3",
+        "--accent-ink": "#ffffff",
+        "--accent2": "#6a4cff",
+        "--soft": "#dcf2f7",
+        "--ok": "#0f8a55",
+        "--warn": "#a05c00",
+        "--bad": "#c62f4a",
+        "--radius": "14px",
+        "--font-ui": "'Noto Sans TC',sans-serif",
+        "--font-brand": "'Noto Sans TC',sans-serif",
+        "--m1": "#141c2b",
+        "--m2": "#00b8d4",
+        "--mi": "#5ff3ff",
+        "--mb": "#7c5cff"
+      },
+      "dark": {
+        "--bg": "#06080d",
+        "--surface": "#0e131c",
+        "--text": "#e8eef7",
+        "--muted": "#8592a6",
+        "--line": "#1d2635",
+        "--accent": "#3ff0ff",
+        "--accent-ink": "#021a1f",
+        "--accent2": "#9b84ff",
+        "--soft": "#0a2a33",
+        "--ok": "#3ddc97",
+        "--warn": "#ffb547",
+        "--bad": "#ff6b85",
+        "--radius": "14px",
+        "--font-ui": "'Noto Sans TC',sans-serif",
+        "--font-brand": "'Noto Sans TC',sans-serif",
+        "--m1": "#1a2333",
+        "--m2": "#3ff0ff",
+        "--mi": "#7ff8ff",
+        "--mb": "#9b84ff"
+      }
+    },
+    "slots": {
+      "mascot.idle": "slots/idle.svg",
+      "mascot.think": "slots/think.svg",
+      "mascot.happy": "slots/happy.svg",
+      "mascot.warn": "slots/warn.svg",
+      "opening": "slots/opening.svg",
+      "wordmark": "slots/wordmark.svg",
+      "appicon": "slots/appicon.svg"
+    },
+    "css": "theme.css",
+    "fonts": []
+  }
+}

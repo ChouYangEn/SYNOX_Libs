@@ -3,7 +3,7 @@
 
 - 頁面上的版本、檔名、tag 都要等於 pack.json／VERSION 現在的值（scripts/links.py 的 render 改完不能再有差）；
 - 頁面連到的每個發佈檔，scripts/build.py 都真的會產生；build 產生的檔＝links.expected_assets()；
-- 從 main 打包出的 index.json 有每個工具（pack.json 的版本）＋26 套外觀（kind=theme）；tools-<VERSION>.zip 不過期。
+- 從 main 打包出的 index.json 有每個工具（pack.json 的版本）＋全部外觀（kind=theme）；tools-<VERSION>.zip 不過期。
 """
 import hashlib
 import json
@@ -94,7 +94,7 @@ def test_index_json_has_every_pack_at_its_current_version_and_26_costumes(dist):
         assert by_name[name]["version"] == versions[name]
         assert by_name[name]["file"] == links.pack_file(name, versions[name])
     themes = [e for e in index["packs"] if e.get("kind") == "theme"]
-    assert len(themes) == 26 == len(bc.costume_folders())
+    assert len(themes) == 28 == len(bc.costume_folders())
     for e in themes:
         assert e["version"] == versions[e["name"]]
     assert set(by_name) == set(versions)

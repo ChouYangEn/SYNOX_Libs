@@ -50,6 +50,8 @@
 | `costume-x-circle` 圈圈 | 1.0.0 | `--bg` `--muted` `--ok` `--text` `--warn` | `--m1` `--m2` `--mi` | — | — | `--i` | — | 6／0 |
 | `costume-y-clay` 捏捏 | 1.0.0 | `--accent` `--bg` `--muted` `--ok` `--soft` `--text` `--warn` | `--m1` `--m2` `--mb` `--mi` | — | `--th-acd` `--th-mh` `--th-pe` | `--i` | — | 56／10 |
 | `costume-z-cat` 呼嚕 | 1.0.0 | `--accent` `--bg` `--muted` `--ok` `--text` `--warn` | `--m1` `--m2` `--mb` `--mi` | — | `--th-mk` `--th-pe` `--th-sun` `--th-zo` `--th-zw` | `--i` | — | 20／1 |
+| `costume-fi-aurora` 極光 | 1.0.0 | `--accent` `--accent2` `--bg` `--line` `--muted` `--ok` `--text` `--warn` | `--m1` `--m2` `--mb` `--mi` | — | — | `--i` | — | 12／1 |
+| `costume-fii-gold` 香檳 | 1.0.0 | `--bg` `--muted` `--ok` `--text` `--warn` | `--m1` `--m2` `--mi` | — | — | `--i` | — | 7／0 |
 
 ## 寫死的顏色（逐套）
 
@@ -416,3 +418,25 @@
 - ★ `mascot.warn` fill：`#fff` ×2
 - ★ `mascot.warn` stroke：`#6b3500`
 - `opening` fill：`#fff`
+
+### `costume-fi-aurora` 極光
+
+- ★ `appicon` fill：`#05080d`
+- ★ `appicon` fill：`#0b1018`
+- ★ `appicon` fill：`#1a2333`
+- ★ `appicon` fill：`#5ff3ff` ×2
+- ★ `appicon` stop-color：`#3ff0ff`
+- ★ `appicon` stop-color：`#7c5cff`
+- ★ `mascot.happy` fill：`#05080d`
+- ★ `mascot.idle` fill：`#05080d`
+- ★ `mascot.idle` stroke：`#fff`
+- ★ `mascot.think` fill：`#05080d`
+- ★ `mascot.warn` fill：`#05080d`
+- `opening` fill：`#05080d`
+
+### `costume-fii-gold` 香檳
+
+- ★ `appicon` fill：`#16181d`
+- ★ `appicon` fill：`#1d1f25`
+- ★ `appicon` fill：`#f6e7c8` ×2
+- ★ `appicon` stroke：`#c9a66b` ×3

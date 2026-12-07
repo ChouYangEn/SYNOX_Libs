@@ -190,6 +190,12 @@ footer a { color: var(--ink-2); }
 .cw-z{--bg:#f3efe8;--surface:#fffdf9;--text:#2b2733;--muted:#6b6470;--line:#e4ddd0;--accent:#35507f;--accent-ink:#ffffff;--accent2:#a94f16;--soft:#e2e8f3;--ok:#1f7a4a;--warn:#8f5a00;--bad:#c2334d;--radius:16px;--m1:#fff6e8;--m2:#f2a25a;--mi:#2e2a35;--mb:#f2939b;--th-mk:#3d3846;--th-zo:#3a3240;--th-zw:#3a3240;--th-pe:#ffb85c;--th-sun:#ffdf9e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cw-z{--bg:#11151f;--surface:#1a2030;--text:#eef0f6;--muted:#9aa3b8;--line:#2a3348;--accent:#9fbcf0;--accent-ink:#0e1a30;--accent2:#ffb070;--soft:#1f2c47;--ok:#6fd6a0;--warn:#f6c453;--bad:#ff7a96;--radius:16px;--m1:#fff3e0;--m2:#f5a964;--mi:#2e2a35;--mb:#f2939b;--th-mk:#655f7c;--th-zo:#080a10;--th-zw:#c9d1e3;--th-pe:#ffc170;--th-sun:#3b5285}}
 :root[data-theme="dark"] .cw-z{--bg:#11151f;--surface:#1a2030;--text:#eef0f6;--muted:#9aa3b8;--line:#2a3348;--accent:#9fbcf0;--accent-ink:#0e1a30;--accent2:#ffb070;--soft:#1f2c47;--ok:#6fd6a0;--warn:#f6c453;--bad:#ff7a96;--radius:16px;--m1:#fff3e0;--m2:#f5a964;--mi:#2e2a35;--mb:#f2939b;--th-mk:#655f7c;--th-zo:#080a10;--th-zw:#c9d1e3;--th-pe:#ffc170;--th-sun:#3b5285}
+.cw-fi{--bg:#eef2f6;--surface:#ffffff;--text:#0b1220;--muted:#5a6678;--line:#d8dfe8;--accent:#0087a3;--accent-ink:#ffffff;--accent2:#6a4cff;--soft:#dcf2f7;--ok:#0f8a55;--warn:#a05c00;--bad:#c62f4a;--radius:14px;--m1:#141c2b;--m2:#00b8d4;--mi:#5ff3ff;--mb:#7c5cff;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cw-fi{--bg:#06080d;--surface:#0e131c;--text:#e8eef7;--muted:#8592a6;--line:#1d2635;--accent:#3ff0ff;--accent-ink:#021a1f;--accent2:#9b84ff;--soft:#0a2a33;--ok:#3ddc97;--warn:#ffb547;--bad:#ff6b85;--radius:14px;--m1:#1a2333;--m2:#3ff0ff;--mi:#7ff8ff;--mb:#9b84ff;}}
+:root[data-theme="dark"] .cw-fi{--bg:#06080d;--surface:#0e131c;--text:#e8eef7;--muted:#8592a6;--line:#1d2635;--accent:#3ff0ff;--accent-ink:#021a1f;--accent2:#9b84ff;--soft:#0a2a33;--ok:#3ddc97;--warn:#ffb547;--bad:#ff6b85;--radius:14px;--m1:#1a2333;--m2:#3ff0ff;--mi:#7ff8ff;--mb:#9b84ff;}
+.cw-fii{--bg:#f4f1ec;--surface:#fffdf9;--text:#16181d;--muted:#6b6660;--line:#e3ddd2;--accent:#8a5f24;--accent-ink:#fffaf0;--accent2:#1f2a44;--soft:#f1e6d3;--ok:#256b46;--warn:#8f5a00;--bad:#a8263b;--radius:6px;--m1:#16181d;--m2:#c9a66b;--mi:#f6e7c8;--mb:#c9a66b;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cw-fii{--bg:#0c0d10;--surface:#15171c;--text:#f2ede4;--muted:#a39d92;--line:#2a2b30;--accent:#d8b47a;--accent-ink:#1a1206;--accent2:#aab6d6;--soft:#2a2215;--ok:#6fd0a0;--warn:#f0b955;--bad:#ff8a9a;--radius:6px;--m1:#1d1f25;--m2:#d8b47a;--mi:#f6e7c8;--mb:#d8b47a;}}
+:root[data-theme="dark"] .cw-fii{--bg:#0c0d10;--surface:#15171c;--text:#f2ede4;--muted:#a39d92;--line:#2a2b30;--accent:#d8b47a;--accent-ink:#1a1206;--accent2:#aab6d6;--soft:#2a2215;--ok:#6fd0a0;--warn:#f0b955;--bad:#ff8a9a;--radius:6px;--m1:#1d1f25;--m2:#d8b47a;--mi:#f6e7c8;--mb:#d8b47a;}
 
 /* 每一套的 theme.css（跟 .synoxpack 裡的同一份，只是每條規則多限定在那一張卡片裡） */
 .cw-a [data-slot] .masc .mbody{transform-box:fill-box;transform-origin:50% 100%}
@@ -3277,6 +3283,92 @@ footer a { color: var(--ink-2); }
 @keyframes th-z-z-o-let{ 
   0% { opacity: 0; transform: translateY(7px) scale(0.92); }
 }
+.cw-fi [data-slot] .masc .mbody,.cw-fi [data-slot] .masc .pop{transform-box:fill-box;transform-origin:50% 100%}
+.cw-fi [data-slot] .masc .eye{transform-box:fill-box;transform-origin:50% 50%;animation:th-fi-blink 4.6s ease infinite}
+.cw-fi [data-slot] .masc .glow{animation:th-fi-glow 3.2s ease-in-out infinite}
+.cw-fi [data-slot] .st-idle .mbody{animation:th-fi-float 3.6s ease-in-out infinite}
+.cw-fi [data-slot] .st-think .scan{animation:th-fi-scan 1.6s cubic-bezier(.5,0,.5,1) infinite alternate}
+.cw-fi [data-slot] .st-think .eye{animation:none}
+.cw-fi [data-slot] .st-happy .mbody{animation:th-fi-hop 1.3s cubic-bezier(.3,.9,.4,1) infinite}
+.cw-fi [data-slot] .st-warn .mbody{animation:th-fi-shake 2.4s linear infinite}
+.cw-fi [data-slot] .masc .pop{transform-origin:50% 50%;animation:th-fi-pop 2.6s cubic-bezier(.2,1.5,.4,1) infinite}
+.cw-fi [data-slot] .op .ow{color:var(--text)}
+.cw-fi [data-slot] .op .ot{fill:var(--muted);animation:th-fi-fade .6s ease 1.7s both}
+.cw-fi [data-slot] .op-FI .om{animation:th-fi-in .9s cubic-bezier(.2,.8,.2,1) both}
+.cw-fi [data-slot] .op-FI .ring{transform-box:fill-box;transform-origin:50% 50%;animation:th-fi-ring 1.4s ease-out .5s both}
+.cw-fi [data-slot] .op-FI .grid{animation:th-fi-gridin 1.2s ease both}
+.cw-fi [data-slot] .op-FI .l{animation:th-fi-let .6s cubic-bezier(.2,.8,.2,1) calc(1s + var(--i)*70ms) both}
+@keyframes th-fi-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes th-fi-glow{50%{opacity:.35}}
+@keyframes th-fi-float{50%{transform:translateY(-3px)}}
+@keyframes th-fi-scan{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes th-fi-hop{0%,100%{transform:none}14%{transform:scale(1.06,.92)}42%{transform:translateY(-9px)}72%{transform:scale(1.02,.97)}}
+@keyframes th-fi-shake{0%,16%,100%{transform:none}4%,12%{transform:translateX(-2.5px)}8%{transform:translateX(2.5px)}}
+@keyframes th-fi-pop{0%{transform:scale(0)}12%,100%{transform:scale(1)}}
+@keyframes th-fi-fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes th-fi-in{0%{opacity:0;transform:scale(.6);filter:blur(8px)}60%{opacity:1;filter:blur(0)}}
+@keyframes th-fi-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes th-fi-gridin{from{opacity:0}}
+@keyframes th-fi-let{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+.cw-fi [data-slot] .wm{color:var(--text)}
+.cw-fi [data-slot] .cfi-v0{--i:0}
+.cw-fi [data-slot] .cfi-v1{--i:1}
+.cw-fi [data-slot] .cfi-v2{--i:2}
+.cw-fi [data-slot] .cfi-v3{--i:3}
+.cw-fi [data-slot] .cfi-v4{--i:4}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .masc .eye{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .masc .glow{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .masc .pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .op .ot{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .op-FI .grid{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .op-FI .l{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .op-FI .om{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .op-FI .ring{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .st-happy .mbody{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .st-idle .mbody{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .st-think .eye{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .st-think .scan{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fi [data-slot] .st-warn .mbody{animation:none}}
+.cw-fii [data-slot] .masc .mbody,.cw-fii [data-slot] .masc .pop{transform-box:fill-box;transform-origin:50% 100%}
+.cw-fii [data-slot] .masc .eye{transform-box:fill-box;transform-origin:50% 50%;animation:th-fii-blink 5.2s ease infinite}
+.cw-fii [data-slot] .st-idle .mbody{animation:th-fii-nod 4.4s ease-in-out infinite}
+.cw-fii [data-slot] .st-think .sheen{animation:th-fii-sheen 2.2s ease-in-out infinite}
+.cw-fii [data-slot] .st-think .eye{animation:none}
+.cw-fii [data-slot] .st-happy .mbody{animation:th-fii-bow 1.8s cubic-bezier(.3,.9,.4,1) infinite}
+.cw-fii [data-slot] .st-warn .mbody{animation:th-fii-tilt 2.4s ease-in-out infinite}
+.cw-fii [data-slot] .masc .pop{transform-origin:50% 50%;animation:th-fii-pop 2.6s cubic-bezier(.2,1.5,.4,1) infinite}
+.cw-fii [data-slot] .op .ow{color:var(--text)}
+.cw-fii [data-slot] .op .ot{fill:var(--muted);letter-spacing:.3em;animation:th-fii-fade .8s ease 1.9s both}
+.cw-fii [data-slot] .op-FII .om{animation:th-fii-in 1s cubic-bezier(.2,.8,.2,1) both}
+.cw-fii [data-slot] .op-FII .rule{transform-box:fill-box;transform-origin:50% 50%;animation:th-fii-rule .8s cubic-bezier(.2,.8,.2,1) 1s both}
+.cw-fii [data-slot] .op-FII .l{animation:th-fii-let .8s ease calc(1.1s + var(--i)*90ms) both}
+@keyframes th-fii-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes th-fii-nod{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes th-fii-sheen{0%{transform:translateX(-40px)}60%,100%{transform:translateX(40px)}}
+@keyframes th-fii-bow{0%,100%{transform:none}30%{transform:rotate(-4deg) translateY(2px)}60%{transform:none}}
+@keyframes th-fii-tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes th-fii-pop{0%{transform:scale(0)}12%,100%{transform:scale(1)}}
+@keyframes th-fii-fade{from{opacity:0}}
+@keyframes th-fii-in{0%{opacity:0;transform:translateY(-16px)}100%{opacity:1}}
+@keyframes th-fii-rule{from{transform:scaleX(0)}}
+@keyframes th-fii-let{from{opacity:0;letter-spacing:.6em}}
+.cw-fii [data-slot] .wm{color:var(--text)}
+.cw-fii [data-slot] .cfii-v0{--i:0}
+.cw-fii [data-slot] .cfii-v1{--i:1}
+.cw-fii [data-slot] .cfii-v2{--i:2}
+.cw-fii [data-slot] .cfii-v3{--i:3}
+.cw-fii [data-slot] .cfii-v4{--i:4}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .masc .eye{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .masc .pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .op .ot{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .op-FII .l{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .op-FII .om{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .op-FII .rule{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .st-happy .mbody{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .st-idle .mbody{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .st-think .eye{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .st-think .sheen{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-fii [data-slot] .st-warn .mbody{animation:none}}
 </style>
 </head>
 <body>
@@ -3287,10 +3379,10 @@ footer a { color: var(--ink-2); }
 </header>
 
 <div class="hero">
-  <p class="eyebrow">SYNOX 衣櫃 · 26 套外觀</p>
+  <p class="eyebrow">SYNOX 衣櫃 · 28 套外觀</p>
   <h1>幫 SYNOX 換一套衣服</h1>
   <p class="lede">挑一套喜歡的，下載它的 <code>.synoxpack</code>。換上之後，整個聊天畫面的顏色、吉祥物、開場動畫都跟著換。不喜歡隨時換回來；SYNOX 預設的樣子不會被改掉。</p>
-  <p class="lede" style="font-size:15.5px"><b>全部下載：</b><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/tag/v0.6.0" target="_blank" rel="noopener">GitHub Release v0.6.0</a>（26 個 <code>.synoxpack</code> 都在那一頁）· 驗證用雜湊：<a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/SHA256SUMS" target="_blank" rel="noopener">SHA256SUMS</a></p>
+  <p class="lede" style="font-size:15.5px"><b>全部下載：</b><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/tag/v0.6.0" target="_blank" rel="noopener">GitHub Release v0.6.0</a>（28 個 <code>.synoxpack</code> 都在那一頁）· 驗證用雜湊：<a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/SHA256SUMS" target="_blank" rel="noopener">SHA256SUMS</a></p>
   <ul class="facts">
     <li>每一套只有圖和顏色（SVG 和 CSS），不帶任何程式，也不連網。</li>
     <li>每一套都有淺色和深色兩種；右上角的 ◐ 可以切換這一頁看看。</li>
@@ -3308,8 +3400,8 @@ footer a { color: var(--ink-2); }
 </section>
 </div>
 
-<nav class="bar" aria-label="26 套外觀">
-  <div class="wrap"><div class="nav-s"><a href="#costume-a-bubble" title="A 方方"><span class="nd" style="background:#0a8a7c"></span>A<span class="nn">　方方</span></a><a href="#costume-b-lantern" title="B 提燈"><span class="nd" style="background:#e8950f"></span>B<span class="nn">　提燈</span></a><a href="#costume-c-stamp" title="C 小印"><span class="nd" style="background:#c8321f"></span>C<span class="nn">　小印</span></a><a href="#costume-d-snail" title="D 小殼"><span class="nd" style="background:#3d7a4f"></span>D<span class="nn">　小殼</span></a><a href="#costume-e-cursor" title="E 游標"><span class="nd" style="background:#5b3df5"></span>E<span class="nn">　游標</span></a><a href="#costume-f-mochi" title="F 糰糰"><span class="nd" style="background:#e9654f"></span>F<span class="nn">　糰糰</span></a><a href="#costume-g-blackdog" title="G 小黑"><span class="nd" style="background:#f5b800"></span>G<span class="nn">　小黑</span></a><a href="#costume-h-teapot" title="H 小壺"><span class="nd" style="background:#1f44b5"></span>H<span class="nn">　小壺</span></a><a href="#costume-i-marquee" title="I 小跑"><span class="nd" style="background:#e3207f"></span>I<span class="nn">　小跑</span></a><a href="#costume-j-tether" title="J 牽牽"><span class="nd" style="background:#3560f0"></span>J<span class="nn">　牽牽</span></a><a href="#costume-k-pulse" title="K 怦怦"><span class="nd" style="background:#d4237f"></span>K<span class="nn">　怦怦</span></a><a href="#costume-l-blocks" title="L 格格"><span class="nd" style="background:#6a9f00"></span>L<span class="nn">　格格</span></a><a href="#costume-m-bell" title="M 叮叮"><span class="nd" style="background:#2e5fe8"></span>M<span class="nn">　叮叮</span></a><a href="#costume-n-gecko" title="N 小守"><span class="nd" style="background:#8fbf00"></span>N<span class="nn">　小守</span></a><a href="#costume-o-puppy" title="O 來福"><span class="nd" style="background:#d98a3d"></span>O<span class="nn">　來福</span></a><a href="#costume-p-lock" title="P 小鎖"><span class="nd" style="background:#8e8e93"></span>P<span class="nn">　小鎖</span></a><a href="#costume-q-sticky" title="Q 貼貼"><span class="nd" style="background:#f2c230"></span>Q<span class="nn">　貼貼</span></a><a href="#costume-r-bento" title="R 飽飽"><span class="nd" style="background:#9477d6"></span>R<span class="nn">　飽飽</span></a><a href="#costume-s-pangolin" title="S 捲捲"><span class="nd" style="background:#7a48a6"></span>S<span class="nn">　捲捲</span></a><a href="#costume-t-magpie" title="T 啾啾"><span class="nd" style="background:#1b86d8"></span>T<span class="nn">　啾啾</span></a><a href="#costume-u-mountain" title="U 靠山"><span class="nd" style="background:#f0762a"></span>U<span class="nn">　靠山</span></a><a href="#costume-v-kintsugi" title="V 維維"><span class="nd" style="background:#1b2547"></span>V<span class="nn">　維維</span></a><a href="#costume-w-pixel" title="W 嗶嗶"><span class="nd" style="background:#8bac0f"></span>W<span class="nn">　嗶嗶</span></a><a href="#costume-x-circle" title="X 圈圈"><span class="nd" style="background:#0071e3"></span>X<span class="nn">　圈圈</span></a><a href="#costume-y-clay" title="Y 捏捏"><span class="nd" style="background:#8f7be8"></span>Y<span class="nn">　捏捏</span></a><a href="#costume-z-cat" title="Z 呼嚕"><span class="nd" style="background:#3f5d91"></span>Z<span class="nn">　呼嚕</span></a></div><button type="button" id="theme" aria-label="切換淺色或深色">◐ <span id="themeN">自動</span></button></div>
+<nav class="bar" aria-label="28 套外觀">
+  <div class="wrap"><div class="nav-s"><a href="#costume-a-bubble" title="A 方方"><span class="nd" style="background:#0a8a7c"></span>A<span class="nn">　方方</span></a><a href="#costume-b-lantern" title="B 提燈"><span class="nd" style="background:#e8950f"></span>B<span class="nn">　提燈</span></a><a href="#costume-c-stamp" title="C 小印"><span class="nd" style="background:#c8321f"></span>C<span class="nn">　小印</span></a><a href="#costume-d-snail" title="D 小殼"><span class="nd" style="background:#3d7a4f"></span>D<span class="nn">　小殼</span></a><a href="#costume-e-cursor" title="E 游標"><span class="nd" style="background:#5b3df5"></span>E<span class="nn">　游標</span></a><a href="#costume-f-mochi" title="F 糰糰"><span class="nd" style="background:#e9654f"></span>F<span class="nn">　糰糰</span></a><a href="#costume-g-blackdog" title="G 小黑"><span class="nd" style="background:#f5b800"></span>G<span class="nn">　小黑</span></a><a href="#costume-h-teapot" title="H 小壺"><span class="nd" style="background:#1f44b5"></span>H<span class="nn">　小壺</span></a><a href="#costume-i-marquee" title="I 小跑"><span class="nd" style="background:#e3207f"></span>I<span class="nn">　小跑</span></a><a href="#costume-j-tether" title="J 牽牽"><span class="nd" style="background:#3560f0"></span>J<span class="nn">　牽牽</span></a><a href="#costume-k-pulse" title="K 怦怦"><span class="nd" style="background:#d4237f"></span>K<span class="nn">　怦怦</span></a><a href="#costume-l-blocks" title="L 格格"><span class="nd" style="background:#6a9f00"></span>L<span class="nn">　格格</span></a><a href="#costume-m-bell" title="M 叮叮"><span class="nd" style="background:#2e5fe8"></span>M<span class="nn">　叮叮</span></a><a href="#costume-n-gecko" title="N 小守"><span class="nd" style="background:#8fbf00"></span>N<span class="nn">　小守</span></a><a href="#costume-o-puppy" title="O 來福"><span class="nd" style="background:#d98a3d"></span>O<span class="nn">　來福</span></a><a href="#costume-p-lock" title="P 小鎖"><span class="nd" style="background:#8e8e93"></span>P<span class="nn">　小鎖</span></a><a href="#costume-q-sticky" title="Q 貼貼"><span class="nd" style="background:#f2c230"></span>Q<span class="nn">　貼貼</span></a><a href="#costume-r-bento" title="R 飽飽"><span class="nd" style="background:#9477d6"></span>R<span class="nn">　飽飽</span></a><a href="#costume-s-pangolin" title="S 捲捲"><span class="nd" style="background:#7a48a6"></span>S<span class="nn">　捲捲</span></a><a href="#costume-t-magpie" title="T 啾啾"><span class="nd" style="background:#1b86d8"></span>T<span class="nn">　啾啾</span></a><a href="#costume-u-mountain" title="U 靠山"><span class="nd" style="background:#f0762a"></span>U<span class="nn">　靠山</span></a><a href="#costume-v-kintsugi" title="V 維維"><span class="nd" style="background:#1b2547"></span>V<span class="nn">　維維</span></a><a href="#costume-w-pixel" title="W 嗶嗶"><span class="nd" style="background:#8bac0f"></span>W<span class="nn">　嗶嗶</span></a><a href="#costume-x-circle" title="X 圈圈"><span class="nd" style="background:#0071e3"></span>X<span class="nn">　圈圈</span></a><a href="#costume-y-clay" title="Y 捏捏"><span class="nd" style="background:#8f7be8"></span>Y<span class="nn">　捏捏</span></a><a href="#costume-z-cat" title="Z 呼嚕"><span class="nd" style="background:#3f5d91"></span>Z<span class="nn">　呼嚕</span></a><a href="#costume-fi-aurora" title="FANCY I 極光"><span class="nd" style="background:#3ff0ff"></span>F I<span class="nn">　極光</span></a><a href="#costume-fii-gold" title="FANCY II 香檳"><span class="nd" style="background:#c9a66b"></span>F II<span class="nn">　香檳</span></a></div><button type="button" id="theme" aria-label="切換淺色或深色">◐ <span id="themeN">自動</span></button></div>
 </nav>
 
 <div class="wrap">
@@ -3912,6 +4004,52 @@ footer a { color: var(--ink-2); }
   </div>
   <details class="cw-note"><summary>要注意</summary><ul><li>吉祥物大部分時間在睡，有人會覺得「牠是不是沒在做事」「是不是很慢」；貓給人的印象是不太聽話，跟「你說了算」有一點反；貓的吉祥物滿街都是，只能靠三花配色和兩隻不同色的耳朵來分辨；前面已經有兩隻狗（G、O）和好幾隻小動物，再加一隻貓會更難選；16px 時只剩一顆頭，睡眼變成兩條短線；三花要三個顏色，遇到只能印單色的場合（黑白文件、刻印）特色會不見。</li></ul></details>
 </section>
+
+<section class="cw cw-fi" id="costume-fi-aurora" aria-labelledby="h-cw-fi">
+  <div class="cw-head">
+    <span class="cw-icon" data-slot="appicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FANCY I"><defs><linearGradient id="cfi-ic-260" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ff0ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="15" fill="#0b1018"/><rect x="3.75" y="3.75" width="56.5" height="56.5" rx="14.25" fill="none" stroke="url(#cfi-ic-260)" stroke-opacity=".7" stroke-width="1.5"/><rect x="14" y="14" width="36" height="36" rx="11" fill="#1a2333"/><rect x="18" y="25" width="28" height="11" rx="5.5" fill="#05080d"/><rect x="22" y="28" width="7" height="5" rx="2.5" fill="#5ff3ff"/><rect x="35" y="28" width="7" height="5" rx="2.5" fill="#5ff3ff"/></svg></span>
+    <div class="cw-title">
+      <p class="cw-tag">系列 FANCY I · <code>costume-fi-aurora</code></p>
+      <h2 id="h-cw-fi">極光</h2>
+      <p class="cw-one">石墨色的夜裡亮著一道冷光：寫程式、看數字的人會喜歡的樣子</p>
+    </div>
+  </div>
+  <div class="cw-body">
+    <div class="cw-states"><figure data-slot="mascot.idle"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-idle" viewBox="0 0 120 120" aria-label="光點：平常"><g class="mbody"><ellipse cx="60" cy="108" rx="28" ry="4" fill="var(--m2, #00b8d4)" opacity=".18" class="glow"/><rect x="22" y="22" width="76" height="76" rx="24" fill="var(--m1, #141c2b)"/><rect x="22.75" y="22.75" width="74.5" height="74.5" rx="23.25" fill="none" stroke="var(--m2, #00b8d4)" stroke-opacity=".45" stroke-width="1.5"/><path d="M34 32q6-5 16-5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><rect x="30" y="46" width="60" height="24" rx="12" fill="#05080d"/><rect class="eye" x="39" y="52" width="15" height="12" rx="6" fill="var(--mi, #5ff3ff)"/><rect class="eye" x="66" y="52" width="15" height="12" rx="6" fill="var(--mi, #5ff3ff)"/><circle cx="60" cy="14" r="4" fill="var(--mb, #7c5cff)"/><path d="M60 18v4" stroke="var(--m1, #141c2b)" stroke-width="3"/><path d="M52 82h16" stroke="var(--m2, #00b8d4)" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g></svg><figcaption>平常</figcaption></figure><figure data-slot="mascot.think"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-think" viewBox="0 0 120 120" aria-label="光點：想事情"><g class="mbody"><rect x="22" y="22" width="76" height="76" rx="24" fill="var(--m1, #141c2b)"/><rect x="22.75" y="22.75" width="74.5" height="74.5" rx="23.25" fill="none" stroke="var(--m2, #00b8d4)" stroke-opacity=".45" stroke-width="1.5"/><rect x="30" y="46" width="60" height="24" rx="12" fill="#05080d"/><clipPath id="cfi-vz-262"><rect x="30" y="46" width="60" height="24" rx="12"/></clipPath><g clip-path="url(#cfi-vz-262)"><rect class="scan" x="52" y="50" width="16" height="16" rx="8" fill="var(--mi, #5ff3ff)"/></g><circle cx="60" cy="14" r="4" fill="var(--mb, #7c5cff)"/><path d="M60 18v4" stroke="var(--m1, #141c2b)" stroke-width="3"/><circle cx="54" cy="83" r="2" fill="var(--m2, #00b8d4)"/><circle cx="60" cy="83" r="2" fill="var(--m2, #00b8d4)" opacity=".6"/><circle cx="66" cy="83" r="2" fill="var(--m2, #00b8d4)" opacity=".3"/></g></svg><figcaption>想事情</figcaption></figure><figure data-slot="mascot.happy"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-happy" viewBox="0 0 120 120" aria-label="光點：完成"><g class="mbody"><rect x="22" y="22" width="76" height="76" rx="24" fill="var(--m1, #141c2b)"/><rect x="22.75" y="22.75" width="74.5" height="74.5" rx="23.25" fill="none" stroke="var(--m2, #00b8d4)" stroke-opacity=".45" stroke-width="1.5"/><rect x="30" y="46" width="60" height="24" rx="12" fill="#05080d"/><path d="M40 62q6.5-9 13 0M67 62q6.5-9 13 0" fill="none" stroke="var(--mi, #5ff3ff)" stroke-width="3.6" stroke-linecap="round"/><circle cx="60" cy="14" r="4" fill="var(--mb, #7c5cff)"/><path d="M60 18v4" stroke="var(--m1, #141c2b)" stroke-width="3"/><path d="M51 80q9 7 18 0" fill="none" stroke="var(--m2, #00b8d4)" stroke-width="3" stroke-linecap="round"/></g><g class="pop"><circle cx="101" cy="19" r="13" fill="var(--ok, #0f8a55)" stroke="var(--bg, #eef2f6)" stroke-width="3"/><path d="M94.5 19.5l4.6 4.6 8.4-9.4" fill="none" stroke="var(--bg, #eef2f6)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg><figcaption>完成</figcaption></figure><figure data-slot="mascot.warn"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-warn" viewBox="0 0 120 120" aria-label="光點：要你確認"><g class="mbody"><rect x="22" y="22" width="76" height="76" rx="24" fill="var(--m1, #141c2b)"/><rect x="22.75" y="22.75" width="74.5" height="74.5" rx="23.25" fill="none" stroke="var(--warn, #a05c00)" stroke-opacity=".7" stroke-width="1.5"/><rect x="30" y="46" width="60" height="24" rx="12" fill="#05080d"/><rect class="eye" x="41" y="50" width="12" height="16" rx="6" fill="var(--warn, #a05c00)"/><rect class="eye" x="67" y="50" width="12" height="16" rx="6" fill="var(--warn, #a05c00)"/><circle cx="60" cy="14" r="4" fill="var(--warn, #a05c00)"/><path d="M60 18v4" stroke="var(--m1, #141c2b)" stroke-width="3"/><path d="M52 82q4-4 8 0t8 0" fill="none" stroke="var(--m2, #00b8d4)" stroke-width="3" stroke-linecap="round"/></g><g class="pop"><path d="M101 5l14 25H87z" fill="var(--warn, #a05c00)" stroke="var(--warn, #a05c00)" stroke-width="5" stroke-linejoin="round"/><path d="M101 13v9" stroke="var(--bg, #eef2f6)" stroke-width="3.2" stroke-linecap="round"/><circle cx="101" cy="27" r="1.9" fill="var(--bg, #eef2f6)"/></g></svg><figcaption>要你確認</figcaption></figure></div>
+    <div class="cw-open">
+      <div class="cw-screen" data-slot="opening" data-letter="FI"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" class="op op-FI" role="img" aria-label="極光：開場"><defs><radialGradient id="cfi-g1-266" cx="78%" cy="0%" r="70%"><stop offset="0" stop-color="var(--accent2, #6a4cff)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent2, #6a4cff)" stop-opacity="0"/></radialGradient><radialGradient id="cfi-g2-266" cx="10%" cy="100%" r="70%"><stop offset="0" stop-color="var(--accent, #0087a3)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent, #0087a3)" stop-opacity="0"/></radialGradient><pattern id="cfi-gr-266" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line, #d8dfe8)" stroke-width="1"/></pattern><linearGradient id="cfi-wm-266" x1="0" x2="1"><stop offset="0" stop-color="var(--accent, #0087a3)"/><stop offset="1" stop-color="var(--accent2, #6a4cff)"/></linearGradient></defs><rect width="480" height="250" fill="var(--bg, #eef2f6)"/><rect class="grid" width="480" height="250" fill="url(#cfi-gr-266)" opacity=".6"/><rect width="480" height="250" fill="url(#cfi-g1-266)"/><rect width="480" height="250" fill="url(#cfi-g2-266)"/><circle class="ring" cx="240" cy="86" r="46" fill="none" stroke="var(--accent, #0087a3)" stroke-width="1.5"/><g class="om"><svg class="masc st-idle" viewBox="0 0 120 120" x="196" y="42" width="88" height="88" overflow="visible"><g class="mbody"><rect x="22" y="22" width="76" height="76" rx="24" fill="var(--m1, #141c2b)"/><rect x="22.75" y="22.75" width="74.5" height="74.5" rx="23.25" fill="none" stroke="var(--m2, #00b8d4)" stroke-opacity=".5" stroke-width="1.5"/><rect x="30" y="46" width="60" height="24" rx="12" fill="#05080d"/><rect class="eye" x="39" y="52" width="15" height="12" rx="6" fill="var(--mi, #5ff3ff)"/><rect class="eye" x="66" y="52" width="15" height="12" rx="6" fill="var(--mi, #5ff3ff)"/><circle cx="60" cy="14" r="4" fill="var(--mb, #7c5cff)"/><path d="M60 18v4" stroke="var(--m1, #141c2b)" stroke-width="3"/></g></svg></g><g class="wm ow" font-family="'Noto Sans TC',-apple-system,system-ui,sans-serif" font-weight="900" font-size="38" fill="url(#cfi-wm-266)" text-anchor="middle" letter-spacing="10"><text class="l cfi-v0" x="184" y="176">S</text><text class="l cfi-v1" x="212" y="176">Y</text><text class="l cfi-v2" x="242" y="176">N</text><text class="l cfi-v3" x="273" y="176">O</text><text class="l cfi-v4" x="303" y="176">X</text></g><text class="ot" x="240" y="206" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="12" letter-spacing="2">LOCAL · PRIVATE · YOURS</text></svg></div>
+      <button class="cw-replay" type="button" data-replay="FI">↻ 重播開場</button>
+    </div>
+  </div>
+  <div class="cw-foot">
+    <div class="cw-wm" data-slot="wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" class="wordmark" role="img" aria-label="SYNOX"><defs><linearGradient id="cfi-wm2-267" x1="0" x2="1"><stop offset="0" stop-color="var(--accent, #0087a3)"/><stop offset="1" stop-color="var(--accent2, #6a4cff)"/></linearGradient></defs><text class="wm" x="4" y="46" font-family="'Noto Sans TC',-apple-system,system-ui,sans-serif" font-weight="900" font-size="46" letter-spacing="10" fill="url(#cfi-wm2-267)">SYNOX</text></svg><span class="cw-sw"><i style="background:var(--bg)" title="--bg"></i><i style="background:var(--surface)" title="--surface"></i><i style="background:var(--accent)" title="--accent"></i><i style="background:var(--accent2)" title="--accent2"></i><i style="background:var(--soft)" title="--soft"></i><i style="background:var(--m1)" title="--m1"></i></span></div>
+    <a class="cw-dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/costume-fi-aurora-1.0.0.synoxpack" target="_blank" rel="noopener">下載 .synoxpack</a>
+  </div>
+  <details class="cw-note"><summary>要注意</summary><ul><li>淺色版的冷青在白底上偏亮，小字改用深一階的 #0087a3；漸層只用在大面積（字標、開場），文字一律單色。</li><li>深色最好看；投影片、白天戶外看淺色會比較普通。</li><li>開場和字標用文字畫（不是外框路徑）：電腦沒有 Noto Sans TC 時會換成系統字，粗細會差一點。</li></ul></details>
+</section>
+
+<section class="cw cw-fii" id="costume-fii-gold" aria-labelledby="h-cw-fii">
+  <div class="cw-head">
+    <span class="cw-icon" data-slot="appicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FANCY II"><rect x="3" y="3" width="58" height="58" rx="8" fill="#16181d"/><rect x="7" y="7" width="50" height="50" rx="4" fill="none" stroke="#c9a66b" stroke-width="1"/><path d="M32 13l15 6v12c0 9-6.5 15.5-15 19-8.5-3.5-15-10-15-19V19z" fill="#1d1f25" stroke="#c9a66b" stroke-width="1.5"/><circle cx="27" cy="29" r="2.4" fill="#f6e7c8"/><circle cx="37" cy="29" r="2.4" fill="#f6e7c8"/><path d="M28 36q4 3 8 0" fill="none" stroke="#c9a66b" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <div class="cw-title">
+      <p class="cw-tag">系列 FANCY II · <code>costume-fii-gold</code></p>
+      <h2 id="h-cw-fii">香檳</h2>
+      <p class="cw-one">墨黑配一道香檳金：像一本訂製的記事本，開會時打開也不失禮</p>
+    </div>
+  </div>
+  <div class="cw-body">
+    <div class="cw-states"><figure data-slot="mascot.idle"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-idle" viewBox="0 0 120 120" aria-label="印記：平常"><g class="mbody"><path d="M60 12l38 14v28c0 24-16 41-38 52-22-11-38-28-38-52V26z" fill="var(--m1, #16181d)"/><path d="M60 19l31 11.5v23.5c0 20-13 34.5-31 44-18-9.5-31-24-31-44V30.5z" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="1.4"/><circle class="eye" cx="48" cy="52" r="4.6" fill="var(--mi, #f6e7c8)"/><circle class="eye" cx="72" cy="52" r="4.6" fill="var(--mi, #f6e7c8)"/><path d="M52 68q8 6 16 0" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="3" stroke-linecap="round"/><path d="M60 82v8M56 86h8" stroke="var(--m2, #c9a66b)" stroke-width="1.6" stroke-linecap="round"/></g></svg><figcaption>平常</figcaption></figure><figure data-slot="mascot.think"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-think" viewBox="0 0 120 120" aria-label="印記：想事情"><clipPath id="cfii-sh-272"><path d="M60 12l38 14v28c0 24-16 41-38 52-22-11-38-28-38-52V26z"/></clipPath><g class="mbody"><path d="M60 12l38 14v28c0 24-16 41-38 52-22-11-38-28-38-52V26z" fill="var(--m1, #16181d)"/><g clip-path="url(#cfii-sh-272)"><rect class="sheen" x="50" y="0" width="14" height="120" fill="var(--m2, #c9a66b)" opacity=".22" transform="skewX(-18)"/></g><path d="M60 19l31 11.5v23.5c0 20-13 34.5-31 44-18-9.5-31-24-31-44V30.5z" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="1.4"/><g transform="translate(2 -2)"><circle class="eye" cx="48" cy="52" r="4.6" fill="var(--mi, #f6e7c8)"/><circle class="eye" cx="72" cy="52" r="4.6" fill="var(--mi, #f6e7c8)"/></g><path d="M55 69h10" stroke="var(--m2, #c9a66b)" stroke-width="3" stroke-linecap="round"/></g></svg><figcaption>想事情</figcaption></figure><figure data-slot="mascot.happy"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-happy" viewBox="0 0 120 120" aria-label="印記：完成"><g class="mbody"><path d="M60 12l38 14v28c0 24-16 41-38 52-22-11-38-28-38-52V26z" fill="var(--m1, #16181d)"/><path d="M60 19l31 11.5v23.5c0 20-13 34.5-31 44-18-9.5-31-24-31-44V30.5z" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="1.4"/><path d="M42 54q6-7 12 0M66 54q6-7 12 0" fill="none" stroke="var(--mi, #f6e7c8)" stroke-width="3.2" stroke-linecap="round"/><path d="M50 66q10 9 20 0" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="3" stroke-linecap="round"/></g><g class="pop"><circle cx="101" cy="19" r="13" fill="var(--ok, #256b46)" stroke="var(--bg, #f4f1ec)" stroke-width="3"/><path d="M94.5 19.5l4.6 4.6 8.4-9.4" fill="none" stroke="var(--bg, #f4f1ec)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg><figcaption>完成</figcaption></figure><figure data-slot="mascot.warn"><svg xmlns="http://www.w3.org/2000/svg" class="masc st-warn" viewBox="0 0 120 120" aria-label="印記：要你確認"><g class="mbody"><path d="M60 12l38 14v28c0 24-16 41-38 52-22-11-38-28-38-52V26z" fill="var(--m1, #16181d)"/><path d="M60 19l31 11.5v23.5c0 20-13 34.5-31 44-18-9.5-31-24-31-44V30.5z" fill="none" stroke="var(--warn, #8f5a00)" stroke-width="1.4"/><circle class="eye" cx="48" cy="52" r="5.6" fill="var(--mi, #f6e7c8)"/><circle class="eye" cx="72" cy="52" r="5.6" fill="var(--mi, #f6e7c8)"/><path d="M53 70q3.5-4 7 0t7 0" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="3" stroke-linecap="round"/></g><g class="pop"><path d="M101 5l14 25H87z" fill="var(--warn, #8f5a00)" stroke="var(--warn, #8f5a00)" stroke-width="5" stroke-linejoin="round"/><path d="M101 13v9" stroke="var(--bg, #f4f1ec)" stroke-width="3.2" stroke-linecap="round"/><circle cx="101" cy="27" r="1.9" fill="var(--bg, #f4f1ec)"/></g></svg><figcaption>要你確認</figcaption></figure></div>
+    <div class="cw-open">
+      <div class="cw-screen" data-slot="opening" data-letter="FII"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" class="op op-FII" role="img" aria-label="香檳：開場"><rect width="480" height="250" fill="var(--bg, #f4f1ec)"/><rect x="14" y="14" width="452" height="222" fill="none" stroke="var(--m2, #c9a66b)" stroke-opacity=".55" stroke-width="1"/><rect x="20" y="20" width="440" height="210" fill="none" stroke="var(--m2, #c9a66b)" stroke-opacity=".25" stroke-width=".8"/><g class="om"><svg class="masc st-idle" viewBox="0 0 120 120" x="204" y="34" width="72" height="72" overflow="visible"><g class="mbody"><path d="M60 12l38 14v28c0 24-16 41-38 52-22-11-38-28-38-52V26z" fill="var(--m1, #16181d)"/><path d="M60 19l31 11.5v23.5c0 20-13 34.5-31 44-18-9.5-31-24-31-44V30.5z" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="1.6"/><circle class="eye" cx="48" cy="52" r="4.6" fill="var(--mi, #f6e7c8)"/><circle class="eye" cx="72" cy="52" r="4.6" fill="var(--mi, #f6e7c8)"/><path d="M52 68q8 6 16 0" fill="none" stroke="var(--m2, #c9a66b)" stroke-width="3" stroke-linecap="round"/></g></svg></g><g class="wm ow" font-family="'Noto Serif TC','Times New Roman',serif" font-weight="700" font-size="34" fill="currentColor" text-anchor="middle"><text class="l cfii-v0" x="176" y="160">S</text><text class="l cfii-v1" x="208" y="160">Y</text><text class="l cfii-v2" x="241" y="160">N</text><text class="l cfii-v3" x="275" y="160">O</text><text class="l cfii-v4" x="306" y="160">X</text></g><g class="rule"><path d="M170 178h52M258 178h52" stroke="var(--m2, #c9a66b)" stroke-width="1"/><path d="M240 173l5 5-5 5-5-5z" fill="var(--m2, #c9a66b)"/></g><text class="ot" x="240" y="204" text-anchor="middle" font-family="'Noto Sans TC',system-ui,sans-serif" font-size="12">您的私人助理</text></svg></div>
+      <button class="cw-replay" type="button" data-replay="FII">↻ 重播開場</button>
+    </div>
+  </div>
+  <div class="cw-foot">
+    <div class="cw-wm" data-slot="wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" class="wordmark" role="img" aria-label="SYNOX"><text class="wm" x="4" y="44" font-family="'Noto Serif TC','Times New Roman',serif" font-weight="700" font-size="42" letter-spacing="14" fill="currentColor">SYNOX</text><path d="M6 54h222" stroke="var(--m2, #c9a66b)" stroke-width="1"/></svg><span class="cw-sw"><i style="background:var(--bg)" title="--bg"></i><i style="background:var(--surface)" title="--surface"></i><i style="background:var(--accent)" title="--accent"></i><i style="background:var(--accent2)" title="--accent2"></i><i style="background:var(--soft)" title="--soft"></i><i style="background:var(--m1)" title="--m1"></i></span></div>
+    <a class="cw-dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/costume-fii-gold-1.0.0.synoxpack" target="_blank" rel="noopener">下載 .synoxpack</a>
+  </div>
+  <details class="cw-note"><summary>要注意</summary><ul><li>金色在淺色底上對比不夠，所以文字用深一階的古銅 #8a5f24，亮金 #c9a66b 只用在細線和吉祥物。</li><li>開場和字標用襯線字；電腦沒有 Noto Serif TC 時會換成系統的襯線字，味道會淡一點。</li></ul></details>
+</section>
 </main>
 
 <footer>
@@ -3919,7 +4057,7 @@ footer a { color: var(--ink-2); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/tag/v0.6.0" target="_blank" rel="noopener">發佈頁 v0.6.0</a>
   <a href="index.html">全部工具</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">線上版 <a href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR</a> · 本機版 docs/site/wardrobe.html · 頁面版本 <span data-stamp>3298e505b1 · 2026-12-05</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">線上版 <a href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR</a> · 本機版 docs/site/wardrobe.html · 頁面版本 <span data-stamp>818c4f7746 · 2026-12-07</span></p>
 </div>
 
 <script>
