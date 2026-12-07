@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- **衣櫃多兩套：FANCY I「極光」`costume-fi-aurora` 1.0.0、FANCY II「香檳」`costume-fii-gold` 1.0.0（kind=theme、stage alpha，尚未實機驗證）**：極光是科技風（石墨底、冷青＋紫、戴護目鏡的方塊吉祥物「光點」），香檳是商務風（暖石灰底、墨黑字、香檳金細線、盾形徽章吉祥物「印記」）；跟 A–Z 一樣只有 SVG 和 CSS、不帶程式，過 `build_costumes.py check` 與 SYNOX 安裝時的第 1、2 關與消毒。`scripts/build_costumes.py` 支援多個字母的系列代號（`costume-<代號>-<名字>`；id `c<代號>-`、keyframes `th-<代號>-`）、`about.json` 多了選用的 `label`（「FANCY I」）與 `short`（導覽列的短名）；公開頁、`index.json`、打包都是 A–Z 先、FANCY 排最後。衣櫃頁重新產生（28 套；「全部下載」的數字改由樣板帶入），`docs/costume-token-usage.md` 重產。下載連結要等下一次發佈才有檔。
+
 ### Changed
 - **GitHub 帳號改名，連結改用新帳號名（不動任何工具的版本）**：`scripts/links.py` 的 `REPO_URL`、入口頁與衣櫃頁的樣板、`docs/site/*.html`、`docs/site-tools.json`、`README.md`、`docs/RELEASING.md` 裡 `github.com/<帳號>/…` 的網址都換成新帳號名，不再靠 GitHub 的舊名轉址（舊名被別人註冊後轉址就失效）。改到的頁重新蓋頁面版本；線上頁的 rev 不動，跟下一次發佈一起上線。已發佈的 v0.6.0 檔案與 `index.json` 不重做。工具內 README 連到其他 repo 的三處（`claude-resetter`、`usb-keys`、`video-notes`）要升工具版本，這次沒動。
 
