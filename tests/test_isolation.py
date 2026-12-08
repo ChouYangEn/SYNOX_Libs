@@ -28,7 +28,7 @@ def words(who):
 
 # 工具 → (寫一筆的指令（{} 是那個人的字）, 讀的指令, 面板 route（沒有＝None）, 面板會不會列出那個字)
 CASES = {
-    "notes": ("/note {}", ("/note_list", "/note_list 祕密"), None, False),
+    "notes": ("/note {}", ("/note_find", "/note_find 祕密", "/note_list", "/note_today", "/note_month"), "today", True),
     "todo": ("/todo {} 今天", ("/todo_list", "/todo_list all", "/todo_list today"), "today", True),
     "calendar": ("/cal 今天 14:00 {}", ("/cal_today", "/cal_week", "/cal_list"), "today", True),
     "bullet": ("/bj • {}", ("/bj_today", "/bj_month"), "today", True),
@@ -173,7 +173,8 @@ def _money_files_per_person(data, people):
 
 FIRST_WRITE = {"calendar": ("/cal 明天 9:00 {}", "events", "title"),
                "todo": ("/todo {}", "items", "text"),
-               "bullet": ("/bj • {}", "entries", "text")}
+               "bullet": ("/bj • {}", "entries", "text"),
+               "notes": ("/note • {}", "entries", "text")}
 
 
 @pytest.mark.parametrize("name", sorted(FIRST_WRITE))

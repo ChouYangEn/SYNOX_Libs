@@ -7,6 +7,9 @@
   /bj_done <編號>     任務打勾
   /bj_rm <編號>       刪掉一筆（記錯、分類猜錯時用）
   /bj_col [名稱]      主題清單（collection）：不寫＝列出全部；寫名稱＝看那一本。記進去用 /bj <內容> col=<名稱>
+  /bj_export          把全部資料搬到新的子彈筆記（notes 0.2 起的 /note）：回幾則 /note_import …，整段貼回去
+
+0.1.4 是最後一版：子彈筆記已經跟隨手記合成 notes（指令 /note…）。這一版照樣能用，每次回覆多一行提示怎麼搬。
 
 資料經 pack.store.of(user)（保管箱，密文）：
     {"entries": [{id, kind: task|event|note, text, day: "YYYY-MM-DD", state: open|done|migrated|cancelled,
@@ -43,6 +46,11 @@ EVENT_WORDS = ("開會", "會議", "聚餐", "約會", "約了", "生日", "面�
 TASK_WORDS = ("記得", "要", "得", "該", "買", "繳", "寄", "回覆", "回信", "打給", "打電話", "預約", "整理", "完成",
               "處理", "交", "付", "訂", "洗", "修", "準備", "寫", "讀完", "報名", "申請", "退")
 TIME_HINT = re.compile(r"\d{1,2}:\d{2}|[0-9一二三四五六七八九十兩]{1,3}\s*[點点](?![點点])")
+MERGED_HINT = "\nℹ️ 子彈筆記已經合併到 /note（新版「📓 子彈筆記」）。/bj_export 把資料搬過去。"
+EXPORT_TAG = "bj1"                 # notes 的 /note_import 認這個開頭；格式寫在 export_chunks()
+EXPORT_MAX = 1800                  # 一則 /note_import 最多幾個字（SYNOX 一個欄位 2000 字內）
+EXPORT_KIND = {"task": "t", "event": "e", "note": "n"}
+EXPORT_STATE = {"open": "o", "done": "d", "migrated": "m", "cancelled": "x"}
 MIGRATE_PREFIX = "bjm:"
 MIGRATE_TTL = 24 * 3600
 STATE_MARK = {"open": "•", "done": "×", "migrated": ">", "cancelled": "✗"}
@@ -103,6 +111,26 @@ def migrate_candidates(entries, today: date):
                    and not e.get("col") and e["day"] < iso), key=lambda e: e["id"])
 
 
+def export_chunks(entries) -> list:
+    """全部資料 → 幾則「/note_import bj1 段¶段¶…」。一段＝id|YYYYMMDD|t/e/n|o/d/m/x|from|col|text（text 最後，裡面有 | 沒關係）。
+    換行與 ¶ 換成空白（指令本來就收不到換行）；col 的 | 換成 ／；text 裡的「 data=」換成全形＝。一段太長就截短，一則不超過 EXPORT_MAX 字。"""
+    head = f"/note_import {EXPORT_TAG} "
+    out, cur = [], []
+    for e in sorted(entries, key=lambda x: x["id"]):
+        text = " ".join(str(e.get("text", "")).replace("¶", " ").split())[:600]
+        text = re.sub(r"(?i)(^|\s)data=", r"\1data＝", text)      # /note_import 的欄位名：不要被當成新的欄位
+        col = " ".join(str(e.get("col") or "").replace("¶", " ").replace("|", "／").split())
+        part = "|".join([str(e["id"]), e["day"].replace("-", ""), EXPORT_KIND.get(e["kind"], "n"),
+                         EXPORT_STATE.get(e.get("state", "open"), "o"), str(e.get("from") or ""), col, text])
+        if cur and len(head) + len(" ¶ ".join(cur + [part])) > EXPORT_MAX:
+            out.append(head + " ¶ ".join(cur))
+            cur = []
+        cur.append(part)
+    if cur:
+        out.append(head + " ¶ ".join(cur))
+    return out
+
+
 def install(app, pack):
     g = pack.group
 
@@ -130,7 +158,7 @@ def install(app, pack):
         append(user, entry)
         where = f"「{entry['col']}」" if entry["col"] else "今天"
         hint = "" if values.get("kind") else f"\n（{KIND_NAMES[kind]}；猜錯了就 /bj_rm {entry['id']} 再用 • ○ – 開頭重記）"
-        api.send_message(chat_id, f"📓 記到{where}：{line(entry)}{hint}")
+        api.send_message(chat_id, f"📓 記到{where}：{line(entry)}{hint}{MERGED_HINT}")
 
     def today_(api, chat_id, user, values):
         today = now().date()
@@ -140,7 +168,7 @@ def install(app, pack):
         old = migrate_candidates(entries(user), today)
         if old:
             lines.append(f"----\n以前還有 {len(old)} 件任務沒處理 → /bj_migrate")
-        api.send_message(chat_id, "\n".join(lines))
+        api.send_message(chat_id, "\n".join(lines) + MERGED_HINT)
 
     def month(api, chat_id, user, values):
         today = now().date()
@@ -306,6 +334,16 @@ def install(app, pack):
                         Field("kind", "種類 task／event／note（不寫＝看開頭符號或字猜）", choices=KINDS),
                         Field("col", "記進哪一本主題清單（不寫＝今天的每日記錄）", check=check_col),
                         Field("date", "記在哪一天 YYYY-MM-DD（補記用；不寫＝今天）", check=check_ymd)])
+    def export(api, chat_id, user, values):
+        chunks = export_chunks(entries(user))
+        if not chunks:
+            api.send_message(chat_id, "📦 沒有資料要搬。直接用新的 /note 就好，這個舊工具可以到設定頁移除。")
+            return
+        api.send_message(chat_id, f"📦 共 {len(entries(user))} 筆，分成 {len(chunks)} 則。先裝好新版「📓 子彈筆記」（notes 0.2 以上），"
+                                  "再把下面每一則整段複製、原樣送出（同一則送兩次不會重複）。搬完可以到設定頁移除這個舊工具。")
+        for chunk in chunks:
+            api.send_message(chat_id, chunk)
+
     kit.command(g, "today", today_, "今天的每日記錄")
     kit.command(g, "month", month, "月誌（每一天＋還沒做完的任務）",
                 fields=[Field("month", "月份 YYYY-MM（不寫＝這個月）", check=check_month)])
@@ -316,6 +354,7 @@ def install(app, pack):
                 fields=[Field("n", "編號", required=True, check=kit.positive_int)])
     kit.command(g, "col", col, "主題清單：不寫＝列出全部，寫名稱＝看那一本",
                 fields=[Field("name", "清單名稱", check=check_col)])
+    kit.command(g, "export", export, "把資料搬到新的子彈筆記（/note）：回幾則 /note_import，整段貼回去", ai=False)
     try:
         app.registry.bind_callback(MIGRATE_PREFIX, migrate_node.path, on_migrate)
     except ValueError:

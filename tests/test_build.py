@@ -20,7 +20,7 @@ from synox.packs.manifest import STAGES
 from synox.sdk import author
 
 # 每個工具裝好之後試一個指令：(指令, 回覆裡要有的字)
-SMOKE = {"money": ("/money 120 午餐", "120"), "notes": ("/note 買牛奶", "記下了"),
+SMOKE = {"money": ("/money 120 午餐", "120"), "notes": ("/note 買牛奶", "記到今天"),
          "calendar": ("/cal 明天 14:00 看牙醫", "加好了"), "diary": ("/diary 今天很好", "記進「一則一則記下來」"), "todo": ("/todo 買牛奶", "加好了"), "bullet": ("/bj • 買牛奶", "記到今天"),
          "guitar": ("/chord Am", "🎸 Am · 開放"),          # 0.4 起只回圖：圖說＝名稱＋短標籤（不再附按法文字）
          "projects": ("/proj 範例專案", "開始追蹤"),

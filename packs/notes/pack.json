@@ -1,18 +1,44 @@
 {
   "name": "notes",
-  "title": "📒 隨手記",
-  "summary": "記一筆、找、刪（加密存在這台電腦）",
-  "version": "0.1.2",
+  "title": "📓 子彈筆記",
+  "summary": "隨手記一筆、今天、月誌、把沒做完的搬到今天、主題清單、找（• 任務 ○ 事件 – 筆記；加密存在這台電腦）",
+  "version": "0.2.0-alpha.1",
   "stage": "alpha",
   "kind": "python",
   "group": "note",
+  "category": "記錄與日記",
   "access": "member",
   "surfaces": ["dm"],
   "data": "user",
   "order": 10,
   "python": { "module": "pack" },
-  "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2", "sdk": ">=0.2,<0.3" },
+  "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2.2", "sdk": ">=0.2.3,<0.3" },
   "capabilities": [],
   "skill": "SKILL.md",
-  "storage": "vault"
+  "storage": "vault",
+  "data_schema": { "version": 1, "files": ["store"] },
+  "agent": {
+    "index": "隨手記一筆、子彈筆記（任務、事件、筆記）、今天與月誌、主題清單、找筆記",
+    "triggers": ["筆記", "記一下", "幫我記", "記住", "待做", "子彈筆記", "手帳", "月誌", "遷移", "書單", "我記過"],
+    "load": "on_trigger",
+    "skill": { "file": "SKILL.md" },
+    "provides": ["notes.capture", "notes.journal"]
+  },
+  "help": {
+    "featured": ["add", "today", "month", "migrate", "find"],
+    "commands": {
+      "add": {"plain": "記一筆；沒寫符號就是筆記",
+              "examples": ["買牛奶要低脂的", {"text": "• 繳電費", "note": "任務"}, {"text": "原子習慣 col=書單", "note": "記進書單"}],
+              "alias_suggest": ["筆記"]},
+      "today": {"plain": "今天記了什麼"},
+      "month": {"plain": "這個月每一天記了什麼、還有哪些任務沒做"},
+      "migrate": {"plain": "以前沒做完的任務一件一件決定"},
+      "find": {"plain": "找以前記的", "examples": ["牛奶"]}
+    }
+  },
+  "web": { "panel": "panel.html", "api": ["GET /today"] },
+  "site": {
+    "line": "隨手記一筆，也能當子彈筆記：• 任務 ○ 事件 – 筆記、今天、月誌、把沒做完的搬到今天",
+    "example": "/note 買牛奶"
+  }
 }

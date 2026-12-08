@@ -38,7 +38,7 @@ ALL_PACK_NAMES = tuple(os.path.basename(f) for f in _synox.pack_folders())  # �
 # 模組層級狀態…）看 PYTHON_PACKS，其餘的關卡照樣每個工具都跑
 CLI_PACKS = tuple(n for n in ALL_PACK_NAMES if synox_manifest.read(os.path.join(PACKS, n)).kind == "cli")
 PYTHON_PACKS = tuple(n for n in PACK_NAMES if n not in CLI_PACKS)
-PLANNER = ("calendar", "todo", "bullet")                                     # make_bot（假 store）測得了的
+PLANNER = ("calendar", "todo", "bullet", "notes")                                   # make_bot（假 store）測得了的
 OTHER_ID = 555
 # 2026-11-09 是星期一；測試的「現在」固定在這一刻
 MONDAY = datetime(2026, 11, 9, 9, 30)

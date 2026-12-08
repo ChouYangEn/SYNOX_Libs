@@ -119,7 +119,7 @@ def test_every_tool_loads_together(tmp_path):
     groups = [p.manifest.group for p in app.extras["synox_packs"]]
     assert len(groups) == len(set(groups)) == len(ALL_PACK_NAMES)     # 私人工具的群組也不能撞
     assert "加好了" in say(app, api, OWNER_ID, "/todo 買牛奶")
-    assert "記下了" in say(app, api, OWNER_ID, "/note 買牛奶")
+    assert "記到今天" in say(app, api, OWNER_ID, "/note 買牛奶")
 
 
 PANEL_PACKS = [n for n in PACK_NAMES if os.path.isfile(os.path.join(PACKS, n, "panel.html"))]
