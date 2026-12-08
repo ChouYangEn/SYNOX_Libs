@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`guitar` 0.4.0 → 0.4.1-alpha.1（尚未實機驗證）：AI 不再自己排六弦 TAB、和弦＋分散一次叫對工具**：實機回報 AI 回 Am 的六弦文字譜弦序讀反（e0 B2 G2 D1），是 AI 照「Am：x 0 2 2 1 0」這一行自己排的（工具的按法沒錯）；現在經 AI 呼叫或 channel 不收圖時，工具附排好的文字 TAB（第1弦在上、等寬）＋每根手指，一行按法標明「第6弦→第1弦」；`chord__arp` 的描述與 SKILL 寫明它也附和弦圖、同一句要和弦又要分散只叫它，SKILL 禁止自己寫 TAB／指法；arp 圖送不出去時改送文字版按法。`tests/test_guitar_diagrams.py` 補案例。
 - **`money` 0.5.0-alpha.2 → 0.5.0-alpha.3（**alpha，尚未實機驗證**）：「可能重複」提示改準、選項都能執行**：以前只要同金額、同帳戶、差一天內就算重複（午餐 10,000 與「APPL 股票」10,000 被誤報），現在說明完全沒共同字或類別不同就不算；提醒寫出新舊編號與組號，並指明 `money__dedup`（keep_both／delete_newer／merge）與 `money__rm`（DANGER，先出確認卡）給 AI 叫，SKILL／record.md 補對照；`tests/money/engine/test_dedup.py`、`test_ledger.py` 補案例。
 - **發佈流程：每個工具各自的版本 tag，`VERSION` 凍結（不動任何工具的版本）**：工具發佈＝升 `pack.json` 的 `version` ＋ 簽章 tag `<name>/v<version>` ＋ 原地更新現有目錄發佈頁；根目錄 `VERSION`（0.6.0）與 `v<VERSION>` tag 不動，只有工具庫本身的 index／打包／簽章格式變了才升；SDK 版本在 SYNOX（`requires.sdk`）；新的 `scripts/pack_tags.py` 列出這次要建的 tag、`--check` 驗 tag 指到發佈 commit、`--index` 擋「同名同版本 sha256 變了」；`docs/RELEASING.md`、`docs/CONTRIBUTING-TOOLS.md` 補規則，`tests/test_pack_tags.py`。
 - **`guitar` 0.4.0-alpha.1 → 0.4.0（使用者已在真的環境實機驗證 0.4.0，確認能用）**：只拿掉 `-alpha.1` 後綴與 README 的「尚未實機驗證」說明，程式沒變；`stage` 仍是 `alpha`。公開頁與發佈檔仍是 v0.6.0 的 alpha.1，跟下一次發佈一起更新。

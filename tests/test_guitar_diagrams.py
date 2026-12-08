@@ -294,15 +294,43 @@ def test_ai_calls_get_text_and_the_user_gets_the_picture_without_buttons(bot):
     cap = capture.CaptureApi(bot.api, OWNER)
     bot.app.dispatcher.handle(cap, Inbound("test", OWNER, OWNER, "/chord D/F# Bb F Gm Cm", username="u"))
     seen = cap.close()
-    assert "D/F#：2 x 0 2 3 2（開放）" in seen and "已直接傳給使用者 1 張圖" in seen       # AI 看不到圖：給它一行按法
+    assert "D/F#：2 x 0 2 3 2（開放；第6弦→第1弦）" in seen and "已直接傳給使用者 1 張圖" in seen   # AI 看不到圖：給它一行按法
+    assert "e(1)|-2--|" in seen and "E(6)|-2--|" in seen and "給 AI" in seen     # ＋工具排好的文字 TAB（第1弦在上）
+    assert "D/F#：食指第6弦第2格" in seen
     assert shots.sent and shots.sent[0]["markup"] is None
+
+
+def test_ai_gets_a_ready_text_tab_with_strings_in_order(bot):
+    """實機回報：AI 拿到「Am：x 0 2 2 1 0」自己排六弦 TAB，把弦序讀反（e0 B2 G2 D1）。現在工具直接給排好的 TAB。"""
+    capture = pytest.importorskip("synox.agent.capture")
+    Shots(bot.api)
+    cap = capture.CaptureApi(bot.api, OWNER)
+    bot.app.dispatcher.handle(cap, Inbound("test", OWNER, OWNER, "/chord Am", username="u"))
+    seen = cap.close()
+    for row in ("e(1)|-0-|", "B(2)|-1-|", "G(3)|-2-|", "D(4)|-2-|", "A(5)|-0-|", "E(6)|-x-|"):
+        assert row in seen, row
+    assert "Am：食指第2弦第1格、中指第4弦第2格、無名指第3弦第2格" in seen
+    assert "不要自己重排弦序" in seen
+
+
+def test_ai_arp_says_the_diagrams_are_already_sent(bot):
+    capture = pytest.importorskip("synox.agent.capture")
+    shots = Shots(bot.api)
+    cap = capture.CaptureApi(bot.api, OWNER)
+    bot.app.dispatcher.handle(cap, Inbound("test", OWNER, OWNER, "/chord_arp Am F C G", username="u"))
+    seen = cap.close()
+    assert "e(1)|" in seen and "不用再叫 chord__show" in seen
+    assert shots.sent and shots.sent[-1]["caption"] == "左手按法（和 TAB 同一組）"     # 和弦圖一起給了
 
 
 def test_without_image_support_it_falls_back_to_text(make_bot):
     bot = make_bot("guitar")
     bot.api.send_photo = lambda *a, **kw: {"ok": False}                    # channel 不收圖
     bot.say(OWNER, "/chord D/F# Bb")
-    assert "D/F#：2 x 0 2 3 2（開放）" in bot.last(OWNER)
+    texts = "\n".join(str(m.text) for m in bot.api.sent)
+    assert "D/F#：2 x 0 2 3 2（開放；第6弦→第1弦）" in texts
+    assert "<pre>" in bot.last(OWNER) and "e(1)|-2--|-1-|" in bot.last(OWNER)   # 文字版 TAB 放等寬區塊
+    assert "給 AI" not in texts                                                 # 給 AI 的話不給使用者看
 
 
 def test_arp_keeps_the_quality_and_lines_up(bot, g):
@@ -408,3 +436,40 @@ def test_text_fallbacks_fence_the_tab(g):
     body = text.split("```")[1]
     assert "e(1)" in body and "E(6)" in body
     assert "e（1 弦）＝最細的弦" in text
+
+
+# ── 文字版和弦 TAB（給 AI／不收圖的 channel）：弦序固定、手指照按法資料 ─────────
+
+@pytest.mark.parametrize("name,rows,fingers", [
+    ("Am", ("0", "1", "2", "2", "0", "x"), "食指第2弦第1格、中指第4弦第2格、無名指第3弦第2格"),
+    ("C", ("0", "1", "0", "2", "3", "x"), "食指第2弦第1格、中指第4弦第2格、無名指第5弦第3格"),
+    ("G", ("3", "0", "0", "0", "2", "3"), None),
+    ("F", ("1", "1", "2", "3", "3", "1"), "食指第1～6弦第1格（橫按）"),
+])
+def test_chord_tab_puts_string_1_on_top(g, name, rows, fingers):
+    ch, v = first(g, name)
+    tab, finger_lines = g.chord_tab([g.diagram_cell(ch, v)])
+    lines = tab.split("\n")
+    assert lines[0].strip() == name
+    for i, (label, mark) in enumerate(zip(("e(1)", "B(2)", "G(3)", "D(4)", "A(5)", "E(6)"), rows)):
+        assert lines[i + 1] == f"{label}|-{mark}-|", (name, lines)
+    assert tuple(v["frets"])[::-1] == tuple(None if r == "x" else int(r) for r in rows)   # ＝按法資料倒過來
+    if fingers:
+        assert finger_lines.startswith(f"{name}：{fingers}")
+
+
+def test_chord_tab_aligns_and_wraps(g):
+    cells = [g.diagram_cell(*first(g, n)) for n in ("F", "Bm", "D/F#", "C", "G", "Am", "Em", "C#m7")]
+    tab, fingers = g.chord_tab(cells)
+    blocks = tab.split("\n\n")
+    assert len(blocks) == 2                                                  # 一段最多 6 個和弦
+    for b in blocks:
+        assert len({len(x) for x in b.split("\n")[1:]}) == 1                # 六條弦一樣長（等寬對齊）
+    assert blocks[1].split("\n")[-1] == "E(6)|-0-|-x--|"                    # Em、C#m7（第6弦不彈）
+    assert len(fingers.split("\n")) == 8
+
+
+def test_skill_tells_the_ai_to_combine_tools_and_never_hand_write_tab():
+    import pathlib
+    skill = (pathlib.Path(__file__).resolve().parents[1] / "packs" / "guitar" / "SKILL.md").read_text(encoding="utf-8")
+    assert "不要自己寫 TAB" in skill and "chord__arp" in skill and "也附每個和弦的和弦圖" in skill
