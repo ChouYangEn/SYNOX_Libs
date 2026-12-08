@@ -678,7 +678,7 @@ def set_value(key: str, value: str):
     low = v.lower()
     if k == "provider":
         if low not in PROVIDERS:
-            raise RoadError("provider 只能是 auto（自動）、tdx、google。例：/road_set provider google")
+            raise RoadError("provider 只能是 auto、tdx、google（auto＝有 TDX 金鑰用 TDX，否則 Google）。例：/road_set provider google")
         return k, low
     if k == "road":
         if low in ALL_WORDS:
@@ -932,9 +932,9 @@ def install(app, pack):
         if not store(user).update(put, {}):
             api.send_message(chat_id, f"❌ 常用路線最多 {MAX_ROUTES} 條，先用 {cmd}_rm 刪一條。")
             return
-        what = "起點到終點（要地圖金鑰）" if kind == "eta" else "國道路段"
-        api.send_message(chat_id, f"✅ 存好了常用路線「{name}」（{what}：{spec}）。{cmd}_routes 一次查全部常用路線，"
-                                  f"{cmd}_rm {name} 刪掉。")
+        what = "起點到終點，要地圖金鑰" if kind == "eta" else "國道路段"
+        api.send_message(chat_id, f"✅ 存好了：{name}（{what}：{spec}）。這條常用路線「{name}」之後用 {cmd}_routes 一次查全部，"
+                                  f"不要了打 {cmd}_rm {name}。")
 
     def rm_(api, chat_id, user, values):
         name = (values.get("name") or "").strip()
