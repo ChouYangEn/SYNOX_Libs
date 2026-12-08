@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **工具分類統一（文件）**：`docs/CONTRIBUTING-TOOLS.md` 新增「工具分類」＝總覽頁七個分類（記錄與日記、時間與待辦、錢、生活資訊、學習與興趣、檔案與電腦、接別的服務）當 `pack.json` `category` 唯一來源；各工具的 `category` 實際寫入要升 `version`，待下一次各工具發版時一起改。
 - **`road` 0.1.0-alpha.1 → 0.1.1-alpha.1（alpha；基本查詢已實機，這版修正尚未實機驗證）：`/road_set` 先檢查值再存、各指令說明看得懂**：實機回報 `/road_set road 永和運動中心？` 竟然「改好了」；現在預設國道只收認得的國道（國1～國10、國1甲、國3甲、五楊、台61～台88，國道一號、中山高等寫法也行），其餘 provider／dir／unit／lines／events 錯了都回可以填什麼；`/road_set`、`/road_settings` 用白話說明每一項（做什麼、可填、例子），`/road_save`、`/road_rm`、`/road_eta` 不帶字會說明用法（常用路線是什麼、要金鑰怎麼設）；指令欄位改成不強制必填，讓這些說明真的出得來。`tests/test_road.py` 補案例。
 - **`money` 0.5.0-alpha.4 → 0.5.0-alpha.5（**alpha，尚未實機驗證**）：明細點開一筆後，最下面的「刪掉」按鈕是一塊沒字的紅色、存摺那一行第二行字與餘額被切掉**：原因是 `.btn.danger` 只指定字色，共用樣式的紅底把紅字吃掉；現在底色、字色、框線一起寫死（亮／暗色都清楚，撲滿、規劃、設定的危險鈕一併修好），`.entry` 明確不限高、不裁切、金額欄不縮。只改 `style.css`。
 - **發佈流程：新的 `scripts/release_merge.py`（不動任何工具版本、`VERSION`）**：build 每次全部重打包、沒改版的工具 sha256 也會變；這支把備份的舊 `index.json`、發佈頁現有檔、這次簽過的 `dist/` 合併成「只含改版工具檔＋合併後 `index.json`、tools zip、`SHA256SUMS`」的上傳包，同版本 sha256 不同／列了卻沒改版就拒絕，並印出上傳與 `pack_tags.py`／`git tag -s` 指令（不連網、不簽章）；`docs/RELEASING.md`、guitar 0.4.0 交接檔改用它，`tests/test_release_merge.py`。

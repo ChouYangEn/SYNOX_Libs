@@ -56,6 +56,7 @@ tests/test_<名字>.py          測試（第 4 節）
 | `access` | `"member"` | `owner`＝👤 單人用；`member`／`everyone`＝👥 伺服器版也能用（入口頁標籤照這個） |
 | `surfaces`、`data`、`storage` | `["dm"]`、`"user"`、`"vault"` | 權限與資料（pack-format.md） |
 | `order` | `10` | SYNOX `/help` 的順序；入口頁沒在 `docs/site-tools.json` 的 `order` 列到時也用它排 |
+| `category` | `"生活資訊"` | 選填（SYNOX 網頁工具頁「建議放在哪個群組」，24 字內）。★ 只能寫下面「工具分類」列的七個名字，跟入口頁的分類一致；改它＝改了 pack.json＝要升 `version` |
 | `capabilities` | `["network"]` | 有 `network`＝入口頁放在「接外面的服務」、標「要上網」；沒有＝「存在你電腦裡的」、標「不用上網」 |
 | `requires` | `{"pip": [], "synox": ">=0.2", "sdk": ">=0.2,<0.3"}` | ★ 一定要寫 `requires.sdk`，範圍要包含拿來打包的 SYNOX 的 SDK（ADR-0001） |
 | `python` | `{"module": "pack"}` | kind=python；多個檔的工具加 `"package": true`（要有支援多檔工具的 SYNOX） |
@@ -165,6 +166,22 @@ tests/test_<名字>.py          測試（第 4 節）
   （`build.py --check` 擋）。手寫說明頁要自己把每一條警告的字寫進去（紅色、放在標題附近），沒寫 `--check` 會擋。
 - 沒寫 `warnings` 的工具：`index.json` 那一筆、公開頁都跟以前一字不差。
 - 真機要驗的項目在 [testing/wardrobe-and-index-checklist.md](testing/wardrobe-and-index-checklist.md) 的 B 段。
+
+### 工具分類（`category` 的唯一來源）
+
+入口頁（總覽）的七個分類就是 `category` 能用的全部名字，一字不差；不新增、不改名（要改，總覽頁與這裡一起改）。
+
+| `category` | 工具（資料夾名） |
+|---|---|
+| 記錄與日記 | notes、bullet、diary |
+| 時間與待辦 | todo、calendar、habits、workday、google-calendar、todoist、apple-reminders |
+| 錢 | money、google-sheets |
+| 生活資訊 | weather、road、speech |
+| 學習與興趣 | course-teacher、guitar、video-notes |
+| 檔案與電腦 | files、workspace、projects、html-snap、usb-keys、claude-resetter |
+| 接別的服務 | notion |
+
+總覽頁沒列的工具（現在是 claude-relay）先不寫 `category`（網頁工具頁會放進「未分類」），等總覽頁決定分到哪一類。
 
 ## 3. 說明頁
 
