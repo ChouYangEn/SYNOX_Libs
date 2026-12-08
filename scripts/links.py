@@ -11,6 +11,14 @@ LINK_MODE（只改這一個常數，再跑一次這支）：
 - "tag"（現在）：`releases/download/v<VERSION>/<name>-<version>.synoxpack`。v0.2.0 是 pre-release，
   GitHub 的 `releases/latest` 不會指到 pre-release，所以先用帶版本的檔名、掛在現在的 tag 底下。
 - "latest"：`releases/latest/download/<name>.synoxpack`（別名）。擁有者把發佈頁標成 Latest（不是 pre-release）之後才切。
+
+發佈頁上實際有的版本（docs/released.json，從發佈頁的 index.json 抄來）：
+工具升了版、還沒上傳到發佈頁的這段期間，下載連結與看得到的檔名（money-0.5.0-alpha.2.synoxpack）指到發佈頁上**現有**的那一版，
+不指到還不存在的檔；頁上的「name · v<版本>」照 pack.json（開發中的版本）。上傳完（RELEASING.md 步驟 e）跑
+`python scripts/links.py --released <新的 index.json>` 更新快照，再跑 `python scripts/links.py` 把連結換成新版。
+快照的 tag 跟 VERSION 不同（開了新的發佈頁）或沒有快照：當作每個工具都已經上傳（＝只看 pack.json）。
+
+    python scripts/links.py --released <index.json>    把發佈頁的 index.json 抄成 docs/released.json
 只用標準函式庫，不連網。
 """
 from __future__ import annotations
@@ -33,6 +41,7 @@ PACK_EXT = ".synoxpack"
 TOOLS_ALIAS = "tools.zip"
 SUMS_FILE = "SHA256SUMS"
 INDEX_FILE = "index.json"
+RELEASED_FILE = os.path.join("docs", "released.json")
 VER = r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.\-]+)?"
 
 
@@ -66,6 +75,36 @@ def current_versions(root: str = ROOT) -> dict:
     return out
 
 
+def released_versions(root: str = ROOT) -> dict:
+    """{name: version}：現在的發佈頁（v<VERSION>）上實際有的檔（docs/released.json）；快照不是這個 tag 的或沒有快照＝{}。"""
+    path = os.path.join(root, RELEASED_FILE)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        snap = json.load(f)
+    return dict(snap.get("versions") or {}) if snap.get("tag") == release_tag(root) else {}
+
+
+def download_versions(root: str = ROOT) -> dict:
+    """{name: version}：下載連結該指的版本＝發佈頁上有就用那一版，還沒上傳過的新工具用 pack.json 的。"""
+    released = released_versions(root)
+    return {name: released.get(name, version) for name, version in current_versions(root).items()}
+
+
+def write_released(index_path: str, root: str = ROOT) -> str:
+    """把發佈頁的 index.json（上傳完的那份）抄成 docs/released.json；回寫好的路徑。"""
+    with open(index_path, encoding="utf-8") as f:
+        index = json.load(f)
+    snap = {"tag": "v" + index["library_version"],
+            "note": "發佈頁上實際有的版本（從發佈頁的 index.json 抄來；scripts/links.py --released 產生，不要手改）",
+            "versions": {e["name"]: e["version"] for e in sorted(index["packs"], key=lambda e: e["name"])}}
+    path = os.path.join(root, RELEASED_FILE)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(snap, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return path
+
+
 def tool_names(root: str = ROOT) -> list:
     return [os.path.basename(f) for f in _folders(os.path.join(root, "packs"))]
 
@@ -85,11 +124,16 @@ def tools_zip(root: str = ROOT) -> str:
 
 
 def expected_assets(root: str = ROOT) -> set:
-    """scripts/build.py 全部打包時 dist/ 會有的每個檔（＝發佈頁該有的資產）。"""
+    """scripts/build.py 全部打包時 dist/ 會有的每個檔（＝下次上傳後發佈頁該有的資產）。"""
     names = {INDEX_FILE, SUMS_FILE, tools_zip(root), TOOLS_ALIAS}
     for name, version in current_versions(root).items():
         names |= {pack_file(name, version), alias_file(name)}
     return names
+
+
+def linkable_assets(root: str = ROOT) -> set:
+    """頁面可以連的檔：發佈頁上現在有的（docs/released.json）＋ build 會產生的。"""
+    return expected_assets(root) | {pack_file(name, version) for name, version in released_versions(root).items()}
 
 
 def asset_url(file: str, mode: str = None, root: str = ROOT) -> str:
@@ -100,11 +144,11 @@ def asset_url(file: str, mode: str = None, root: str = ROOT) -> str:
 
 
 def pack_url(name: str, mode: str = None, root: str = ROOT) -> str:
-    """一個工具（或外觀）的下載網址：tag 模式用帶版本的檔名，latest 模式用別名。"""
+    """一個工具（或外觀）的下載網址：tag 模式用帶版本的檔名（發佈頁上有的那一版），latest 模式用別名。"""
     mode = mode or LINK_MODE
     if mode == "latest":
         return asset_url(alias_file(name), mode, root)
-    return asset_url(pack_file(name, current_versions(root)[name]), mode, root)
+    return asset_url(pack_file(name, download_versions(root)[name]), mode, root)
 
 
 def tools_url(mode: str = None, root: str = ROOT) -> str:
@@ -145,6 +189,7 @@ def render(text: str, mode: str = None, root: str = ROOT) -> str:
     """把一頁（HTML 或 Markdown）的下載連結、檔名、版本字樣都換成現在的；不認得的工具名不動（check 會抓）。"""
     mode = mode or LINK_MODE
     versions = current_versions(root)
+    downloads = download_versions(root)
 
     def pack_link(m):
         return pack_url(m.group(1), mode, root) if m.group(1) in versions else m.group(0)
@@ -158,7 +203,7 @@ def render(text: str, mode: str = None, root: str = ROOT) -> str:
 
     def file_text(m):
         # 網址裡的檔名上面已經處理好了；這裡只改看得到的字（<code>money-0.3.1.synoxpack</code>）
-        return pack_file(m.group(1), versions[m.group(1)]) if m.group(1) in versions else m.group(0)
+        return pack_file(m.group(1), downloads[m.group(1)]) if m.group(1) in downloads else m.group(0)
 
     text = TEXT_PACK_FILE.sub(file_text, text)
     text = TEXT_TOOLS_ZIP.sub(lambda m: tools_zip(root), text)
@@ -173,8 +218,8 @@ def problems_in(label: str, text: str, mode: str = None, root: str = ROOT) -> li
     """一頁裡的問題：連到別的 tag／別的版本、連到 build 不會產生的檔、raw 分支連結、頁面沒照 render 更新。"""
     mode = mode or LINK_MODE
     tag = release_tag(root)
-    assets = expected_assets(root)
-    versions = current_versions(root)
+    assets = linkable_assets(root)
+    versions = download_versions(root)
     out = []
     for m in ANY_ASSET_URL.finditer(text):
         url, url_tag, file = m.group(0), m.group(1), m.group(2)
@@ -191,7 +236,7 @@ def problems_in(label: str, text: str, mode: str = None, root: str = ROOT) -> li
     for m in TEXT_PACK_FILE.finditer(text):
         name, ver = m.group(1), m.group(2)
         if name in versions and versions[name] != ver:
-            out.append(f"{label}: 寫的是 {name} {ver}，pack.json 是 {versions[name]}")
+            out.append(f"{label}: 寫的是 {name} {ver}，該連的是 {versions[name]}（發佈頁上有的那一版，docs/released.json；沒有就是 pack.json）")
     for m in TEXT_TOOLS_ZIP.finditer(text):
         if f"tools-{m.group(1)}.zip" != tools_zip(root):
             out.append(f"{label}: tools-{m.group(1)}.zip 過期，現在是 {tools_zip(root)}")
@@ -237,6 +282,13 @@ def refresh(root: str = ROOT, mode: str = None, restamp: bool = True) -> list:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if "--released" in argv:
+        i = argv.index("--released")
+        if i + 1 >= len(argv):
+            print("用法：python scripts/links.py --released <發佈頁的 index.json>")
+            return 2
+        print("寫好：" + os.path.relpath(write_released(argv[i + 1]), ROOT))
+        return 0
     if "--check" in argv:
         problems = check()
         for p in problems:

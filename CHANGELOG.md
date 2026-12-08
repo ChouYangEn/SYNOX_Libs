@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **下載連結指到發佈頁上現有的版本（`docs/released.json`）**：工具升版到上傳之間，`links.py` 原本把每頁連結改成 pack.json 的新版——發佈頁上還沒有那個檔，所以產生的頁沒重新產生、money／road 手寫頁也只好手動改回舊檔（`test_links`、`test_build_site` 因此紅）。現在 `docs/released.json` 記發佈頁 `index.json` 的版本（`links.py --released <index.json>` 產生，從 v0.6.0 發佈頁抄的），下載網址與 `<名字>-<版本>.synoxpack` 字樣照它；頁首 `<名字> · v` 照 pack.json（開發中）；產生的工具頁另寫「這一版 vX 還在開發，現在下載到的是 vY」。快照 tag 跟 `VERSION` 不同或沒有快照＝照 pack.json（舊行為）。RELEASING.md 步驟 e 加上傳完更新快照；重新產生 12 個工具頁、10 個手寫頁的版本字樣（待發佈，見 guitar 0.4.0 交接檔）。`test_links` 的「頁面只連 build 產生的檔」改成「發佈頁上有的或 build 產生的」（設計改了），新增快照的測試。
 - **`video-notes` `program` 只收 VideoNotes，不分誰下的（0.1.0-alpha.3 內，同一個尚未發佈的升版）**：`/v2n_setup` 標危險（DANGER）後，AI 的呼叫是 SYNOX 先送確認卡、按 ✅ 才以「人按的」身分執行，工具裡「呼叫者是 AI 才檢查檔名」那段永遠跑不到——AI 能經確認卡把 `program` 設成任何 .exe／.py。現在 `program` 一律只收 `VideoNotes….exe`、`VideoNotes.py` 或資料夾（人打的也一樣）；說明頁的 `/v2n_setup` 標籤改成「危險」（`docs/site-tools.json` 原本寫 write，跟程式不一致）。測試的假 Video Notes 改名 `tests/fixtures/videonotes_fake/VideoNotes.py`，新增「AI 代填→確認卡→按了才存、不是 VideoNotes 按了也不收」的測試。
 - **`money` 編號說明改對（0.5.0-alpha.5 內，同一個尚未發佈的升版）**：記帳的編號是 `t_` 開頭的一長串（不是 1、2、3），alpha.4 的說明卻寫「# 後面的數字」、缺編號時的提示還說「在每一行最後面」，小模型可能只抄一段或找錯地方；現在 AI 情境、缺編號提示都寫「`#` 後面 `t_` 開頭那一串，整串照抄」。`tests/money/test_ledger.py` 原本斷言 `#1 `（以為是流水號、從沒對過），改成檢查每行開頭 `#t_…`。
 - **`road` 0.1.1-alpha.1 標「✓ 實測通過」（程式沒變）**：擁有者在真機用真實路況資料查 `/road 國1 北 林口 五股`（3 段、8.4 公里、約 9 分 17 秒），結果正確；`docs/site-tools.json` 加 `verified`，路況頁加實機對話與綠色狀態，入口頁路況卡片標綠。

@@ -86,6 +86,8 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
    - 衣櫃頁：`python scripts/build_costumes.py page && python scripts/site_stamp.py wardrobe.html`。
    - 手寫的工具頁：直接改 `docs/site/<名字>.html`（同步標頭那四行不要動），再 `python scripts/site_stamp.py <名字>.html`。
    - 只是版本變了：`python scripts/build.py`（或 `python scripts/links.py`）會把每一頁的下載連結與版本字樣改好、重新蓋版本。
+     下載連結指到發佈頁上現有的版本（`docs/released.json`，[RELEASING.md](RELEASING.md)），所以還沒上傳就重新發佈線上頁也不會有壞連結；
+     手寫頁要寫開發中的版本就寫成字（例「開發中 v0.5.0-alpha.5」），不要寫成 `<名字>-<版本>.synoxpack` 或 `<名字> · v<版本>`（那兩種寫法由 `links.py` 管）。
 2. `python -m pytest -q`（`tests/test_site_pages.py`、`tests/test_build_site.py`、`tests/test_links.py`、`tests/test_artifact_meta.py`）。
 3. commit。
 4. 列出要重新發佈的頁：
