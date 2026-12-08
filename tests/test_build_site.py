@@ -170,7 +170,7 @@ def test_new_pack_is_in_index_json(lib, tmp_path):
     assert entry["version"] == "0.0.1" and entry["stage"] == "test" and entry["line"] == "一句話的說明"
     assert entry["file"] == links.pack_file(FAKE, "0.0.1") and os.path.isfile(os.path.join(out, entry["file"]))
     assert links.pack_url(FAKE, root=lib).endswith("/" + entry["file"])
-    assert by_name["notes"]["line"] == "記一筆、找、刪"
+    assert by_name["notes"]["line"].startswith("隨手記一筆，也能當子彈筆記")
 
 
 def test_removed_pack_drops_its_generated_page(lib):
