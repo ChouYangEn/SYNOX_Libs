@@ -946,7 +946,7 @@ def install(app, pack):
             where = "Todoist（你的 Todoist 帳號）" if current == "todoist" else "這台電腦（不連網）"
             todoist = "已連接" if connected else "還沒連接"
             api.send_message(chat_id, f"⚙️ 待辦現在存在：{where}。Todoist：{todoist}。\n"
-                                      f"改用 Todoist：{cmd}_set backend=todoist（先{CONNECT_HINT}）\n"
+                                      f"改用 Todoist：先到網頁工具頁按「🔌 連接」填 token，再打 {cmd}_set backend=todoist\n"
                                       f"改回這台電腦：{cmd}_set backend=local")
             return
         if want == current:

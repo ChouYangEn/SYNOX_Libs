@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`todo` 0.1.3-alpha.1 → 0.2.0-alpha.1，`todoist` 下架併進來（維護者決定：同一個功能只留一個工具）**：同一組 `/todo` 指令，預設照舊存在這台電腦（不連網、伺服器版每人一份）；`/todo_set backend=todoist` 改讀寫自己的 Todoist（token 只走網頁「🔌 連接」＝`auth.fields`＋`pack.secret`，不經聊天，所以照 ADR-0006 第 4 節也開給成員，`access` 維持 `member`、`capabilities` 改 `["network"]`）。新增 `/todo_due` 改期、`/todo_tags`；清單每行編號在最前面；`/todo_rm` 改 DANGER；category「時間與待辦」。舊 todoist 使用者要重填一次 token（SDK 不准讀別的工具的保管箱）。`packs/todoist` 搬到 `legacy/todoist`（`tests/test_gates.py` 多 `MEMBER_CONNECT`、`CONNECT`／`SMOKE`／`catalog.json`／`sync_shared.py` 拿掉 todoist；Todoist 的測試搬進 `tests/test_todo.py`）。alpha，尚未實機驗證。
 - **GitHub 帳號改名，連結改用新帳號名（不動任何工具的版本）**：`scripts/links.py` 的 `REPO_URL`、入口頁與衣櫃頁的樣板、`docs/site/*.html`、`docs/site-tools.json`、`README.md`、`docs/RELEASING.md` 裡 `github.com/<帳號>/…` 的網址都換成新帳號名，不再靠 GitHub 的舊名轉址（舊名被別人註冊後轉址就失效）。改到的頁重新蓋頁面版本；線上頁的 rev 不動，跟下一次發佈一起上線。已發佈的 v0.6.0 檔案與 `index.json` 不重做。工具內 README 連到其他 repo 的三處（`claude-resetter`、`usb-keys`、`video-notes`）要升工具版本，這次沒動。
 
 ### Added
