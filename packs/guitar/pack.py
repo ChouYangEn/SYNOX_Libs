@@ -1427,8 +1427,65 @@ def frets_text(frets):
 
 
 def short_line(ch, v):
-    """備用文字的一行（AI 看不到圖、channel 不收圖時）：名稱、按法、短標籤。"""
-    return f"{cell_name(ch, v)}：{frets_text(v['frets'])}（{v['label']}）"
+    """備用文字的一行（AI 看不到圖、channel 不收圖時）：名稱、按法（第6弦→第1弦）、短標籤。"""
+    return f"{cell_name(ch, v)}：{frets_text(v['frets'])}（{v['label']}；第6弦→第1弦）"
+
+
+TAB_PER_BLOCK = 6       # 文字 TAB 一段最多幾個和弦（太寬手機會折行）
+
+
+def chord_tab(cells):
+    """和弦圖的格子 → 文字版的和弦 TAB（等寬）：第1弦（e）在最上面、第6弦（E）在最下面，跟 /chord_arp 的 TAB 同一個方向；
+    每個和弦一欄，x＝不彈、0＝空弦。下面每個和弦一行手指（食指／中指…第幾弦第幾格）。
+    給經 AI 呼叫、或 channel 不收圖時用：AI 不用（也不准）自己照一行數字重排弦序。"""
+    blocks = []
+    for part in _chunks_of(list(cells), TAB_PER_BLOCK):
+        cols = []
+        for c in part:
+            marks = ["x" if f is None else str(f) for f in c["frets"]]
+            w = max(3, len(c["name"]), max(len(m) for m in marks) + 2)
+            cols.append((c["name"], marks, w))
+        head = "    " + "".join(" " + n.ljust(w) for n, _, w in cols)
+        body = [f"{STRING_NAME[s]}({6 - s})" + "".join("|" + marks[s].center(w, "-") for _, marks, w in cols) + "|"
+                for s in range(5, -1, -1)]
+        blocks.append("\n".join([head.rstrip()] + body))
+    fingers = [f"{c['name']}：{finger_text(c['frets'], c['fingers'])}" for c in cells]
+    return "\n\n".join(blocks), "\n".join(fingers)
+
+
+def chord_tab_reply(cells, note=""):
+    """文字 TAB 的回覆：(Html：TAB 放 <pre> 等寬區塊, 純文字)。"""
+    from isdtelekit.core.richtext import Html, esc
+    tab, fingers = chord_tab(cells)
+    head = (note + "\n") if note else ""
+    return (Html(esc(head) + f"<pre>{esc(tab)}</pre>\n" + esc(fingers)),
+            head + "```\n" + tab + "\n```\n" + fingers)
+
+
+def finger_text(frets, fingers):
+    """'食指第2弦第1格、中指第4弦第2格、無名指第3弦第2格'；全是空弦＝'全部空弦'。"""
+    fingers = tuple(fingers or ()) if any(fingers or ()) else fresh_fingers(frets)
+    if not fingers:
+        return "（手指照和弦圖）"
+    pos = {}
+    for s, f in enumerate(frets):
+        if f and fingers[s]:
+            pos.setdefault(fingers[s], []).append((s, f))
+    if not pos:
+        return "全部空弦，左手不用按"
+    out = []
+    for k in sorted(pos):
+        lst = pos[k]
+        if len(lst) > 1:
+            ss = [6 - s for s, _ in lst]
+            out.append(f"{FINGER[k]}第{min(ss)}～{max(ss)}弦第{lst[0][1]}格（橫按）")
+        else:
+            out.append(f"{FINGER[k]}第{6 - lst[0][0]}弦第{lst[0][1]}格")
+    return "、".join(out)
+
+
+AI_TAB_NOTE = ("（給 AI：和弦圖已直接傳給使用者，通常不用再給文字。使用者要文字版時，把下面的 TAB 和手指原封不動貼在等寬區塊；"
+               "第1弦 e 在最上面。不要自己重排弦序、改格數或另外編指法。）")
 
 
 def cell_name(ch, v=None):
@@ -2206,6 +2263,10 @@ def arp_reply(chords, pattern):
     head = f"🎸 分散和弦：{name} {'-'.join(pattern)}"
     return (Html(f"<b>{esc(head)}</b>\n<pre>{esc(tab)}</pre>\n" + "\n".join(esc(x) for x in ARP_LEGEND)),
             head + "\n```\n" + tab + "\n```\n" + "\n".join(ARP_LEGEND))
+
+
+AI_ARP_NOTE = ("（給 AI：每個和弦的左手和弦圖已直接傳給使用者（同一組按法），不用再叫 chord__show。"
+               "把上面的 TAB 原封不動貼在等寬區塊給使用者；第1弦 e 在最上面。不要自己重寫、重排或補 TAB。）")
 
 
 # ── 換和弦（「吉他和弦全書」的換和弦分析器） ──────────────────────────────────
@@ -3041,6 +3102,12 @@ def install(app, pack):
         ok = picture(api, chat_id, cells, caption, title, None if via_ai else markup)
         if via_ai or not ok:
             send(api, chat_id, text or caption)
+            if cells:
+                html, plain = chord_tab_reply(cells, AI_TAB_NOTE if via_ai else "")
+                if len(plain) > CHUNK:
+                    send(api, chat_id, plain)
+                else:
+                    api.send_message(chat_id, html)
 
     def unknown_reply(api, chat_id, raw, bad):
         api.send_message(chat_id, "❓ " + "；".join(bad or [f"看不懂「{raw}」是什麼和弦"])
@@ -3387,6 +3454,9 @@ def install(app, pack):
                              + "\n".join(f"{i}. {n} {s}" for i, (n, s) in enumerate(PATTERNS, 1)))
             return
         html, text = arp_reply(chords, pattern)
+        if getattr(api, "via_ai", False):
+            from isdtelekit.core.richtext import Html, esc
+            html, text = Html(html + "\n" + esc(AI_ARP_NOTE)), text + "\n" + AI_ARP_NOTE
         if bad:
             from isdtelekit.core.richtext import Html, esc
             warn = "⚠️ " + "；".join(bad)
@@ -3397,7 +3467,9 @@ def install(app, pack):
             api.send_message(chat_id, html)
         cells = [diagram_cell(c, vs[0]) for c in chords[:MAX_DIAGRAMS]
                  for vs in [voicings(c["root"], c["quality"], c["bass"])] if vs]
-        picture(api, chat_id, cells, "左手按法（和 TAB 同一組）", " ".join(own_name(c) for c in chords) + " 和弦圖")
+        if not picture(api, chat_id, cells, "左手按法（和 TAB 同一組）", " ".join(own_name(c) for c in chords) + " 和弦圖") \
+                and cells:
+            api.send_message(chat_id, chord_tab_reply(cells, "左手按法（和 TAB 同一組）")[0])     # 圖送不出去：文字版
 
     def change(api, chat_id, user, values):
         chords, bad = resolve_chords(values["text"].strip())
@@ -3508,7 +3580,8 @@ def install(app, pack):
 
     show_node = kit.command(
         g, "show", show, "查和弦：直接回和弦圖（圖片，只有名稱＋短標籤，不附文字說明）；一次好幾個就排成一張圖。"
-        "使用者要「圖」就用這個", default=True, positional=1,
+        "使用者要「圖」就用這個。回給你的文字附了工具排好的文字 TAB（第1弦在上）＋手指，要給文字版就原封不動貼它，不要自己寫。"
+        "要分散和弦／指彈譜改叫 arp（它也附和弦圖，不用兩個都叫）", default=True, positional=1,
         usage="<和弦…> [組成音]（例：Am7、D/F# Bb F Gm Cm、F major 7、C7(omit5)；最後加「組成音」再附標了音名的圖）",
         fields=[Field("text", "和弦名稱，可以一次好幾個（D/F# Bb F Gm Cm）；最後加「組成音」再附標了音名的圖", required=True)])
     kit.command(g, "info", info, "一個和弦的全部按法排成一張圖，每條弦下面寫彈到的音", positional=1,
@@ -3544,7 +3617,9 @@ def install(app, pack):
     kit.command(g, "capo", capo, "夾 Capo 用哪組手型最好彈", effect=WRITE, positional=1,
                 usage="[格數] [譜或調]（例：Bb；3；不寫＝用上次貼的譜）",
                 fields=[Field("text", "譜或調，可以先寫要夾第幾格")])
-    kit.command(g, "arp", arp, "分散和弦的 TAB 譜（等寬）＋左手和弦圖", positional=1,
+    kit.command(g, "arp", arp, "分散和弦（指彈）的 TAB 譜（等寬）＋每個和弦的左手和弦圖，一次給齊。"
+                "使用者同時要「和弦」和「分散／指彈」（例：給我 Am F C G 的和弦，都要分散）只叫這個；"
+                "一首歌只有部分段落要分散：那段叫這個、其他段叫 show", positional=1,
                 usage="<和弦…> [型態 1～5 或 T1213121]",
                 fields=[Field("text", "和弦，最後可以加型態", required=True)])
     kit.command(g, "key", key_, "一個調裡有哪些和弦（附和弦圖）", positional=1, usage="<調>（例：G、Am、Bb）",

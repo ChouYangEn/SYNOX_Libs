@@ -9,7 +9,7 @@
 - packs/<名字>/pack.json：name、title（「emoji 名字」）、summary、version、stage、access、capabilities、group、help；
   選填的 `site` 區塊：{"emoji", "name", "line", "example", "status", "network"}（說明見 docs/CONTRIBUTING-TOOLS.md）；
 - docs/site-tools.json：同樣的欄位，優先於 pack.json 的 site（不打包進 .synoxpack，改它不用升版）＋卡片順序 order；
-  產生的工具頁還收 PAGE_KEYS（default、examples、effects、commands、disclaimer、about、needs、facts、net、notes，
+  產生的工具頁還收 PAGE_KEYS（default、examples、effects、commands、disclaimer、about、needs、setup（第一次設定，id="first-setup"）、facts、net、notes，
   見 docs/CONTRIBUTING-TOOLS.md 2b；字經 md() 跳脫，只認 `程式碼`、**粗體**、[字](https://…)）；
   capabilities 有 subprocess、沒有 network 的工具標「本身不連網 · 會執行別的程式」，不標「不用上網」；
 - docs/artifacts.json：每一頁的線上網址（Artifact）；工具卡片連到它，沒有就連到 GitHub 上的 README；
@@ -45,9 +45,9 @@ ROOT = links.ROOT
 INDEX_TEMPLATE = os.path.join(SCRIPTS, "site_index_template.html")
 TOOL_TEMPLATE = os.path.join(SCRIPTS, "site_tool_template.html")
 GENERATED = "generated: scripts/build_site.py"
-CARD_KEYS = ("emoji", "name", "line", "example", "status", "network")         # 入口頁卡片（pack.json 的 site 也收）
+CARD_KEYS = ("emoji", "name", "line", "example", "status", "network", "verified")  # 入口頁卡片（pack.json 的 site 也收）
 # 產生的工具頁才用的欄位（建議只寫在 docs/site-tools.json：不打包，改字不用升版）。說明見 docs/CONTRIBUTING-TOOLS.md 2b。
-PAGE_KEYS = ("default", "examples", "effects", "commands", "disclaimer", "about", "needs", "facts", "net", "notes")
+PAGE_KEYS = ("default", "examples", "effects", "commands", "disclaimer", "about", "needs", "setup", "facts", "net", "notes")
 SITE_KEYS = CARD_KEYS + PAGE_KEYS
 EFFECTS = {   # 指令右邊的標籤（跟手寫頁同一套 .fx 樣式）；值＝SYNOX registry 的 effect（tests/test_build_site.py 對真的 SYNOX 比）
     "read": ("read", "唯讀", ""),
@@ -72,6 +72,8 @@ TESTED = {   # 入口頁卡片「測過嗎」那一格；工具自己寫了 stat
     "test": "還在試做，隨時會改", "alpha": "能用，但還沒有人長期用過",
     "beta": "有人實際用過一陣子", "stable": "長期實際用過",
 }
+VERIFIED_LABEL = "✓ 實測通過"     # site.verified 列的版本＝現在的版本才標（docs/CONTRIBUTING-TOOLS.md）
+VERIFIED_TEXT = "擁有者在真的 SYNOX 上試過這一版"
 NO_PAGE = "說明頁還沒寫"          # 沒有手寫說明頁（只有產生的簡單頁）
 NOT_ONLINE = "說明頁還沒上線"     # 有手寫頁，但 docs/artifacts.json 還沒有它的網址
 
@@ -202,7 +204,7 @@ def page_field_problems(name: str, raw: dict, site: dict) -> list:
     for key in ("disclaimer", "net"):
         if key in site:
             check(isinstance(site[key], str) and site[key].strip() != "", f"{key} 要是一段不是空的字")
-    for key in ("about", "needs", "notes"):
+    for key in ("about", "needs", "setup", "notes"):
         if key in site:
             value = site[key]
             check(isinstance(value, list) and value and all(isinstance(v, str) and v.strip() for v in value),
@@ -250,6 +252,12 @@ def net_line(t: dict) -> str:
     return md(base) + (md(detail) if detail else "")
 
 
+def verified_versions(site: dict) -> list:
+    """site.verified：擁有者實機試過的版本（字串或字串清單）；工具升版後不在清單裡，卡片就不再標「實測通過」。"""
+    v = site.get("verified") or []
+    return [v] if isinstance(v, str) else list(v)
+
+
 def tools(root: str = ROOT) -> list:
     """每個工具給頁面用的資料（照 docs/site-tools.json 的 order，再照 pack.json 的 order、名字）。"""
     over = site_overrides(root)
@@ -288,6 +296,7 @@ def tools(root: str = ROOT) -> list:
             "example": site["example"] if "example" in site else help_example(raw, site),
             "site": site,
             "status": site.get("status") or "", "network": network,
+            "verified": raw["version"] in verified_versions(site),
             "bundles": [b.get("title", k).split("：")[0] for k, b in catalog.items() if name in (b.get("packs") or [])],
             "help": raw.get("help") or {}, "group": raw.get("group") or name, "raw": raw,
             "local": local, "hand_written": hand, "online_url": urls.get(local, ""),
@@ -360,7 +369,9 @@ def card_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
             "net": (_pill(blocks, NET_SUBPROCESS, "", NET_SUBPROCESS_HINT) if not t["network"] and runs_programs(t)
                     else _pill(blocks, NET_WORD[t["network"]], "" if t["network"] else "ok")),
             "stage": _pill(blocks, stage, "stage"),
-            "tested": t["status"] or TESTED.get(t["stage"], ""),
+            "verified": _pill(blocks, VERIFIED_LABEL, "ok", f"v{t['version']}：{VERIFIED_TEXT}") + " " if t["verified"] else "",
+            "card_class": " verified" if t["verified"] else "",
+            "tested": VERIFIED_TEXT if t["verified"] else (t["status"] or TESTED.get(t["stage"], "")),
             "page_note": _pill(blocks, note) if note else "",
             "pack_url": links.pack_url(t["name"], root=root)}
 
@@ -463,7 +474,7 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
         "warnings": warnings_html(t, blocks), "warn_css": warn_css([t], blocks),
         "commands": fill(blocks["cmds"], {"items": "".join(items).rstrip("\n")}, "cmds") if items else "",
         "disclaimer": fill(blocks["disclaimer"], {"text": md(site["disclaimer"])}, "disclaimer") if site.get("disclaimer") else "",
-        "about": paragraphs("about", "about"), "needs": paragraphs("needs", "needs"),
+        "about": paragraphs("about", "about"), "needs": paragraphs("needs", "needs"), "setup": paragraphs("setup", "setup"),
         "facts": "".join(facts).rstrip("\n"), "status_items": status.rstrip("\n"),
         "pack_file": links.pack_file(t["name"], version), "pack_url": links.pack_url(t["name"], root=root),
         "tools_url": links.tools_url(root=root), "tools_zip": links.tools_zip(root), "tag": links.release_tag(root),
@@ -488,7 +499,9 @@ def _blank(text: str) -> str:
 
 def outputs(root: str = ROOT) -> dict:
     """{本機檔（相對 root）: 產生器現在的輸出（頁面版本留空）}。"""
-    out = {INDEX_PAGE: index_html(root)}
+    out = {}
+    if not is_hand_written(os.path.join(root, INDEX_PAGE)):   # 入口頁線上版改版後是手寫頁（沒有 GENERATED 那行）：不再覆蓋
+        out[INDEX_PAGE] = index_html(root)
     for t in tools(root):
         if not t["hand_written"]:
             out[t["local"]] = tool_html(t, root)

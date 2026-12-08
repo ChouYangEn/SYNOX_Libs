@@ -9,6 +9,7 @@
 import argparse
 import json
 import os
+import tempfile
 import sys
 import time
 
@@ -95,7 +96,7 @@ def main(argv):
     if args.file:                                   # 跟真的一樣：一行一個網址，# 開頭的略過
         with open(args.file, encoding="utf-8-sig") as f:
             args.urls += [ln.strip() for ln in f if ln.strip() and not ln.strip().startswith("#")]
-    root = args.out or os.path.join(os.getcwd(), "fake-out")
+    root = args.out or os.path.join(tempfile.gettempdir(), "fake-videonotes-out")   # 沒給 --out 時別寫進 repo
     os.makedirs(root, exist_ok=True)
     with open(os.path.join(root, "_argv.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"argv": argv, "urls": args.urls}, ensure_ascii=False) + "\n")

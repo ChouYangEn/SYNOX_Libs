@@ -3,667 +3,290 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">
-<meta name="artifact-rev"  content="2026-12-02.6">
+<meta name="artifact-rev"  content="2026-12-08.10">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- generated: scripts/build_site.py（樣板 scripts/site_index_template.html；資料 packs/*/pack.json、docs/site-tools.json、docs/artifacts.json）。不要手改這一頁：改樣板或資料，再跑 python scripts/build_site.py。 -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SYNOX 工具庫</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* 跟 SYNOX 介紹頁同一套 token（青綠主色、藍灰中性色、三個狀態色），版面簡化成一欄。 */
-:root {
-  --bg: #f3f5f8; --surface: #ffffff; --sunken: #eef1f5; --line: #e2e7ee; --line-2: #cdd5df;
-  --ink: #131b26; --muted: #465264; --faint: #6a7687;
-  --accent: #0a7c70; --accent-soft: #d9f1ec; --accent-ink: #ffffff;
-  --ok: #1f7a3a; --ok-soft: #dcf3e3; --warn: #9a5b00; --warn-soft: #fbeccf; --bad: #b42318; --bad-soft: #fde3df;
-  --shadow: 0 1px 2px rgba(19,27,38,.05), 0 10px 28px -14px rgba(19,27,38,.22);
-  --glow: radial-gradient(60% 50% at 85% 0%, rgba(10,124,112,.12), transparent 70%);
-  --display: "LXGW WenKai TC", "Noto Serif TC", "PMingLiU", serif;
-  --body: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b0f14; --surface: #121924; --sunken: #0d131b; --line: #1f2b3b; --line-2: #2d3b4f;
-    --ink: #dbe4ef; --muted: #aab6c6; --faint: #7f90a7;
-    --accent: #35e0c4; --accent-soft: #123b38; --accent-ink: #06201c;
-    --ok: #57d98a; --ok-soft: #10301e; --warn: #e6b04e; --warn-soft: #3a2a0b; --bad: #ff8a7a; --bad-soft: #43171a;
-    --shadow: 0 1px 2px rgba(0,0,0,.45), 0 14px 36px -16px rgba(0,0,0,.75);
-    --glow: radial-gradient(60% 50% at 85% 0%, rgba(53,224,196,.14), transparent 70%);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0b0f14; --surface: #121924; --sunken: #0d131b; --line: #1f2b3b; --line-2: #2d3b4f;
-  --ink: #dbe4ef; --muted: #aab6c6; --faint: #7f90a7;
-  --accent: #35e0c4; --accent-soft: #123b38; --accent-ink: #06201c;
-  --ok: #57d98a; --ok-soft: #10301e; --warn: #e6b04e; --warn-soft: #3a2a0b; --bad: #ff8a7a; --bad-soft: #43171a;
-  --shadow: 0 1px 2px rgba(0,0,0,.45), 0 14px 36px -16px rgba(0,0,0,.75);
-  --glow: radial-gradient(60% 50% at 85% 0%, rgba(53,224,196,.14), transparent 70%);
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg) var(--glow) no-repeat; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.7;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 880px; margin-inline: auto; }
-h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.3; margin: 0; text-wrap: balance; }
-h2 { font-size: 22px; margin-bottom: 4px; }
-p { margin: 0; }
-a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-code { font-family: var(--mono); font-size: .88em; background: var(--sunken); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; word-break: break-word; }
-section { padding-block: 22px; }
-
-/* 最上面：一句話＋三步 */
-.hero { padding-block: 28px 6px; }
-.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
-.slogan { font-size: clamp(30px, 7.4vw, 50px); line-height: 1.25; }
-.slogan em { font-style: normal; color: var(--accent); }
-.steps { list-style: none; margin: 20px 0 0; padding: 0; counter-reset: s; display: grid; gap: 8px; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--accent-ink); background: var(--accent); border-radius: 8px; height: 28px; display: grid; place-items: center; }
-.steps b { display: block; font-weight: 700; }
-.steps p { color: var(--muted); font-size: 14.5px; }
-@media (min-width: 760px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-/* 工具卡片：做什麼 → 例子 → 誰能用 → 上網 → 測過嗎 → 版本＋下載 */
-.group-h { font-family: var(--body); font-size: 15px; font-weight: 700; color: var(--muted); margin: 20px 0 10px; }
-.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 700px) { .tools { grid-template-columns: 1fr; } }
-.tool { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; box-shadow: var(--shadow); }
-.t-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; }
-.t-ico { width: 44px; height: 44px; border-radius: 13px; background: var(--sunken); display: grid; place-items: center; font-size: 24px; line-height: 1; }
-.t-title { display: block; font-size: 18px; font-weight: 700; line-height: 1.35; }
-.t-line { display: block; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
-.t-try { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--faint); }
-.t-ex { font-size: 13.5px; color: var(--ink); padding: 3px 9px; }
-.t-facts { margin: 0; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
-.t-facts div { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 8px; align-items: baseline; }
-.t-facts dt { font-size: 13px; color: var(--faint); white-space: nowrap; }
-.t-facts dd { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-.pill { display: inline-block; font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 9px; line-height: 20px; background: var(--sunken); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
-.pill.stage { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
-.pill.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
-.t-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 2px; }
-.t-name { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-right: auto; }
-.t-more { font-size: 14px; font-weight: 500; text-decoration: none; padding-block: 10px; }
-.t-more:hover { text-decoration: underline; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 18px; border-radius: 11px; border: 1px solid var(--line-2); color: var(--ink); background: var(--surface); min-height: 44px; }
-.btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-
-/* 一次全部下載、衣櫃：一列一件事 */
-.extra { display: grid; gap: 10px; }
-@media (min-width: 760px) { .extra { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-.strip div { flex: 1 1 220px; min-width: 0; }
-.strip b { display: block; }
-.strip p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-
-/* 標籤的意思：收起來，要看再打開 */
-details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
-summary { cursor: pointer; font-weight: 600; padding-block: 10px; min-height: 44px; display: flex; align-items: center; gap: 8px; }
-summary::before { content: "＋"; color: var(--accent); }
-details[open] summary::before { content: "－"; }
-summary::-webkit-details-marker { display: none; }
-.key { list-style: none; margin: 0; padding: 0 0 8px; }
-.key li { padding-block: 9px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
-.key b { color: var(--ink); font-weight: 600; }
-.key .now b { color: var(--warn); }
-
-footer { border-top: 1px solid var(--line); margin-top: 18px; padding-block: 20px 14px; color: var(--faint); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
-footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
-.marks { color: var(--faint); font-size: 12.5px; line-height: 1.6; margin-top: 4px; }
-/* 給開發者對版本：線上版和本機版的「頁面版本」一樣＝同一份 */
-.stamp { font-family: var(--mono); font-size: 10px; color: var(--faint); opacity: .55; padding-bottom: 28px; word-break: break-all; }
-.stamp a { color: inherit; }
+/* VOICE  安靜、篤定，像產品頁：大字、留白、一次只講一件事
+   IDEA   Apple 的產品陳列：一句話主標 → 三步 → 分段控制 → 一格一格的「App」磚
+   PICTURE 工具磚本身就是畫面：大圖示、名字、一句話、一顆取得鍵
+   COLOUR SYNOX 青綠 #0a7c70／#35e0c4，藍灰中性色，白底與深夜底兩套
+   TYPE   Noto Sans TC 900 標題、400 內文；等寬只給指令範例 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f6f8,#05080c);--card:light-dark(#fff,#10161e);--card2:light-dark(#eef1f4,#18202a);
+  --ink:light-dark(#0d141c,#eef3f8);--sub:light-dark(#56606d,#9aa6b4);--line:light-dark(#e3e7ec,#222c38);
+  --ac:light-dark(#0a7c70,#35e0c4);--acink:light-dark(#fff,#04201b);--acsoft:light-dark(#dff3ef,#0f2e2a);
+  --warn:light-dark(#9a5b00,#f0b450);--warnsoft:light-dark(#fbefd6,#33260c);
+  --ok:light-dark(#1f7a3a,#57d98a);--oksoft:light-dark(#dcf3e3,#10301e);
+  --sans:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px;border-radius:10px}
+.in{max-width:1560px;margin:0 auto;padding:0 max(22px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<div class="hero">
-  <p class="eyebrow">SYNOX 工具庫</p>
-  <h1 class="slogan">挑一個工具，按下載，<em>丟進 SYNOX 就好。</em></h1>
-  <ol class="steps">
-    <li><div><b>下載</b>
-      <p>在下面挑一個，按「下載」。</p></div></li>
-    <li><div><b>丟進 SYNOX</b>
-      <p>到 SYNOX 的「設定 → 功能與安裝」上傳。或在那裡按「看有哪些工具」直接裝，不用下載。</p></div></li>
-    <li><div><b>打一句試試</b>
-      <p>照卡片上的例子打一句。</p></div></li>
-  </ol>
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.8) blur(18px);-webkit-backdrop-filter:saturate(1.8) blur(18px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:20px;height:52px;font-size:13.5px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:700;font-size:15px;margin-right:auto}
+.brand:hover{text-decoration:none}
+.mk{width:24px;height:24px;border-radius:7px;background:var(--ac);color:var(--acink);display:grid;place-items:center;font-weight:900;font-size:13px}
+.nav a.l{color:var(--sub)}.nav a.l:hover{color:var(--ink);text-decoration:none}
+@media(max-width:560px){.nav a.l.h{display:none}}
+</style>
+<nav class="nav"><div class="in">
+  <a class="brand" href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox"><span class="mk">S</span>工具庫</a>
+  <a class="l h" href="#tools">全部工具</a>
+  <a class="l" href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">衣櫃</a>
+  <a class="l h" href="https://github.com/ChouYangEn/SYNOX_Libs" target="_blank" rel="noopener">GitHub</a>
+</div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:clamp(48px,7vw,96px) max(22px,4vw) clamp(36px,5vw,56px)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);text-align:center}.hero .cta{justify-content:center}.hero h1,.hero p.lede{margin-inline:auto}}
+.hero .k{color:var(--ac);font-weight:700;font-size:17px;margin:0 0 10px}
+.hero h1{font-size:clamp(40px,5.6vw,84px);line-height:1.06;font-weight:900;letter-spacing:-.01em;margin:0;max-width:10em;text-wrap:balance}
+.hero p.lede{color:var(--sub);font-size:clamp(17px,1.6vw,22px);max-width:28em;margin:20px 0 0;text-wrap:balance}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 22px;border-radius:999px;font-weight:500;font-size:16px}
+.pill.p{background:var(--ac);color:var(--acink)}.pill.p:hover{filter:brightness(1.07);text-decoration:none}
+.pill.g{color:var(--ac)}.pill.g::after{content:"›";font-size:20px;line-height:1}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-radius:24px;overflow:hidden;background:var(--line)}
+.steps div{background:var(--card);padding:22px 24px;text-align:left}
+.steps b{display:flex;align-items:center;gap:10px;font-size:17px}
+.steps b i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--acsoft);color:var(--ac);display:grid;place-items:center;font-size:13px;font-weight:900}
+.steps p{margin:6px 0 0;color:var(--sub);font-size:14.5px}
+
+</style>
+<header class="hero" style="max-width:1560px;margin:0 auto">
+  <div>
+  <p class="k">SYNOX 工具庫</p>
+  <h1>要什麼，就裝什麼。</h1>
+  <p class="lede">25 個工具，下載後丟進 SYNOX 就會用。出廠是空的，不需要的不必裝。</p>
+  <div class="cta">
+    <a class="pill p" href="#tools">挑一個工具</a>
+    <a class="pill g" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">一次下載全部</a>
+  </div>
+  </div>
+  <div class="steps">
+    <div><b><i>1</i>下載</b><p>在下面挑一個，按「取得」。</p></div>
+    <div><b><i>2</i>丟進 SYNOX</b><p>「設定 → 功能與安裝」上傳，或在那裡直接按「看有哪些工具」安裝。</p></div>
+    <div><b><i>3</i>打一句試試</b><p>照卡片上的例子打一句，就會動。不喜歡隨時在同一頁移除。</p></div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:52px;z-index:15;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 0}
+.bar .in{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--card2);border-radius:12px;padding:3px;flex-wrap:wrap}
+.seg button{font:500 14.5px var(--sans);color:var(--ink);background:none;border:0;border-radius:9px;padding:0 14px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.seg button span{color:var(--sub);font-size:12.5px;margin-left:4px}
+.q{flex:1 1 200px;display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px;min-height:44px}
+.q svg{width:17px;height:17px;flex:none;color:var(--sub)}
+.q input{flex:1;border:0;background:none;font:16px var(--sans);color:var(--ink);outline:none;min-height:42px}
+</style>
+<div class="bar" id="tools"><div class="in">
+  <div class="seg" role="group" aria-label="用途" id="seg"></div>
+  <div class="seg" role="group" aria-label="資料放哪裡" id="seg2">
+    <button type="button" data-n="all" aria-pressed="true">都看</button>
+    <button type="button" data-n="local" aria-pressed="false">存在電腦裡</button>
+    <button type="button" data-n="net" aria-pressed="false">連到網站</button>
+  </div>
+  <label class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="找工具：記帳、日曆、Notion…" aria-label="找工具"></label>
+</div></div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;padding:18px 0 40px}
+.t{scroll-margin-top:130px;background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.t:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}
+.th{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center}
+.ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:32px;line-height:1;background:linear-gradient(160deg,var(--card2),color-mix(in srgb,var(--card2) 60%,var(--acsoft)))}
+.th h3{margin:0;font-size:19px;font-weight:700;line-height:1.3}
+.th small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.get{display:inline-flex;align-items:center;min-height:32px;padding:0 16px;border-radius:999px;background:var(--card2);color:var(--ac);font-weight:700;font-size:14px;letter-spacing:.02em}
+.get:hover{background:var(--ac);color:var(--acink);text-decoration:none}
+.t p.d{margin:0;color:var(--sub);font-size:15px;line-height:1.55}
+.try{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:9px 12px;font-family:var(--mono);font-size:13.5px;overflow-x:auto;white-space:nowrap}
+.try::before{content:"›";color:var(--ac);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--sub);white-space:nowrap}
+.tag.w{background:var(--warnsoft);color:var(--warn)}
+.tag.ok{background:var(--oksoft);color:var(--ok);font-weight:700}
+.t.ok{background:color-mix(in srgb,var(--ok) 5%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 40%,transparent)}
+.tf{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px}
+.tf code{font-family:var(--mono);font-size:11.5px;color:var(--sub)}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 0}
+</style>
+<style>
+.start{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);gap:clamp(20px,3vw,48px);align-items:center;background:var(--card);border-radius:28px;padding:clamp(22px,3vw,36px);margin:22px 0 8px}
+.start h2{margin:0;font-size:clamp(24px,2.6vw,34px);font-weight:900;line-height:1.15}
+.start p{margin:8px 0 0;color:var(--sub)}
+.start .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.start a.mini{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--card2);border-radius:18px;padding:14px;color:var(--ink)}
+.start a.mini:hover{text-decoration:none;outline:2px solid var(--ac)}
+.start a.mini .ic{width:52px;height:52px;font-size:26px;border-radius:14px}
+.start a.mini b{display:block;font-size:16px}.start a.mini small{color:var(--sub);font-size:13px}
+@media(max-width:900px){.start{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.start .row{grid-template-columns:minmax(0,1fr)}}
+.grp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(16px,3vw,44px);padding:30px 0;border-top:1px solid var(--line)}
+.grp:first-child{border-top:0}
+.grp header{position:sticky;top:120px;align-self:start}
+.grp h2{margin:0;font-size:clamp(22px,2vw,28px);font-weight:900;display:flex;align-items:center;gap:10px}
+.grp h2 span{font-size:24px}
+.grp header p{margin:8px 0 0;color:var(--sub);font-size:15px}
+.grp header em{display:inline-block;margin-top:10px;font-style:normal;font-size:12.5px;color:var(--sub);background:var(--card2);border-radius:999px;padding:2px 10px}
+.grp .grid{padding:0}
+@media(max-width:900px){.grp{grid-template-columns:minmax(0,1fr)}.grp header{position:static}}
+</style>
+<main class="in">
+  <section class="start" aria-labelledby="h-start">
+    <div><h2 id="h-start">第一次用？先裝這三個</h2><p>最常用、不用上網、資料只存在你的電腦。裝完打一句試試，就知道 SYNOX 怎麼用。</p></div>
+    <div class="row" id="starter"></div>
+  </section>
+  <div id="grid" aria-live="polite"></div>
+</main>
+
+<style>
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding-bottom:28px}
+.big{border-radius:28px;padding:clamp(28px,4vw,44px);display:flex;flex-direction:column;gap:10px;min-height:240px}
+.big h2{margin:0;font-size:clamp(26px,3.4vw,36px);font-weight:900;line-height:1.15}
+.big p{margin:0;font-size:16px;max-width:24em}
+.big .pill{align-self:flex-start;margin-top:auto}
+.b1{background:var(--card)}.b1 p{color:var(--sub)}
+.b2{background:linear-gradient(150deg,#0a7c70,#0b4f6c 70%,#1b2547);color:#fff}
+.b2 p{color:rgba(255,255,255,.82)}.b2 .pill{background:#fff;color:#0a4d55}
+.sw{display:flex;gap:6px;margin-top:6px}.sw i{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.5)}
+@media(max-width:760px){.more{grid-template-columns:minmax(0,1fr)}}
+details{background:var(--card);border-radius:22px;padding:4px 22px;margin-bottom:28px}
+summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--ac);font-size:22px;font-weight:400}
+details[open] summary::after{content:"−"}
+.key{list-style:none;margin:0;padding:0 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px}
+.key li{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--sub)}
+.key b{color:var(--ink);font-weight:500}
+@media(max-width:700px){.key{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding:22px 0 44px;color:var(--sub);font-size:12.5px}
+footer .r{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:10px}
+footer a{color:var(--sub)}
+</style>
+<section class="in more">
+  <div class="big b1">
+    <h2>想自己寫一個？</h2>
+    <p>一個工具就是一個資料夾加一份說明檔。照著教學寫，SYNOX 裝之前會先幫你檢查。</p>
+    <a class="pill g" href="https://github.com/ChouYangEn/SYNOX/blob/main/docs/tools.md" target="_blank" rel="noopener">看怎麼寫工具</a>
+  </div>
+  <div class="big b2">
+    <h2>換一套衣服。</h2>
+    <p>衣櫃裡有 26 套外觀，顏色、吉祥物、開場動畫一起換，不喜歡隨時換回來。</p>
+    <div class="sw" aria-hidden="true"><i style="background:#0a8a7c"></i><i style="background:#e8950f"></i><i style="background:#c8321f"></i><i style="background:#5b3df5"></i><i style="background:#1b2547"></i></div>
+    <a class="pill" href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">逛衣櫃</a>
+  </div>
+</section>
+<div class="in">
+<details>
+  <summary>卡片上的標籤是什麼意思</summary>
+  <ul class="key">
+    <li><b>👤 單人用</b>：只有裝 SYNOX 的人能用；伺服器版的其他人看不到。</li>
+    <li><b>👥 伺服器版也能用</b>：每個人各自一份資料，互相看不到。</li>
+    <li><b>不用上網</b>：資料只存在你的電腦。</li>
+    <li><b>要上網</b>：會連到那個網站，要先有那邊的帳號。</li>
+    <li><b>會執行別的程式</b>：工具本身不連網，但會叫你另外裝的程式；那個程式可能連網或收費。</li>
+    <li><b>✓ 實測通過</b>：擁有者在真的 SYNOX 上試過卡片上這一版（卡片淡綠）；升到沒試過的新版就拿掉。</li>
+    <li><b>alpha 早期版</b>：能用，還沒有人長期用過。<b>test 測試中</b>：還在試做，隨時會改。</li>
+    <li><b>只用假資料試過</b>：要上網的 10 個還沒真的連上那個網站測過。</li>
+    <li><b>版本</b>：每個工具各自升版、各自發佈（tag <code>&lt;工具&gt;/v&lt;版本&gt;</code>）；卡片下方是發佈頁上現在能下載的版本。</li>
+    <li><b>Apple 提醒事項</b>：新版 iCloud 的提醒事項 Apple 不讓別的程式讀。</li>
+  </ul>
+</details>
 </div>
-
-<section id="tools">
-  <h2>所有工具（25 個）</h2>
-  <h3 class="group-h">存在你電腦裡的</h3>
-  <div class="tools">
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📓</span>
-        <div><b class="t-title">子彈筆記</b>
-          <span class="t-line">隨手記一筆，也能當子彈筆記：• 任務 ○ 事件 – 筆記、今天、月誌、把沒做完的搬到今天</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/note 買牛奶</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 隨手記與舊的子彈筆記合成這一個，還沒在真的 SYNOX／Telegram 上實機試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">notes · v0.2.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/notes-0.2.0-alpha.1.synoxpack" aria-label="下載 子彈筆記">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">✅</span>
-        <div><b class="t-title">待辦</b>
-          <span class="t-line">重要度、專案、到期日、打勾完成</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/todo !! 繳電費 明天</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">todo · v0.1.3-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/todo-0.1.3-alpha.1.synoxpack" aria-label="下載 待辦">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">💰</span>
-        <div><b class="t-title">記帳</b>
-          <span class="t-line">支出、收入、轉帳、預算、信用卡、週月檢討，附完整的記帳畫面</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/money 120 午餐</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒在真的 SYNOX／Telegram 上實機試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">money · v0.5.0-alpha.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/money-0.5.0-alpha.2.synoxpack" aria-label="下載 記帳">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📅</span>
-        <div><b class="t-title">行事曆</b>
-          <span class="t-line">存在這台電腦的行程，可以匯出給別的日曆用</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/cal 明天 14:00 看牙醫</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">calendar · v0.2.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/calendar-0.2.0-alpha.1.synoxpack" aria-label="下載 行事曆">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📔</span>
-        <div><b class="t-title">每日日記</b>
-          <span class="t-line">挑題組寫一篇（靈修、心情、反思、工作），做成一頁 HTML 或一張卡片</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/diary 今天很好</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒在真的 SYNOX／Telegram 上實機試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">diary · v0.2.0-alpha.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/diary-0.2.0-alpha.2.synoxpack" aria-label="下載 每日日記">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🔑</span>
-        <div><b class="t-title">USB 鑰匙</b>
-          <span class="t-line">把隨身碟登記成鑰匙，選一把鎖訊息或檔案；解開時那支碟要插著</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/usb_keys</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill" title="這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明">本身不連網 · 會執行別的程式</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒在真的隨身碟上實機試過，只用假的隨身碟試過；要另外裝 usbtether 函式庫</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">usb-keys · v0.1.0-alpha.1</span>
-        <i class="pill">說明頁還沒寫</i>
-        <a class="t-more" href="https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/usb-keys-0.1.0-alpha.1.synoxpack" aria-label="下載 USB 鑰匙">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">•</span>
-        <div><b class="t-title">子彈筆記（舊版）</b>
-          <span class="t-line">已經合併到新的「📓 子彈筆記」（/note）；最後一版只用來把資料搬過去</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/bj_export</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 舊版：用過 /bj 的人打 /bj_export 搬到 /note，搬完就可以移除；新使用者不用裝</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">bullet · v0.1.4-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/bullet-0.1.4-alpha.1.synoxpack" aria-label="下載 子彈筆記（舊版）">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🎯</span>
-        <div><b class="t-title">里程碑與習慣</b>
-          <span class="t-line">養成習慣，也陪你走完一段有期限的旅程——錯過只是記錄，不是失敗</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/habit 讀書</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 能用，但還沒有人長期用過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">habits · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/habits-0.1.0-alpha.1.synoxpack" aria-label="下載 里程碑與習慣">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🎓</span>
-        <div><b class="t-title">自學家教</b>
-          <span class="t-line">自學一個領域：先自己想、再拿回饋、快忘的時候再考一次；誠實告訴你是不是真的變強</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/mentor_new 高中力學 minutes=20</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">測試中 test</i> 還在試做，隨時會改</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">course-teacher · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/course-teacher-0.1.0-alpha.1.synoxpack" aria-label="下載 自學家教">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📁</span>
-        <div><b class="t-title">專案</b>
-          <span class="t-line">追蹤每個專案停在哪、為什麼停、回來先做什麼；可以掃資料夾看真的多久沒動（只讀）；附完整的網頁畫面（加密存在這台電腦）</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/proj 範例專案</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> alpha（尚未實機驗證）；會讀你填的資料夾（只讀）</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">projects · v0.1.0-alpha.1</span>
-        <i class="pill">說明頁還沒寫</i>
-        <a class="t-more" href="https://claude.ai/artifact/WQ7VJLJFWVEBDgjZjU7owt">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/projects-0.1.0-alpha.1.synoxpack" aria-label="下載 專案">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🎸</span>
-        <div><b class="t-title">吉他和弦</b>
-          <span class="t-line">查和弦直接給和弦圖（延伸、斜線、省略音和弦都有）、貼譜直接移調、Capo 建議、分散和弦 TAB、一格一小節的小節譜；網頁上有完整的和弦圖面板</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/chord F</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 能用，但還沒有人長期用過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">guitar · v0.4.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/9nFicTzWp47znVDGt8TW3W">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/guitar-0.4.0-alpha.1.synoxpack" aria-label="下載 吉他和弦">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🎬</span>
-        <div><b class="t-title">影片筆記</b>
-          <span class="t-line">把影片網址交給你電腦上已經裝好的 Video Notes 整理成筆記：看進度、拿 Markdown、列筆記庫、合併好幾支（要先另外裝 Video Notes）</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/v2n &lt;影片網址&gt;</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill" title="這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明">本身不連網 · 會執行別的程式</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">測試中 test</i> 還在試做，隨時會改</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">video-notes · v0.1.0-alpha.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/video-notes-0.1.0-alpha.2.synoxpack" aria-label="下載 影片筆記">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🗂️</span>
-        <div><b class="t-title">工作區</b>
-          <span class="t-line">只在你指定的一個資料夾裡看檔案、讀文字檔、用範本建專案；固定菜單，不執行任何程式</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/ws_new python-cli my-app</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 只在自動測試裡跑過，還沒在真的 SYNOX 上試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">workspace · v0.1.0-alpha.1</span>
-        <i class="pill">說明頁還沒寫</i>
-        <a class="t-more" href="https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/workspace-0.1.0-alpha.1.synoxpack" aria-label="下載 工作區">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📁</span>
-        <div><b class="t-title">檔案</b>
-          <span class="t-line">在你允許的幾個資料夾裡找、讀、改檔案；改之前先備份、可以復原，刪除只搬進垃圾桶；不執行任何程式</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/fs_find *.md</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 只在自動測試裡跑過，還沒在真的 SYNOX 上試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">files · v0.1.0-alpha.1</span>
-        <i class="pill">說明頁還沒寫</i>
-        <a class="t-more" href="https://claude.ai/artifact/1TWEFo6CnWs8kvtaqhQegr">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/files-0.1.0-alpha.1.synoxpack" aria-label="下載 檔案">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">⏱</span>
-        <div><b class="t-title">Claude 重置計時</b>
-          <span class="t-line">開工前先打一次最便宜的探針，提早啟動 Claude 5 小時額度的重置時鐘；也能看額度用了多少（要先另外裝 ClaudeTimerResetter）</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/resetter_refresh wait=是</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill" title="這個工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，看工具頁的說明">本身不連網 · 會執行別的程式</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">測試中 test</i> 還在試做，隨時會改</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">claude-resetter · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/claude-resetter-0.1.0-alpha.1.synoxpack" aria-label="下載 Claude 重置計時">下載</a>
-      </div>
-    </article>
+<footer class="in">
+  <div class="r">
+    <span>SYNOX 工具庫 v0.6.0（之後每個工具各自發版）</span>
+    <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/tag/v0.6.0" target="_blank" rel="noopener">發佈頁 v0.6.0</a>
+    <a href="https://github.com/ChouYangEn/SYNOX_Libs" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 介紹頁</a>
   </div>
-  <h3 class="group-h">要連到別的網站的</h3>
-  <div class="tools">
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🗂</span>
-        <div><b class="t-title">Notion</b>
-          <span class="t-line">搜尋、讀頁面、加一列、改欄位</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/notion 會議</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒真的連上去測過，只用假資料試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">notion · v0.1.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/notion-0.1.2.synoxpack" aria-label="下載 Notion">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">✅</span>
-        <div><b class="t-title">Todoist</b>
-          <span class="t-line">看、加、完成、改期 Todoist 的待辦</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/todoist !! 繳電費 明天</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒真的連上去測過，只用假資料試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">todoist · v0.1.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/todoist-0.1.2.synoxpack" aria-label="下載 Todoist">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📅</span>
-        <div><b class="t-title">Google 日曆</b>
-          <span class="t-line">看今天／這週、加行程、刪行程</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/gcal 明天 14:00 看牙醫</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒真的連上去測過，只用假資料試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">google-calendar · v0.1.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/google-calendar-0.1.2.synoxpack" aria-label="下載 Google 日曆">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📊</span>
-        <div><b class="t-title">Google 試算表（只加列）</b>
-          <span class="t-line">建試算表、看、往後加列；先預覽、你自己打確認碼才寫，不改、不刪格子</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/gsheet 2026-11-16|午餐|120</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒在真的 SYNOX／Google 帳號上實機試過，只用假資料試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">google-sheets · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/google-sheets-0.1.0-alpha.1.synoxpack" aria-label="下載 Google 試算表（只加列）">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🍎</span>
-        <div><b class="t-title">Apple 提醒事項</b>
-          <span class="t-line">看、加、完成提醒事項（新版 iCloud 的讀不到）</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/applerem_add 買牛奶</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒真的連上去測過，只用假資料試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">apple-reminders · v0.1.2</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/apple-reminders-0.1.2.synoxpack" aria-label="下載 Apple 提醒事項">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🌤️</span>
-        <div><b class="t-title">天氣與穿衣</b>
-          <span class="t-line">現在天氣與預報、依體感與活動給穿衣建議、空氣品質與紫外線、颱風假停班停課（Open-Meteo 與人事總處公開資料，免金鑰）</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/wx 台北</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 只用假資料測過，還沒在真的 SYNOX 上試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">weather · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/ER354vSaimgmJuRZPba42H">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/weather-0.1.0-alpha.1.synoxpack" aria-label="下載 天氣與穿衣">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">💼</span>
-        <div><b class="t-title">要上班嗎</b>
-          <span class="t-line">今天要不要上班：照政府辦公日曆或你存的班表回答；也能替伴侶、家人記輪班與月班表，拍照交給 AI 讀、你確認才存</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/workday 明天</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">測試中 test</i> 只用假資料試過，還沒在真的 SYNOX 上試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">workday · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/workday/README.md">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/workday-0.1.0-alpha.1.synoxpack" aria-label="下載 要上班嗎">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🚗</span>
-        <div><b class="t-title">路況</b>
-          <span class="t-line">台灣國道即時路況、事故施工、起點到終點的行車時間；常用路線一次查</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/road 國1 北 林口 五股</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 只用假資料試過，還沒在真的 SYNOX 上試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">road · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/road-0.1.0-alpha.1.synoxpack" aria-label="下載 路況">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🎙️</span>
-        <div><b class="t-title">語音</b>
-          <span class="t-line">文字唸成音檔、音檔轉成文字或字幕；Azure、OpenAI、Google 三家任選，用你自己的金鑰</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/speech 今天天氣很好</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒真的連上去測過，只用假資料試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">speech · v0.1.0-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/speech-0.1.0-alpha.1.synoxpack" aria-label="下載 語音">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
-        <span class="t-ico" aria-hidden="true">🖼️</span>
-        <div><b class="t-title">網頁轉長圖</b>
-          <span class="t-line">把網址或你資料夾裡的網頁檔截成一整張不截斷的長圖，存在你的資料夾</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/snap file=report.html</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill">要上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 還沒在真的 SYNOX 上試過，只用 Edge 實測過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">html-snap · v0.1.0-alpha.1</span>
-        <i class="pill">說明頁還沒寫</i>
-        <a class="t-more" href="https://claude.ai/artifact/QFSfSdudvkYrXUdNE68NUU">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/html-snap-0.1.0-alpha.1.synoxpack" aria-label="下載 網頁轉長圖">下載</a>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section id="more" class="extra">
-  <div class="strip" id="all">
-    <div><b>一次全部下載</b>
-      <p><code>tools-0.6.0.zip</code>，解開後一樣一個一個上傳。</p></div>
-    <a class="btn" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">全部下載</a>
-  </div>
-  <div class="strip" id="wardrobe">
-    <div><b>想換外觀？</b>
-      <p>衣櫃裡有 26 套，顏色和吉祥物一起換。</p></div>
-    <a class="btn" href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR">逛衣櫃</a>
-  </div>
-</section>
-
-<section id="key">
-  <details>
-    <summary>卡片上的字是什麼意思</summary>
-    <ul class="key">
-      <li><b>👤 單人用</b>：只有裝 SYNOX 的那個人能用。SYNOX 開成伺服器版（一台給家人或社團一起用）時，其他人看不到。</li>
-      <li><b>👥 伺服器版也能用</b>：伺服器版裡每個人都能用，各自一份資料，互相看不到。只有你自己用的話，兩種沒有差別。</li>
-      <li><b>不用上網／要上網</b>：不用上網的，資料只存在你的電腦。要上網的，會連到那個網站（Notion、Todoist、Google 日曆、Google 試算表（只加列）、Apple 提醒事項、天氣與穿衣、要上班嗎、路況、語音、網頁轉長圖），要先有那邊的帳號。</li>
-      <li><b>本身不連網 · 會執行別的程式</b>：工具自己不連網，但會執行別的程式（例如你另外裝的工具）；那個程式可能連網、可能收費，打開工具的說明頁看細節。</li>
-      <li class="now"><b>🔧 test 測試中</b>：還在試做，隨時會改。</li>
-      <li class="now"><b>🧪 alpha 早期版</b>：能用，但還沒有人長期用過，用法之後可能會改。</li>
-      <li><b>🚧 beta 公測版</b>：功能齊了，有人實際用過一陣子。</li>
-      <li><b>⭐ stable 穩定版</b>：長期實際用過。</li>
-      <li><b>只用假資料試過</b>：要上網的 10 個，還沒真的連到那個網站測過，只用假的資料試過。真的連上去可能會遇到問題。</li>
-      <li><b>Apple 提醒事項</b>：新版 iCloud 的提醒事項 Apple 不讓別的程式讀，要改用別家的帳號。</li>
-    </ul>
-  </details>
-</section>
-
-<footer>
-  <span>SYNOX 工具庫 v0.6.0</span>
-  <a href="https://github.com/ChouYangEn/SYNOX_Libs" target="_blank" rel="noopener">GitHub</a>
-  <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/tag/v0.6.0" target="_blank" rel="noopener">發佈頁 v0.6.0</a>
-  <a href="https://github.com/ChouYangEn/SYNOX/blob/main/docs/tools.md" target="_blank" rel="noopener">自己寫一個工具</a>
-  <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 介紹頁</a>
+  這些工具都不是工具名稱裡提到的公司或機關（例如 Apple、Google、Notion、Todoist、Anthropic）的官方產品，與它們沒有關係；那些名稱是各自所有者的商標。
 </footer>
-<p class="marks">這些工具都不是工具名稱裡提到的公司或機關（例如 Apple、Google、Notion、Todoist、Anthropic）的官方產品，與它們沒有關係；那些名稱是各自所有者的商標。</p>
-<p class="stamp" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>6598f5a551 · 2026-12-08</span></p>
 
-</div>
+<script>
+{
+const R="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/",A="https://claude.ai/artifact/";
+const M="伺服器版也能用",S="單人用";
+// 擁有者實機試過的版本；卡片的版本在清單裡才標「實測通過」，升版後自動拿掉（repo 裡是 docs/site-tools.json 的 verified）
+const V={"guitar":["0.4.0-alpha.1","0.4.0"],"road":["0.1.0-alpha.1","0.1.1-alpha.1"]};
+// [圖示, 名字, 一句話, 試試, 誰, 上網(0 不用/1 要/2 執行別的程式), 階段(a/t), 備註, 檔名, 說明頁, 說明頁還沒寫]
+const T=[
+["📒","隨手記","記一筆、找、刪","/note 買牛奶",M,0,"a","能用，但還沒有人長期用過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","notes-0.1.2","NpYbd3FtMAkXmASXc1pJzh"],
+["✅","待辦","重要度、專案、到期日、打勾完成","/todo !! 繳電費 明天",M,0,"a","網頁面板還沒在真的 SYNOX 上實機試過；下一版 0.1.3-alpha.2 開發中（只補工具分類）","todo-0.1.3-alpha.1","JuKURoMhZY58fWyR4j3961"],
+["💰","記帳","支出、收入、轉帳、預算、信用卡、週月檢討，附完整的記帳畫面","/money 120 午餐",M,0,"a","還沒在真的 SYNOX／Telegram 上實機試過；下一版 0.5.0-alpha.5 開發中（可能重複的提示改準、AI 刪除前先給確認卡、列表每行開頭 #編號）","money-0.5.0-alpha.2","6kA9jSkwVFPPBthsCjmz6d"],
+["📅","行事曆","存在這台電腦的行程，可以匯出給別的日曆用","/cal 明天 14:00 看牙醫",M,0,"a","網頁面板還沒在真的 SYNOX 上實機試過；下一版 0.2.0-alpha.2 開發中（只補工具分類）","calendar-0.2.0-alpha.1","Fm6dXH5oiua8zPY3U5RYQ5"],
+["•","子彈筆記","快速記錄、今天、月誌、搬到今天","/bj • 買牛奶",M,0,"a","網頁面板還沒在真的 SYNOX 上實機試過；下一版 0.1.3-alpha.2 開發中（只補工具分類）","bullet-0.1.3-alpha.1","BTdPArDtbddRk4ijNqExZ3"],
+["📔","每日日記","挑題組寫一篇（靈修、心情、反思、工作），做成一頁 HTML 或一張卡片","/diary 今天很好",M,0,"a","還沒在真的 SYNOX／Telegram 上實機試過；下一版 0.2.0-alpha.3 開發中（只補工具分類）","diary-0.2.0-alpha.2","HRobvC114kdVY9CtkocFMt"],
+["🔑","USB 鑰匙","把隨身碟登記成鑰匙，選一把鎖訊息或檔案；解開時那支碟要插著","/usb_keys",S,2,"a","只用假的隨身碟試過；要另外裝 usbtether 函式庫；下一版 0.1.0-alpha.2 開發中（只補工具分類）","usb-keys-0.1.0-alpha.1","4FJEhLxDrfZCBqjiK7Ndn4",1],
+["🎯","里程碑與習慣","養成習慣，也陪你走完一段有期限的旅程，錯過只是記錄，不是失敗","/habit 讀書",M,0,"a","能用，但還沒有人長期用過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","habits-0.1.0-alpha.1","9uWSnkAHNRidLwTsLYGQDx"],
+["🎓","自學家教","先自己想、再拿回饋、快忘的時候再考一次；誠實告訴你是不是真的變強","/mentor_new 高中力學 minutes=20",M,0,"t","還在試做，隨時會改；下一版 0.1.0-alpha.2 開發中（只補工具分類）","course-teacher-0.1.0-alpha.1","Jq3swBan7XNDkvxQfoetmn"],
+["📁","專案","追蹤每個專案停在哪、為什麼停、回來先做什麼；可以掃資料夾看多久沒動（只讀）","/proj 範例專案",S,0,"a","尚未實機驗證；會讀你填的資料夾（只讀）；下一版 0.1.0-alpha.2 開發中（只補工具分類）","projects-0.1.0-alpha.1","WQ7VJLJFWVEBDgjZjU7owt",1],
+["🎸","吉他和弦","查和弦給和弦圖、貼譜直接移調、Capo 建議、分散和弦 TAB、小節譜","/chord F",M,0,"a","0.4.0 已由使用者在真機上試過，正式版等簽章後發佈（tag guitar/v0.4.0）；目前可下載的是 0.4.0-alpha.1","guitar-0.4.0-alpha.1","9nFicTzWp47znVDGt8TW3W"],
+["🎬","影片筆記","把影片網址交給電腦上的 Video Notes 整理成筆記、合併好幾支","/v2n <影片網址>",S,2,"t","還在試做；要先另外裝 Video Notes；下一版 0.1.0-alpha.3 開發中（只補工具分類）","video-notes-0.1.0-alpha.2","MnBim6iYNH6FjQdNFWvxjo"],
+["🗂️","工作區","只在你指定的一個資料夾裡看檔案、讀文字檔、用範本建專案；不執行任何程式","/ws_new python-cli my-app",S,0,"a","只在自動測試裡跑過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","workspace-0.1.0-alpha.1","AnVu5pm15GSH5bwsEijq82",1],
+["📂","檔案","在你允許的資料夾裡找、讀、改檔案；改之前先備份、可以復原，刪除只搬進垃圾桶","/fs_find *.md",S,0,"a","只在自動測試裡跑過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","files-0.1.0-alpha.1","1TWEFo6CnWs8kvtaqhQegr",1],
+["⏱","Claude 重置計時","開工前先打一次最便宜的探針，提早啟動 5 小時額度的重置時鐘；也能看用了多少","/resetter_refresh wait=是",S,2,"t","還在試做；要先另外裝 ClaudeTimerResetter；下一版 0.1.0-alpha.2 開發中（只補工具分類）","claude-resetter-0.1.0-alpha.1","Su2wr1NBAiaT57jC8BAh7x"],
+["🗒","Notion","搜尋、讀頁面、加一列、改欄位","/notion 會議",S,1,"a","只用假資料試過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","notion-0.1.2","B36np3VigMinvyFuyz74dJ"],
+["☑️","Todoist","看、加、完成、改期 Todoist 的待辦","/todoist !! 繳電費 明天",S,1,"a","只用假資料試過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","todoist-0.1.2","D3zgGcZ9h1LRrDLu2QD5Mw"],
+["🗓️","Google 日曆","看今天／這週、加行程、刪行程","/gcal 明天 14:00 看牙醫",S,1,"a","只用假資料試過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","google-calendar-0.1.2","NyhRhPrRL1n9NMMbMEv3mx"],
+["📊","Google 試算表","建試算表、看、往後加列；先預覽、你打確認碼才寫，不改、不刪格子","/gsheet 2026-11-16|午餐|120",S,1,"a","只用假資料試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","google-sheets-0.1.0-alpha.1","H74Xn3PdwzCsseG9dEkq1r"],
+["🍎","Apple 提醒事項","看、加、完成提醒事項（新版 iCloud 的讀不到）","/applerem_add 買牛奶",S,1,"a","只用假資料試過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","apple-reminders-0.1.2","Jm4tdCTZdaQ1mc1waTatYp"],
+["💼","要上班嗎","今天要不要上班：照政府辦公日曆或你存的班表回答；也能替伴侶、家人記輪班與月班表","/workday 明天",S,1,"t","只用假資料試過，還沒在真的 SYNOX 上試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","workday-0.1.0-alpha.1","https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/workday/README.md"],
+["🌤️","天氣與穿衣","天氣與預報、依體感給穿衣建議、空氣品質、颱風假停班停課（公開資料，免金鑰）","/wx 台北",S,1,"a","只用假資料試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","weather-0.1.0-alpha.1","ER354vSaimgmJuRZPba42H"],
+["🚗","路況","台灣國道即時路況、事故施工、起點到終點的行車時間；常用路線一次查","/road 國1 北 林口 五股",S,1,"a","0.1.1-alpha.1 已由擁有者在真機用真實路況資料試過，可以用；發佈頁目前可下載的是 0.1.0-alpha.1，下一版 0.1.1-alpha.1（設定值檢查、指令說明看得懂）等發佈","road-0.1.0-alpha.1","L5GGRx383dKj12TjQhUATj"],
+["🎙️","語音","文字唸成音檔、音檔轉成文字或字幕；Azure、OpenAI、Google 任選，用你自己的金鑰","/speech 今天天氣很好",S,1,"a","只用假資料試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","speech-0.1.0-alpha.1","8sQFAFD8P2hWz2hq6D3T6a"],
+["🖼️","網頁轉長圖","把網址或資料夾裡的網頁檔截成一整張不截斷的長圖","/snap file=report.html",S,1,"a","還沒在真的 SYNOX 上試過，只用 Edge 實測過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","html-snap-0.1.0-alpha.1","QFSfSdudvkYrXUdNE68NUU",1]];
+const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NET=["不用上網","要上網","會執行別的程式"];
+const card=t=>{const [ic,n,d,tr,who,net,st,note,f,doc,nodoc]=t,id=f.replace(/-\d.*$/,""),v=f.slice(id.length+1),ok=(V[id]||[]).includes(v);
+return `<article class="t${ok?" ok":""}" id="t-${e(id)}"><div class="th"><span class="ic" aria-hidden="true">${ic}</span><div><h3>${e(n)}</h3><small>${who===M?"👥 ":"👤 "}${e(who)}</small></div>
+<a class="get" href="${R}${f}.synoxpack" aria-label="取得 ${e(n)}">取得</a></div>
+<p class="d">${e(d)}</p><div class="try">${e(tr)}</div>
+<div class="tags">${ok?`<span class="tag ok" title="v${e(v)}：擁有者在真的 SYNOX 上試過這一版">✓ 實測通過</span>`:""}<span class="tag">${NET[net]}</span><span class="tag w" title="${e(note)}">${st==="t"?"test 測試中":"alpha 早期版"}</span>${nodoc?'<span class="tag">說明頁還沒寫</span>':""}</div>
+<div class="tf"><code>${e(id)} · v${e(v)}</code><a href="${/^https:/.test(doc)?doc:A+doc}">看說明 ›</a></div></article>`};
+const CAT=[
+ ["rec","📝","記錄與日記","想到就記，事後找得到；寫日記、子彈筆記都在這裡。",["notes","bullet","diary"]],
+ ["time","⏰","時間與待辦","待辦、行程、習慣。存在電腦裡的，或接你已經在用的服務。",["todo","calendar","habits","workday","google-calendar","todoist","apple-reminders"]],
+ ["money","💰","錢","記帳、預算、信用卡；也能把資料寫進 Google 試算表。",["money","google-sheets"]],
+ ["life","🌤️","生活資訊","出門前看天氣、路況；把文字唸成聲音、聲音轉成文字。",["weather","road","speech"]],
+ ["learn","🎸","學習與興趣","自學一個領域、查和弦、把影片整理成筆記。",["course-teacher","guitar","video-notes"]],
+ ["pc","🗂️","檔案與電腦","在你允許的資料夾裡找檔案、追專案、截長圖；還有 USB 鑰匙。",["files","workspace","projects","html-snap","usb-keys","claude-resetter"]],
+ ["link","🔗","接別的服務","把 SYNOX 接上 Notion 這類你已經有帳號的服務。",["notion"]]];
+const idOf=t=>t[8].replace(/-\d.*$/,"");
+const catOf=t=>CAT.find(c=>c[4].includes(idOf(t)));
+const g=document.getElementById("g"+"rid"),q=document.getElementById("q");let f="all",nf="all";
+document.getElementById("seg").innerHTML=`<button type="button" data-f="all" aria-pressed="true">全部<span>${T.length}</span></button>`+CAT.map(c=>`<button type="button" data-f="${c[0]}" aria-pressed="false">${c[2]}<span>${c[4].length}</span></button>`).join("");
+document.getElementById("starter").innerHTML=["notes","todo","money"].map(id=>{const t=T.find(x=>idOf(x)===id);return `<a class="mini" href="#t-${id}"><span class="ic" aria-hidden="true">${t[0]}</span><span><b>${e(t[1])}</b><small>${e(t[3])}</small></span></a>`}).join("");
+const pick=t=>(f==="all"||catOf(t)[0]===f)&&(nf==="all"||(nf==="net"?t[5]===1:t[5]!==1));
+const draw=()=>{const s=q.value.trim().toLowerCase(),ok=t=>pick(t)&&(!s||(t[1]+t[2]+t[3]+t[8]).toLowerCase().includes(s));
+const html=CAT.map(c=>{const L=T.filter(t=>c[4].includes(idOf(t))&&ok(t));if(!L.length)return "";
+return `<section class="grp"><header><h2><span aria-hidden="true">${c[1]}</span>${c[2]}</h2><p>${c[3]}</p><em>${L.length} 個工具</em></header><div class="grid">${L.map(card).join("")}</div></section>`}).join("");
+g.innerHTML=html||`<p class="empty">找不到「${e(q.value)}」。換個字試試？</p>`};
+const bind=(sel,set)=>document.querySelectorAll(sel+" button").forEach(b=>b.addEventListener("click",()=>{set(b);document.querySelectorAll(sel+" button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}));
+bind("#seg",b=>f=b.dataset.f);bind("#seg2",b=>nf=b.dataset.n);
+q.addEventListener("input",draw);draw();
+}
+</script>
+<p class="stamp in" style="font:10px/1.6 var(--mono);color:var(--sub);opacity:.55;padding-bottom:28px;word-break:break-all" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>7117a0e989 · 2026-12-08</span></p>
 </body>
 </html>

@@ -125,6 +125,11 @@ def line(book, t):
     return f"{when} {t['title']}{detail} {sign}{table.show(book.conn, t['amount'])}（{flow}）　編號 {t['id']}"
 
 
+def list_line(book, t):
+    """查詢結果一筆一行：編號放最前面（#12），AI 照抄也不會漏；要改、要刪就拿這個編號。"""
+    return f"#{t['id']} " + line(book, t).rsplit("　編號 ", 1)[0]
+
+
 def _write(book, command):
     return db.write(book.conn, actor=book.actor, source=SOURCE, command=command)
 
@@ -334,7 +339,7 @@ def run_dedup(book, values):
         text = "\n".join([f"新找到 {len(found)} 組可能重複" + ("；還沒處理的：" if pairs else "")]
                          + [_pair_text(book, p) for p in pairs])
         if pairs:
-            text += "\n處理：/money_dedup <組> keep_both（兩筆都留）／delete_newer（刪較新的）／merge（合併）"
+            text += "\n處理：money__dedup id=<組> action=keep_both（兩筆都留）／delete_newer（刪較新的）／merge（合併）"
         return Result(data={"found": len(found), "pairs": pairs, "batch_id": batch_id, "write_seq": _seq(book)},
                       text=text)
     if not pair.isdigit():
@@ -392,7 +397,8 @@ def run_list(book, values):
     page["range"] = {"start": start, "end": end}
     head = f"{_md(start)}～{_md(end)}，共 {page['total']} 筆" + (f"（最近 {len(page['items'])} 筆）"
                                                              if page["total"] > len(page["items"]) else "")
-    text = "\n".join([head, *(line(book, t) for t in page["items"])]) if page["items"] else \
+    text = "\n".join([head, *(list_line(book, t) for t in page["items"]), "（#後面是編號：改用 money__edit、刪用 money__rm）"]) \
+        if page["items"] else \
         f"{_md(start)}～{_md(end)} 沒有符合的記帳"
     return Result(data=page, text=text)
 
@@ -523,6 +529,7 @@ COMMANDS = (
     Cmd("edit", "改某一筆（只改有給的；- 清掉）", WRITE, edit_fields(), run_edit,
         ai={"scenario": "使用者說某一筆記錯了要改金額、類別、日期時（先查出編號）"}, positional=1, app=True),
     Cmd("rm", "刪掉某一筆（可以整批復原）", DANGER, [Field("id", "哪一筆（編號）", required=True)], run_rm,
+        ai={"scenario": "使用者說要刪某一筆時；沒有編號就先 money__list 取編號（#後面的數字）；會先出確認卡"},
         positional=1, app=True, describe=describe_rm),
     Cmd("undo", "撤銷最近一次寫入（整批）", WRITE, [], run_undo,
         ai={"scenario": "使用者說剛剛那筆記錯了、要取消剛剛的動作時"}, app=True),
@@ -537,7 +544,8 @@ COMMANDS = (
         Field("id", "哪一組（不給＝重新找一次）"),
         Field("action", "keep_both／delete_newer／merge"),
         Field("expect_a", "第一筆最後修改的時間（畫面用）"),
-        Field("expect_b", "第二筆最後修改的時間（畫面用）")], run_dedup, positional=2, app=True),
+        Field("expect_b", "第二筆最後修改的時間（畫面用）")], run_dedup, positional=2, app=True,
+        ai={"scenario": "記完一筆工具回「可能重複」、使用者決定兩筆都留、刪掉新的或合併時（組號在提醒裡）"}),
     Cmd("list", "最近幾筆（可以用期別、日期、類別、大類、帳戶、關鍵字、月份、種類篩）", READ, [
         Field("n", "筆數"),
         Field("period", "哪一期（例如 2030-01）"),
@@ -549,7 +557,7 @@ COMMANDS = (
         Field("keyword", "關鍵字（舊版的名字，同 q）"),
         Field("month", "月份（YYYY-MM）"),
         Field("kind", "種類：支出／收入／轉帳")], run_list,
-        ai={"scenario": "使用者問最近記了什麼、找某一筆、某類別記了哪些時"}, positional=1),
+        ai={"scenario": "列出／查詢記帳（今天、某天、某類別、關鍵字）；回覆每筆開頭 #編號，改或刪前先用它"}, positional=1),
     Cmd("show", "看一筆的完整內容（品項、收據、改動紀錄）", READ, [Field("id", "哪一筆（編號）", required=True)],
         run_show, ai={"scenario": "使用者要看某一筆的細節時"}, positional=1),
 )

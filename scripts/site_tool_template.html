@@ -160,6 +160,16 @@ footer a { color: var(--muted); }
   </ul>
 </section>
 <!-- END:needs -->
+<!-- BEGIN:setup -->
+<section id="first-setup">
+  <h2>第一次設定</h2>
+  <ol class="steps">
+{{{items}}}
+  </ol>
+</section>
+<!-- END:setup -->
+<!-- BEGIN:setup_item -->    <li><div>{{{text}}}</div></li>
+<!-- END:setup_item -->
 <!-- BEGIN:needs_item -->    <li>{{{text}}}</li>
 <!-- END:needs_item -->
 <!-- BEGIN:fact -->    <li><span>{{icon}}</span><span><b>{{label}}</b>：{{{text}}}</span></li>
@@ -224,7 +234,7 @@ footer a { color: var(--muted); }
   </div>
 </div>
 
-{{{disclaimer}}}{{{warnings}}}{{{about}}}{{{needs}}}{{{commands}}}
+{{{disclaimer}}}{{{warnings}}}{{{about}}}{{{needs}}}{{{setup}}}{{{commands}}}
 <section>
   <h2>怎麼裝</h2>
   <ol class="steps">

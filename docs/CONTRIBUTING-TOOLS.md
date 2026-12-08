@@ -56,6 +56,7 @@ tests/test_<名字>.py          測試（第 4 節）
 | `access` | `"member"` | `owner`＝👤 單人用；`member`／`everyone`＝👥 伺服器版也能用（入口頁標籤照這個） |
 | `surfaces`、`data`、`storage` | `["dm"]`、`"user"`、`"vault"` | 權限與資料（pack-format.md） |
 | `order` | `10` | SYNOX `/help` 的順序；入口頁沒在 `docs/site-tools.json` 的 `order` 列到時也用它排 |
+| `category` | `"生活資訊"` | 選填（SYNOX 網頁工具頁「建議放在哪個群組」，24 字內）。★ 只能寫下面「工具分類」列的七個名字，跟入口頁的分類一致；改它＝改了 pack.json＝要升 `version` |
 | `capabilities` | `["network"]` | 有 `network`＝入口頁放在「接外面的服務」、標「要上網」；沒有＝「存在你電腦裡的」、標「不用上網」 |
 | `requires` | `{"pip": [], "synox": ">=0.2", "sdk": ">=0.2,<0.3"}` | ★ 一定要寫 `requires.sdk`，範圍要包含拿來打包的 SYNOX 的 SDK（ADR-0001） |
 | `python` | `{"module": "pack"}` | kind=python；多個檔的工具加 `"package": true`（要有支援多檔工具的 SYNOX） |
@@ -100,6 +101,7 @@ tests/test_<名字>.py          測試（第 4 節）
 | `example` | 灰底的指令例子（整句，含 `/`） | `help` 的第一個範例（上面）；都沒有就不顯示 |
 | `status` | 第二個標籤，例 `"還沒真的連上去測過，只用假資料試過"` | 不用上網的工具標「不用上網」，要上網的標「要上網」 |
 | `network` | `true`／`false`：放哪一組、標不標連網 | `capabilities` 有沒有 `network` |
+| `verified` | 擁有者實機試過的版本（字串或清單，例 `["0.4.0-alpha.1", "0.4.0"]`，建議寫在 `docs/site-tools.json`）：`version` 在裡面，卡片才標綠色「✓ 實測通過」、整張卡淡綠；升版後自動拿掉 | 不標 |
 
 寫在哪裡（後面的蓋過前面的）：
 
@@ -118,6 +120,7 @@ tests/test_<名字>.py          測試（第 4 節）
 | `disclaimer` | 標題下面的小字（非官方聲明：名字裡有公司、產品、機關的工具一定要寫） | 一段字 |
 | `about` | 「這是什麼」：做什麼、給誰用。**寫了 `about` 就是一頁真的說明頁**，頁上與卡片都不再標「說明頁還沒寫」 | 一串字（一段一個） |
 | `needs` | 「要先準備」：帳號、金鑰、要另外裝的程式、版本；金鑰請寫「網頁『🔌 連接』或 `python -m synox connect`」，不要叫人貼在聊天裡 | 一串字 |
+| `setup` | 「第一次設定」（錨點 `#first-setup`，工具回「還沒設定」時連到這裡）：一步一步怎麼從頭弄好 | 一串字（有序步驟） |
 | `default` | `help` 裡哪一個指令是群組的預設（SYNOX 的 `default=True`，打 `/群組`）；沒寫就猜 `add` | 指令名 |
 | `examples` | 換掉某個指令在頁上（與卡片）的範例，例如 `help` 的範例用了真的公司名 | `{指令名: 參數}` |
 | `effects` | 指令右邊的「唯讀／會寫入／危險」 | `{指令名: read／write／danger}`，跟 SYNOX 宣告的一樣（`tests/test_build_site.py` 對真的 SYNOX 比） |
@@ -165,6 +168,22 @@ tests/test_<名字>.py          測試（第 4 節）
 - 沒寫 `warnings` 的工具：`index.json` 那一筆、公開頁都跟以前一字不差。
 - 真機要驗的項目在 [testing/wardrobe-and-index-checklist.md](testing/wardrobe-and-index-checklist.md) 的 B 段。
 
+### 工具分類（`category` 的唯一來源）
+
+入口頁（總覽）的七個分類就是 `category` 能用的全部名字，一字不差；不新增、不改名（要改，總覽頁與這裡一起改）。
+
+| `category` | 工具（資料夾名） |
+|---|---|
+| 記錄與日記 | notes、bullet、diary |
+| 時間與待辦 | todo、calendar、habits、workday、google-calendar、todoist、apple-reminders |
+| 錢 | money、google-sheets |
+| 生活資訊 | weather、road、speech |
+| 學習與興趣 | course-teacher、guitar、video-notes |
+| 檔案與電腦 | files、workspace、projects、html-snap、usb-keys、claude-resetter |
+| 接別的服務 | notion |
+
+總覽頁沒列的工具（現在是 claude-relay）先不寫 `category`（網頁工具頁會放進「未分類」），等總覽頁決定分到哪一類。
+
 ## 3. 說明頁
 
 - **不寫也可以**：`scripts/build_site.py` 會用 `scripts/site_tool_template.html` 產生 `docs/site/<名字>.html`
@@ -208,7 +227,10 @@ python -m synox.sdk check packs/<名字>                # SYNOX 安裝時的第 
 - 換 `stage` 也是改了工具：一起升 `version`，[CHANGELOG.md](../CHANGELOG.md) 寫一行為什麼。
 - 每次改版在 CHANGELOG 的 `[Unreleased]` 寫一行（標出工具與版本，例 `money 0.3.0 → 0.3.1`）。
 - 只改 `docs/site-tools.json`、`docs/site/*.html`、測試：不用升工具的版本（它們不在 `.synoxpack` 裡）。
-- `VERSION`（工具庫本身、發佈 tag）只有要開新的發佈頁時才改（[RELEASING.md](RELEASING.md)）。
+- `VERSION`（工具庫本身、目錄版本，tag `v<VERSION>`）**凍結**：發佈單一工具不改它，只有工具庫本身的 `index.json`／打包／簽章輸出格式變了才升（[RELEASING.md](RELEASING.md)）。**不要把它塞進工具版本。** SDK 版本也不在這裡：是 SYNOX 的 `synox.sdk`，用 `requires.sdk` 宣告。
+- 兩層版本：工具版本（`pack.json`，各自獨立）發佈時各有一個簽章 tag `<name>/v<version>`（例 `guitar/v0.4.0`，指到打出那個檔的 commit），由擁有者在發佈時建
+  （`python scripts/pack_tags.py --prev <上一版 index.json>` 列出；你只要升 `version`，不用自己打 tag）。
+- **已發佈的 `<name> <version>` 不能換內容**（sha256 不變）：改了就升 `version`。
 
 ## 6. 打包與檢查
 
