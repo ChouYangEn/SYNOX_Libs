@@ -228,6 +228,16 @@ def road_key(text: str) -> str:
     return t
 
 
+# 認得的國道／快速公路（road_set 只收這些；/road 查的時候仍以高公局資料為準）
+KNOWN_ROADS = ("1", "1甲", "1高架", "2", "3", "3甲", "4", "5", "6", "8", "10",
+               "台61", "台62", "台64", "台65", "台66", "台68", "台72", "台74", "台76", "台78", "台82", "台84", "台86", "台88")
+ROADS_HELP = "國1、國1甲、國2、國3、國3甲、國4、國5、國6、國8、國10、五楊（國1高架）、台61～台88 快速公路"
+
+
+def is_known_road(key: str) -> bool:
+    return key in KNOWN_ROADS
+
+
 def road_label(key: str) -> str:
     if key == "1高架":
         return "國道1號汐止五股高架"
@@ -661,45 +671,45 @@ def set_value(key: str, value: str):
     """(正式的鍵, 要存的值) 或丟 RoadError。value 寫「預設」＝回預設值。"""
     k = KEY_ALIASES.get(key.strip().lower()) or KEY_ALIASES.get(key.strip())
     if not k:
-        raise RoadError("沒有這個設定。可以改：provider（供應商）、road（預設國道）、dir（預設方向）、"
-                        "unit（單位）、lines（行數）、events（事件）。")
+        raise RoadError(f"沒有這個設定「{key.strip()[:20]}」。可以改的有：\n" + "\n".join(setting_help_lines()))
     v = value.strip()
     if v in ("預設", "default", "reset"):
         return k, defaults()[k]
     low = v.lower()
     if k == "provider":
         if low not in PROVIDERS:
-            raise RoadError("provider 只能是 auto、tdx、google。")
+            raise RoadError("provider 只能是 auto（自動）、tdx、google。例：/road_set provider google")
         return k, low
     if k == "road":
         if low in ALL_WORDS:
             return k, ""
         key = road_key(v)
-        if not key:
-            raise RoadError("要寫國道，例：國1、國3、國5。")
+        if not is_known_road(key):
+            raise RoadError(f"「{v[:20]}」不是我認得的國道。可以寫：{ROADS_HELP}（也收 國道一號、中山高 這類寫法）；"
+                            "不想設預設就寫「無」。")
         return k, key
     if k == "dir":
         if low in ALL_WORDS:
             return k, ""
         d = dir_key(v)
         if not d:
-            raise RoadError("方向只能是 北、南、東、西 或 全部。")
+            raise RoadError("方向只能是 北、南、東、西 或 全部。例：/road_set dir 北")
         return k, d
     if k == "unit":
         if low in ("km", "公里", "公制", "kmh", "km/h"):
             return k, "km"
         if low in ("mi", "mile", "miles", "英里", "mph"):
             return k, "mi"
-        raise RoadError("單位只能是 km（公里）或 mi（英里）。")
+        raise RoadError("單位只能是 km（公里、km/h）或 mi（英里、mph）。例：/road_set unit km")
     if k == "lines":
         if not v.isdigit() or not 3 <= int(v) <= 40:
-            raise RoadError("行數要是 3 到 40 的數字。")
+            raise RoadError(f"行數要是 3 到 40 的整數（你寫的是「{v[:20]}」）。例：/road_set lines 12")
         return k, int(v)
     if low in ON_WORDS:
         return k, True
     if low in OFF_WORDS:
         return k, False
-    raise RoadError("events 只能是 開 或 關。")
+    raise RoadError("events 只能是 開 或 關。例：/road_set events 關")
 
 
 def settings_lines(s: dict) -> list:
@@ -709,6 +719,23 @@ def settings_lines(s: dict) -> list:
             f"• unit（單位）：{'英里、mph' if s['unit'] == 'mi' else '公里、km/h'}",
             f"• lines（一次最多列幾段）：{s['lines']}",
             f"• events（路況後面附事故施工）：{'開' if s['events'] else '關'}"]
+
+
+# 每個設定的白話說明（/road_settings、/road_set 都用）：(鍵, 中文名, 做什麼, 可以填, 例)
+SETTING_HELP = (
+    ("provider", "供應商", "「起點 到 終點」的行車時間向誰查（國道路況不受影響）", "auto（有 TDX 金鑰用 TDX，否則 Google）、tdx、google",
+     "provider google"),
+    ("road", "國道", "之後只打 /road（或 /road 林口 五股）就查這條國道", "國1、國3、國5、五楊、台64…（國道一號、中山高也行），或 無（＝不設）", "road 國1"),
+    ("dir", "方向", "沒寫方向時只看這個方向", "北、南、東、西、全部", "dir 北"),
+    ("unit", "單位", "車速和距離用公里（km/h）還是英里（mph）", "km、mi", "unit km"),
+    ("lines", "行數", "一次最多列幾段／幾則；太多時只列最慢的", "3 到 40 的整數", "lines 12"),
+    ("events", "事件", "查路況時要不要在後面附上那一段的事故、施工", "開、關", "events 關"),
+)
+
+
+def setting_help_lines(only: str = "") -> list:
+    return [f"• {k}（{zh}）：{what}。可填：{allowed}。例：/road_set {ex}"
+            for k, zh, what, allowed, ex in SETTING_HELP if not only or k == only]
 
 
 KEY_HINT = ("金鑰不在聊天裡設（聊天紀錄會留在 Telegram）：到 SYNOX 網頁的工具頁「🚗 路況」按「🔌 連接」填，"
@@ -815,14 +842,18 @@ def install(app, pack):
     def events_(api, chat_id, user, values):
         s = settings_of(user)
         tokens = (values.get("filter") or "").split()
-        road = direction = ""
+        road = direction = shown_road = ""
         if tokens:
+            shown_road = tokens[0]
             key = road_key(tokens[0])
             if key and (key[0].isdigit() or "國" in tokens[0] or tokens[0] in ROAD_ALIASES or key.startswith("台")):
                 road, tokens = key, tokens[1:]
         if tokens and dir_key(tokens[0]):
             direction, tokens = dir_key(tokens[0]), tokens[1:]
         word = " ".join(tokens)
+        if road and not is_known_road(road):
+            api.send_message(chat_id, f"❌ 「{shown_road[:20]}」不是我認得的國道。可以寫：{ROADS_HELP}。")
+            return
 
         def work(session):
             rows = events_list(session)
@@ -853,7 +884,10 @@ def install(app, pack):
     def eta_(api, chat_id, user, values):
         pair = split_eta(values.get("trip") or "")
         if not pair:
-            api.send_message(chat_id, f"用法：{cmd}_eta <起點> 到 <終點>（例：{cmd}_eta 台北車站 到 桃園機場）")
+            api.send_message(chat_id, f"用法：{cmd}_eta <起點> 到 <終點>（例：{cmd}_eta 台北車站 到 桃園機場）\n"
+                                      "查「從 A 開車到 B 要多久」，地名、地址或「緯度,經度」都可以。\n"
+                                      "這個要先有地圖金鑰（TDX 或 Google 擇一，免費額度）；" + KEY_HINT
+                             + f"\n{cmd}_settings 看金鑰設了沒。查國道某一段的車速不用金鑰，用 {cmd} 國1 北。")
             return
         s = settings_of(user)
         run(api, chat_id, lambda session: eta(user, session, pair[0], pair[1], s))
@@ -864,7 +898,11 @@ def install(app, pack):
         spec = (values.get("spec") or "").strip()
         if not name or not spec:
             api.send_message(chat_id, f"用法：{cmd}_save <名字> <國道路段 或 起點 到 終點>\n"
-                                      f"例：{cmd}_save 上班 國1 北 林口 五股、{cmd}_save 回家 公司 到 家")
+                                      "常用路線＝幫常查的路取個名字存起來，之後 "
+                                      f"{cmd}_routes 一次查全部（車速、要開多久）。\n"
+                                      f"例：{cmd}_save 上班 國1 北 林口 五股（存國道路段，不用金鑰）\n"
+                                      f"　　{cmd}_save 回家 公司 到 家（存起點到終點，要地圖金鑰）\n"
+                                      f"看已存的：{cmd}_settings；刪掉：{cmd}_rm 名字")
             return
         if len(name) > NAME_MAX or len(spec) > SPEC_MAX:
             api.send_message(chat_id, f"❌ 名字最多 {NAME_MAX} 字、內容最多 {SPEC_MAX} 字。")
@@ -874,9 +912,13 @@ def install(app, pack):
             kind = "eta"
         else:
             try:
-                parse_freeway(spec, {**s, "road": ""})
-            except RoadError as e:
-                api.send_message(chat_id, f"❌ {e}")
+                road0 = parse_freeway(spec, {**s, "road": ""})[0]
+            except RoadError:
+                api.send_message(chat_id, f"❌ 看不懂「{spec[:30]}」：存國道路段要從國道開頭，例：國1 北 林口 五股；"
+                                          f"存起點到終點要有「到」，例：公司 到 家。")
+                return
+            if not is_known_road(road0):
+                api.send_message(chat_id, f"❌ 「{spec.split()[0][:20]}」不是我認得的國道。可以寫：{ROADS_HELP}。")
                 return
             kind = "freeway"
 
@@ -891,10 +933,15 @@ def install(app, pack):
             api.send_message(chat_id, f"❌ 常用路線最多 {MAX_ROUTES} 條，先用 {cmd}_rm 刪一條。")
             return
         what = "起點到終點（要地圖金鑰）" if kind == "eta" else "國道路段"
-        api.send_message(chat_id, f"✅ 存好了：{name}（{what}：{spec}）。用 {cmd}_routes 一次查全部常用路線。")
+        api.send_message(chat_id, f"✅ 存好了常用路線「{name}」（{what}：{spec}）。{cmd}_routes 一次查全部常用路線，"
+                                  f"{cmd}_rm {name} 刪掉。")
 
     def rm_(api, chat_id, user, values):
         name = (values.get("name") or "").strip()
+        if not name:
+            have = "、".join(routes_of(user)) or "（還沒有）"
+            api.send_message(chat_id, f"用法：{cmd}_rm <名字>（刪掉一條常用路線）。目前有：{have}")
+            return
         gone = store(user).update(lambda d: d.setdefault("routes", {}).pop(name, None), {})
         api.send_message(chat_id, f"🗑 刪掉了：{name}" if gone else f"沒有叫「{name}」的常用路線（{cmd}_settings 看有哪些）。")
 
@@ -945,8 +992,10 @@ def install(app, pack):
         s = settings_of(user)
         have = keys_status(user)
         routes = routes_of(user)
-        out = ["⚙️ 路況的設定"] + settings_lines(s)
-        out.append(f"改：{cmd}_set <鍵> <值>（例：{cmd}_set road 國1、{cmd}_set provider google；值寫「預設」回到預設）")
+        out = ["⚙️ 路況的設定（目前的值）"] + settings_lines(s)
+        out.append("")
+        out.append(f"每一項是做什麼、可以填什麼（改法：{cmd}_set <鍵> <值>；值寫「預設」回到預設）：")
+        out += setting_help_lines()
         out.append("")
         out.append("🔑 地圖金鑰（查起點到終點用；國道路況不用金鑰）")
         out.append(f"• TDX：{'✅ 已設定' if have['tdx'] else '— 沒設'}")
@@ -955,15 +1004,26 @@ def install(app, pack):
             out.append(KEY_HINT)
         out.append("")
         if routes:
-            out.append(f"📌 常用路線（{len(routes)} 條；{cmd}_routes 一次查）")
+            out.append(f"📌 常用路線（{len(routes)} 條；常用路線＝幫常查的路取個名字，{cmd}_routes 一次查全部、{cmd}_rm 名字 刪掉）")
             out += [f"• {n}：{(r or {}).get('spec', '')}" for n, r in routes.items()]
         else:
-            out.append(f"📌 還沒有常用路線（{cmd}_save 上班 國1 北 林口 五股）")
+            out.append(f"📌 還沒有常用路線（常用路線＝幫常查的路取個名字，{cmd}_routes 一次查全部。存一條：{cmd}_save 上班 國1 北 林口 五股）")
         api.send_message(chat_id, "\n".join(out))
 
     def set_(api, chat_id, user, values):
         key = (values.get("key") or "").strip()
         value = (values.get("value") or "").strip()
+        if not key:
+            api.send_message(chat_id, f"用法：{cmd}_set <鍵> <值>（值寫「預設」回到預設）。可以改的有：\n"
+                             + "\n".join(setting_help_lines()) + f"\n{cmd}_settings 看目前的值。")
+            return
+        if not value:
+            k0 = KEY_ALIASES.get(key.lower()) or KEY_ALIASES.get(key)
+            if not k0:
+                api.send_message(chat_id, "❌ " + str(RoadError(f"沒有這個設定「{key[:20]}」。可以改的有：\n" + "\n".join(setting_help_lines()))))
+                return
+            api.send_message(chat_id, f"用法：{cmd}_set {k0} <值>\n" + "\n".join(setting_help_lines(k0)))
+            return
         try:
             k, v = set_value(key, value)
         except RoadError as e:
@@ -971,7 +1031,7 @@ def install(app, pack):
             return
         store(user).update(lambda d: d.setdefault("settings", {}).__setitem__(k, v), {})
         line = next(x for x in settings_lines(settings_of(user)) if x.startswith(f"• {k}（"))
-        api.send_message(chat_id, f"✅ 改好了 {line[2:]}")
+        api.send_message(chat_id, f"✅ 改好了 {line[2:]}\n說明：" + setting_help_lines(k)[0][2:])
 
     # ── 面板（唯讀）────────────────────────────────────────────────────
     def panel_settings(user):
@@ -985,21 +1045,21 @@ def install(app, pack):
     kit.command(g, "now", now_, "看國道路段現在的車速、旅行時間、壅塞（不用金鑰）", default=True,
                 positional=1, usage="[國道] [方向] [起點] [終點]（例：國1 北 林口 五股）",
                 fields=[Field("query", "國道、方向、起點、終點（例：國1 北 林口 五股；不寫用預設國道）")])
-    kit.command(g, "events", events_, "看國道現在的事故、施工、管制（1968 即時事件）",
+    kit.command(g, "events", events_, "看國道現在的事故、施工、管制（1968 即時事件；不用金鑰）",
                 positional=1, usage="[國道] [方向] [關鍵字]（例：國3 南 施工）",
                 fields=[Field("filter", "國道、方向、關鍵字（都可以不寫）")])
-    kit.command(g, "eta", eta_, "查起點到終點開車要多久（要 TDX 或 Google 地圖金鑰）",
+    kit.command(g, "eta", eta_, "查起點到終點開車要多久（要先設 TDX 或 Google 地圖金鑰；/road_eta 不帶字會說明怎麼設）",
                 positional=1, usage="<起點> 到 <終點>",
-                fields=[Field("trip", "起點 到 終點（例：台北車站 到 桃園機場）", required=True)])
-    kit.command(g, "routes", routes_, "一次查全部常用路線")
-    kit.command(g, "save", save_, "存一條常用路線（國道路段，或 起點 到 終點）", effect=WRITE,
+                fields=[Field("trip", "起點 到 終點（例：台北車站 到 桃園機場）")])
+    kit.command(g, "routes", routes_, "一次查全部常用路線（先用 /road_save 存路線）")
+    kit.command(g, "save", save_, "幫常查的路取名字存起來，之後 /road_routes 一次查（例：上班 國1 北 林口 五股）", effect=WRITE,
                 positional=2, usage="<名字> <國道路段 或 起點 到 終點>",
-                fields=[Field("name", "路線的名字（例：上班）", required=True),
-                        Field("spec", "國道路段（國1 北 林口 五股）或 起點 到 終點", required=True)])
+                fields=[Field("name", "路線的名字（例：上班）"),
+                        Field("spec", "國道路段（國1 北 林口 五股）或 起點 到 終點")])
     kit.command(g, "rm", rm_, "刪掉一條常用路線", effect=WRITE,
-                fields=[Field("name", "路線的名字", required=True)])
+                fields=[Field("name", "路線的名字")])
     kit.command(g, "settings", settings_, "看路況的設定、金鑰有沒有設、常用路線")
-    kit.command(g, "set", set_, "改一項設定（provider、road、dir、unit、lines、events）", effect=WRITE,
+    kit.command(g, "set", set_, "改一項設定（provider、road、dir、unit、lines、events；只打 /road_set 會列出每項的說明）", effect=WRITE,
                 positional=2, usage="<鍵> <值>（例：road 國1、provider google、unit km、值寫「預設」回到預設）",
-                fields=[Field("key", "設定的鍵（provider／road／dir／unit／lines／events）", required=True),
-                        Field("value", "新的值", required=True)])
+                fields=[Field("key", "設定的鍵（provider／road／dir／unit／lines／events）"),
+                        Field("value", "新的值")])

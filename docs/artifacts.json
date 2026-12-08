@@ -20,7 +20,7 @@
     {"title": "里程碑與習慣", "url": "https://claude.ai/artifact/9uWSnkAHNRidLwTsLYGQDx", "local": "docs/site/habits.html", "tool": "habits", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "網頁轉長圖", "url": "https://claude.ai/artifact/QFSfSdudvkYrXUdNE68NUU", "local": "docs/site/html-snap.html", "tool": "html-snap", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "專案", "url": "https://claude.ai/artifact/WQ7VJLJFWVEBDgjZjU7owt", "local": "docs/site/projects.html", "tool": "projects", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
-    {"title": "路況", "url": "https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj", "local": "docs/site/road.html", "tool": "road", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
+    {"title": "路況", "url": "https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj", "local": "docs/site/road.html", "tool": "road", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-08.2", "lock": ""},
     {"title": "語音", "url": "https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a", "local": "docs/site/speech.html", "tool": "speech", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "USB 鑰匙", "url": "https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4", "local": "docs/site/usb-keys.html", "tool": "usb-keys", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "影片筆記", "url": "https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo", "local": "docs/site/video-notes.html", "tool": "video-notes", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},

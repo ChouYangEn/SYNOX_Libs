@@ -527,3 +527,75 @@ def test_server_mode_isolation_and_ciphertext(synox_bot):
     assert "擁有者祕密路線".encode("utf-8") not in raw and b"routes" not in raw
     data_dir = str(bot.app.config.data_dir)
     assert not any(n.startswith("road") for n in os.listdir(data_dir))
+
+
+# ── 0.1.1：設定值要驗證、說明要看得懂 ───────────────────────────────────
+
+def test_set_road_rejects_garbage_and_lists_allowed(road, owner):
+    bot, _, _ = road()
+    for bad in ("永和運動中心？", "國99", "國", "abc"):
+        bot.say(owner, f"/road_set road {bad}")
+        text = bot.last(owner)
+        assert text.startswith("❌") and "不是我認得的國道" in text and "國3" in text and "國5" in text, bad
+    bot.say(owner, "/road_settings")
+    assert "road（預設國道）：沒設" in bot.last(owner)                     # 壞值沒被存下去
+    for good, label in (("國3", "國道3號"), ("國道五號", "國道5號"), ("中山高", "國道1號"), ("國3甲", "國道3甲"),
+                        ("五楊", "國道1號汐止五股高架"), ("台64", "台64線")):
+        bot.say(owner, f"/road_set road {good}")
+        assert f"預設國道）：{label}" in bot.last(owner), good
+    bot.say(owner, "/road_set road 無")
+    assert "預設國道）：沒設" in bot.last(owner)
+
+
+def test_set_value_bad_values_say_what_is_allowed(road, owner):
+    bot, _, _ = road()
+    cases = {"dir 亂": "北、南、東、西", "unit x": "km", "lines 99": "3 到 40", "lines abc": "3 到 40",
+             "lines 2": "3 到 40", "events 也許": "開 或 關", "provider foo": "auto"}
+    for line, word in cases.items():
+        bot.say(owner, f"/road_set {line}")
+        assert bot.last(owner).startswith("❌") and word in bot.last(owner) and "/road_set" in bot.last(owner), line
+    bot.say(owner, "/road_settings")
+    assert "lines（一次最多列幾段）：12" in bot.last(owner)
+
+
+def test_set_without_args_explains_every_key(road, owner):
+    bot, _, mod = road()
+    bot.say(owner, "/road_set")
+    text = bot.last(owner)
+    for key, *_ in mod.SETTING_HELP:
+        assert f"• {key}（" in text
+    assert "例：/road_set road 國1" in text
+    bot.say(owner, "/road_set lines")                                      # 只有鍵：說明那一項
+    assert "3 到 40" in bot.last(owner) and "• provider" not in bot.last(owner)
+    bot.say(owner, "/road_set color red")
+    assert "沒有這個設定「color」" in bot.last(owner) and "• road（" in bot.last(owner)
+
+
+def test_settings_and_set_reply_explain_keys(road, owner):
+    bot, _, mod = road()
+    bot.say(owner, "/road_settings")
+    text = bot.last(owner)
+    assert "可填：" in text and "常用路線＝" in text and "國道路況不用金鑰" in text
+    for key, *_ in mod.SETTING_HELP:
+        assert text.count(f"• {key}（") == 2                               # 目前的值＋說明
+    bot.say(owner, "/road_set unit mi")
+    assert "✅ 改好了 unit（單位）：英里、mph" in bot.last(owner) and "說明：" in bot.last(owner)
+
+
+def test_save_rm_eta_help_is_self_explanatory(road, owner):
+    bot, net, _ = road()
+    bot.say(owner, "/road_save")
+    assert "取個名字" in bot.last(owner) and "/road_save 上班 國1 北 林口 五股" in bot.last(owner)
+    bot.say(owner, "/road_save 壞 永和運動中心")
+    assert bot.last(owner).startswith("❌") and "國道開頭" in bot.last(owner)
+    bot.say(owner, "/road_save 壞 國99 北")
+    assert "不是我認得的國道" in bot.last(owner)
+    bot.say(owner, "/road_save 上班 國1 北 林口 五股")
+    assert "常用路線「上班」" in bot.last(owner) and "/road_rm 上班" in bot.last(owner)
+    bot.say(owner, "/road_rm")
+    assert "目前有：上班" in bot.last(owner)
+    bot.say(owner, "/road_eta")
+    assert "金鑰" in bot.last(owner) and "/road_settings" in bot.last(owner) and "不用金鑰" in bot.last(owner)
+    bot.say(owner, "/road_events 國99")
+    assert "不是我認得的國道" in bot.last(owner)
+    assert net.calls == []

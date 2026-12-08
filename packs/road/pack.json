@@ -2,7 +2,7 @@
   "name": "road",
   "title": "🚗 路況",
   "summary": "台灣國道即時路況（速度、旅行時間、壅塞、事故施工），起點到終點的行車時間，常用路線一次查",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.1-alpha.1",
   "stage": "alpha",
   "kind": "python",
   "group": "road",
@@ -45,6 +45,6 @@
   "site": {
     "line": "台灣國道即時路況、事故施工、起點到終點的行車時間；常用路線一次查",
     "example": "/road 國1 北 林口 五股",
-    "status": "alpha（尚未實機驗證）：只用假資料試過"
+    "status": "alpha：基本查詢已實機試過（0.1.0）；0.1.1 的修正尚未實機驗證"
   }
 }
