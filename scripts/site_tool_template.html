@@ -160,6 +160,26 @@ footer a { color: var(--muted); }
   </ul>
 </section>
 <!-- END:needs -->
+<!-- BEGIN:install -->
+<section id="install">
+  <h2>裝在哪、怎麼裝</h2>
+  <ul class="honest">
+{{{items}}}
+  </ul>
+</section>
+<!-- END:install -->
+<!-- BEGIN:install_item -->    <li>{{{text}}}</li>
+<!-- END:install_item -->
+<!-- BEGIN:ai -->
+<section id="ai">
+  <h2>用哪個 AI</h2>
+  <ul class="honest">
+{{{items}}}
+  </ul>
+</section>
+<!-- END:ai -->
+<!-- BEGIN:ai_item -->    <li>{{{text}}}</li>
+<!-- END:ai_item -->
 <!-- BEGIN:setup -->
 <section id="first-setup">
   <h2>第一次設定</h2>
@@ -234,7 +254,7 @@ footer a { color: var(--muted); }
   </div>
 </div>
 
-{{{disclaimer}}}{{{warnings}}}{{{about}}}{{{needs}}}{{{setup}}}{{{commands}}}
+{{{disclaimer}}}{{{warnings}}}{{{about}}}{{{needs}}}{{{install}}}{{{setup}}}{{{ai}}}{{{commands}}}
 <section>
   <h2>怎麼裝</h2>
   <ol class="steps">
