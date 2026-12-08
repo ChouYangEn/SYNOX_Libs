@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **發佈流程：每個工具各自的版本 tag（不動任何工具的版本）**：工具版本（`pack.json`）發佈後各有簽章 tag `<name>/v<version>`，目錄版本（`VERSION`、`v<VERSION>`）照舊；新的 `scripts/pack_tags.py` 列出這次要建的 tag、`--check` 驗 tag 指到發佈 commit、`--index` 擋「同名同版本 sha256 變了」；`docs/RELEASING.md`、`docs/CONTRIBUTING-TOOLS.md` 補規則，`tests/test_pack_tags.py`。
 - **`guitar` 0.4.0-alpha.1 → 0.4.0（使用者已在真的環境實機驗證 0.4.0，確認能用）**：只拿掉 `-alpha.1` 後綴與 README 的「尚未實機驗證」說明，程式沒變；`stage` 仍是 `alpha`。公開頁與發佈檔仍是 v0.6.0 的 alpha.1，跟下一次發佈一起更新。
 - **GitHub 帳號改名，連結改用新帳號名（不動任何工具的版本）**：`scripts/links.py` 的 `REPO_URL`、入口頁與衣櫃頁的樣板、`docs/site/*.html`、`docs/site-tools.json`、`README.md`、`docs/RELEASING.md` 裡 `github.com/<帳號>/…` 的網址都換成新帳號名，不再靠 GitHub 的舊名轉址（舊名被別人註冊後轉址就失效）。改到的頁重新蓋頁面版本；線上頁的 rev 不動，跟下一次發佈一起上線。已發佈的 v0.6.0 檔案與 `index.json` 不重做。工具內 README 連到其他 repo 的三處（`claude-resetter`、`usb-keys`、`video-notes`）要升工具版本，這次沒動。
 

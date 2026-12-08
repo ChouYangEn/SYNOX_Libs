@@ -208,7 +208,10 @@ python -m synox.sdk check packs/<名字>                # SYNOX 安裝時的第 
 - 換 `stage` 也是改了工具：一起升 `version`，[CHANGELOG.md](../CHANGELOG.md) 寫一行為什麼。
 - 每次改版在 CHANGELOG 的 `[Unreleased]` 寫一行（標出工具與版本，例 `money 0.3.0 → 0.3.1`）。
 - 只改 `docs/site-tools.json`、`docs/site/*.html`、測試：不用升工具的版本（它們不在 `.synoxpack` 裡）。
-- `VERSION`（工具庫本身、發佈 tag）只有要開新的發佈頁時才改（[RELEASING.md](RELEASING.md)）。
+- `VERSION`（工具庫本身、目錄版本，tag `v<VERSION>`）只有要開新的發佈頁時才改（[RELEASING.md](RELEASING.md)）。**不要把它塞進工具版本。**
+- 兩層版本：工具版本（`pack.json`，各自獨立）發佈時各有一個簽章 tag `<name>/v<version>`（例 `guitar/v0.4.0`），由擁有者在發佈時建
+  （`python scripts/pack_tags.py --prev <上一版 index.json>` 列出；你只要升 `version`，不用自己打 tag）。
+- **已發佈的 `<name> <version>` 不能換內容**（sha256 不變）：改了就升 `version`。
 
 ## 6. 打包與檢查
 

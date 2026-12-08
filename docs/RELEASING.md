@@ -1,6 +1,19 @@
 # 發佈：把 dist/ 放上 GitHub 發佈頁，下載連結永遠是最新版
 
-## 流程（先看這裡）
+## 兩層版本（先看這裡）
+
+| 層 | 版本在哪 | tag | 什麼時候動 |
+|---|---|---|---|
+| 工具版本 | 各自的 `packs/<name>/pack.json` 的 `version`，每個工具獨立 | `<name>/v<version>`（例 `guitar/v0.4.0`），每個發佈過的工具版本一個，**簽章**（`git tag -s`，同一把鑰匙），指到發佈 commit | 改了工具就升（[CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md) 第 5 節） |
+| 目錄版本 | 根目錄 `VERSION` | `v<VERSION>`（例 `v0.6.1`）：簽過的 `dist/index.json` 快照，SYNOX 從這裡安裝 | **每次發佈都升**；只改核心（`_shared`、打包腳本）沒動工具也升 |
+
+- **不要把目錄版本塞進工具版本**（semver 的預發行排序會亂；相容性已經由 `requires.sdk` 管）。
+- **不可變**：`<name> <version>` 一旦發佈，它的 `.synoxpack` sha256 就永遠不能變。要改內容＝升 `version`。
+  上面的 tag 已經指到某個 commit 就不搬、不刪、不重建。已發佈的 tag（含 `v0.6.0`）一律不動。
+- 工具 tag 只給工具（`packs/`）；外觀（`costumes/`）、私人工具不打。
+
+## 流程
+
 
 ```
 (a) 加／改工具 ─→ (b) 打包 ─→ (c) 測試 ─→ (d) commit、合併到 main（＝發佈 commit）
@@ -23,6 +36,7 @@
 | (d) | commit（`dist/` 不進 git）、合併到 main。合併出來的那個 commit 就是**發佈 commit**：tag 會指到它 | |
 | (d2) | **只在擁有者自己的電腦**：checkout 發佈 commit、重新 `build.py`、`sign_dist.py` 簽每個 `.synoxpack` 並用**簽過的檔**重算 `index.json`／`SHA256SUMS`／tools zip、`sign_dist.py --check` | 下面「簽章」 |
 | (e) | 備份發佈頁上的 `index.json` → 上傳 `.synoxpack`、zip、`SHA256SUMS` → **最後**才換 `index.json` → tag 指到發佈 commit、發佈頁標 pre-release → 每個連結 HEAD 200 | 下面「上傳到發佈頁」 |
+| (e2) | 簽完、驗過、發佈頁上傳完之後，在擁有者電腦建**工具 tag**（跟 `v<VERSION>` 指到同一個發佈 commit） | 下面「每個工具各自的版本 tag」 |
 | (f) | 列出改到的頁；每一頁照同步標頭的順序重新發佈到同一個網址（讀線上版 → `compare` → `lock` → 發佈 → `release` → 發佈 → 讀回來一致 → commit） | `python scripts/build_site.py --list-republish --since <上一個 tag>`、`python scripts/artifact_meta.py`；[ARTIFACTS.md](ARTIFACTS.md)「更新一頁」第 5 步 |
 | (g) | 發佈頁標成 Latest 之後（只做一次）：`LINK_MODE = "latest"`、重新產生頁面、重新發佈全部線上頁 | 下面「標成 Latest」 |
 
@@ -39,6 +53,7 @@
 - [ ] 備份 `index.json` → 上傳檔、zip、`SHA256SUMS` → 最後換 `index.json`
 - [ ] tag `v<VERSION>` 指到發佈 commit（`git rev-parse v<VERSION>^{commit}` ＝ 發佈 commit）、發佈頁是 pre-release
 - [ ] 每個連結 HEAD 都 200
+- [ ] 工具 tag：`pack_tags.py --prev <上一版 index.json> --index dist/index.json` 沒有「sha256 不同」→ 照印出的 `git tag -s` 建 → `pack_tags.py … --check --commit <發佈 commit>` ✅ → 推上去
 - [ ] `--list-republish` 列出的每一頁都照 lock → 發佈 → release → 發佈 重新發佈了，`artifact_meta.py compare` 都是「一致」（rev 新、lock 空、頁面版本＝本機），`docs/artifacts.json` 與頁面已 commit
 - [ ] 新工具第一次上線：`artifact_meta.py bump` → 不帶 url 發佈 → `artifact_meta.py set-url` → 帶 url 再發佈一次（[ARTIFACTS.md](ARTIFACTS.md)「新增一頁」）
 
@@ -200,6 +215,30 @@ python scripts/build_site.py --list-republish --since <上一個 tag>
   `gh api -X DELETE repos/$REPO/releases/assets/<id>` 刪掉，再用
   `curl -H "Authorization: Bearer $(gh auth token)" -H "Content-Type: application/octet-stream" --data-binary @<檔> "https://uploads.github.com/repos/$REPO/releases/<release id>/assets?name=<檔名>"` 上傳
   （這就是 `--clobber` 做的事）。index.json 一樣：先下載備份、最後才換。
+
+## 每個工具各自的版本 tag
+
+在擁有者電腦、`sign_dist.py --check` 過、發佈頁上傳完之後（跟 `v<VERSION>` 指到**同一個**發佈 commit）。
+`<上一版 index.json>` ＝上傳步驟 a 備份下來的那份（`release-backup/index-backup-*.json`）；`scripts/pack_tags.py` 不連網、不簽章，只讀它、`pack.json` 與 git。
+
+```bash
+RELEASE_COMMIT=<發佈 commit>
+PREV=release-backup/index-backup-<STAMP>.json
+# 1. 不可變檢查＋列出這次要建的 tag（用簽過、重算後的 dist/index.json；有「sha256 不同」就停，先查原因）
+python scripts/pack_tags.py --prev "$PREV" --index dist/index.json --commit "$RELEASE_COMMIT"
+# 2. 照印出的指令在擁有者電腦簽（用跟 .synoxpack 同一把鑰匙；git 要先設好簽章）：
+#    git tag -s guitar/v0.4.0 "$RELEASE_COMMIT" -m "guitar 0.4.0"
+# 3. 檢查每個 tag 都在、都指到發佈 commit
+python scripts/pack_tags.py --prev "$PREV" --check --commit "$RELEASE_COMMIT"
+git tag -v guitar/v0.4.0                                   # 每個都驗簽章
+git push origin guitar/v0.4.0                              # 或 step 1 最後印的那行
+```
+
+- 「這次要建」＝ `pack.json` 的 version 跟上一版 index.json 同名工具的 version 不同（或新工具）。沒改版的工具不建。
+- **sha256 不同（不可變被打破）時**：同名同版本的 `.synoxpack` 重新 build、簽章後位元組跟發佈過的不一樣（zip 時間等）。
+  沒改內容的工具不要換檔：用上一版發佈頁上的那個檔（`gh release download`），`index.json` 裡那一筆照抄上一版，
+  不要 `--clobber` 它；真的改了內容就必須升 `version`。
+- 已經建過的 tag 不搬：`--check` 說指到別的 commit，代表那個版本之前就發過了——查清楚是不是漏升 `version`。
 
 ## 標成 Latest（之後切到 `LINK_MODE = "latest"`）
 
