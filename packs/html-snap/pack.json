@@ -2,11 +2,11 @@
   "name": "html-snap",
   "title": "🖼️ 網頁轉長圖",
   "summary": "把網址或你資料夾裡的網頁檔截成一整張不截斷的長圖（PNG／JPEG），存到你的資料夾",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "stage": "alpha",
   "kind": "cli",
   "group": "snap",
-  "category": "電腦",
+  "category": "檔案與電腦",
   "access": "owner",
   "surfaces": [
     "dm"

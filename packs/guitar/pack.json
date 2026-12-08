@@ -4,6 +4,7 @@
   "summary": "查和弦直接給和弦圖（只有圖，不附文字說明；含延伸、斜線、省略音和弦）、貼一份譜直接移調、Capo 建議、分散和弦 TAB、一格一小節的小節譜（不用上網）",
   "version": "0.4.1-alpha.1",
   "stage": "alpha",
+  "category": "學習與興趣",
   "kind": "python",
   "group": "chord",
   "access": "member",

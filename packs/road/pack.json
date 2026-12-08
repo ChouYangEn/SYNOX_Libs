@@ -6,7 +6,7 @@
   "stage": "alpha",
   "kind": "python",
   "group": "road",
-  "category": "生活",
+  "category": "生活資訊",
   "access": "owner",
   "surfaces": ["dm"],
   "data": "user",
