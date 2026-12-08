@@ -9,7 +9,7 @@
 - packs/<名字>/pack.json：name、title（「emoji 名字」）、summary、version、stage、access、capabilities、group、help；
   選填的 `site` 區塊：{"emoji", "name", "line", "example", "status", "network"}（說明見 docs/CONTRIBUTING-TOOLS.md）；
 - docs/site-tools.json：同樣的欄位，優先於 pack.json 的 site（不打包進 .synoxpack，改它不用升版）＋卡片順序 order；
-  產生的工具頁還收 PAGE_KEYS（default、examples、effects、commands、disclaimer、about、needs、setup（第一次設定，id="first-setup"）、facts、net、notes，
+  產生的工具頁還收 PAGE_KEYS（default、examples、effects、commands、disclaimer、about、needs、install（裝在哪，id="install"）、setup（第一次設定，id="first-setup"）、ai（用哪個 AI，id="ai"）、facts、net、notes，
   見 docs/CONTRIBUTING-TOOLS.md 2b；字經 md() 跳脫，只認 `程式碼`、**粗體**、[字](https://…)）；
   capabilities 有 subprocess、沒有 network 的工具標「本身不連網 · 會執行別的程式」，不標「不用上網」；
 - docs/artifacts.json：每一頁的線上網址（Artifact）；工具卡片連到它，沒有就連到 GitHub 上的 README；
@@ -47,7 +47,8 @@ TOOL_TEMPLATE = os.path.join(SCRIPTS, "site_tool_template.html")
 GENERATED = "generated: scripts/build_site.py"
 CARD_KEYS = ("emoji", "name", "line", "example", "status", "network", "verified")  # 入口頁卡片（pack.json 的 site 也收）
 # 產生的工具頁才用的欄位（建議只寫在 docs/site-tools.json：不打包，改字不用升版）。說明見 docs/CONTRIBUTING-TOOLS.md 2b。
-PAGE_KEYS = ("default", "examples", "effects", "commands", "disclaimer", "about", "needs", "setup", "facts", "net", "notes")
+PAGE_KEYS = ("default", "examples", "effects", "commands", "disclaimer", "about", "needs", "install", "setup", "ai", "facts",
+             "net", "notes")
 SITE_KEYS = CARD_KEYS + PAGE_KEYS
 EFFECTS = {   # 指令右邊的標籤（跟手寫頁同一套 .fx 樣式）；值＝SYNOX registry 的 effect（tests/test_build_site.py 對真的 SYNOX 比）
     "read": ("read", "唯讀", ""),
@@ -204,7 +205,7 @@ def page_field_problems(name: str, raw: dict, site: dict) -> list:
     for key in ("disclaimer", "net"):
         if key in site:
             check(isinstance(site[key], str) and site[key].strip() != "", f"{key} 要是一段不是空的字")
-    for key in ("about", "needs", "setup", "notes"):
+    for key in ("about", "needs", "install", "setup", "ai", "notes"):
         if key in site:
             value = site[key]
             check(isinstance(value, list) and value and all(isinstance(v, str) and v.strip() for v in value),
@@ -477,6 +478,7 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
         "commands": fill(blocks["cmds"], {"items": "".join(items).rstrip("\n")}, "cmds") if items else "",
         "disclaimer": fill(blocks["disclaimer"], {"text": md(site["disclaimer"])}, "disclaimer") if site.get("disclaimer") else "",
         "about": paragraphs("about", "about"), "needs": paragraphs("needs", "needs"), "setup": paragraphs("setup", "setup"),
+        "install": paragraphs("install", "install"), "ai": paragraphs("ai", "ai"),
         "facts": "".join(facts).rstrip("\n"), "status_items": status.rstrip("\n"),
         "pack_file": links.pack_file(t["name"], download), "pack_url": links.pack_url(t["name"], root=root),
         "dev_note": dev_note,

@@ -3,8 +3,14 @@
     /v2n <網址…> [profile=…] [with=…] [preset=…] [focus=…] [outputs=…] [redo=…]   做筆記（背景跑，做完通知）
     /v2n_status [編號]      看進度          /v2n_get [編號] [item=…] [slug=…]   拿筆記（Markdown）
     /v2n_list [關鍵字]      列出筆記庫      /v2n_combine <1,2,3> [title=…] …    合併多支
-    /v2n_cancel [編號]      停掉工作        /v2n_check                           Video Notes 能不能用
-    /v2n_setup [program=…] [python=…] [out=…] [timeout=…]                          設定（只有你本人）
+    /v2n_cancel [編號]      停掉工作        /v2n_check                           能不能用、缺什麼、怎麼補
+    /v2n_setup [program=…|auto] [python=…] [out=…] [timeout=…] [ai=…] [model=…]   設定（AI 只能代填 program，先送確認卡）
+    /v2n_fix                缺 ffmpeg／Deno 時叫 Video Notes 從官方下載（Windows；DANGER）
+
+找 Video Notes：沒設定時看常見位置（建議放 ~/VideoNotes；candidate_places）＋PATH，只看不執行；找到了也要使用者確認
+（/v2n_setup program=auto 或 AI 代填＝確認卡）才會存成設定、才會執行。任何前提不成立（沒設定、找不到、--check 沒過、
+工作因環境失敗）都回一步一步怎麼弄＋說明頁連結（pack.json 的 help_url）。
+AI：Video Notes 用它自己的 AI 設定；SYNOX 目前沒有給工具或外部程式用的 AI 接口，所以這裡不轉交 SYNOX 的 AI（見 README「AI」）。
 
 怎麼叫 Video Notes：它的命令列＋`--json`（README「給程式呼叫」：stdout 一份 {"ok", "data"|"error"}，進度印在 stderr；
 退出碼 0／2／3／4／1）。每個工作經 SYNOX 的 JobRunner（app.jobs）：argv 陣列、不開視窗、逾時與取消整棵程序樹一起收、
@@ -18,6 +24,8 @@ SYNOX 關掉時子程序跟著結束。網址前面一定放 `--`，所有選項
 import json
 import os
 import re
+import shutil
+import sys
 import threading
 import time
 
@@ -45,6 +53,16 @@ SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+\-]{0,80}$")
 OUT_WORDS = ("downloads", "data")
 SETUP_HINT = "🎬 還沒告訴我 Video Notes 裝在哪裡（它是另外裝的程式，這個工具只是橋）。"
 SETUP_ANCHOR = "#first-setup"          # 說明頁「第一次設定」那一段（scripts/site_tool_template.html 的 id）
+AI_ANCHOR = "#ai"                      # 說明頁「用哪個 AI」那一段
+HOME_DIR = "VideoNotes"                # 建議放的地方：家目錄下的 VideoNotes 資料夾（自動找得到）
+HOME_ENV = "VIDEO_NOTES_HOME"          # 放在別的地方又不想設定：設這個環境變數也找得到
+RELEASES_URL = "https://github.com/ChouYangEn/PersonalToolZoo/releases"
+REPO_URL = "https://github.com/ChouYangEn/PersonalToolZoo"
+AUTO_WORDS = ("auto", "自動", "找到的")  # /v2n_setup program=auto：用自動找到的那個
+PROVIDERS = ("claude-sub", "openai", "gemini", "anthropic", "openai-compat")   # Video Notes 的 --provider
+ENV_CODES = ("dependency_missing", "dependency_outdated", "upstream_changed", "auth_required", "auth_expired",
+             "config_invalid", "needs_config")   # 工作失敗的原因是環境／設定：回覆附「怎麼修」
+FIX_TIMEOUT = 900                      # --install-deps：下載 ffmpeg／Deno（約 200 MB）
 
 
 class Problem(Exception):
@@ -92,6 +110,8 @@ def resolve_program(settings):
         if not os.path.isfile(python):
             raise Problem(f"🎬 找不到設定的 Python：{python}\n用 /v2n_setup python=… 改（留空＝用 .venv 的）。", setup=True)
         return [python, path], folder
+    if os.path.basename(path).lower().startswith("videonotes") and os.access(path, os.X_OK):
+        return [path], folder                   # PATH 上的 VideoNotes（Linux／macOS 的啟動檔）
     raise Problem("🎬 program 要是 VideoNotes 的 .exe、VideoNotes.py，或它的工具資料夾。", setup=True)
 
 
@@ -104,11 +124,157 @@ def help_text(text, help_url=""):
     return "\n".join(lines)
 
 
+def candidate_places(home, environ=None, platform=None):
+    """自動找 Video Notes 的地方（照順序；第一個是建議的預設位置）。只看這幾個資料夾，不掃整顆硬碟。"""
+    environ = os.environ if environ is None else environ
+    platform = sys.platform if platform is None else platform
+    places = []
+    if (environ.get(HOME_ENV) or "").strip():
+        places.append(environ[HOME_ENV].strip().strip('"'))
+    places.append(os.path.join(home, HOME_DIR))                                   # 建議的預設：~/VideoNotes
+    if platform == "win32":
+        local = environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
+        places.append(os.path.join(local, "Programs", HOME_DIR))
+    else:
+        places += [os.path.join(home, "Applications", HOME_DIR), os.path.join(home, ".local", "share", HOME_DIR)]
+    for base in ("", "Documents", os.path.join("Documents", "GitHub"), os.path.join("source", "repos"),
+                 "src", "code", "projects", "Desktop"):                           # 從原始碼跑：PersonalToolZoo 的 clone
+        for repo in ("PersonalToolZoo", "personaltoolzoo"):
+            places.append(os.path.join(home, base, repo, "tools", "video-notes"))
+    places += [os.path.join(home, "Downloads", HOME_DIR), os.path.join(home, "Downloads"), os.path.join(home, "Desktop")]
+    return list(dict.fromkeys(os.path.normpath(p) for p in places))
+
+
+def _looks_like_videonotes(path):
+    """這個位置有沒有 Video Notes 的樣子（資料夾裡有 VideoNotes.py 或 VideoNotes*.exe；或檔名就是）。"""
+    if os.path.isdir(path):
+        try:
+            names = os.listdir(path)
+        except OSError:
+            return False
+        return any(n == "VideoNotes.py" or (n.lower().startswith("videonotes") and n.lower().endswith(".exe"))
+                   for n in names)
+    return os.path.basename(path).lower().startswith("videonotes")
+
+
+def detect(places, which=None):
+    """在 places（與 PATH）找 Video Notes → {"found": [能用的位置…], "partial": [(位置, 哪裡不行)…]}。
+    能用＝resolve_program 過得了（exe、或 VideoNotes.py 旁邊有 .venv）。只看、不執行。"""
+    which = shutil.which if which is None else which
+    places = list(places)
+    for name in ("VideoNotes", "VideoNotes.exe"):
+        hit = which(name)
+        if hit:
+            places.append(hit)
+    found, partial = [], []
+    for place in dict.fromkeys(places):
+        if not os.path.exists(place) or not _looks_like_videonotes(place):
+            continue
+        try:
+            resolve_program({"program": place})
+        except Problem as p:
+            partial.append((place, p.text.replace("🎬 ", "")))
+            continue
+        found.append(place)
+    return {"found": found, "partial": partial}
+
+
+def install_steps(platform, home):
+    """還沒裝（或找不到）：照這台電腦的作業系統，一步一步怎麼裝。"""
+    target = os.path.join(home, HOME_DIR)
+    if platform == "win32":
+        return [f"1. 下載 Video Notes：{RELEASES_URL} 找最新的 VideoNotes(vX.Y.Z).exe",
+                f"2. 放進 {target} 資料夾（沒有就建一個；放這裡我會自動找到。它會在旁邊建 data 與 .env，所以要自己一個資料夾）",
+                "3. 雙擊打開一次：缺 ffmpeg／Deno 時頂端有「一鍵下載」；AI 預設用 Claude 訂閱（要先裝好並登入 Claude Code）",
+                "4. 回來跟我說「好了」（或打 /v2n_setup program=auto），我會找到它、請你按確認"]
+    return ["1. Video Notes 的 exe 只有 Windows 版；這台從原始碼跑：",
+            f"   git clone {REPO_URL} {os.path.join(home, 'PersonalToolZoo')}",
+            f"   cd {os.path.join(home, 'PersonalToolZoo', 'tools', 'video-notes')}",
+            "   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
+            "2. 準備 ffmpeg 與 Node 22 以上（或 Deno 2.3 以上）：例如 sudo apt install ffmpeg（macOS：brew install ffmpeg node）",
+            "3. AI 預設用 Claude 訂閱：裝好 Claude Code、在終端機打一次 claude 登入（或見下面說明頁的其他選擇）",
+            "4. 回來跟我說「好了」（或打 /v2n_setup program=auto），我會找到它、請你按確認"]
+
+
+def guide_text(text, help_url="", found=(), partial=(), platform=None, home="~"):
+    """Video Notes 沒設定／找不到／不能用 → 原本那句話＋下一步：找到了就請使用者確認，找不到就一步一步怎麼裝。"""
+    platform = sys.platform if platform is None else platform
+    lines = [text.rstrip()]
+    if found:
+        lines.append(f"✅ 我在這台電腦找到 Video Notes：{found[0]}")
+        lines.append("要用它：跟我說「用這個」（AI 會先請你按確認），或打 /v2n_setup program=auto")
+    else:
+        for place, why in list(partial)[:2]:
+            lines.append(f"⚠️ 找到 {place}，但{why.splitlines()[0]}")
+        if not partial:
+            lines.append("我在常見的位置都沒找到 Video Notes。怎麼弄：")
+        lines += install_steps(platform, home)
+    if help_url:
+        lines.append("📖 圖文說明（去哪下載、放哪裡、怎麼檢查）：" + help_url.split("#")[0] + SETUP_ANCHOR)
+    lines.append("放在別的地方：/v2n_setup program=<VideoNotes 的 exe、VideoNotes.py，或它的資料夾>")
+    return "\n".join(lines)
+
+
+def ai_steps(help_url=""):
+    """Video Notes 的 AI 沒準備好：三種選法（都在 Video Notes 那邊設定；這個工具不碰金鑰）。"""
+    lines = ["AI（Video Notes 自己選的服務）怎麼準備，三選一：",
+             "  a. Claude 訂閱（預設、不用金鑰）：這台電腦裝好 Claude Code，在終端機打一次 claude 登入",
+             "  b. API 金鑰：Video Notes 的 ⚙ 設定頁貼 OpenAI／Gemini／Claude API 金鑰（存在它自己的 .env，不經過 SYNOX）",
+             "  c. 本機模型（Ollama、LM Studio）：Video Notes 設定頁的 AI 服務選 openai-compat、填端點（例如 http://localhost:11434/v1）",
+             "SYNOX 自己的 AI 現在還不能借給 Video Notes（SYNOX 還沒有開放給工具用的 AI 接口）；"
+             "你的 SYNOX 用 Claude Code 或本機模型的話，上面選 a 或 c 的同一個，用的就是同一顆 AI。",
+             "選好後也可以在這裡指定：/v2n_setup ai=<claude-sub、openai、gemini、anthropic、openai-compat> [model=…]"]
+    if help_url:
+        lines.append("📖 " + help_url.split("#")[0] + AI_ANCHOR)
+    return lines
+
+
+def ai_summary(checks):
+    """--check 的 AI 項目 → 給人看的一兩行。Video Notes 的 --check 只說「哪幾家有金鑰」與「選用的那家不能用」，
+    不說選的是哪一家（openai-compat、Claude 訂閱能用時都不會出現），所以不猜「目前選用」。"""
+    ai = [c for c in checks if isinstance(c, dict) and str(c.get("name", "")).startswith("AI")]
+    label = lambda c: str(c.get("name", "")).split("：", 1)[-1]
+    out = []
+    broken = [label(c) for c in ai if c.get("level") == "error"]
+    if broken:
+        out.append("目前選用的 AI 沒準備好：" + "、".join(broken[:2]))
+    ready = [label(c) for c in ai if c.get("level") != "error" and "沒選用" not in str(c.get("message", ""))]
+    if ready:
+        out.append("有金鑰的 AI 服務：" + "、".join(ready[:4]) + "（實際選哪個看 Video Notes 的設定頁，或用 /v2n_setup ai=… 指定）")
+    return out
+
+
+def check_fixes(checks, platform=None, help_url=""):
+    """--check 沒過的項目 → 一行一行怎麼修（ffmpeg、JS 環境、yt-dlp、AI…）。"""
+    platform = sys.platform if platform is None else platform
+    out, ai_bad = [], False
+    for c in checks:
+        if not isinstance(c, dict) or c.get("level") != "error":
+            continue
+        name = str(c.get("name") or "")
+        err = c.get("error") if isinstance(c.get("error"), dict) else {}
+        action = error_summary(err)["action"] if err else ""
+        if name.startswith("AI"):
+            ai_bad = True
+        elif name == "ffmpeg":
+            out.append("🔧 ffmpeg：" + ("打 /v2n_fix 讓 Video Notes 從官方下載（會先請你確認），或 winget install Gyan.FFmpeg"
+                                      if platform == "win32" else "sudo apt install ffmpeg（macOS：brew install ffmpeg）"))
+        elif name.startswith("JavaScript"):
+            out.append("🔧 JS 環境（yt-dlp 抓 YouTube 要用）：" + (
+                "打 /v2n_fix 讓 Video Notes 下載 Deno（會先請你確認），或 winget install DenoLand.Deno"
+                if platform == "win32" else "裝 Node 22 以上，或 Deno 2.3 以上（curl -fsSL https://deno.land/install.sh | sh）"))
+        elif action:
+            out.append(f"🔧 {name}：{action}")
+    if ai_bad:
+        out += ai_steps(help_url)
+    return out
+
+
 def program_problem(program):
     """program 只收 VideoNotes 的 exe／VideoNotes.py／資料夾（設定＝SYNOX 之後會執行哪支程式）。回 None＝可以；回字＝白話哪裡不行。
     不分誰下的：AI 代填時 SYNOX 先送確認卡，按 ✅ 之後執行的身分是「人按的」，工具分不出來，所以人打的也照這條。"""
     path = (program or "").strip().strip('"').strip("'")
-    if not path or path in ("-", "清除", "none"):
+    if not path or path in ("-", "清除", "none") or path.lower() in AUTO_WORDS:
         return None
     if not os.path.exists(path):
         return f"🎬 找不到這個位置：{path}（請確認路徑；是 exe 就連檔名一起給）"
@@ -117,6 +283,8 @@ def program_problem(program):
     name = os.path.basename(path).lower()
     if name.startswith("videonotes") and name.endswith((".exe", ".py")):
         return None
+    if name in ("videonotes", "video-notes") and os.access(path, os.X_OK):
+        return None                             # PATH 上的啟動檔（Linux／macOS）
     return "🎬 這不像 Video Notes（檔名要是 VideoNotes….exe 或 VideoNotes.py，或給它的資料夾）。"
 
 
@@ -127,7 +295,7 @@ def ai_program_problem(values):
         return "🎬 AI 只能設定 program（Video Notes 在哪）；" + "、".join(extra) + " 請你自己用 /v2n_setup 設。"
     path = (values.get("program") or "").strip().strip('"').strip("'")
     if not path:
-        return "🎬 請給 Video Notes 的位置（它的 exe、VideoNotes.py，或它的資料夾）。"
+        return "🎬 請給 Video Notes 的位置（它的 exe、VideoNotes.py，或它的資料夾），或 auto＝用自動找到的。"
     return program_problem(path)
 
 
@@ -307,9 +475,19 @@ def install(app, pack):
     g = pack.group
     help_url = str((getattr(pack.manifest, "raw", None) or {}).get("help_url") or "")   # 說明頁網址：只看 pack.json，不寫死
 
+    def home():
+        return os.path.expanduser("~")
+
+    def found_now():
+        """這台電腦上自動找得到的 Video Notes（常見位置＋PATH；只看不執行）。"""
+        return detect(candidate_places(home()))
+
     def explain(p):
-        """Problem → 要回給人的字：設定相關的帶說明頁連結，其他照原樣。"""
-        return help_text(p.text, help_url) if p.setup else p.text
+        """Problem → 要回給人的字：設定相關的＝找找看＋一步一步怎麼弄＋說明頁連結；其他照原樣。"""
+        if not p.setup:
+            return p.text
+        seen = found_now()
+        return guide_text(p.text, help_url, seen["found"], seen["partial"], home=home())
 
     lock = threading.RLock()                    # 同一個執行緒可以再拿（launch 裡面會改紀錄）
     live = {}                                   # (tg_id, 工作編號) → JobRunner 的 job id（這次啟動開的才有）
@@ -376,10 +554,15 @@ def install(app, pack):
 
     # ── 一次就做完的呼叫（--check、--library：只讀、不連網） ──
 
-    def run_sync(user, tail, name):
+    def ai_args(user):
+        """/v2n_setup ai=… model=…：這個工具叫 Video Notes 時用哪個 AI（不給＝照 Video Notes 自己的設定）。"""
+        s = settings(user)
+        return ([f"--provider={s['ai']}"] if s.get("ai") else []) + ([f"--model={s['model']}"] if s.get("model") else [])
+
+    def run_sync(user, tail, name, timeout=SYNC_TIMEOUT):
         prefix, cwd = resolve_program(settings(user))
         try:
-            job = app.jobs.run(f"video-notes-{name}", prefix + tail + ["--json"], cwd=cwd, timeout=SYNC_TIMEOUT,
+            job = app.jobs.run(f"video-notes-{name}", prefix + tail + ["--json"], cwd=cwd, timeout=timeout,
                                env=env(), log_path=log_path(user, f"sync-{name}"))
         except OSError as e:
             raise Problem(f"🎬 叫不起 Video Notes：{type(e).__name__}（檔案被擋或不是程式？用 /v2n_check 看）", setup=True) from None
@@ -387,7 +570,7 @@ def install(app, pack):
         remove(job.log_path)                    # 筆記庫的標題、路徑不留在明文檔
         envelope = parse_envelope(text)
         if job.state == TIMED_OUT:
-            raise Problem(f"🎬 Video Notes 超過 {SYNC_TIMEOUT} 秒沒有回應，先停掉了。")
+            raise Problem(f"🎬 Video Notes 超過 {timeout} 秒沒有回應，先停掉了。")
         if envelope is None:
             tail_text = "\n".join(text.strip().splitlines()[-5:])
             raise Problem("🎬 Video Notes 沒有回傳看得懂的結果（版本太舊、還不支援 --json？）。最後幾行：\n" + tail_text[-600:], setup=True)
@@ -459,9 +642,9 @@ def install(app, pack):
         report("running", f"工作 {n} 開始了")
 
     def finished(user, n, job):
+        """JobRunner 的執行緒叫。紀錄改成結束之後才從 live 拿掉：中間有人叫 mark_interrupted（例如 /v2n_status）
+        也不會把剛做完的工作誤記成「SYNOX 重開過，中斷了」。"""
         me = uid(user)
-        with lock:
-            live.pop((me, n), None)
         text = read_log(job.log_path)
         remove(job.log_path, urls_path(user, n))  # 結果（精簡過）只進保管箱；明文的輸出不留
         envelope = parse_envelope(text)
@@ -482,6 +665,8 @@ def install(app, pack):
         else:
             state, error = "failed", error_summary(envelope.get("error"))
         finish_record(user, n, state, error=error, result=result)
+        with lock:
+            live.pop((me, n), None)
         pump(user)
 
     def finish_record(user, n, state, error=None, result=None):
@@ -548,6 +733,11 @@ def install(app, pack):
             lines.append(f"原因：{err['reason']}")
             if err.get("action"):
                 lines.append(f"怎麼辦：{err['action']}")
+        codes = [err.get("code")] if err else []
+        codes += [(v.get("error") or {}).get("code") for v in res.get("videos") or []]
+        guided = bool(err) and err.get("code") == "needs_config"        # 原因裡已經有一步一步怎麼弄
+        if not guided and any(c in ENV_CODES for c in codes):
+            lines.append("這是 Video Notes 的環境或設定問題：打 /v2n_check（或跟我說「檢查影片筆記」），我會列出缺什麼、怎麼補。")
         if rec["state"] == "done":
             lines.append(f"拿筆記：/v2n_get {rec['id']}")
         return "\n".join(lines)
@@ -565,7 +755,7 @@ def install(app, pack):
 
     def core_add(user, values, chat_id=None):
         tail, urls = notes_argv(values)
-        argv = tail + out_args(user) + ["--json"]
+        argv = tail + ai_args(user) + out_args(user) + ["--json"]
         label = urls[0] if len(urls) == 1 else f"{len(urls)} 支影片"
         n = submit(user, "notes", argv, label[:120], chat_id, urls=urls)
         return n
@@ -682,7 +872,7 @@ def install(app, pack):
             argv.append(f"--title={title}")
         if (values.get("yes") or "").strip() == "是":
             argv.append("--yes")
-        argv += out_args(user) + ["--json"]
+        argv += ai_args(user) + out_args(user) + ["--json"]
         return submit(user, "combine", argv, f"合併 {len(folders)} 支" + (f"：{title}" if title else ""), chat_id)
 
     # ── 指令 ──
@@ -768,11 +958,30 @@ def install(app, pack):
                 value = values[key].strip().strip('"')
                 if value in ("-", "清除", "none"):
                     value = ""
+                if key == "program" and value.lower() in AUTO_WORDS:
+                    seen = found_now()
+                    if not seen["found"]:
+                        raise Problem("🎬 在常見的位置找不到能用的 Video Notes。", setup=True)
+                    value = seen["found"][0]
                 if value and not os.path.exists(value):
                     raise Problem(f"🎬 找不到：{value}")
                 if key == "program" and program_problem(value):
                     raise Problem(program_problem(value))
                 updates[key] = value
+        if "ai" in values:
+            value = values["ai"].strip()
+            if value in ("-", "清除", "none"):
+                value = ""
+            if value and value not in PROVIDERS:
+                raise Problem("🎬 ai 要是 " + "、".join(PROVIDERS) + "（留空＝照 Video Notes 自己的設定）。")
+            updates["ai"] = value
+        if "model" in values:
+            value = values["model"].strip()
+            if value in ("-", "清除", "none"):
+                value = ""
+            if value and not SLUG_RE.match(value):
+                raise Problem("🎬 model 只能有英數字與 _ . + -（例如 haiku、gpt-5.1、llama3.1）。")
+            updates["model"] = value
         if "out" in values:
             value = values["out"].strip().strip('"')
             if value and value not in OUT_WORDS and not os.path.isabs(value):
@@ -790,6 +999,7 @@ def install(app, pack):
                  f"  program：{s.get('program') or '（還沒設定）'}",
                  f"  python：{s.get('python') or '（自動：用它旁邊的 .venv）'}",
                  f"  out：{s.get('out') or '（用 Video Notes 自己的設定）'}",
+                 f"  ai：{s.get('ai') or '（照 Video Notes 自己的設定）'}" + (f"，model：{s['model']}" if s.get("model") else ""),
                  f"  timeout：{s.get('timeout') or DEFAULT_TIMEOUT_MIN} 分鐘"]
         try:
             resolve_program(s)
@@ -808,18 +1018,38 @@ def install(app, pack):
         for c in bad[:15]:
             mark = "❌" if c.get("level") == "error" else "⚠️"
             lines.append(f"{mark} {c.get('name', '')}：{str(c.get('message', ''))[:200]}")
-        chosen = [c for c in checks if isinstance(c, dict) and str(c.get("name", "")).startswith("AI")
-                  and "沒選用" not in str(c.get("message", ""))]
-        if chosen:                              # Video Notes 自己選的 AI 服務（「未設定（目前沒選用）」的不算）
-            lines.append("目前選用的 AI（Video Notes 的設定）：" + "、".join(str(c.get("name", "")).split("：", 1)[-1] for c in chosen[:3]))
+        lines += ai_summary(checks)
+        s = settings(user)
+        if s.get("ai"):
+            lines.append(f"這個工具叫它時指定：ai={s['ai']}" + (f"、model={s['model']}" if s.get("model") else ""))
         lines.append("用哪個 AI：照 Video Notes 自己的設定（它資料夾的 .env 與設定頁），跟 SYNOX 的 AI 無關。")
-        if not envelope.get("ok") and envelope.get("error"):
+        fixes = check_fixes(checks, help_url=help_url)
+        if fixes:
+            lines.append("怎麼修：")
+            lines += fixes
+        elif not envelope.get("ok") and envelope.get("error"):
             err = error_summary(envelope["error"])
             if err["action"]:
                 lines.append(f"怎麼辦：{err['action']}")
         if not envelope.get("ok"):              # --check 沒過：給說明頁（第一次設定怎麼弄）
-            lines = [help_text("\n".join(lines), help_url)]
+            if help_url:
+                lines.append("📖 一步一步怎麼弄：" + help_url.split("#")[0] + SETUP_ANCHOR)
+            lines.append("修好後再打 /v2n_check（或跟我說「再檢查一次」）。")
+        else:
+            lines.append("可以開始了：/v2n <影片網址>")
         say(api, chat_id, "\n".join(lines))
+
+    def cmd_fix(api, chat_id, user, values):
+        """缺 ffmpeg／Deno：叫 Video Notes 自己從官方下載（--install-deps --yes；只有 Windows 版會下載）。"""
+        if sys.platform != "win32":
+            raise Problem("🎬 Video Notes 的「一鍵補齊」只有 Windows 版。這台請自己裝：sudo apt install ffmpeg（macOS：brew install ffmpeg），"
+                          "JS 環境裝 Node 22 以上或 Deno 2.3 以上。裝好打 /v2n_check。")
+        envelope = run_sync(user, ["--install-deps", "--yes"], "fix", timeout=FIX_TIMEOUT)
+        if envelope.get("ok"):
+            say(api, chat_id, "🎬 補好了（Video Notes 把 ffmpeg／Deno 放在它旁邊的 data\\bin）。再打 /v2n_check 確認一次。")
+            return
+        err = error_summary(envelope.get("error"))
+        say(api, chat_id, f"🎬 沒補成：{err['reason']}" + (f"\n怎麼辦：{err['action']}" if err["action"] else ""))
 
     url_field = Field("urls", "影片網址（好幾支用空白隔開）", required=True)
     add_fields = [url_field,
@@ -851,8 +1081,13 @@ def install(app, pack):
                 fields=[Field("program", "VideoNotes 的 exe、VideoNotes.py 或工具資料夾"),
                         Field("python", "要用哪個 Python（只有 VideoNotes.py 需要；留空＝它旁邊的 .venv）"),
                         Field("out", "筆記輸出在哪：downloads、data 或資料夾路徑（留空＝Video Notes 自己的設定）"),
-                        Field("timeout", "一個工作最多跑幾分鐘")], positional=0)
-    kit.command(g, "check", slow(guarded(cmd_check)), "檢查 VideoNotes 能不能用、用哪個 AI（影片筆記）")
+                        Field("timeout", "一個工作最多跑幾分鐘"),
+                        Field("ai", "Video Notes 用哪個 AI：claude-sub、openai、gemini、anthropic、openai-compat（留空＝它自己的設定）"),
+                        Field("model", "AI 模型（例如 haiku、gpt-5.1）")], positional=0)
+    kit.command(g, "check", slow(guarded(cmd_check)), "檢查 VideoNotes 能不能用、缺什麼、用哪個 AI（影片筆記）")
+    # DANGER：會叫 Video Notes 從網路下載約 200 MB 的程式；AI 想叫時一定先送確認卡。
+    kit.command(g, "fix", slow(guarded(cmd_fix)), "幫 VideoNotes 補 ffmpeg／Deno（Windows；從官方下載，會先請你確認）",
+                effect=DANGER)
 
     # ── 畫面（web.app）：讀與動作，跟指令同一份核心 ──
 
