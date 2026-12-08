@@ -99,7 +99,7 @@
       "install": [
         "**建議放在家目錄下的 `VideoNotes` 資料夾**：Windows 是 `C:\\Users\\<你>\\VideoNotes\\`，把 `VideoNotes(vX.Y.Z).exe` 放進去（它會在旁邊建 `data` 與 `.env`，所以要自己一個資料夾）。放這裡就不用告訴 SYNOX 路徑。",
         "**macOS／Linux**（exe 只有 Windows 版）：`git clone https://github.com/ChouYangEn/PersonalToolZoo ~/PersonalToolZoo`，到 `~/PersonalToolZoo/tools/video-notes` 跑 `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`，另外裝 ffmpeg 與 Node 22 以上（例如 `sudo apt install ffmpeg`）。Windows 想從原始碼跑也一樣 clone 到家目錄，跑一次 `tools\\video-notes\\run.bat`。",
-        "**SYNOX 會自動找這些地方**（只看、不執行；找到了也要你按確認才會用）：環境變數 `VIDEO_NOTES_HOME` → `~/VideoNotes` → Windows `%LOCALAPPDATA%\\Programs\\VideoNotes`（macOS／Linux `~/Applications/VideoNotes`、`~/.local/share/VideoNotes`）→ 家目錄、文件、`Documents/GitHub`、`source/repos`、`src`、`code`、`projects`、桌面底下的 `PersonalToolZoo/tools/video-notes` → 下載、桌面 → PATH 上的 `VideoNotes`。",
+        "**SYNOX 會自動找這些地方**（只看、不執行；找到了也要你按確認才會用）：`~/VideoNotes` → Windows `~\\AppData\\Local\\Programs\\VideoNotes`（macOS／Linux `~/Applications/VideoNotes`、`~/.local/share/VideoNotes`）→ 家目錄、文件、`Documents/GitHub`、`source/repos`、`src`、`code`、`projects`、桌面底下的 `PersonalToolZoo/tools/video-notes` → 下載、桌面。",
         "放在別的地方也行：跟 AI 說路徑（會跳確認卡），或自己打 `/v2n_setup program=<exe、放 exe 的資料夾、VideoNotes.py 或它的工具資料夾>`。"
       ],
       "setup": [

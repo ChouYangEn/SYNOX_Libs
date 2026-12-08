@@ -7,7 +7,7 @@
     /v2n_setup [program=…|auto] [python=…] [out=…] [timeout=…] [ai=…] [model=…]   設定（AI 只能代填 program，先送確認卡）
     /v2n_fix                缺 ffmpeg／Deno 時叫 Video Notes 從官方下載（Windows；DANGER）
 
-找 Video Notes：沒設定時看常見位置（建議放 ~/VideoNotes；candidate_places）＋PATH，只看不執行；找到了也要使用者確認
+找 Video Notes：沒設定時看常見位置（建議放 ~/VideoNotes；candidate_places），只看不執行；找到了也要使用者確認
 （/v2n_setup program=auto 或 AI 代填＝確認卡）才會存成設定、才會執行。任何前提不成立（沒設定、找不到、--check 沒過、
 工作因環境失敗）都回一步一步怎麼弄＋說明頁連結（pack.json 的 help_url）。
 AI：Video Notes 用它自己的 AI 設定；SYNOX 目前沒有給工具或外部程式用的 AI 接口，所以這裡不轉交 SYNOX 的 AI（見 README「AI」）。
@@ -24,8 +24,6 @@ SYNOX 關掉時子程序跟著結束。網址前面一定放 `--`，所有選項
 import json
 import os
 import re
-import shutil
-import sys
 import threading
 import time
 
@@ -55,7 +53,7 @@ SETUP_HINT = "🎬 還沒告訴我 Video Notes 裝在哪裡（它是另外裝的
 SETUP_ANCHOR = "#first-setup"          # 說明頁「第一次設定」那一段（scripts/site_tool_template.html 的 id）
 AI_ANCHOR = "#ai"                      # 說明頁「用哪個 AI」那一段
 HOME_DIR = "VideoNotes"                # 建議放的地方：家目錄下的 VideoNotes 資料夾（自動找得到）
-HOME_ENV = "VIDEO_NOTES_HOME"          # 放在別的地方又不想設定：設這個環境變數也找得到
+HOME_ENV = "VIDEO_NOTES_HOME"          # 只在測試注入 environ 時用；工具不讀環境變數（tests/test_gates.py），放別處請用 /v2n_setup
 RELEASES_URL = "https://github.com/ChouYangEn/PersonalToolZoo/releases"
 REPO_URL = "https://github.com/ChouYangEn/PersonalToolZoo"
 AUTO_WORDS = ("auto", "自動", "找到的")  # /v2n_setup program=auto：用自動找到的那個
@@ -111,7 +109,7 @@ def resolve_program(settings):
             raise Problem(f"🎬 找不到設定的 Python：{python}\n用 /v2n_setup python=… 改（留空＝用 .venv 的）。", setup=True)
         return [python, path], folder
     if os.path.basename(path).lower().startswith("videonotes") and os.access(path, os.X_OK):
-        return [path], folder                   # PATH 上的 VideoNotes（Linux／macOS 的啟動檔）
+        return [path], folder                   # 沒副檔名的 VideoNotes 啟動檔（Linux／macOS）
     raise Problem("🎬 program 要是 VideoNotes 的 .exe、VideoNotes.py，或它的工具資料夾。", setup=True)
 
 
@@ -124,10 +122,18 @@ def help_text(text, help_url=""):
     return "\n".join(lines)
 
 
+def this_platform():
+    """win32／darwin／linux（不 import sys：叫別的程式的工具只用 os 等少數模組，tests/test_gates.py）。"""
+    if os.name == "nt":
+        return "win32"
+    return "darwin" if getattr(os, "uname", None) and os.uname().sysname == "Darwin" else "linux"
+
+
 def candidate_places(home, environ=None, platform=None):
-    """自動找 Video Notes 的地方（照順序；第一個是建議的預設位置）。只看這幾個資料夾，不掃整顆硬碟。"""
-    environ = os.environ if environ is None else environ
-    platform = sys.platform if platform is None else platform
+    """自動找 Video Notes 的地方（照順序；第一個是建議的預設位置）。只看這幾個資料夾，不掃整顆硬碟。
+    工具不讀環境變數（tests/test_gates.py）：environ 預設是空的，只有測試會注入。"""
+    environ = {} if environ is None else environ
+    platform = this_platform() if platform is None else platform
     places = []
     if (environ.get(HOME_ENV) or "").strip():
         places.append(environ[HOME_ENV].strip().strip('"'))
@@ -158,9 +164,10 @@ def _looks_like_videonotes(path):
 
 
 def detect(places, which=None):
-    """在 places（與 PATH）找 Video Notes → {"found": [能用的位置…], "partial": [(位置, 哪裡不行)…]}。
-    能用＝resolve_program 過得了（exe、或 VideoNotes.py 旁邊有 .venv）。只看、不執行。"""
-    which = shutil.which if which is None else which
+    """在 places 找 Video Notes → {"found": [能用的位置…], "partial": [(位置, 哪裡不行)…]}。
+    能用＝resolve_program 過得了（exe、或 VideoNotes.py 旁邊有 .venv）。只看、不執行。
+    不查 PATH（那要讀環境變數，tests/test_gates.py 不准）；which 只給測試注入。"""
+    which = (lambda name: None) if which is None else which
     places = list(places)
     for name in ("VideoNotes", "VideoNotes.exe"):
         hit = which(name)
@@ -198,7 +205,7 @@ def install_steps(platform, home):
 
 def guide_text(text, help_url="", found=(), partial=(), platform=None, home="~"):
     """Video Notes 沒設定／找不到／不能用 → 原本那句話＋下一步：找到了就請使用者確認，找不到就一步一步怎麼裝。"""
-    platform = sys.platform if platform is None else platform
+    platform = this_platform() if platform is None else platform
     lines = [text.rstrip()]
     if found:
         lines.append(f"✅ 我在這台電腦找到 Video Notes：{found[0]}")
@@ -246,7 +253,7 @@ def ai_summary(checks):
 
 def check_fixes(checks, platform=None, help_url=""):
     """--check 沒過的項目 → 一行一行怎麼修（ffmpeg、JS 環境、yt-dlp、AI…）。"""
-    platform = sys.platform if platform is None else platform
+    platform = this_platform() if platform is None else platform
     out, ai_bad = [], False
     for c in checks:
         if not isinstance(c, dict) or c.get("level") != "error":
@@ -284,7 +291,7 @@ def program_problem(program):
     if name.startswith("videonotes") and name.endswith((".exe", ".py")):
         return None
     if name in ("videonotes", "video-notes") and os.access(path, os.X_OK):
-        return None                             # PATH 上的啟動檔（Linux／macOS）
+        return None                             # 沒副檔名的 VideoNotes 啟動檔（Linux／macOS）
     return "🎬 這不像 Video Notes（檔名要是 VideoNotes….exe 或 VideoNotes.py，或給它的資料夾）。"
 
 
@@ -479,7 +486,7 @@ def install(app, pack):
         return os.path.expanduser("~")
 
     def found_now():
-        """這台電腦上自動找得到的 Video Notes（常見位置＋PATH；只看不執行）。"""
+        """這台電腦上自動找得到的 Video Notes（常見位置；只看不執行）。"""
         return detect(candidate_places(home()))
 
     def explain(p):
@@ -1041,7 +1048,7 @@ def install(app, pack):
 
     def cmd_fix(api, chat_id, user, values):
         """缺 ffmpeg／Deno：叫 Video Notes 自己從官方下載（--install-deps --yes；只有 Windows 版會下載）。"""
-        if sys.platform != "win32":
+        if this_platform() != "win32":
             raise Problem("🎬 Video Notes 的「一鍵補齊」只有 Windows 版。這台請自己裝：sudo apt install ffmpeg（macOS：brew install ffmpeg），"
                           "JS 環境裝 Node 22 以上或 Deno 2.3 以上。裝好打 /v2n_check。")
         envelope = run_sync(user, ["--install-deps", "--yes"], "fix", timeout=FIX_TIMEOUT)

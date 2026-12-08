@@ -45,10 +45,10 @@ AI 也可以替你叫（例如「幫我把這支影片做成筆記」、「Video
 4. **跟 SYNOX 說「VideoNotes 裝好了」**（或打 `/v2n_setup program=auto`）：它會在下面這些地方找，找到就請你按確認，存成設定。
 5. **`/v2n_check`**：有 ❌ 就照每一項的「怎麼修」做，修好再檢查一次；沒問題就 `/v2n <網址>`。
 
-**自動找的地方**（照順序；只看、不執行；找到了也要你確認才會用）：環境變數 `VIDEO_NOTES_HOME` →
-`~/VideoNotes`（建議）→ Windows `%LOCALAPPDATA%\Programs\VideoNotes`／macOS、Linux `~/Applications/VideoNotes`、`~/.local/share/VideoNotes` →
+**自動找的地方**（照順序；只看、不執行；找到了也要你確認才會用；不讀環境變數、不查 PATH）：
+`~/VideoNotes`（建議）→ Windows `~\AppData\Local\Programs\VideoNotes`／macOS、Linux `~/Applications/VideoNotes`、`~/.local/share/VideoNotes` →
 PersonalToolZoo 的 clone（`~/PersonalToolZoo`、`~/Documents`、`~/Documents/GitHub`、`~/source/repos`、`~/src`、`~/code`、`~/projects`、`~/Desktop` 底下）的 `tools/video-notes` →
-`~/Downloads/VideoNotes`、`~/Downloads`、`~/Desktop` → PATH 上的 `VideoNotes`。
+`~/Downloads/VideoNotes`、`~/Downloads`、`~/Desktop`。
 放在別的地方：`/v2n_setup program=<exe、放 exe 的資料夾、VideoNotes.py 或它的工具資料夾>`（原始碼版會用它旁邊 `.venv` 的 Python，要用別的加 `python=…`）。
 選填：`out=downloads`／`out=data`／`out=<資料夾>`（不給＝Video Notes 自己的設定）、`timeout=<分鐘>`（預設 180）。
 
@@ -92,7 +92,7 @@ SYNOX 用本機模型（Ollama、LM Studio）的話，Video Notes 選 `openai-co
 | `filesystem:any`（讀 pack 以外的檔案） | 讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`（只讀、只收這種檔名；不改不刪） |
 
 只給擁有者（`access: owner`），只能私訊用。設定 `program` 等於「讓 SYNOX 執行這支程式」，所以 `program` 只收 VideoNotes 的 exe（`VideoNotes….exe`）、`VideoNotes.py`、它的資料夾或 `auto`（自動找到的），不管是你打的還是 AI 代填的；AI 代填（`callers: human, ai`）時一定先送確認卡給你按，其他設定（python、out、timeout、ai、model）只有你本人能改；自動找到的也要確認過才會執行。
-自動找 Video Notes 只看上面列的那些資料夾與 PATH（`filesystem:any`），不執行、不掃整顆硬碟。
+自動找 Video Notes 只看上面列的那些資料夾（`filesystem:any`），不執行、不掃整顆硬碟。
 
 ## 資料存哪
 
