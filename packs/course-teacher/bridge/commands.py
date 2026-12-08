@@ -15,7 +15,7 @@ from typing import Callable, List, Optional, Tuple
 from ..engine import attempt, clock, courses, items, model, plan, policy, session, stats
 from ..engine.errors import Refused
 from ..engine.store import Docs
-from . import views
+from . import demo as demo_course, views
 
 READ, WRITE, DANGER = "READ", "WRITE", "DANGER"
 
@@ -137,7 +137,9 @@ def today(ctx: Ctx, values) -> Reply:
     if empty:
         ai["no_items"] = [u["id"] for u in empty][:5]
     if not s["due"] and not s["new"] and (empty or bare):
-        ai["next"] = "沒有題目可以練：先讀 skill authoring，問使用者要不要替這些單元出題（mentor__q_add，一次一題）。"
+        ai["next"] = f"沒有題目可以練：先讀 skill authoring，問使用者要不要替這些單元出題（{ctx.g}__q_add，一次一題）。"
+    if not n:
+        ai["next"] = f"還沒有課：問使用者想學什麼（{ctx.g}__new），或請他打 /{ctx.g}_demo 先試示範課。"
     return Reply(text, markup, ai)
 
 
@@ -171,6 +173,31 @@ def new(ctx: Ctx, values) -> Reply:
     text = (f"🎓 開了一門課：{c['id']} {c['title']}\n下一步：加單元 /{ctx.g}_unit_add course={c['id']} title=…，"
             f"或請 AI 幫你排大綱。")
     return Reply(text, ai={"course": c["id"], "title": c["title"], "cat": c["cat"]})
+
+
+def demo(ctx: Ctx, values) -> Reply:
+    """一鍵加示範課（bridge/demo.py）：內容是這個工具怎麼用，走跟本人加題一樣的路（照樣過檢查、照樣排程）。"""
+    docs = ctx.docs
+    for cid, c in docs.courses["courses"].items():
+        if c.get("title") == demo_course.TITLE and c.get("status") != "archived":
+            raise Refused(f"示範課已經在了（{cid}）。開始練：/{ctx.g}_quiz course={cid}", "duplicate")
+    c = courses.add_course(docs, {"title": demo_course.TITLE, "goal": "十分鐘學會用自學家教：開課、出題、作答、看進度",
+                                  "minutes": "10"}, ctx.t, ctx.locks)
+    n = bad = 0
+    for title, names, rows in demo_course.content(ctx.g):
+        u = courses.add_unit(docs, {"course": c["id"], "title": title}, ctx.locks)
+        for name in names:
+            courses.add_concept(docs, {"unit": u["id"], "name": name}, ctx.locks)
+        for row in rows:
+            out = items.add(docs, {"unit": u["id"], **row}, "human", ctx.t, ctx.locks)
+            n += 1
+            bad += out["status"] != "active"
+    text = (f"🎓 加了示範課：{c['id']} {c['title']}（{n} 題，內容就是這個工具怎麼用）。\n"
+            f"開始練：/{ctx.g}_quiz course={c['id']}，或打 /{ctx.g} 按〔▶ 開始〕。\n"
+            f"練完不要了：/{ctx.g}_course_rm {c['id']}")
+    if bad:
+        text += f"\n（有 {bad} 題沒通過檢查，在 /{ctx.g}_drafts）"
+    return Reply(text, ai={"course": c["id"], "items": n, "draft": bad})
 
 
 def courses_(ctx: Ctx, values) -> Reply:
@@ -208,7 +235,7 @@ def outline(ctx: Ctx, values) -> Reply:
     ai = {"course": c["id"], "title": c["title"], "goal": c.get("goal"), "locked": locked,
           "units": [{"id": u["id"], "title": u["title"], "objectives": u.get("objectives") or [],
                      "locked": courses.unit_lock(ctx.docs, u["id"], ctx.locks),
-                     "concepts": [{"id": k, "name": concepts[k]["name"]} for k in u.get("concepts") or [] if k in concepts],
+                     "concepts": [f"{k} {concepts[k]['name']}" for k in u.get("concepts") or [] if k in concepts],
                      **counts.get(u["id"], {"active": 0, "draft": 0})} for u in units]}
     if locked:
         ai["instruction"] = "這門課的內容類別被管理者鎖住了：不要替它出題，也不要教這個主題。"
@@ -304,6 +331,8 @@ def _after_answer(ctx: Ctx, out: dict) -> Reply:
         s, att, item = session.current_item(ctx.docs)
         text, markup = views.back_side(s, att, item)
         return Reply(text, markup)
+    _s, att, _item = session.current_item(ctx.docs)
+    out["shown"] = attempt.shown_answer(att, out["item"])
     s = session.current(ctx.docs) or {}
     out["retry_done"] = bool(out.get("record", {}).get("retry")) or bool(s.get("retry_done"))
     text = views.feedback(out, out["level"])
@@ -347,7 +376,9 @@ def stats_(ctx: Ctx, values) -> Reply:
     c = courses.find_course(ctx.docs, values.get("course"))
     rows = stats.by_unit(ctx.docs, c["id"], ctx.t)
     prog = stats.course_progress(ctx.docs, c["id"])
-    return Reply(views.stats(ctx.g, c, rows, prog), ai={"course": c["id"], **prog, "units": rows})
+    keep = ("id", "answered", "correct", "items", "learned", "due_tomorrow")     # 標題、後天到期在給人的字裡已經有
+    return Reply(views.stats(ctx.g, c, rows, prog),
+                 ai={"course": c["id"], **prog, "units": [{k: r[k] for k in keep} for r in rows]})
 
 
 # ── 設定、刪課（只給本人） ─────────────────────────────────────────────────
@@ -451,6 +482,7 @@ def table(Field, check) -> Tuple[Cmd, ...]:
             Field("cat", "內容類別（例 adult＝18 歲以上；沒有就不寫），被管理者鎖住的類別不能開課"),
         ), positional=1),
         Cmd("courses", "列出我的課", courses_, ai=False),
+        Cmd("demo", "加一門示範課：10 題，教你怎麼用這個工具（不用 AI）", demo, WRITE, ai=False),
         Cmd("outline", "我的課與大綱（單元、概念、各有幾題；沒指定課＝列出全部的課）", outline, fields=(course,), positional=1),
         Cmd("unit_add", "幫一門課加單元", unit_add, WRITE, (
             Field("course", "哪一門課（編號例 c1）", required=True),

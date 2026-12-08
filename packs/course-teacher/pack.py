@@ -90,7 +90,17 @@ def _emit(api, chat_id, reply, via_ai):
         if text:
             api.send_message(chat_id, text, reply_markup=markup)
     if via_ai and reply.ai is not None:
-        api.send_message(chat_id, AI_LINE + json.dumps(reply.ai, ensure_ascii=False, separators=(",", ":")))
+        api.send_message(chat_id, AI_LINE + json.dumps(compact(reply.ai), ensure_ascii=False, separators=(",", ":")))
+
+
+def compact(value):
+    """給 AI 的精簡 JSON 再瘦一點（小模型的 context 很小）：拿掉空的欄位（None、""、[]、{}）；False 與 0 有意思，留著。"""
+    if isinstance(value, dict):
+        out = {k: compact(v) for k, v in value.items()}
+        return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+    if isinstance(value, list):
+        return [compact(v) for v in value]
+    return value
 
 
 def _button_locks(pack, user, chat_id, docs):

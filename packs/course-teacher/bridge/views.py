@@ -69,7 +69,7 @@ def feedback(out: dict, level: str) -> str:
     """本人交答案之後的回饋（只在本人路徑用）。作答結束（final）才給正解與詳解。"""
     item = out["item"]
     if out.get("err") == "giveup":
-        lines = [f"🤷 解答：{grade.canonical_answer(item)}"]
+        lines = [f"🤷 解答：{out.get('shown') or attempt.shown_answer(None, item)}"]
         if item.get("explain"):
             lines.append(f"💡 {item['explain']}")
         lines.append("這題算答錯：明天會再考一次" + ("。" if out.get("retry_done") else "，這一場最後也會再出一次。"))
@@ -90,7 +90,7 @@ def feedback(out: dict, level: str) -> str:
             return f"❌ 不對，差得有點多——回頭看看用的公式或單位。還可以再答 {left} 次。"
         return f"❌ 不對，再想一次。還可以再答 {left} 次。"
     else:
-        lines = [f"❌ 不對。正解：{grade.canonical_answer(item)}"]
+        lines = [f"❌ 不對。正解：{out.get('shown') or attempt.shown_answer(None, item)}"]
         if out.get("err") == "partial":
             lines.append("（選對了一部分）")
     if item.get("explain"):
@@ -112,7 +112,8 @@ def session_done(g: str, summary: dict, tomorrow: int) -> str:
 
 def today(g: str, s: dict, session: Optional[dict], ai_cur: dict, n_courses: int, learn=(), empty=(), bare=()) -> str:
     if not n_courses:
-        return (f"🎓 還沒有課。開一門：/{g}_new 假的課名 minutes=20\n"
+        return (f"🎓 還沒有課。先試試示範課（10 題，教你怎麼用）：/{g}_demo\n"
+                f"自己開一門：/{g}_new 課名 minutes=20\n"
                 "或直接跟 AI 說你想學什麼、每天有多少時間，它會幫你排大綱、出題。")
     lines = [f"📅 今天（{s['day']}）：複習 {s['due']} 題、新的 {s['new']} 題，約 {s['minutes']} 分鐘。"]
     if s["due_all"] > s["due"]:
@@ -139,7 +140,7 @@ def today(g: str, s: dict, session: Optional[dict], ai_cur: dict, n_courses: int
 
 def stats_all(g: str, rows: List[dict]) -> str:
     if not rows:
-        return f"🎓 還沒有課。/{g}_new 開一門。"
+        return f"🎓 還沒有課。/{g}_new 開一門，或 /{g}_demo 先試示範課。"
     lines = ["📈 你的課："]
     for r in rows:
         rate = f"、第一次答對 {round(r['correct'] * 100 / r['answered'])}%" if r["answered"] else ""
@@ -151,7 +152,7 @@ def stats_all(g: str, rows: List[dict]) -> str:
 
 def courses_list(g: str, rows: List[dict], locks) -> str:
     if not rows:
-        return f"🎓 還沒有課。/{g}_new 開一門。"
+        return f"🎓 還沒有課。/{g}_new 開一門，或 /{g}_demo 先試示範課。"
     out = ["🎓 你的課："]
     for c in rows:
         tag = " 🔒 鎖住了" if set(c.get("cat") or []) & set(locks) else ""

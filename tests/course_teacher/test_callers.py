@@ -12,7 +12,7 @@ from .hbot import q, rig
 
 HUMAN_ONLY = {"ans", "rate", "giveup", "approve", "settings", "course_rm"}
 REMOTE_OK = {"ans", "rate", "giveup", "approve"}
-AI_HIDDEN = {"courses", "concept_add"}      # 人打得到；AI 的清單沒有（小模型每輪 12 個工具，0.1.0-alpha.3 起由 outline、unit_add 代替）
+AI_HIDDEN = {"courses", "concept_add", "demo"}      # 人打得到；AI 的清單沒有（小模型每輪 12 個工具，0.1.0-alpha.3 起由 outline、unit_add 代替）
 
 
 def test_manifest_callers():
