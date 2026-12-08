@@ -90,6 +90,7 @@ section { padding-block: 22px; }
 .pill { display: inline-block; font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 9px; line-height: 20px; background: var(--sunken); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
 .pill.stage { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
 .pill.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.tool.verified { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok-soft) 40%, var(--surface)); }
 .t-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 2px; }
 .t-name { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-right: auto; }
 .t-more { font-size: 14px; font-weight: 500; text-decoration: none; padding-block: 10px; }
@@ -138,7 +139,7 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
   </div>
 <!-- END:section -->
 <!-- BEGIN:card -->
-    <article class="tool">
+    <article class="tool{{card_class}}">
       <div class="t-head">
         <span class="t-ico" aria-hidden="true">{{emoji}}</span>
         <div><b class="t-title">{{title}}</b>
@@ -148,7 +149,7 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
       <dl class="t-facts">
         <div><dt>誰能用</dt><dd>{{{who}}}</dd></div>
         <div><dt>上網</dt><dd>{{{net}}}</dd></div>
-        <div><dt>測過嗎</dt><dd>{{{stage}}} {{tested}}</dd></div>
+        <div><dt>測過嗎</dt><dd>{{{verified}}}{{{stage}}} {{tested}}</dd></div>
       </dl>
       <div class="t-foot">
         <span class="t-name">{{name}} · v{{version}}</span>
