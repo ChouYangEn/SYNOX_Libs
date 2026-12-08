@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`money` 0.5.0-alpha.4 → 0.5.0-alpha.5（**alpha，尚未實機驗證**）：明細點開一筆後，最下面的「刪掉」按鈕是一塊沒字的紅色、存摺那一行第二行字與餘額被切掉**：原因是 `.btn.danger` 只指定字色，共用樣式的紅底把紅字吃掉；現在底色、字色、框線一起寫死（亮／暗色都清楚，撲滿、規劃、設定的危險鈕一併修好），`.entry` 明確不限高、不裁切、金額欄不縮。只改 `style.css`。
 - **發佈流程：新的 `scripts/release_merge.py`（不動任何工具版本、`VERSION`）**：build 每次全部重打包、沒改版的工具 sha256 也會變；這支把備份的舊 `index.json`、發佈頁現有檔、這次簽過的 `dist/` 合併成「只含改版工具檔＋合併後 `index.json`、tools zip、`SHA256SUMS`」的上傳包，同版本 sha256 不同／列了卻沒改版就拒絕，並印出上傳與 `pack_tags.py`／`git tag -s` 指令（不連網、不簽章）；`docs/RELEASING.md`、guitar 0.4.0 交接檔改用它，`tests/test_release_merge.py`。
 - **`money` 0.5.0-alpha.3 → 0.5.0-alpha.4（**alpha，尚未實機驗證**）：小模型「列出今天記帳→隨機刪一筆」會說沒有列表工具、編造 `bj_rm`**：原因是 `money__list` 的編號在行尾、小模型整理成表就掉了，且對話被省略後舊編號不見；現在 `money__list` 每行開頭 `#編號`、結尾提示 `money__edit`／`money__rm`，list／rm 的 AI 情境說明改短改明，SKILL／record.md 補「刪前重新 list、隨機刪要請使用者挑」；AI 工具數不變（15）。`tests/money/engine/test_ai_guidance.py`、`test_ledger.py` 補案例。
 - **`guitar` 0.4.0 → 0.4.1-alpha.1（尚未實機驗證）：AI 不再自己排六弦 TAB、和弦＋分散一次叫對工具**：實機回報 AI 回 Am 的六弦文字譜弦序讀反（e0 B2 G2 D1），是 AI 照「Am：x 0 2 2 1 0」這一行自己排的（工具的按法沒錯）；現在經 AI 呼叫或 channel 不收圖時，工具附排好的文字 TAB（第1弦在上、等寬）＋每根手指，一行按法標明「第6弦→第1弦」；`chord__arp` 的描述與 SKILL 寫明它也附和弦圖、同一句要和弦又要分散只叫它，SKILL 禁止自己寫 TAB／指法；arp 圖送不出去時改送文字版按法。`tests/test_guitar_diagrams.py` 補案例。
