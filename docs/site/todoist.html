@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">
-<meta name="artifact-rev"  content="2026-12-02.6">
+<meta name="artifact-rev"  content="2026-12-08.2">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- SYNOX 工具庫：單一工具的說明頁。樣板＝這一頁（notes）；其他工具照抄版面，只換內容。改完跑 scripts/site_stamp.py 更新最下面的頁面版本。 -->
-<title>Todoist · SYNOX 工具</title>
+<!-- 下架通知頁（2026-12-08）：Todoist 工具併進「待辦」（todo）。網址留著，舊連結（SYNOX 的工具卡片）點進來看得到要去哪。 -->
+<title>Todoist（已合併到待辦）· SYNOX 工具</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -121,108 +121,36 @@ footer a { color: var(--muted); }
 .stamp { font-family: var(--mono); font-size: 10px; color: var(--faint); opacity: .55; padding-bottom: 28px; word-break: break-all; }
 .stamp a { color: inherit; }
 </style>
+<style>
+.notice { margin-top: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 26px 24px; display: grid; gap: 14px; }
+.notice h1 { font-size: clamp(26px, 5vw, 34px); }
+.notice p { color: var(--muted); }
+.notice .go { display: inline-block; justify-self: start; font-weight: 700; text-decoration: none; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 10px 20px; min-height: 44px; }
+.notice ol { margin: 0; padding-left: 1.3em; color: var(--muted); display: grid; gap: 6px; }
+</style>
 </head>
 <body>
 <div class="wrap">
 
-<header class="top">
-  <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">← SYNOX 工具庫</a>
-  <a class="src" href="https://github.com/ChouYangEn/SYNOX_Libs/tree/main/packs/todoist" target="_blank" rel="noopener">原始碼（GitHub）</a>
-</header>
-
-<div class="hero">
-  <div class="tile" aria-hidden="true">✅</div>
-  <div>
-    <h1>Todoist</h1>
-    <p class="meta">todoist · v0.1.3-alpha.1 · 群組：接外面的服務</p>
-    <p class="lede">在 SYNOX 裡看、加、完成你 Todoist 帳號裡的待辦（存在 Todoist 網路服務上，跟存在這台電腦的「待辦 todo」是不同的工具）。</p>
-    <div class="badges">
-      <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge good">token 加密存在這台電腦</span>
-      <span class="badge">會連到 Todoist</span>
-      <span class="badge" title="只有安裝 SYNOX、跟它配對的那個人能用；SYNOX 開成伺服器版時，其他人看不到這個工具。">👤 單人用：只有安裝的人能用</span>
-    </div>
-  </div>
+<div class="notice">
+  <h1>✅ Todoist 已合併到「待辦」</h1>
+  <p>從 2026-12 起，Todoist 不再是另外一個工具：裝 <b>✅ 待辦</b>（todo）就好，同一組 <code>/todo</code> 指令，預設存在你自己的電腦，
+     也可以改成讀寫你的 Todoist（<code>/todo_set backend=todoist</code>）。</p>
+  <a class="go" href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">看「待辦」的說明 →</a>
+  <p><b>原本用 Todoist 工具的人</b>：</p>
+  <ol>
+    <li>裝「待辦」，指令從 <code>/todoist…</code> 改成 <code>/todo…</code>（寫法一樣）。</li>
+    <li>到 SYNOX 網頁工具頁（✅ 待辦）按「🔌 連接」重新貼一次 Todoist 的 API token，再打 <code>/todo_set backend=todoist</code>。</li>
+    <li>到設定頁移除舊的 Todoist 工具。Todoist 裡的待辦本身不受影響。</li>
+  </ol>
 </div>
 
-<section>
-  <h2>指令</h2>
-  <ul class="cmds">
-    <li><code>/todoist !! 繳電費 明天 #家事</code><span>加一項（! 重要、!! 很重要、#專案、@標籤、到期）</span><i class="fx write">會寫入</i></li>
-    <li><code>/todoist_list today</code><span>看還沒做完的；可加 today、overdue、#專案、@標籤</span><i class="fx read">唯讀</i></li>
-    <li><code>/todoist_done 3</code><span>打勾完成（編號看 /todoist_list）</span><i class="fx write">會寫入</i></li>
-    <li><code>/todoist_due 3 下週一</code><span>改期；寫「無」拿掉到期</span><i class="fx write">會寫入</i></li>
-    <li><code>/todoist_rm 3</code><span>從 Todoist 刪掉，救不回來</span><i class="fx danger">危險：會先問你</i></li>
-    <li><code>/todoist_projects</code><span>看有哪些專案</span><i class="fx read">唯讀</i></li>
-    <li><code>/todoist_labels</code><span>看有哪些標籤</span><i class="fx read">唯讀</i></li>
-    <li><code>/todoist_token &lt;token&gt;</code><span>設定 API token（只有你自己打，AI 不能用）</span><i class="fx write">會寫入</i></li>
-    <li><code>/todoist_logout</code><span>刪掉這台電腦存的 token（AI 不能用）</span><i class="fx write">會寫入</i></li>
-  </ul>
-</section>
-
-<section>
-  <h2>要先準備</h2>
-  <ol class="steps">
-    <li><div><b>到 Todoist 網頁版拿 API token</b>
-      <p>登入 <code>app.todoist.com</code> → 頭像 → 設定 → 整合（Integrations）→ 開發者（Developer），複製「API token」。</p></div></li>
-    <li><div><b>把 token 交給 SYNOX（建議不經聊天）</b>
-      <p>最保險：在跑 SYNOX 的電腦上執行 <code>python -m synox connect todoist</code>（輸入時不顯示）。也可以在跟 SYNOX 的對話裡自己打 <code>/todoist_token 貼上那串字</code>，看到「✅ 接上 Todoist 了」就好。token 不要傳給別人、不要貼給 AI。</p></div></li>
-    <li><div><b>在聊天裡貼的話，把那則訊息刪掉</b>
-      <p>Telegram 的訊息不是端對端加密。接著試試 <code>/todoist_list</code>。</p></div></li>
-  </ol>
-</section>
-
-<section>
-  <h2>直接跟 AI 說</h2>
-  <div class="say">
-    <div><span class="bubble">Todoist 今天有什麼要做？</span><span class="arrow">→ 列出今天到期的</span></div>
-    <div><span class="bubble">Todoist 加一個：明天繳電費</span><span class="arrow">→ 加一項，明天到期</span></div>
-    <div><span class="bubble">第 3 個做完了</span><span class="arrow">→ 打勾完成</span></div>
-    <div><span class="bubble">把那個刪掉</span><span class="arrow">→ 先送確認卡，你按了才刪</span></div>
-  </div>
-</section>
-
-<section>
-  <h2>怎麼裝</h2>
-  <ol class="steps">
-    <li><div><b>拿到 <code>todoist-0.1.2.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/todoist-0.1.2.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。也可以用工具庫的 <code>scripts\build.py todoist</code> 自己打包。</p></div></li>
-    <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
-      <p>也可以 <code>python -m synox tools install todoist</code>。</p></div></li>
-    <li><div><b>看完檢查報告，按確認</b>
-      <p>裝好後照上面「要先準備」設定 token，打 <code>/help</code> 就多一頁「✅ Todoist」。</p></div></li>
-  </ol>
-</section>
-
-<section>
-  <h2>資料與安全</h2>
-  <ul class="facts">
-    <li><span>🔒</span><span><b>存在哪</b>：待辦本身在你的 Todoist 帳號；這台電腦只存 token，放在 <code>data/todoist.json.enc</code>（保管箱加密），log 裡會遮成 <code>***</code>。</span></li>
-    <li><span>🌐</span><span><b>連不連網</b>：只連 Todoist 官方 API（<code>api.todoist.com</code>），不開埠、不執行別的程式。</span></li>
-    <li><span>🔑</span><span><b>token 的權限</b>：個人 API token 能讀寫整個 Todoist 帳號（Todoist 沒有更小的權限）。不用了打 <code>/todoist_logout</code>；要讓它完全失效，到 Todoist 同一頁按「重新產生」。</span></li>
-    <li><span>⚠️</span><span><b>危險動作</b>：<code>/todoist_rm</code> 刪了救不回來，AI 要做會先送確認卡。</span></li>
-    <li><span>🤖</span><span><b>AI 看得到什麼</b>：它叫的指令回的那幾行（例如任務標題）。</span></li>
-    <li><span>👥</span><span><b>伺服器版</b>：每個人一份 token、用自己的金鑰。</span></li>
-    <li><span>™️</span><span><b>不是官方工具</b>：這不是 Todoist 的官方工具，與 Doist 沒有關係；Todoist 是 Doist Inc. 的商標。</span></li>
-  </ul>
-</section>
-
-<section>
-  <h2>現在的狀態</h2>
-  <ul class="honest">
-    <li><i class="sim">🧪 未實測</i><b>只對假的 Todoist 測過</b>，還沒對真的 Todoist 服務長時間用過（所以標 alpha）；指令與資料格式之後可能會改。</li>
-    <li><b>自動測試</b>：<code>tests/test_todoist.py</code> 全部用假的連線：token 設定／加密／不進 log／拔掉、AI 不能碰 token、外人看不到、加待辦（符號、到期、AI 叫）、清單篩選與分頁、完成（含重複的）、改期、刪除要確認卡、錯誤訊息、伺服器版每人一份 token。另外有所有工具共用的安全檢查與打包測試。</li>
-    <li><b>Todoist 慢的時候</b>：呼叫是同步的（最多等 15 秒），那一則會等。</li>
-  </ul>
-</section>
-
 <footer>
-  <span>SYNOX 工具庫 · todoist</span>
+  <span>SYNOX 工具庫</span>
   <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">所有工具</a>
-  <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/todoist/README.md" target="_blank" rel="noopener">README</a>
-  <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
+  <a href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">待辦</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">線上版 <a href="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw</a> · 本機版 docs/site/todoist.html · 頁面版本 <span data-stamp>e076291d84 · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">線上版 <a href="https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw">https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw</a> · 本機版 docs/site/todoist.html · 頁面版本 <span data-stamp>032456817e · 2026-12-08</span></p>
 
 </div>
 </body>

@@ -16,7 +16,7 @@ from synox.packs import manifest as synox_manifest
 
 from conftest import OTHER_ID, PACK_NAMES, PACKS
 
-CONNECT = ("notion", "todoist", "google-calendar", "google-sheets", "apple-reminders")
+CONNECT = ("notion", "google-calendar", "google-sheets", "apple-reminders")
 CONNECT += ("weather",)          # 天氣（免金鑰的公開資料，一樣連網）
 CONNECT += ("road",)             # 國道路況（交通部公開資料，一樣連網）
 CONNECT += ("workday",)          # 要上班嗎（政府資料開放平臺的辦公日曆，一樣連網）

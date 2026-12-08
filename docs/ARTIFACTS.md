@@ -17,7 +17,7 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
 | 子彈筆記（bullet） | `docs/site/bullet.html` | https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3 | 手寫 |
 | 每日日記（diary） | `docs/site/diary.html` | https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt | 手寫 |
 | Notion | `docs/site/notion.html` | https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ | 手寫 |
-| Todoist | `docs/site/todoist.html` | https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw | 手寫 |
+| Todoist（已合併到待辦；下架通知） | `docs/site/todoist.html` | https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw | 手寫 |
 | Google 日曆 | `docs/site/google-calendar.html` | https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx | 手寫 |
 | Apple 提醒事項 | `docs/site/apple-reminders.html` | https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp | 手寫 |
 | Google 試算表（google-sheets） | `docs/site/google-sheets.html` | https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r | **產生**：`scripts/build_site.py` |

@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">
-<meta name="artifact-rev"  content="2026-12-02.4">
+<meta name="artifact-rev"  content="2026-12-08.2">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- SYNOX 工具庫：單一工具的說明頁。樣板＝這一頁（notes）；其他工具照抄版面，只換內容。改完跑 scripts/site_stamp.py 更新最下面的頁面版本。 -->
+<!-- 待辦的展示頁（手寫頁，照 guitar 展示頁的格式：使用者親測、每個指令的對話示範）。
+     對話示範的回覆是用 packs/todo/pack.py 在真的 SYNOX（tests/conftest.py 的 host_bot）裡跑出來的，文字一字不改；Todoist 是測試用的假服務。 -->
 <title>待辦 · SYNOX 工具</title>
+<meta name="claude:search" content="SYNOX 工具庫裡待辦工具的介紹頁：加待辦、看今天與逾期、打勾、改期、刪除；預設存在自己的電腦，也可以改接 Todoist。每個指令都附對話示範。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* 跟 SYNOX 介紹頁同一套 token（青綠主色、藍灰中性色、三個狀態色），版面簡化成一欄。 */
+/* 跟 guitar 展示頁同一套版面與 token（使用者親測、每個指令的對話示範）；待辦不需要和弦圖那段 */
 :root {
   --bg: #f3f5f8; --surface: #ffffff; --sunken: #eef1f5; --line: #e2e7ee; --line-2: #cdd5df;
   --ink: #131b26; --muted: #465264; --faint: #6a7687;
@@ -21,6 +23,7 @@
   --ok: #1f7a3a; --ok-soft: #dcf3e3; --warn: #9a5b00; --warn-soft: #fbeccf; --bad: #b42318; --bad-soft: #fde3df;
   --shadow: 0 1px 2px rgba(19,27,38,.05), 0 10px 28px -14px rgba(19,27,38,.22);
   --glow: radial-gradient(60% 50% at 85% 0%, rgba(10,124,112,.12), transparent 70%);
+  --paper: #ffffff; --paper-line: #e8e0cf;
   --display: "LXGW WenKai TC", "Noto Serif TC", "PMingLiU", serif;
   --body: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, sans-serif;
   --mono: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
@@ -33,6 +36,7 @@
     --ok: #57d98a; --ok-soft: #10301e; --warn: #e6b04e; --warn-soft: #3a2a0b; --bad: #ff8a7a; --bad-soft: #43171a;
     --shadow: 0 1px 2px rgba(0,0,0,.45), 0 14px 36px -16px rgba(0,0,0,.75);
     --glow: radial-gradient(60% 50% at 85% 0%, rgba(53,224,196,.14), transparent 70%);
+    --paper: #f4efe4; --paper-line: #3a3326;
     color-scheme: dark;
   }
 }
@@ -43,83 +47,137 @@
   --ok: #57d98a; --ok-soft: #10301e; --warn: #e6b04e; --warn-soft: #3a2a0b; --bad: #ff8a7a; --bad-soft: #43171a;
   --shadow: 0 1px 2px rgba(0,0,0,.45), 0 14px 36px -16px rgba(0,0,0,.75);
   --glow: radial-gradient(60% 50% at 85% 0%, rgba(53,224,196,.14), transparent 70%);
+  --paper: #f4efe4; --paper-line: #3a3326;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg) var(--glow) no-repeat; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.75;
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg) var(--glow) no-repeat; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.75; overflow-x: clip;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 820px; margin-inline: auto; }
 h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.3; margin: 0; text-wrap: balance; }
-h2 { font-size: 24px; margin-bottom: 14px; }
+h2 { font-size: 24px; margin-bottom: 6px; }
 p { margin: 0; }
 a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-code { font-family: var(--mono); font-size: .88em; background: var(--sunken); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; word-break: break-word; }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--sunken); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
 section { padding-block: 34px; }
+.intro { color: var(--muted); font-size: 15.5px; margin-bottom: 18px; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 20px; font-size: 14.5px; }
 .top a { text-decoration: none; font-weight: 500; }
 .top .src { color: var(--muted); }
 
-.hero { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 18px 30px; }
-@media (max-width: 520px) { .hero { grid-template-columns: 1fr; gap: 14px; } }
+.hero { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 18px 8px; }
 .tile { width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; font-size: 40px; line-height: 1; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .hero h1 { font-size: clamp(32px, 6vw, 44px); }
 .meta { font-family: var(--mono); font-size: 13px; color: var(--faint); margin-top: 4px; }
 .lede { font-size: 18px; color: var(--muted); margin-top: 12px; }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; border-radius: 999px; padding: 3px 12px; background: var(--sunken); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.badge.stage { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
-.badge.good { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.badge.good { color: var(--ok); background: var(--ok-soft); border-color: transparent; font-weight: 700; }
 
-/* 指令：一列一個，右邊是它會做什麼（唯讀／會寫入／危險） */
-.cmds { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
-.cmds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: center; }
-.cmds li:first-child { border-top: 0; }
-.cmds code { background: none; border: 0; padding: 0; font-size: 14.5px; color: var(--ink); font-weight: 600; }
-.cmds span { grid-column: 1; color: var(--muted); font-size: 14.5px; }
-.cmds .fx { grid-column: 2; grid-row: 1 / span 2; }
+/* 版本條：一眼看到「正式版、實測過」 */
+.release { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.release > div { padding: 14px 18px; border-left: 1px solid var(--line); }
+.release > div:first-child { border-left: 0; background: var(--ok-soft); }
+.release b { display: block; font-family: var(--mono); font-size: clamp(22px, 4vw, 28px); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.release > div:first-child b { color: var(--ok); }
+.release span { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+
+/* ── 共用：對話（跟 SYNOX 介紹頁同一套泡泡：使用者靠右淺青綠、助理靠左淺灰、系統藥丸、確認卡） ── */
+.chat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.chat .row { display: flex; }
+.chat .row.me { justify-content: flex-end; }
+.bubble { max-width: 82%; padding: 9px 14px; border-radius: 14px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.me .bubble { background: var(--accent-soft); border-bottom-right-radius: 5px; }
+.me .bubble.cmd { font-family: var(--mono); font-size: 14.5px; }
+.bot .bubble { background: var(--sunken); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.bot .bubble.wide { max-width: 100%; width: 100%; }
+.bot .bubble.aside { background: transparent; border-style: dashed; color: var(--faint); font-size: 14px; }
+.sys { align-self: center; text-align: center; font-size: 12.5px; color: var(--faint); background: var(--sunken); border-radius: 999px; padding: 3px 12px; }
+.cap { white-space: pre-line; }
+.cap + .shot, .shot + .cap { margin-top: 8px; }
+.out { font-family: var(--mono); font-size: 13px; line-height: 1.55; white-space: pre; overflow-x: auto; margin: 8px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.kb { display: grid; gap: 6px; margin-top: 8px; }
+.kb div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.kb span { text-align: center; font-size: 13px; padding: 5px 6px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat figcaption { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; line-height: 1.6; }
+.chat table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+.chat th, .chat td { text-align: left; padding: 5px 10px; border-top: 1px solid var(--line); }
+.chat th { color: var(--faint); font-weight: 500; font-size: 13px; border-top: 0; }
+.chat ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+/* 和弦圖：工具出圖的樣子（紙色、咖啡色點、綠色根音），一格一個和弦，手機上自動換行 */
+.shot { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 0; background: var(--paper); border: 1px solid var(--paper-line); border-radius: 10px; padding: 4px; }
+.shot svg { display: block; width: 100%; height: auto; }
+
+/* ── 使用者親測 ── */
+.tested .cases { display: grid; gap: 18px; }
+.tested .case-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 15px; font-weight: 700; margin-bottom: -2px; }
+.tested .case-h small { font-weight: 400; color: var(--faint); font-size: 13px; }
+.found { list-style: none; margin: 18px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.found li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+.found li:first-child { border-top: 0; }
+.found b { color: var(--ink); font-weight: 500; }
+.found .tag { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 9px; line-height: 22px; height: 22px; white-space: nowrap; }
+.tag.ok { color: var(--ok); background: var(--ok-soft); }
+.tag.note { color: var(--warn); background: var(--warn-soft); }
+.tag.ai { color: var(--muted); background: var(--sunken); border: 1px solid var(--line); }
+
+/* ── 指令：一列一個，點開看對話示範 ── */
+.demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13.5px; color: var(--faint); }
+.demo-bar button { font: inherit; font-size: 13.5px; color: var(--accent); background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 14px; min-height: 36px; cursor: pointer; }
+.demos { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.demo { border-top: 1px solid var(--line); }
+.demo:first-child { border-top: 0; }
+.demo summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 16px; align-items: center; min-height: 48px; }
+.demo summary::-webkit-details-marker { display: none; }
+.demo summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--faint); border-bottom: 2px solid var(--faint); transform: rotate(-45deg); transition: transform .15s; grid-row: 1 / span 2; justify-self: center; }
+.demo[open] summary::before { transform: rotate(45deg); }
+.demo summary:hover { background: var(--sunken); }
+.demo summary code { background: none; border: 0; padding: 0; font-size: 14.5px; color: var(--ink); font-weight: 600; }
+.demo summary span { grid-column: 2; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.demo summary .fx { grid-column: 3; grid-row: 1 / span 2; }
+.demo .chat { margin: 0 16px 16px; box-shadow: none; background: var(--bg); }
 .fx { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
 .fx.read { color: var(--ok); background: var(--ok-soft); }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
 .fx.danger { color: var(--bad); background: var(--bad-soft); }
+@media (prefers-reduced-motion: reduce) { .demo summary::before { transition: none; } }
 
-.say { display: grid; gap: 10px; }
-.say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
-.arrow { color: var(--faint); font-size: 14px; }
-
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 10px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--accent-ink); background: var(--accent); border-radius: 8px; height: 28px; display: grid; place-items: center; }
 .steps b { font-weight: 500; }
 .steps p { color: var(--muted); font-size: 14.5px; }
-
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .facts li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; font-size: 15px; color: var(--muted); }
 .facts li b { color: var(--ink); font-weight: 500; }
-
 .honest { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
 .honest li { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 .honest li:first-child { border-top: 0; }
 .honest b { color: var(--ink); font-weight: 500; }
-.wip, .sim { display: inline-block; font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 9px; line-height: 20px; margin-right: 6px; white-space: nowrap; }
-.wip { color: var(--warn); background: var(--warn-soft); }
-.sim { color: var(--muted); background: var(--sunken); border: 1px solid var(--line); }
 
 footer { border-top: 1px solid var(--line); margin-top: 30px; padding-block: 24px 16px; color: var(--faint); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 footer a { color: var(--muted); }
-@media (max-width: 520px) {
-  .top a { display: inline-block; padding-block: 10px; }
-  footer a { display: inline-block; padding-block: 8px; }
-  .say div { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .arrow { padding-left: 6px; }
-  .cmds li { padding: 12px 14px; }
-  .lede { font-size: 17px; }
-}
-/* 給開發者對版本：線上版和本機版的「頁面版本」一樣＝同一份 */
 .stamp { font-family: var(--mono); font-size: 10px; color: var(--faint); opacity: .55; padding-bottom: 28px; word-break: break-all; }
 .stamp a { color: inherit; }
+@media (max-width: 520px) {
+  .hero { grid-template-columns: 1fr; gap: 14px; }
+  .lede { font-size: 17px; }
+  .top a { display: inline-block; padding-block: 10px; }
+  footer a { display: inline-block; padding-block: 8px; }
+  .release > div { padding: 12px 10px; }
+  .release span { font-size: 13px; }
+  .chat { padding: 14px 12px 12px; }
+  .bubble { max-width: 92%; }
+  .demo summary { padding: 12px; gap: 2px 10px; }
+  .demo .chat { margin: 0 8px 12px; }
+  .found li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .found .tag { justify-self: start; }
+}
 </style>
 </head>
 <body>
@@ -134,66 +192,196 @@ footer a { color: var(--muted); }
   <div class="tile" aria-hidden="true">✅</div>
   <div>
     <h1>待辦</h1>
-    <p class="meta">todo · v0.1.3-alpha.2 · 群組：入門、規劃</p>
-    <p class="lede">把要做的事記下來，可以標重要、寫期限，做完就打勾。</p>
+    <p class="meta">todo · v0.2.0-alpha.1 · 群組：時間與待辦</p>
+    <p class="lede">加一件要打勾的事（重要度、專案、到期）、看今天和逾期的、打勾完成、改期。預設存在你自己的電腦；想在手機的 Todoist 也看得到，就改接你的 Todoist，指令不變。</p>
     <div class="badges">
-      <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge good">加密存在這台電腦</span>
-      <span class="badge">不連網</span>
-      <span class="badge" title="SYNOX 開成伺服器版時，每個人都能用，各自一份資料，互相看不到。">👥 伺服器版也能用：每人一份資料</span>
+      <span class="badge">alpha・還沒實機試過</span>
+      <span class="badge">預設不連網</span>
+      <span class="badge" title="伺服器版裡每個人都能用，各自一份資料、各自接自己的 Todoist">伺服器版也能用</span>
     </div>
   </div>
 </div>
 
+<div class="release" aria-label="版本與狀態">
+  <div><b>v0.2.0-alpha.1</b><span>alpha：只在自動測試裡跑過</span></div>
+  <div><b>8</b><span>個指令，都附對話示範</span></div>
+  <div><b>2</b><span>種存法：這台電腦／Todoist</span></div>
+</div>
+
 <section>
-  <h2>指令</h2>
-  <ul class="cmds">
-    <li><code>/todo !! 繳電費 明天 #家事</code><span>加一項（<code>!</code> 重要、<code>!!</code> 很重要、<code>#標籤</code> 當專案）</span><i class="fx write">會寫入</i></li>
-    <li><code>/todo_list today</code><span>看還沒做完的；可加 <code>today</code>、<code>overdue</code>、<code>all</code>、<code>#家事</code></span><i class="fx read">唯讀</i></li>
-    <li><code>/todo_done 3</code><span>打勾完成（編號看 /todo_list）</span><i class="fx write">會寫入</i></li>
-    <li><code>/todo_clear_done</code><span>清掉全部已完成的</span><i class="fx danger">危險：會先問你</i></li>
-  </ul>
-  <p style="margin-top:10px;color:var(--muted);font-size:14.5px">還有 <code>/todo_rm</code>（刪掉一項）和日期寫法，見 <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/todo/README.md" target="_blank" rel="noopener">README</a>。</p>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>跟 SYNOX 說「提醒我明天繳電費」「今天要做什麼」「第 3 個做完了」，或自己打 <code>/todo</code>。清單每一行<b>最前面是編號</b>，打勾、改期、刪掉都照編號。</p>
+    <p>原本另外一個「Todoist」工具<b>併進來了</b>（2026-12）：不用再裝兩個。預設存在這台電腦的保管箱；打 <code>/todo_set backend=todoist</code> 就改成讀寫你自己的 Todoist。網頁工具頁還有「逾期／今天／之後」的小面板。</p>
+  </div>
+</section>
+
+<!-- ================================================================ 使用者親測（每個工具頁都有這一區） -->
+<section id="tested" class="tested">
+  <h2>使用者親測</h2>
+  <p class="intro">還沒有。這一版（v0.2.0-alpha.1）只在工具庫的自動測試裡跑過（本機清單用真的 SYNOX；Todoist 用假的服務），還沒有人在真的 SYNOX、真的 Todoist 上試過。試過之後會照當時的畫面補在這裡。</p>
 </section>
 
 <section>
-  <h2>直接跟 AI 說</h2>
-  <div class="say">
-    <div><span class="bubble">提醒我明天要繳電費</span><span class="arrow">→ 加一項，期限明天</span></div>
-    <div><span class="bubble">今天要做什麼？</span><span class="arrow">→ 列出今天到期的</span></div>
-    <div><span class="bubble">第 3 個做完了</span><span class="arrow">→ 打勾完成</span></div>
-    <div><span class="bubble">把做完的清掉</span><span class="arrow">→ 先送確認卡，你按了才清</span></div>
+  <h2>要先準備</h2>
+  <ul class="honest">
+    <li>SYNOX SDK 0.2 以上。只用本機清單：不用準備別的。</li>
+    <li>要接 Todoist：一組 Todoist 的 API token（Todoist 設定 → 整合 → 開發者），在 SYNOX 網頁工具頁「🔌 連接」填。</li>
+  </ul>
+</section>
+
+<!-- ================================================================ 指令（每個工具頁都有：一列一個指令，點開是對話示範） -->
+<section id="commands">
+  <h2>指令</h2>
+  <p class="intro">點一列看打下去會回什麼。回覆是用工具本身的程式跑出來的（文字一字不改），排成對話的樣子；「今天」是 2026-11-09（一）。</p>
+  <div class="demo-bar"><span>8 個指令 · 唯讀的不會存任何東西</span><button type="button" id="toggle-all" aria-pressed="false">全部展開</button></div>
+  <div class="demos">
+
+    <details class="demo" data-cmd="add" open>
+      <summary><code>/todo</code><span>加一項：<code>!</code> 重要、<code>!!</code> 很重要、<code>#專案</code>、<code>@標籤</code>，到期寫在句子裡</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo !! 繳電費 明天 #家事</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">✅ 加好了：[1] ☐ ‼️ 繳電費 · 明天 11/10（二） #家事
+（還沒做完的共 1 項）</p></div></div>
+        <figcaption>到期跟行事曆同一套中文日期（明天、下週一、11/20、下午3點…）；只寫時間＝今天。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="list">
+      <summary><code>/todo_list</code><span>看還沒做完的；<code>today</code>、<code>overdue</code>、<code>all</code>、<code>#家事</code> 縮小範圍。每行最前面是編號</span><i class="fx read">唯讀</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo_list</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">✅ 還沒做完（5 項）
+[5] ☐ 繳稅 · ⚠️逾期 11/01（日）
+[3] ☐ 寄包裹 · 今天 11/09（一）
+[1] ☐ ‼️ 繳電費 · 明天 11/10（二） #家事
+[2] ☐ 回信給房東 #電話
+[4] ☐ 換燈泡 #家事</p></div></div>
+        <div class="row me"><div class="bubble cmd">/todo_list today</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">✅ 今天到期（1 項）
+[3] ☐ 寄包裹 · 今天 11/09（一）</p></div></div>
+        <figcaption>有期限的在前、逾期標 ⚠️；編號加的時候就固定，不會因為刪了別的而變。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="done">
+      <summary><code>/todo_done</code><span>打勾完成（編號看清單）</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo_done 4</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">☑ 完成：換燈泡（還剩 4 項）</p></div></div>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="due">
+      <summary><code>/todo_due</code><span>改期；寫「無」拿掉到期</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo_due 2 下週一 10:00</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">📅 改期了：[2] ☐ 回信給房東 · 11/16（一） 10:00 #電話</p></div></div>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="rm">
+      <summary><code>/todo_rm</code><span>刪掉一項（救不回來）：AI 要做會先送確認卡</span><i class="fx danger">危險・先確認</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble">把寄包裹那個刪掉</div></div>
+        <div class="sys">AI 叫了工具：刪掉一項（危險動作，先問你）</div>
+        <div class="row bot"><div class="bubble"><p class="cap">⚠️ AI 想執行：/todo_rm n=3
+刪掉一項（刪了救不回來；編號看清單）
+（10 分鐘內有效；按 ✅ 才會執行）</p><div class="kb"><div><span>✅ 確定</span><span>取消</span></div></div></div></div>
+        <div class="row me"><div class="bubble">（按 ✅ 確定）</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">🗑 刪掉了：寄包裹</p></div></div>
+        <figcaption>自己打 <code>/todo_rm 3</code> 就直接刪；AI 叫的一律先送這張卡，按了才做。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="clear_done">
+      <summary><code>/todo_clear_done</code><span>清掉全部已完成的（救不回來）</span><i class="fx danger">危險・先確認</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo_clear_done</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">🗑 清掉 1 項已完成的待辦。</p></div></div>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="tags">
+      <summary><code>/todo_tags</code><span>有哪些標籤（用 Todoist 時：專案與標籤）</span><i class="fx read">唯讀</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo_tags</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">🏷 標籤（還沒做完的；/todo_list #標籤 只看那些）
+• #家事（1 項）
+• #電話（1 項）</p></div></div>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="set">
+      <summary><code>/todo_set</code><span>待辦存在哪：<code>local</code>（這台電腦，預設）或 <code>todoist</code>；只有你自己打，AI 不能改</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/todo_set</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">⚙️ 待辦現在存在：這台電腦（不連網）。Todoist：還沒連接。
+改用 Todoist：先到網頁工具頁按「🔌 連接」填 token，再打 /todo_set backend=todoist
+改回這台電腦：/todo_set backend=local</p></div></div>
+        <div class="row me"><div class="bubble cmd">/todo_set backend=todoist</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">🔌 還沒接上 Todoist，沒有改。到 SYNOX 網頁的工具頁（✅ 待辦）按「🔌 連接」貼上 Todoist 的 API token（Todoist 設定 → 整合 → 開發者 → API token；或在跑 SYNOX 的電腦打 python -m synox connect todo）。</p></div></div>
+        <div class="sys">到網頁工具頁「🔌 連接」貼上 Todoist 的 API token</div>
+        <div class="row me"><div class="bubble cmd">/todo_set backend=todoist</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">✅ 接上 Todoist 了（看得到 2 個專案）。之後 /todo、/todo_list 都讀寫 Todoist。
+這台電腦裡原本的 3 項還在，改回 local 就看得到（不會自動搬過去）。</p></div></div>
+        <div class="row me"><div class="bubble cmd">/todo_list</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">✅ 還沒做完・Todoist（3 項）
+[1] ☐ 逾期的帳單 · ⚠️逾期 11/01（日）
+[2] ☐ ‼️ 今天開會 · 今天 11/09（一） 14:00
+[3] ☐ 家裡的事 #家事 @電話</p></div></div>
+        <div class="row me"><div class="bubble cmd">/todo ! 打給房東 下午3點 #家事 @電話</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">✅ 加到 Todoist 了：[4] ☐ ❗ 打給房東 · 今天 11/09（一） 15:00 #家事 @電話</p></div></div>
+        <div class="row me"><div class="bubble cmd">/todo_done 2</div></div>
+        <div class="row bot"><div class="bubble"><p class="cap">☑ 完成：今天開會</p></div></div>
+        <figcaption>改用 Todoist 之後，同一組指令讀寫你的 Todoist：<code>#專案</code> 找得到就放進那個專案、找不到當標籤；看不懂的到期（<code>every monday</code>）原樣交給 Todoist。示範裡的 Todoist 是測試用的假服務。</figcaption>
+      </figure>
+    </details>
   </div>
+</section>
+
+<section>
+  <h2>原本用「Todoist」工具的人</h2>
+  <ol class="steps">
+    <li><div><b>指令改成 <code>/todo…</code></b>
+      <p>寫法、欄位都一樣：<code>/todoist_list</code> → <code>/todo_list</code>；<code>/todoist_projects</code>、<code>/todoist_labels</code> → <code>/todo_tags</code>。</p></div></li>
+    <li><div><b>token 要重新填一次</b>
+      <p>舊的存在 Todoist 工具自己的保管箱，待辦讀不到。到網頁工具頁（✅ 待辦）按「🔌 連接」貼上，再打 <code>/todo_set backend=todoist</code>。Todoist 裡的待辦本身不受影響。</p></div></li>
+    <li><div><b>移除舊的 Todoist 工具</b>
+      <p>設定頁移除即可（只是搬到 <code>packs/_removed/</code>）。編號 <code>[3]</code> 會在第一次看清單時重新配。</p></div></li>
+  </ol>
 </section>
 
 <section>
   <h2>怎麼裝</h2>
   <ol class="steps">
-    <li><div><b>拿到 <code>todo-0.1.3-alpha.1.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/todo-0.1.3-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。也可以用工具庫的 <code>scripts\build.py todo</code> 自己打包。</p></div></li>
+    <li><div><b>拿到 todo 的 <code>.synoxpack</code></b>
+      <p>到 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/latest" target="_blank" rel="noopener">GitHub 發佈頁</a>下載；要一次拿全部工具就下載那一頁的 <code>tools-…zip</code>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install todo</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
-      <p>裝好後打 <code>/help</code> 就多一頁「✅ 待辦」。</p></div></li>
+      <p>報告會寫「可能連網」：那是給 Todoist 用的；沒改存法就不會連。裝好後打 <code>/help</code> 就多一頁「✅ 待辦」。</p></div></li>
   </ol>
 </section>
 
 <section>
   <h2>資料與安全</h2>
   <ul class="facts">
-    <li><span>🔒</span><span><b>存在哪</b>：<code>data/todo.json.enc</code>，保管箱加密。</span></li>
-    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開檔、不開別的程式。</span></li>
-    <li><span>⚠️</span><span><b>危險動作</b>：<code>/todo_clear_done</code> 一次清掉全部已完成的，AI 要做會先送確認卡。</span></li>
-    <li><span>👥</span><span><b>伺服器版</b>：每個人一份待辦；網頁面板也只回你自己的。</span></li>
+    <li><span>🌐</span><span><b>連不連網</b>：預設不連（測試會擋）。改用 Todoist 之後只連 <code>api.todoist.com</code>（Todoist 官方 API），不開埠、不開別的程式。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：本機清單在這台電腦的保管箱（加密，每人一份）。用 Todoist 時待辦在你的 Todoist，這台電腦只記編號對照。</span></li>
+    <li><span>🔑</span><span><b>Todoist token</b>：只能在網頁「🔌 連接」填（不經聊天），加密存放，不會出現在回覆、AI 看到的結果、log。這組 token 能讀寫整個 Todoist 帳號。</span></li>
+    <li><span>🗑</span><span><b>刪除</b>：<code>/todo_rm</code>、<code>/todo_clear_done</code> 救不回來；AI 要做一律先送確認卡。</span></li>
+    <li><span>👥</span><span><b>伺服器版</b>：成員也能用，每人一份清單、各自接自己的 Todoist；別人（包括擁有者的指令）用不到你的 token。但伺服器的管理者有主金鑰，解得開每個人的保管箱。</span></li>
   </ul>
 </section>
 
 <section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="sim">🧪 未實測</i><b>還沒有人長時間實際用過</b>（所以標 alpha）；指令與資料格式之後可能會改。</li>
-    <li><b>網頁面板</b>：工具頁有「逾期／今天／之後」面板。面板背後的資料有測試，面板畫面本身沒有自動測試。</li>
-    <li><b>自動測試</b>：<code>tests/test_todo.py</code> 5 個，全部通過：解析重要度、標籤、到期；清單篩選與排序；完成、刪除、清掉已完成；指令的危險等級；面板資料。這個檔沒有檢查存檔是加密的。另外有所有工具共用的安全檢查與打包測試。</li>
+    <li><b>alpha（v0.2.0-alpha.1）</b>：只在自動測試裡跑過；Todoist 只對假的服務測過，還沒接過真的 Todoist。</li>
+    <li>本機清單不會自動搬到 Todoist（換存法時兩邊各自留著）。</li>
+    <li>Todoist 一次最多列 30 行（多的會說還有幾項，用 <code>today</code>、<code>#專案</code> 縮小）；完成的待辦 Todoist 會自己收起來，不用清。</li>
+    <li>指令的完整參數與設定，看 <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/todo/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -201,10 +389,22 @@ footer a { color: var(--muted); }
   <span>SYNOX 工具庫 · todo</span>
   <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">所有工具</a>
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/todo/README.md" target="_blank" rel="noopener">README</a>
-  <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
+  <span>示範輸出由 v0.2.0-alpha.1 程式實際執行產生</span>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">線上版 <a href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961</a> · 本機版 docs/site/todo.html · 頁面版本 <span data-stamp>1688a16ec6 · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">線上版 <a href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961">https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961</a> · 本機版 docs/site/todo.html · 頁面版本 <span data-stamp>81fef11860 · 2026-12-08</span></p>
 
 </div>
+<script>
+{
+  const btn = document.getElementById("toggle-all");
+  const demos = [...document.querySelectorAll(".demo")];
+  if (btn) btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-pressed") !== "true";
+    demos.forEach(d => { d.open = open; });
+    btn.setAttribute("aria-pressed", String(open));
+    btn.textContent = open ? "全部收起" : "全部展開";
+  });
+}
+</script>
 </body>
 </html>
