@@ -19,6 +19,7 @@ description: 使用者提到花了多少錢、收入、轉帳存錢、代墊或�
 | 「剛剛那筆記錯了」 | `money__undo` | skills/record.md |
 | 「刪掉那筆」（要刪的不是最近那一筆） | 先 `money__list` 找編號，再 `money__rm`（會先出確認卡） | skills/record.md |
 | 工具提醒「可能重複」，使用者選留兩筆／刪新的／合併 | `money__dedup`（id 是提醒裡的組號） | skills/record.md |
+| 「隨機刪一筆」「刪掉其中一筆」 | 先 `money__list` 取最新編號（不要用舊的）；使用者沒指定哪一筆就列出來請他選，不要自己挑；選定才 `money__rm` | skills/record.md |
 | 「最近記了什麼」「這期飲料記了幾筆」 | `money__list`、`money__show` | skills/record.md |
 | 「這筆應該算什麼」「有哪些類別」 | 讀主題檔 | skills/categories.md |
 | 「存了 5000」「繳卡費 12000」「從銀行領 3000」 | `money__transfer` | skills/transfer.md |

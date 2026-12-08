@@ -300,6 +300,7 @@ def test_list_filters_and_show(make_money):
     bot.command("in", OWNER, "3000 薪資")
     reply = bot.command("list", OWNER)
     assert "共 3 筆" in reply and "範例便當店" in reply
+    assert "#1 " in reply and "money__rm" in reply and "編號 1" not in reply
     assert "共 1 筆" in bot.command("list", OWNER, "q=飲料")
     assert "共 1 筆" in bot.command("list", OWNER, "kind=收入")
     assert "共 1 筆" in bot.command("list", OWNER, "date=昨天")
