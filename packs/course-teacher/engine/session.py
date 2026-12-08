@@ -196,6 +196,19 @@ def rate(docs: Docs, grade_name: str, t: int, locks=()) -> dict:
     return {"item": item, "item_id": att["item"], "rating": rating, "record": close(docs, session, att, item, t)}
 
 
+def giveup(docs: Docs, t: int, locks=()) -> dict:
+    """本人說「不會，看解答」（bridge 只從 human-only 的 /…_giveup 與按鈕叫；ADR-0017 #2）：這一題結束、算錯
+    （again，明天再出、本場最後也再出一次）、紀錄標「看過答案」（不算精熟證據）。自評卡請翻面，不用放棄。"""
+    session, att, item = _open_att(docs, locks)
+    if item.get("kind") == "self":
+        raise Refused("自評卡直接翻面看背面就好。", "bad_input")
+    docs.touch("store")
+    att["state"] = attempt.CLOSED
+    att["result"] = {"ok": False, "score": 0.0, "err": "giveup"}
+    return {"item": item, "item_id": att["item"], "ok": False, "final": True, "err": "giveup",
+            "state": attempt.CLOSED, "level": strictness_for(docs, item), "record": close(docs, session, att, item, t)}
+
+
 def close(docs: Docs, session: dict, att: dict, item: dict, t: int) -> dict:
     """一題作答結束：排程（重出的不排）、寫紀錄、答錯的排到本場最後。"""
     result = att.get("result") or {}
@@ -215,7 +228,8 @@ def close(docs: Docs, session: dict, att: dict, item: dict, t: int) -> dict:
     entry = {"t": int(t), "q": q, "c": item.get("course"), "u": item.get("unit"), "k": list(item.get("concepts") or []),
              "mode": session.get("mode", "mixed"), "ok": 1 if result.get("ok") else 0,
              "score": float(result.get("score") or 0.0), "rating": rating, "tries": len(att.get("tries") or []),
-             "ms": max(0, (int(t) - int(att.get("shown_at") or t)) * 1000), "assist": "none",
+             "ms": max(0, (int(t) - int(att.get("shown_at") or t)) * 1000),
+             "assist": "peeked" if result.get("err") == "giveup" else "none",
              "grader": "self" if item.get("kind") == "self" else "auto", "err": result.get("err"),
              "session": session["id"], "day": day, "retry": retry}
     if s.get("keep_answers", True) and last_try.get("given"):

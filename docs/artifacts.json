@@ -26,7 +26,7 @@
     {"title": "影片筆記", "url": "https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo", "local": "docs/site/video-notes.html", "tool": "video-notes", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "天氣與穿衣", "url": "https://claude.ai/artifact/ER354vSaimgmJuRZPba42H", "local": "docs/site/weather.html", "tool": "weather", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "工作區", "url": "https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82", "local": "docs/site/workspace.html", "tool": "workspace", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
-    {"title": "自學家教", "url": "https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn", "local": "docs/site/course-teacher.html", "tool": "course-teacher", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""}
+    {"title": "自學家教", "url": "https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn", "local": "docs/site/course-teacher.html", "tool": "course-teacher", "made_by": "手寫", "rev": "2026-12-08.2", "lock": ""}
   ],
   "unpublished": [
     {"title": "要上班嗎", "local": "docs/site/workday.html", "tool": "workday", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-03.0", "lock": ""}
