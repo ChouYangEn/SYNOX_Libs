@@ -31,7 +31,7 @@ SMOKE = {"money": ("/money 120 午餐", "120"), "notes": ("/note 買牛奶", "�
          # 檔案：出廠什麼資料夾都沒允許，只說怎麼加（不會自己去碰任何資料夾）
          "files": ("/fs", "還沒有允許任何資料夾"),
          # 接外面服務的：還沒連接時回「要先設定」，不連網
-         "notion": ("/notion 會議", "還沒設定 Notion"), "todoist": ("/todoist_list", "還沒接上 Todoist"),
+         "notion": ("/notion 會議", "還沒設定 Notion"),
          "google-calendar": ("/gcal_today", "還沒連上 Google 日曆"), "google-sheets": ("/gsheet_list", "還沒連上 Google 試算表"),
          "apple-reminders": ("/applerem_status", "還沒設定帳號"),
          # 天氣：看設定不連網

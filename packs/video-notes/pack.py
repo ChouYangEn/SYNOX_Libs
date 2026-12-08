@@ -104,23 +104,31 @@ def help_text(text, help_url=""):
     return "\n".join(lines)
 
 
-def ai_program_problem(values):
-    """AI 代使用者設定位置時的檢查（給 AI 的只有 program）。回 None＝可以；回字＝白話哪裡不行。
-    只收 VideoNotes 的 exe／VideoNotes.py／資料夾，不收別的程式（設定決定 SYNOX 會執行哪支程式）。"""
-    extra = sorted(k for k in values if k != "program")
-    if extra:
-        return "🎬 AI 只能設定 program（Video Notes 在哪）；" + "、".join(extra) + " 請你自己用 /v2n_setup 設。"
-    path = (values.get("program") or "").strip().strip('"').strip("'")
-    if not path:
-        return "🎬 請給 Video Notes 的位置（它的 exe、VideoNotes.py，或它的資料夾）。"
+def program_problem(program):
+    """program 只收 VideoNotes 的 exe／VideoNotes.py／資料夾（設定＝SYNOX 之後會執行哪支程式）。回 None＝可以；回字＝白話哪裡不行。
+    不分誰下的：AI 代填時 SYNOX 先送確認卡，按 ✅ 之後執行的身分是「人按的」，工具分不出來，所以人打的也照這條。"""
+    path = (program or "").strip().strip('"').strip("'")
+    if not path or path in ("-", "清除", "none"):
+        return None
     if not os.path.exists(path):
-        return f"🎬 找不到這個位置：{path}（請對方確認路徑；是 exe 就連檔名一起給）"
+        return f"🎬 找不到這個位置：{path}（請確認路徑；是 exe 就連檔名一起給）"
     if os.path.isdir(path):
         return None
     name = os.path.basename(path).lower()
     if name.startswith("videonotes") and name.endswith((".exe", ".py")):
         return None
     return "🎬 這不像 Video Notes（檔名要是 VideoNotes….exe 或 VideoNotes.py，或給它的資料夾）。"
+
+
+def ai_program_problem(values):
+    """AI 代使用者設定位置時的檢查（給 AI 的只有 program）。回 None＝可以；回字＝白話哪裡不行。"""
+    extra = sorted(k for k in values if k != "program")
+    if extra:
+        return "🎬 AI 只能設定 program（Video Notes 在哪）；" + "、".join(extra) + " 請你自己用 /v2n_setup 設。"
+    path = (values.get("program") or "").strip().strip('"').strip("'")
+    if not path:
+        return "🎬 請給 Video Notes 的位置（它的 exe、VideoNotes.py，或它的資料夾）。"
+    return program_problem(path)
 
 
 def parse_envelope(text):
@@ -762,6 +770,8 @@ def install(app, pack):
                     value = ""
                 if value and not os.path.exists(value):
                     raise Problem(f"🎬 找不到：{value}")
+                if key == "program" and program_problem(value):
+                    raise Problem(program_problem(value))
                 updates[key] = value
         if "out" in values:
             value = values["out"].strip().strip('"')

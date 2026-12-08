@@ -14,13 +14,12 @@
 | 工具 | 指令（例） | 做什麼 | 穩定度 | 建議群組 | 說明頁 |
 |---|---|---|---|---|---|
 | [📓 notes](packs/notes/README.md) | `/note 買牛奶`、`/note • 繳電費`、`/note_today`、`/note_month`、`/note_find` | 子彈筆記：隨手記一筆、• 任務 ○ 事件 – 筆記、今天、月誌、遷移、主題清單、找（0.2 起併入舊的 bullet） | 🧪 alpha | 入門、規劃 | [看說明](https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh) |
-| [✅ todo](packs/todo/README.md) | `/todo !! 繳電費 明天 #家事`、`/todo_list` | 待辦：重要度、專案、到期 | 🧪 alpha | 入門、規劃 | [看說明](https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961) |
+| [✅ todo](packs/todo/README.md) | `/todo !! 繳電費 明天 #家事`、`/todo_list`、`/todo_done 3` | 待辦：重要度、專案、到期、改期；預設存在這台電腦，也可以改接你的 Todoist（`/todo_set backend=todoist`） | 🧪 alpha | 入門、規劃、時間與待辦 | [看說明](https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961) |
 | [💰 money](packs/money/README.md) | `/money 120 午餐`、`/money_in 32000 薪資`、`/money_month` | 完整記帳：六個分頁、每一格預算、信用卡與負債、每週檢討、撲滿；舊版資料自動轉入 | 🧪 alpha | 記帳 | [看說明](https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d) |
 | [📅 calendar](packs/calendar/README.md) | `/cal 明天 14:00 看牙醫`、`/cal_week`、`/cal_ics` | 行事曆、匯出 .ics | 🧪 alpha | 規劃 | [看說明](https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5) |
 | [• bullet](packs/bullet/README.md) | `/bj_export` | **舊版，已合併到 notes**：最後一版照樣能用，`/bj_export` 把資料搬到 `/note`；下一次發佈起不再打包 | 🧪 alpha | 舊版子彈筆記（只用來搬資料） | [看說明](https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3) |
 | [📔 diary](packs/diary/README.md) | `/diary 今天很好`、`/diary_put today three-lines …`、`/diary_export today jot` | 每日日記：挑題組（靈修、心情、反思、工作）寫一篇，做成一頁 HTML 或一張卡片 | 🔧 test | 日記 | [看說明](https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt) |
 | [🗂 notion](packs/notion/README.md) | `/notion 會議`、`/notion_read`、`/notion_row` | 用你自己的 integration token 搜尋、讀、加一列、改欄位 | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ) |
-| [✅ todoist](packs/todoist/README.md) | `/todoist !! 繳電費 明天`、`/todoist_list`、`/todoist_done 3` | Todoist 的待辦：看、加、完成、改期 | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw) |
 | [📅 google-calendar](packs/google-calendar/README.md) | `/gcal 明天 14:00 看牙醫`、`/gcal_today`、`/gcal_setup` | 直接看、加、刪你的 Google 日曆 | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx) |
 | [📊 google-sheets](packs/google-sheets/README.md) | `/gsheet 2026-11-16\|午餐\|120`、`/gsheet_ok <碼>`、`/gsheet_read` | Google 試算表**只加列**：先預覽、你自己打確認碼才寫；不改、不刪格子 | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r) |
 | [🍎 apple-reminders](packs/apple-reminders/README.md) | `/applerem`、`/applerem_add`、`/applerem_status` | CalDAV 提醒事項（iCloud 升級過的 Apple 不開放，見說明） | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp) |
@@ -40,7 +39,8 @@
 - `usb-keys`（2026-11-18 新寫）：不連網；只給擁有者（`access: owner`）。加密與驗證隨身碟全部由 usbtether 0.3.0 函式庫做
   （`requires.pip` 釘版本＋雜湊；SYNOX 不替 kind=python 的工具裝套件，要照工具 README 自己裝一次）；解開、登記、撤銷只有本人，密碼只在工具畫面輸入。
 - 不連網的八個（notes、todo、money、calendar、bullet、diary、guitar、course-teacher）：資料加密存在你自己的電腦（保管箱）、不連網、不開別的程式；伺服器版每個人一份（money 0.4.0 起例外：帳本是你自己資料夾裡的檔，沒有加密）。
-- 接外面服務的 notion、todoist、google-calendar、apple-reminders（2026-11-12 從 SYNOX 主程式的 `connectors/` 搬來）：只連自己那個服務的官方 API（只用 `requests`）、不開埠、
+  todo 0.2.0 起例外：使用者自己 `/todo_set backend=todoist` 之後改讀寫他的 Todoist（只連 Todoist 官方 API；token 只走網頁「🔌 連接」，伺服器版成員也是每人接自己的）。
+- 接外面服務的 notion、google-calendar、apple-reminders（2026-11-12 從 SYNOX 主程式的 `connectors/` 搬來）：只連自己那個服務的官方 API（只用 `requests`）、不開埠、
   token／帳號加密存在保管箱、只給擁有者（`access: owner`）；都只對假傳輸測過，還沒對真的服務長時間用過。
 - `google-sheets`（2026-11-16 新寫，[ADR-0005](docs/adr/0005-google-sheets-append-only.md)）：同樣的規矩，再加「只加列」：沒有改格子、刪列的功能，
   寫入一定要你本人打確認碼。登入用裝置碼（不開埠），權限只有 `drive.file`（只看得到它自己建的試算表）。還沒在真的 Google 帳號上試過。
@@ -81,8 +81,8 @@ SYNOX 預設的吉祥物不變，不換就是原本的樣子。原始檔在 `cos
 4. 裝好後 `/help` 就多一頁。不要了在網頁設定頁移除（舊的搬到 `packs/_removed/`，不刪；資料也不動）。
 
 從舊版 SYNOX 更新上來、原本有內建記帳／筆記的人：資料還在，裝同名工具（`money`、`notes`）就回來；提醒不用裝（系統指令，資料一直都在）。
-原本用內建 Notion／Todoist／Google 日曆／Apple 提醒事項的人：裝同名工具（`notion`、`todoist`、`google-calendar`、`apple-reminders`），
-存好的 token／帳號照用，不用重設。
+原本用內建 Notion／Google 日曆／Apple 提醒事項的人：裝同名工具（`notion`、`google-calendar`、`apple-reminders`），
+存好的 token／帳號照用，不用重設。Todoist：2026-12 起併進 ✅ 待辦（`todo`），要在待辦的「🔌 連接」重填一次 token（[packs/todo/README.md](packs/todo/README.md)）。
 
 ## 穩定度（`stage`）
 
@@ -194,7 +194,7 @@ SYNOX 那邊的 theme pack 實作如果跟這個格式不一樣：改 `build_cos
 | `scripts/artifact_meta.py` | 每一頁 `<head>` 的同步標頭（網址、版次、鎖）：發佈線上頁時上鎖、解鎖、第一次發佈登記網址（[docs/ARTIFACTS.md](docs/ARTIFACTS.md)） |
 | `docs/site/` | 公開頁（線上 Artifact 的本機正本）；網址登記在 `docs/artifacts.json`，卡片的字在 `docs/site-tools.json` |
 | `scripts/public_check.py` | 公開版檢查（隱私、token、私人資料檔） |
-| `scripts/sync_shared.py` | `packs/_shared/` 的共用程式複製進用到的工具（`zhdate`：calendar、todo、google-calendar、todoist；`googleauth`：google-sheets） |
+| `scripts/sync_shared.py` | `packs/_shared/` 的共用程式複製進用到的工具（`zhdate`：calendar、todo、google-calendar；`googleauth`：google-sheets） |
 | `scripts/_synox.py` | 找 SYNOX（`SYNOX_HOME` → 跑腳本的 Python 裝的那份 → 後備 `../SYNOX`） |
 | `catalog.json` | 建議群組 |
 | `docs/` | 文件（索引 [docs/README.md](docs/README.md)：HANDOFF、CONTRIBUTING-TOOLS、RELEASING、ARTIFACTS） |

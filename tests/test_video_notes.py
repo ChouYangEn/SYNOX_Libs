@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """🎬 影片筆記：真的 SYNOX 載入 packs/video-notes，背後叫一支**假的** Video Notes
-（tests/fixtures/fake_videonotes.py）。不下載影片、不跑 Whisper、不叫 AI、不開埠；子程序只有那支假程式。"""
+（tests/fixtures/videonotes_fake/VideoNotes.py）。不下載影片、不跑 Whisper、不叫 AI、不開埠；子程序只有那支假程式。"""
 import json
 import os
+import shutil
 import sys
 import time
 
@@ -16,7 +17,7 @@ from synox.packs import scan as synox_scan
 
 NAME = "video-notes"
 FOLDER = os.path.join(PACKS, NAME)
-FAKE = os.path.join(ROOT, "tests", "fixtures", "fake_videonotes.py")
+FAKE = os.path.join(ROOT, "tests", "fixtures", "videonotes_fake", "VideoNotes.py")
 URL = "https://example.com/watch?v=abc123"
 
 
@@ -223,6 +224,40 @@ def test_setup_is_an_ai_tool_but_asks_first(vn_bot):
     node = bot.app.registry.node("v2n.setup")
     assert node is not None and node.ai is True and node.effect == "danger"
     assert bot.app.registry.node("v2n.add").ai is True
+
+
+def test_ai_setup_asks_first_and_only_takes_videonotes(vn_bot, owner, tmp_path):
+    """AI 代填 VideoNotes 位置（DANGER）：SYNOX 先送確認卡，按了才存。按 ✅ 之後是「人按的」身分，
+    所以 program 只收 VideoNotes 的 exe／VideoNotes.py／資料夾這條不分誰下都要擋（不然 AI 能經確認卡設任何程式）。"""
+    folder = tmp_path / "VideoNotes"
+    folder.mkdir()
+    shutil.copy(FAKE, folder / "VideoNotes.py")
+    bot = vn_bot([{"tool": "v2n__setup", "args": {"program": str(folder)}}, "設好了",     # 第二項＝按卡後叫醒 AI 那一輪
+                  {"tool": "v2n__setup", "args": {"program": sys.executable}}])
+    bot.talk(owner, f"VideoNotes 在 {folder}")
+    assert "AI 想執行：/v2n_setup" in bot.last(owner), bot.last(owner)
+    bot.say(owner, "/v2n_setup")
+    assert "還沒設定" in bot.last(owner)                                 # 還沒按：什麼都沒存
+    bot.press_and_wait(owner, [b for b in bot.buttons(owner) if b.startswith("agent_ok:go:")][-1])
+    bot.say(owner, "/v2n_setup")
+    assert f"program：{folder}" in bot.last(owner), bot.last(owner)
+
+    bot.talk(owner, "改用另一支程式")                                       # 不是 VideoNotes：按了也不收
+    assert "AI 想執行：/v2n_setup" in bot.last(owner)
+    bot.press_and_wait(owner, [b for b in bot.buttons(owner) if b.startswith("agent_ok:go:")][-1])
+    assert "這不像 Video Notes" in "\n".join(bot.texts(owner)[-3:])
+    bot.say(owner, "/v2n_setup")
+    assert f"program：{folder}" in bot.last(owner) and sys.executable not in bot.last(owner)
+
+
+def test_setup_program_must_be_videonotes_even_when_typed(vn_bot, owner, tmp_path):
+    other = tmp_path / "other.py"
+    other.write_text("print('x')\n", encoding="utf-8")
+    bot = vn_bot()
+    bot.say(owner, f"/v2n_setup program={other}")
+    assert "這不像 Video Notes" in bot.last(owner)
+    bot.say(owner, "/v2n_setup")
+    assert "還沒設定" in bot.last(owner)
 
 
 def test_setup_refuses_missing_files(vn_bot, owner, tmp_path):

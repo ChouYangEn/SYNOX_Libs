@@ -10,8 +10,9 @@ from conftest import OWNER_ID, PACKS
 
 from .hbot import q, rig
 
-HUMAN_ONLY = {"ans", "rate", "approve", "settings", "course_rm"}
-REMOTE_OK = {"ans", "rate", "approve"}
+HUMAN_ONLY = {"ans", "rate", "giveup", "approve", "settings", "course_rm"}
+REMOTE_OK = {"ans", "rate", "giveup", "approve"}
+AI_HIDDEN = {"courses", "concept_add", "demo"}      # 人打得到；AI 的清單沒有（小模型每輪 12 個工具，0.1.0-alpha.3 起由 outline、unit_add 代替）
 
 
 def test_manifest_callers():
@@ -29,8 +30,8 @@ def test_policy_blocks_ai_for_human_only_commands(host_bot):
     assert HUMAN_ONLY < set(leaves)
     owner = app.users.get_or_create(OWNER_ID)
     for name, node in leaves.items():
-        assert policy.decide(app, owner, node, via=AI).allowed == (name not in HUMAN_ONLY), name
-        assert node.ai == (name not in HUMAN_ONLY), name
+        assert policy.decide(app, owner, node, via=AI).allowed == (name not in HUMAN_ONLY | AI_HIDDEN), name
+        assert node.ai == (name not in HUMAN_ONLY | AI_HIDDEN), name
         with as_origin("telegram", OWNER_ID):
             assert policy.decide(app, owner, node, via=TYPED, chat_id=OWNER_ID).allowed, name
     dangerous = {n for n, node in leaves.items() if str(node.effect).upper() == "DANGER"}

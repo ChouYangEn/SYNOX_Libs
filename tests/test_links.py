@@ -74,14 +74,16 @@ def test_render_round_trips_between_modes():
         assert links.render(latest, mode=links.LINK_MODE) == page
 
 
-def test_pages_link_only_assets_the_build_produces(dist):
+def test_pages_link_only_assets_the_release_has_or_the_build_produces(dist):
     out, _ = dist
     produced = set(os.listdir(out))
     assert produced == links.expected_assets()
+    # 頁面的下載連結指到發佈頁上現有的那一版（docs/released.json）；還沒上傳過的才指到這次 build 的檔
+    on_release = {links.pack_file(n, v) for n, v in links.released_versions().items()}
     for path in links.public_pages():
         with open(path, encoding="utf-8") as f:
             for m in links.ANY_ASSET_URL.finditer(f.read()):
-                assert m.group(2) in produced, (path, m.group(0))
+                assert m.group(2) in produced | on_release, (path, m.group(0))
 
 
 def test_index_json_has_every_pack_at_its_current_version_and_26_costumes(dist):
@@ -128,3 +130,29 @@ def test_wardrobe_page_is_what_the_generator_makes_now():
     with open(os.path.join(ROOT, "docs", "site", "wardrobe.html"), encoding="utf-8") as f:
         page = f.read()
     assert blank.sub(r"\1\3", bc.page_html()) == blank.sub(r"\1\3", page), "跑 python scripts/build_costumes.py page"
+
+
+def test_download_links_follow_the_release_snapshot(tmp_path):
+    """升了版、還沒上傳：下載連結與檔名指到發佈頁上現有的那一版（docs/released.json），「name · v」照 pack.json；
+    快照是別的 tag（開了新的發佈頁）或沒有快照＝只看 pack.json。上傳完用發佈頁的 index.json 更新快照。"""
+    root = str(tmp_path)
+    (tmp_path / "VERSION").write_text("9.9.0\n", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    for name, ver in (("alpha", "1.1.0-alpha.1"), ("beta", "0.1.0")):
+        (tmp_path / "packs" / name).mkdir(parents=True)
+        (tmp_path / "packs" / name / "pack.json").write_text(json.dumps({"name": name, "version": ver}), encoding="utf-8")
+    assert links.download_versions(root) == links.current_versions(root)               # 沒有快照
+    index = tmp_path / "index.json"
+    index.write_text(json.dumps({"library_version": "9.9.0", "packs": [{"name": "alpha", "version": "1.0.0"}]}),
+                     encoding="utf-8")
+    links.write_released(str(index), root)
+    assert links.download_versions(root) == {"alpha": "1.0.0", "beta": "0.1.0"}        # beta 還沒上傳過：用 pack.json
+    assert links.pack_url("alpha", "tag", root).endswith("/v9.9.0/alpha-1.0.0.synoxpack")
+    page = (f'<p>alpha · v1.0.0</p><code>alpha-1.1.0-alpha.1.synoxpack</code>'
+            f'<a href="{links.REPO_URL}/releases/download/v9.9.0/alpha-1.1.0-alpha.1.synoxpack">x</a>')
+    fixed = links.render(page, "tag", root)
+    assert "alpha · v1.1.0-alpha.1" in fixed and "<code>alpha-1.0.0.synoxpack</code>" in fixed
+    assert "/v9.9.0/alpha-1.0.0.synoxpack" in fixed and links.problems_in("x", fixed, "tag", root) == []
+    assert links.problems_in("x", page, "tag", root)                                   # 指到還沒上傳的檔＝要修
+    (tmp_path / "VERSION").write_text("10.0.0\n", encoding="utf-8")                    # 新的發佈頁：快照不算
+    assert links.download_versions(root) == links.current_versions(root)

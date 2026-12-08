@@ -17,7 +17,7 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
 | 子彈筆記舊版（bullet；已合併到 notes，只剩公告） | `docs/site/bullet.html` | https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3 | 手寫（公告頁） |
 | 每日日記（diary） | `docs/site/diary.html` | https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt | 手寫 |
 | Notion | `docs/site/notion.html` | https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ | 手寫 |
-| Todoist | `docs/site/todoist.html` | https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw | 手寫 |
+| Todoist（已合併到待辦；下架通知） | `docs/site/todoist.html` | https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw | 手寫 |
 | Google 日曆 | `docs/site/google-calendar.html` | https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx | 手寫 |
 | Apple 提醒事項 | `docs/site/apple-reminders.html` | https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp | 手寫 |
 | Google 試算表（google-sheets） | `docs/site/google-sheets.html` | https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r | **產生**：`scripts/build_site.py` |
@@ -86,6 +86,8 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
    - 衣櫃頁：`python scripts/build_costumes.py page && python scripts/site_stamp.py wardrobe.html`。
    - 手寫的工具頁：直接改 `docs/site/<名字>.html`（同步標頭那四行不要動），再 `python scripts/site_stamp.py <名字>.html`。
    - 只是版本變了：`python scripts/build.py`（或 `python scripts/links.py`）會把每一頁的下載連結與版本字樣改好、重新蓋版本。
+     下載連結指到發佈頁上現有的版本（`docs/released.json`，[RELEASING.md](RELEASING.md)），所以還沒上傳就重新發佈線上頁也不會有壞連結；
+     手寫頁要寫開發中的版本就寫成字（例「開發中 v0.5.0-alpha.5」），不要寫成 `<名字>-<版本>.synoxpack` 或 `<名字> · v<版本>`（那兩種寫法由 `links.py` 管）。
 2. `python -m pytest -q`（`tests/test_site_pages.py`、`tests/test_build_site.py`、`tests/test_links.py`、`tests/test_artifact_meta.py`）。
 3. commit。
 4. 列出要重新發佈的頁：

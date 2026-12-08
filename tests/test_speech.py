@@ -175,7 +175,7 @@ def test_manifest_and_static_scan_pass():
     m = read(os.path.join(PACKS, "speech"), strict=True)
     assert m.kind == "python" and m.access == "owner" and m.storage == "vault" and m.data == "user"
     assert m.capabilities == ["filesystem:own", "network"]
-    assert m.version.endswith("-alpha.1") and m.stage == "alpha"
+    assert m.version.endswith("-alpha.2") and m.stage == "alpha"
     report = scan.scan(m)
     assert report.problems(m) == [], report.format(m)
     assert report.required_capabilities == ["filesystem:own", "network"]

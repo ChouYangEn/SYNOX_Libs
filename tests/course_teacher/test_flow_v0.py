@@ -98,9 +98,9 @@ def test_strictness_layers_and_ai_cannot_change_them(host_bot):
     courses = r.store().load({}, key="courses")
     assert courses["units"]["u1"]["strict"] is None and courses["courses"]["c1"]["strict"] == "gentle"
     # AI 叫 settings：SYNOX 擋（callers），工具清單也沒有
-    r.ai(q("courses"))
+    r.ai(q("outline"))
     names = r.tool_names()
-    assert "mentor__courses" in names and "mentor__quiz" in names
+    assert "mentor__outline" in names and "mentor__quiz" in names
     assert not names & {"mentor__settings", "mentor__ans", "mentor__rate", "mentor__approve", "mentor__course_rm"}
 
 

@@ -174,6 +174,23 @@ def test_unsigned_new_pack_refused(env):
         run(env, "beta")
 
 
+def test_unsigned_allowed_only_with_flag(env):
+    path = os.path.join(env.dist, "beta-0.3.0.synoxpack")
+    make_pack(path, "beta", "0.3.0", False)
+    shutil.copyfile(path, os.path.join(env.dist, "beta.synoxpack"))
+    new = json.loads(open(os.path.join(env.dist, "index.json"), encoding="utf-8").read())
+    for i, e in enumerate(new["packs"]):
+        if e["name"] == "beta":
+            new["packs"][i] = entry("beta", "0.3.0", path)
+    with open(os.path.join(env.dist, "index.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(build.index_text(new))
+    with pytest.raises(release_merge.MergeError, match="沒簽章"):
+        run(env, "beta")
+    rc = release_merge.main(["--prev-index", env.prev_index, "--prev-files", env.prev_files, "--dist", env.dist,
+                             "--out", env.out, "--allow-unsigned", "beta"])
+    assert rc == 0 and os.path.isfile(os.path.join(env.out, "upload", "beta-0.3.0.synoxpack"))
+
+
 def test_library_version_change_refused(env):
     new = json.loads(open(os.path.join(env.dist, "index.json"), encoding="utf-8").read())
     new["library_version"] = "9.9.10"

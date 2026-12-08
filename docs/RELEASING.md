@@ -39,7 +39,7 @@
 | (c) | 測試（`test_links`、`test_site_pages`、`test_build_site`、`test_sign_dist` 一定要過） | `python -m pytest -q` |
 | (d) | commit（`dist/` 不進 git）、合併到 main。合併出來的那個 commit 就是**發佈 commit**：tag 會指到它 | |
 | (d2) | **只在擁有者自己的電腦**：checkout 發佈 commit、重新 `build.py`、`sign_dist.py` 簽 `.synoxpack` 並用**簽過的檔**重算 `index.json`／`SHA256SUMS`／tools zip、`sign_dist.py --check`；沒改版的工具沿用發佈頁上原本的檔與 index 那一筆 | 下面「簽章」 |
-| (e) | 備份發佈頁上的 `index.json` → 上傳改版工具的 `.synoxpack`（帶版本＋別名）、zip、`SHA256SUMS` → **最後**才換 `index.json`（現有 `v<VERSION>` 發佈頁原地更新，tag 不動）→ 每個連結 HEAD 200 | 下面「上傳到發佈頁」 |
+| (e) | 備份發佈頁上的 `index.json` → 上傳改版工具的 `.synoxpack`（帶版本＋別名）、zip、`SHA256SUMS` → **最後**才換 `index.json`（現有 `v<VERSION>` 發佈頁原地更新，tag 不動）→ `python scripts/links.py --released <剛換上去的 index.json>` 更新 `docs/released.json`、`python scripts/build_site.py`＋`python scripts/links.py` 把下載連結換成新版、commit → 每個連結 HEAD 200 | 下面「上傳到發佈頁」 |
 | (e2) | 簽完、驗過、發佈頁上傳完之後，在擁有者電腦建**工具 tag** `<name>/v<version>`（指到打出那個檔的發佈 commit；`v<VERSION>` 不動） | 下面「每個工具各自的版本 tag」 |
 | (f) | 列出改到的頁；每一頁照同步標頭的順序重新發佈到同一個網址（讀線上版 → `compare` → `lock` → 發佈 → `release` → 發佈 → 讀回來一致 → commit） | `python scripts/build_site.py --list-republish --since <上一個 tag>`、`python scripts/artifact_meta.py`；[ARTIFACTS.md](ARTIFACTS.md)「更新一頁」第 5 步 |
 | (g) | 發佈頁標成 Latest 之後（只做一次）：`LINK_MODE = "latest"`、重新產生頁面、重新發佈全部線上頁 | 下面「標成 Latest」 |
@@ -56,6 +56,7 @@
 - [ ] `sign_dist.py --key <私鑰路徑>` ✅（簽了幾個、驗了幾個都是 official）→ `sign_dist.py --check` ✅
 - [ ] 備份 `index.json` → 上傳檔、zip、`SHA256SUMS` → 最後換 `index.json`
 - [ ] 現有 `v<VERSION>` 發佈頁原地更新、tag `v<VERSION>` 沒被搬（`git rev-parse v<VERSION>^{commit}` 跟發佈前一樣）
+- [ ] `links.py --released <新的 index.json>` → `build_site.py` → `links.py`，`docs/released.json` 與改到的頁 commit
 - [ ] 每個連結 HEAD 都 200
 - [ ] 工具 tag：`pack_tags.py --prev <發佈前備份的 index.json> --index dist/index.json` 沒有「sha256 不同」→ 照印出的 `git tag -s` 建 → `pack_tags.py … --check --commit <發佈 commit>` ✅（每個新的 `<name>/v<ver>` 指到打出它的 commit）→ 推上去
 - [ ] `--list-republish` 列出的每一頁都照 lock → 發佈 → release → 發佈 重新發佈了，`artifact_meta.py compare` 都是「一致」（rev 新、lock 空、頁面版本＝本機），`docs/artifacts.json` 與頁面已 commit
@@ -75,6 +76,12 @@
 整頁由 `scripts/build_site.py` 從 pack.json 產生（新工具自動出現，[CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md)），連結都走 `links.py`。
 `tests/test_links.py` 會擋：頁面寫的版本跟 pack.json 不同、連到 build 不會產生的檔、連到別的 tag、
 `tools-<VERSION>.zip` 過期、衣櫃頁不是產生器現在的輸出、index.json 少了工具或 26 套外觀。
+
+**升了版、還沒上傳的這段期間**（步驟 a～d）：下載連結與看得到的檔名指到發佈頁上**現有**的那一版，不指到還不存在的檔。
+「發佈頁上現有」只看 `docs/released.json`（發佈頁 `index.json` 的快照：tag＋每個工具的版本；`links.py --released` 產生，不要手改）；
+頁上的 `money · v<版本>` 照 pack.json（開發中的版本），產生的工具頁另外寫一句「這一版 vX 還在開發、還沒放上發佈頁，現在下載到的是 vY」。
+還沒上傳過的新工具、快照的 tag 跟 `VERSION` 不同（開了新的發佈頁）時，照 pack.json。上傳完（步驟 e）更新快照，連結才換成新版——
+所以線上頁任何時候重新發佈，下載連結都點得到。
 
 ## 發佈頁上的檔（＝`scripts/build.py` 全部打包時的 dist/）
 

@@ -125,7 +125,7 @@ def project(world):
 def test_manifest_declares_owner_only_filesystem_any_and_human_callers():
     m = synox_manifest.read(FOLDER, strict=True)
     assert m.access == "owner" and m.capabilities == ["filesystem:any"]
-    assert m.version == "0.1.0-alpha.1" and m.stage == "alpha"
+    assert m.version == "0.1.0-alpha.2" and m.stage == "alpha"
     assert m.callers == {"mkdir": ["human"], "new": ["human"], "root": ["human"]}
     for cap in ("subprocess", "exec", "network"):
         assert not m.allows(cap)

@@ -15,3 +15,14 @@
 | 怎麼救回 | 只有在 SYNOX 退回 `feat/core-remind-soul` 之前的版本時才需要：`git mv legacy/remind packs/remind`、`git mv packs/remind/test_remind.py tests/test_remind.py`，`catalog.json` 的 `starter` 加回 `"remind"`，`tests/test_build.py` 的 `SMOKE`、`tests/test_gates.py` 的 `ALLOWED_CAPS` 加回 `remind`，再 `scripts/build.py` |
 
 跟 Apple 提醒事項無關：`apple-reminders`（Apple 提醒事項，經 CalDAV 讀寫你 iCloud 的待辦）是另一個「接外面服務」的工具，不受影響。
+
+## todoist（✅ Todoist）— 2026-12-08 下架，併進 ✅ 待辦（todo 0.2.0）
+
+| | |
+|---|---|
+| 檔案 | `todoist/`（`pack.json` 0.1.2、`pack.py`、`SKILL.md`、`README.md`）＋ `todoist/test_todoist.py`（原本的 `tests/test_todoist.py`） |
+| 原本做什麼 | 經 Todoist API v1 看、加、完成、改期、刪 Todoist 的待辦（`/todoist…`），token 用聊天的 `/todoist_token` 或 `python -m synox connect todoist` 設 |
+| 為什麼下架 | 維護者決定：跟 ✅ 待辦（todo）是同一個功能、同一套寫法，新使用者只要裝一個。Todoist 變成待辦裡可以選的存法：`/todo_set backend=todoist`，token 改走網頁「🔌 連接」（`pack.secret`，不經聊天），也因此可以開給伺服器版的成員（ADR-0006 第 4 節的條件） |
+| 資料 | 不能自動搬：舊 token 在 todoist 自己的保管箱（`data/todoist.json.enc`、`data/todoist.auth.json.enc`），SDK 不准一個工具讀另一個的資料。使用者在待辦的「連接」重填一次（`packs/todo/README.md`「原本用 Todoist 工具的人」）；短號會重新配。Todoist 裡的待辦本身不受影響 |
+| 已經裝了的人 | 照樣能用到移除為止（SYNOX 不會自動移除）；新版目錄不再列它，所以不會再有更新 |
+| 怎麼救回 | `git mv legacy/todoist packs/todoist`、`git mv packs/todoist/test_todoist.py tests/test_todoist.py`；`tests/test_gates.py`、`tests/test_access.py` 的 `CONNECT` 加回 `"todoist"`、`tests/test_build.py` 的 `SMOKE` 加回、`catalog.json` 的 `connect` 加回、`scripts/sync_shared.py` 的 `zhdate` 加回；它跟 todo 的 group 不同，可以並存 |

@@ -1,19 +1,26 @@
 {
   "name": "todo",
   "title": "✅ 待辦",
-  "summary": "加待辦（!! 重要、#專案、明天到期）、看今天／逾期、打勾完成（加密存在這台電腦）",
-  "version": "0.1.3-alpha.2",
+  "summary": "加待辦（!! 重要、#專案、明天到期）、看今天／逾期、打勾完成、改期；預設存在這台電腦，也可以改接你的 Todoist",
+  "version": "0.2.0-alpha.1",
   "stage": "alpha",
-  "category": "時間與待辦",
   "kind": "python",
   "group": "todo",
+  "category": "時間與待辦",
   "access": "member",
   "surfaces": ["dm"],
   "data": "user",
   "order": 31,
   "python": { "module": "pack" },
-  "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2", "sdk": ">=0.2,<0.3" },
-  "capabilities": [],
+  "requires": { "pip": ["requests"], "config": [], "env": {}, "synox": ">=0.2", "sdk": ">=0.2,<0.3" },
+  "capabilities": ["network"],
+  "auth": {
+    "type": "token",
+    "fields": [
+      { "name": "todoist_token", "ask": "Todoist API token（只有要用 Todoist 時才填）", "secret": true, "required": false,
+        "help": "Todoist 設定 → 整合 → 開發者 → API token；填好再打 /todo_set backend=todoist" }
+    ]
+  },
   "skill": "SKILL.md",
   "storage": "vault",
   "web": { "panel": "panel.html", "api": ["GET /today"] }

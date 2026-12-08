@@ -31,6 +31,19 @@ def displayed_choices(att: dict, item: dict) -> List[str]:
     return [choices[i] for i in perm if i < len(choices)]
 
 
+def shown_answer(att: Optional[dict], item: dict) -> str:
+    """正解照本人**看到的**字母寫：選項是打亂過的，grade.canonical_answer 的字母是出題時的順序（2026-12-08 修：
+    以前回饋寫「正解：A」，畫面上那個選項其實是 C）。沒有打亂（不是選擇題、沒有 att）＝canonical_answer。"""
+    kind, ans = item.get("kind"), item.get("answer") or {}
+    perm = (att or {}).get("perm")
+    if kind not in ("choice", "multi") or not perm:
+        return grade.canonical_answer(item)
+    shown = displayed_choices(att, item)
+    wanted = [ans.get("index")] if kind == "choice" else list(ans.get("indexes") or [])
+    pos = sorted(perm.index(i) for i in wanted if isinstance(i, int) and i in perm)
+    return "、".join(f"{grade.LETTERS[p]}. {shown[p]}" for p in pos)
+
+
 def to_original(att: dict, item: dict, given: str) -> str:
     """本人看到的是打亂過的選項（A＝顯示的第一個）：把 A／1 這種位置換回原本的位置；選項原文照舊。"""
     perm = att.get("perm")
@@ -90,6 +103,6 @@ def ai_view(att: Optional[dict], item: Optional[dict]) -> dict:
     if att.get("state") == CLOSED:
         ans = item.get("answer") or {}
         view.update({"ok": bool((att.get("result") or {}).get("ok")), "stem": item.get("stem"),
-                     "answer": grade.canonical_answer(item), "accept": list(ans.get("accept") or []),
+                     "answer": shown_answer(att, item), "accept": list(ans.get("accept") or []),
                      "explain": item.get("explain") or ""})
     return view

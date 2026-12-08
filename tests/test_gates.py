@@ -5,7 +5,7 @@
   diary 另外讀自己 pack 資料夾的 content/（題組、版型）、讀使用者放在自己資料夾的 import.json。
   記帳（0.4.0 起是多檔工具、帳本是自己資料夾裡的 SQLite）宣告 filesystem:own，碰檔案與開資料庫只准在列出的幾個檔，
   其餘照隔離規則（不用共用資料夾、pack.store 只准 .of(user)、模組層級沒有快取）。
-- 接外面服務的（notion、todoist、google-calendar、apple-reminders，2026-11-12 從 SYNOX connectors/ 搬來；google-sheets 2026-11-16 新寫）：
+- 接外面服務的（notion、todoist〔2026-12 併進 todo〕、google-calendar、apple-reminders，2026-11-12 從 SYNOX connectors/ 搬來；google-sheets 2026-11-16 新寫）：
   只宣告、也只用得到 network（requests）；一樣不開別的程式、不動態執行、不碰檔案、不讀環境變數；只給擁有者（access: owner）。
 - 多人契約（docs/adr/0006 第 2 節）：入口欄位都明寫（test_declares_scope）；M3 不用 chat_id 分人、M4 模組層級不放會變的狀態、
   M5 面板只用相對網址 fetch("api/<route>") 打自己宣告的 API（SYNOX ADR 0028 §5 的隔開面板；舊的 /api/packs/ 會 401）、
@@ -33,19 +33,23 @@ SCAN_SEES = {"projects": ["filesystem:own"],
              "workspace": ["filesystem:own"],
              # files 也一樣：讀寫使用者白名單裡的資料夾（ADR-0012），路徑全是變數
              "files": ["filesystem:own"]}
-CONNECT = ("notion", "todoist", "google-calendar", "google-sheets", "apple-reminders")
+CONNECT = ("notion", "google-calendar", "google-sheets", "apple-reminders")   # todoist：2026-12 併進 todo（legacy/todoist）
 CONNECT += ("weather",)          # Open-Meteo、人事總處公開頁：免金鑰，但一樣連網，所以只給擁有者
 CONNECT += ("road",)             # 國道路況（交通部公開資料）：一樣連網，所以只給擁有者
 CONNECT += ("workday",)          # 政府資料開放平臺與人事行政總處的公開資料：免金鑰，一樣連網，所以只給擁有者
 # speech（ADR-0013）：接 Azure／OpenAI／Google 的語音 API；另外讀寫自己的語音資料夾（音檔進出），所以多宣告 filesystem:own
 CONNECT = CONNECT + ("speech",)
+# 本機工具、但可以選擇改接外面服務、而且開給成員（access: member）：todo（預設存這台電腦；/todo_set backend=todoist 改讀寫
+# 這個人自己的 Todoist）。照 ADR-0006 第 4 節開給成員的條件做：token 只走 auth.fields＋pack.secret(name, user)（網頁「連接」，
+# 不經聊天、每人一份）、成員 A 的 token B 拿不到（tests/test_todo.py）、README 寫明管理者解得開。import 規則跟 CONNECT 一樣。
+MEMBER_CONNECT = ("todo",)
 # 叫這台電腦上另外裝好的程式（video-notes：使用者自己裝的 Video Notes）：只給擁有者、只經 SYNOX 的 JobRunner（app.jobs）開程式，
 # 自己不連網、不動態執行；讀檔只讀那支程式產生的筆記。規則在 test_local_program_tools_only_use_app_jobs。
 LOCAL_PROGRAM = ("video-notes", "claude-resetter")
 # 叫別的程式的工具各自准 open() 的地方（函式名單）：video-notes 讀筆記、寫網址清單；claude-resetter 一個檔都不開（log 由 JobRunner 寫、輸出用 job.output 讀）
 LOCAL_PROGRAM_OPENS = {"video-notes": ["launch", "read_note"], "claude-resetter": []}
 # pack 名稱 → 宣告的 capabilities（其他一律不准；每個都要明寫，沒有就寫 []——ADR-0006 C5）
-ALLOWED_CAPS = {"calendar": ["filesystem:own"], "todo": [], "bullet": [], "money": ["filesystem:own"], "notes": [], "habits": [],
+ALLOWED_CAPS = {"calendar": ["filesystem:own"], "todo": ["network"], "bullet": [], "money": ["filesystem:own"], "notes": [], "habits": [],
                 "course-teacher": [],
                 "diary": ["filesystem:own"],
                 "guitar": [],
@@ -290,7 +294,7 @@ def test_local_program_tools_only_use_app_jobs(name):
 def test_no_network_subprocess_exec_or_stray_files(name):
     text = source(name)
     tree = ast.parse(text)
-    if name in CONNECT:
+    if name in CONNECT + MEMBER_CONNECT:
         forbidden, allowed = CONNECT_FORBIDDEN, CONNECT_IMPORTS + CONNECT_EXTRA_IMPORTS.get(name, ())
     elif name == "usb-keys":
         forbidden, allowed = FORBIDDEN_IMPORTS, USB_KEYS_IMPORTS
@@ -311,7 +315,7 @@ def test_no_network_subprocess_exec_or_stray_files(name):
         for mod in mods:
             assert mod.split(".")[0] not in forbidden, f"{name}: import {mod}"
             assert mod.split(".")[0] in allowed, f"{name}: unexpected import {mod}"
-            if name in CONNECT and mod.split(".")[0] == "urllib":
+            if name in CONNECT + MEMBER_CONNECT and mod.split(".")[0] == "urllib":
                 assert mod == "urllib.parse", f"{name}: 連網只准用 requests（{mod}）"
     for pattern in FORBIDDEN_TEXT:
         assert not re.search(pattern, text), f"{name}: {pattern}"

@@ -61,7 +61,7 @@ AI 也可以替你叫（例如「幫我把這支影片做成筆記」、貼上 V
 | `subprocess`（開別的程式） | 執行你設定的 Video Notes（exe 或它的 Python）。**它會連網**（下載影片、呼叫你在 Video Notes 選的 AI 服務、雲端語音辨識如果你選了）——那是 Video Notes 做的事，這個工具本身不連網 |
 | `filesystem:any`（讀 pack 以外的檔案） | 讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`（只讀、只收這種檔名；不改不刪） |
 
-只給擁有者（`access: owner`），只能私訊用。設定 `program` 等於「讓 SYNOX 執行這支程式」，所以 `/v2n_setup` 一定要你本人打（`callers: human`）。
+只給擁有者（`access: owner`），只能私訊用。設定 `program` 等於「讓 SYNOX 執行這支程式」，所以 `program` 只收 VideoNotes 的 exe（`VideoNotes….exe`）、`VideoNotes.py` 或它的資料夾，不管是你打的還是 AI 代填的；AI 代填（`callers: human, ai`）時一定先送確認卡給你按，其他設定（python、out、timeout）只有你本人能改。
 
 ## 資料存哪
 
@@ -74,6 +74,6 @@ AI 也可以替你叫（例如「幫我把這支影片做成筆記」、貼上 V
 
 ## 測試
 
-`tests/test_video_notes.py`：用一支假的 Video Notes（`tests/fixtures/fake_videonotes.py`，只用標準函式庫）跑完整的路——
+`tests/test_video_notes.py`：用一支假的 Video Notes（`tests/fixtures/videonotes_fake/VideoNotes.py`，只用標準函式庫）跑完整的路——
 設定、做筆記、看進度、拿筆記、筆記庫、合併（含 AI 叫的要先按確認卡）、取消、失敗、重開 SYNOX、沒設定、
 工具畫面的讀與動作、打包與裝進空的 SYNOX、跑完不留明文檔。不下載影片、不跑 Whisper、不叫 AI、不開埠。
