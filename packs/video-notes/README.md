@@ -29,16 +29,16 @@ AI 也可以替你叫（例如「幫我把這支影片做成筆記」、「Video
 
 ## 安裝與第一次設定
 
-**Video Notes 放哪裡（建議）：家目錄下的 `VideoNotes` 資料夾**——Windows 是 `C:\Users\<你>\VideoNotes\`。放這裡就不用告訴 SYNOX 路徑。
+**Video Notes 放哪裡（建議）：家目錄下的 `VideoNotes` 資料夾**——Windows 是 `%USERPROFILE%\VideoNotes\`。放這裡就不用告訴 SYNOX 路徑。
 
 1. **拿到 Video Notes**（這個工具不附）：
    - **Windows（建議用 exe）**：到 [PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn/PersonalToolZoo/releases)
-     下載最新的 `VideoNotes(vX.Y.Z).exe`，放進 `C:\Users\<你>\VideoNotes\`（它會在旁邊建 `data\` 與 `.env`，所以要自己一個資料夾）。
+     下載最新的 `VideoNotes(vX.Y.Z).exe`，放進 `%USERPROFILE%\VideoNotes\`（它會在旁邊建 `data\` 與 `.env`，所以要自己一個資料夾）。
      雙擊打開一次：缺 ffmpeg／Deno 時頂端有「一鍵下載」（或之後在 SYNOX 打 `/v2n_fix`）。
    - **macOS／Linux（exe 只有 Windows 版，從原始碼跑）**：
      `git clone https://github.com/ChouYangEn/PersonalToolZoo ~/PersonalToolZoo`，再到 `~/PersonalToolZoo/tools/video-notes`
      建它自己的環境：`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`；另外裝 ffmpeg 與 Node 22 以上（或 Deno 2.3 以上）。
-     Windows 想從原始碼跑也行：clone 到 `C:\Users\<你>\PersonalToolZoo`，跑一次 `tools\video-notes\run.bat` 建 `.venv`。
+     Windows 想從原始碼跑也行：clone 到 `%USERPROFILE%\PersonalToolZoo`，跑一次 `tools\video-notes\run.bat` 建 `.venv`。
 2. **準備 AI**（下面「AI」一節；預設用 Claude 訂閱，裝好 Claude Code 登入就好，不用金鑰）。
 3. **裝這個工具**：SYNOX 網頁「設定 → 🧩 功能與安裝 → 工具庫（官方）」找「影片筆記」按安裝；或下載 `video-notes-<版本>.synoxpack`
    點兩下、拖進 SYNOX 網頁，或 `python -m synox tools install video-notes`。安全報告會列出 `subprocess` 與 `filesystem:any`（下面「能力」）。
