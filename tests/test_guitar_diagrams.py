@@ -329,7 +329,8 @@ def test_without_image_support_it_falls_back_to_text(make_bot):
     bot.say(OWNER, "/chord D/F# Bb")
     texts = "\n".join(str(m.text) for m in bot.api.sent)
     assert "D/F#：2 x 0 2 3 2（開放；第6弦→第1弦）" in texts
-    assert "<pre>" in bot.last(OWNER) and "e(1)|-2--|-1-|" in bot.last(OWNER)   # 文字版 TAB 放等寬區塊
+    raw = str(bot.api.sent[-1].text)                                       # last() 會去掉 HTML 標記，看原本送出的
+    assert "<pre>" in raw and "e(1)|-2--|-1-|" in bot.last(OWNER)          # 文字版 TAB 放等寬區塊
     assert "給 AI" not in texts                                                 # 給 AI 的話不給使用者看
 
 

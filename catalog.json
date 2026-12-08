@@ -67,8 +67,8 @@
     },
     "connect": {
       "title": "接外面的服務",
-      "summary": "Notion、Todoist、Google 日曆、Google 試算表（只加列）、Apple 提醒事項（CalDAV）。要連網、要你自己的帳號或 token",
-      "packs": ["notion", "todoist", "google-calendar", "google-sheets", "apple-reminders"]
+      "summary": "Notion、Google 日曆、Google 試算表（只加列）、Apple 提醒事項（CalDAV）。要連網、要你自己的帳號或 token（Todoist 已併進 ✅ 待辦）",
+      "packs": ["notion", "google-calendar", "google-sheets", "apple-reminders"]
     },
     "road": {
       "title": "路況",

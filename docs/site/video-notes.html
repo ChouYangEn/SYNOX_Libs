@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">
-<meta name="artifact-rev"  content="2026-12-08.2">
+<meta name="artifact-rev"  content="2026-12-08.4">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -212,8 +212,8 @@ footer a { color: var(--muted); }
 <section>
   <h2>怎麼裝</h2>
   <ol class="steps">
-    <li><div><b>拿到 <code>video-notes-0.1.0-alpha.4.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/video-notes-0.1.0-alpha.4.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
+    <li><div><b>拿到 <code>video-notes-0.1.0-alpha.2.synoxpack</code></b>
+      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/video-notes-0.1.0-alpha.2.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。這一版 v0.1.0-alpha.4 還在開發、還沒放上發佈頁，現在下載到的是 v0.1.0-alpha.2。</p></div></li>
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install video-notes</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
@@ -229,7 +229,7 @@ footer a { color: var(--muted); }
     <li><span>📤</span><span><b>資料送到哪</b>：影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。</span></li>
     <li><span>🔒</span><span><b>存在哪</b>：設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。</span></li>
     <li><span>📂</span><span><b>讀哪些檔</b>：只讀 Video Notes 輸出資料夾裡的 <code>notes.&lt;slug&gt;.md</code>，不改不刪（所以安裝報告會列 <code>filesystem:any</code>）。</span></li>
-    <li><span>👤</span><span><b>誰能用</b>：只給擁有者，只能私訊；<code>/v2n_setup</code> 你本人打就直接生效；AI 只能代填 <code>program</code>（VideoNotes 的路徑或 <code>auto</code>），而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。自動找到的也要你確認過才會執行。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者，只能私訊；<code>/v2n_setup</code> 你本人打就直接生效；<code>program</code> 不管誰給，都只收 VideoNotes 的 exe／VideoNotes.py、資料夾或 <code>auto</code>（自動找到的）；AI 只能代填 <code>program</code>，而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。自動找到的也要你確認過才會執行。</span></li>
   </ul>
 </section>
 
@@ -248,7 +248,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/video-notes/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>31882d5f76 · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>9a80db88bf · 2026-12-08</span></p>
 
 </div>
 </body>

@@ -3,6 +3,8 @@
 用 conftest 的 make_money（假的 pack、假的今天 2030-01-15）；資料全是假的。
 """
 
+import re
+
 import pytest
 
 from synox.packs import kit
@@ -300,7 +302,10 @@ def test_list_filters_and_show(make_money):
     bot.command("in", OWNER, "3000 薪資")
     reply = bot.command("list", OWNER)
     assert "共 3 筆" in reply and "範例便當店" in reply
-    assert "#1 " in reply and "money__rm" in reply and "編號 1" not in reply
+    # 編號是 t_ 開頭的 ULID（engine/ids.py），不是流水號：每筆一行、行首 #編號、行尾不再重複「編號 …」
+    rows = reply.splitlines()[1:4]
+    assert all(re.match(r"#t_[0-9A-Z]{26} ", r) for r in rows), rows
+    assert "money__rm" in reply and "編號 t_" not in reply
     assert "共 1 筆" in bot.command("list", OWNER, "q=飲料")
     assert "共 1 筆" in bot.command("list", OWNER, "kind=收入")
     assert "共 1 筆" in bot.command("list", OWNER, "date=昨天")

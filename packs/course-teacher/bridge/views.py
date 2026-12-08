@@ -44,13 +44,18 @@ def question(g: str, session: dict, att: dict, item: dict, course_title: str, un
             lines += ["", f"可以選好幾個：/{g}_ans A,C"]
     elif kind == "tf":
         rows.append([("⭕ 對", cb(sid, nonce, "t1")), ("❌ 錯", cb(sid, nonce, "t0"))])
+        lines += ["", "按按鈕作答。"]
     elif kind == "self":
         rows.append([("🔄 翻面", cb(sid, nonce, "f"))])
         lines += ["", "先在心裡想好答案，再翻面。"]
     else:
         hint = "數字（可以帶單位）" if kind == "num" else "答案"
         lines += ["", f"作答：/{g}_ans <{hint}>"]
-    rows.append([("⏭ 跳過", cb(sid, nonce, "s")), ("⏹ 結束", cb(sid, nonce, "x"))])
+    if kind == "self":
+        rows.append([("⏭ 跳過", cb(sid, nonce, "s")), ("⏹ 結束", cb(sid, nonce, "x"))])
+    else:
+        rows.append([("🤷 不會，看解答", cb(sid, nonce, "g")), ("⏭ 跳過", cb(sid, nonce, "s")),
+                     ("⏹ 結束", cb(sid, nonce, "x"))])
     return "\n".join(lines), keyboard(*rows)
 
 
@@ -63,6 +68,12 @@ def back_side(session: dict, att: dict, item: dict) -> Tuple[str, dict]:
 def feedback(out: dict, level: str) -> str:
     """本人交答案之後的回饋（只在本人路徑用）。作答結束（final）才給正解與詳解。"""
     item = out["item"]
+    if out.get("err") == "giveup":
+        lines = [f"🤷 解答：{out.get('shown') or attempt.shown_answer(None, item)}"]
+        if item.get("explain"):
+            lines.append(f"💡 {item['explain']}")
+        lines.append("這題算答錯：明天會再考一次" + ("。" if out.get("retry_done") else "，這一場最後也會再出一次。"))
+        return "\n".join(lines)
     if out.get("err") == "format":
         return f"🤔 {out.get('detail') or '看不懂這個答案'}，再寫一次（這次不算）。"
     if out["ok"]:
@@ -79,7 +90,7 @@ def feedback(out: dict, level: str) -> str:
             return f"❌ 不對，差得有點多——回頭看看用的公式或單位。還可以再答 {left} 次。"
         return f"❌ 不對，再想一次。還可以再答 {left} 次。"
     else:
-        lines = [f"❌ 不對。正解：{grade.canonical_answer(item)}"]
+        lines = [f"❌ 不對。正解：{out.get('shown') or attempt.shown_answer(None, item)}"]
         if out.get("err") == "partial":
             lines.append("（選對了一部分）")
     if item.get("explain"):
@@ -99,15 +110,24 @@ def session_done(g: str, summary: dict, tomorrow: int) -> str:
     return "\n".join(lines)
 
 
-def today(g: str, s: dict, session: Optional[dict], ai_cur: dict, n_courses: int) -> str:
+def today(g: str, s: dict, session: Optional[dict], ai_cur: dict, n_courses: int, learn=(), empty=(), bare=()) -> str:
     if not n_courses:
-        return (f"🎓 還沒有課。開一門：/{g}_new 假的課名 minutes=20\n"
+        return (f"🎓 還沒有課。先試試示範課（10 題，教你怎麼用）：/{g}_demo\n"
+                f"自己開一門：/{g}_new 課名 minutes=20\n"
                 "或直接跟 AI 說你想學什麼、每天有多少時間，它會幫你排大綱、出題。")
     lines = [f"📅 今天（{s['day']}）：複習 {s['due']} 題、新的 {s['new']} 題，約 {s['minutes']} 分鐘。"]
     if s["due_all"] > s["due"]:
         lines.append(f"（到期的一共 {s['due_all']} 題，超過今天的上限或時間的明天再排）")
+    for u in learn:
+        names = "、".join(u["concepts"])
+        lines.append(f"📖 今天新學：{u['id']} {u['title']}" + (f"（{names}）" if names else "") + f" {u['n']} 題")
     if s["done_today"]:
         lines.append(f"今天已經做了 {s['done_today']} 題。")
+    for cid in list(bare)[:2]:
+        lines.append(f"🧩 {cid} 還沒有單元：跟 AI 說「幫我排 {cid} 的大綱」，或 /{g}_unit_add {cid} 單元名稱")
+    if empty:
+        shown = "、".join(f"{u['id']} {u['title']}" for u in list(empty)[:3])
+        lines.append(f"✏️ 還沒有題目：{shown}。跟 AI 說「幫 {empty[0]['id']} 出 5 題」")
     if session and session.get("cur"):
         lines.append(f"▶ 有一場還沒做完（第 {min(session['pos'] + 1, session['main'])}／{session['main']} 題，"
                      f"{STATE_NAMES.get(ai_cur.get('state'), '進行中')}）。按〔繼續〕把這一題再送一次。")
@@ -118,9 +138,21 @@ def today(g: str, s: dict, session: Optional[dict], ai_cur: dict, n_courses: int
     return "\n".join(lines)
 
 
+def stats_all(g: str, rows: List[dict]) -> str:
+    if not rows:
+        return f"🎓 還沒有課。/{g}_new 開一門，或 /{g}_demo 先試示範課。"
+    lines = ["📈 你的課："]
+    for r in rows:
+        rate = f"、第一次答對 {round(r['correct'] * 100 / r['answered'])}%" if r["answered"] else ""
+        lines.append(f"• {r['id']} {r['title']}：精熟 {r['mastered']}／{r['total']} 個概念；答了 {r['answered']} 題{rate}；"
+                     f"明天到期 {r['due_tomorrow']}")
+    lines.append(f"看一門課的細節：/{g}_stats c1")
+    return "\n".join(lines)
+
+
 def courses_list(g: str, rows: List[dict], locks) -> str:
     if not rows:
-        return f"🎓 還沒有課。/{g}_new 開一門。"
+        return f"🎓 還沒有課。/{g}_new 開一門，或 /{g}_demo 先試示範課。"
     out = ["🎓 你的課："]
     for c in rows:
         tag = " 🔒 鎖住了" if set(c.get("cat") or []) & set(locks) else ""

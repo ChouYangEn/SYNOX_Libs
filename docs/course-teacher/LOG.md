@@ -6,6 +6,25 @@
 
 ---
 
+## 2026-12-08｜完成度｜盤點、小模型、示範課、看解答（0.1.0-alpha.3）
+
+- **誰**：Claude（雲端 session，worktree；多 agent 分工裡的 course-teacher）
+- **分支／commit**：從 `claude/friendly-rubin-3g3vl4` 開的 worktree 分支（commit 見 git log；沒有推送、沒有合併）
+- **盤點**：ADR 與 PLAN 7.1 的 v0 範圍都有做；用真的 SYNOX（`host_bot`＋假 AI）逐一跑過每個指令。找到的缺口：
+  - 小模型：AI 看得到 14 個指令、SYNOX 對本機模型每輪只給 12 個；觸發字命中時 14 個同分、照順序砍掉最後兩個（`stats`、`stop`）。
+    「我學得怎樣」「背單字」「先停」沒有觸發字、也沒挑到任何 `mentor__`。工具說明加起來約 6300 字。
+  - 不會的題只能〔跳過〕，看不到解答（ADR #2 本來就列了 `giveup`）。
+  - `/mentor` 只給題數，不說今天學哪個單元；課有單元沒題目時不提示要請 AI 出題；好幾門課時 `outline`／`stats` 沒指定課會報錯。
+  - **bug**：選項打亂後，回饋與作答結束後給 AI 的「正解：A」是出題時的字母，跟本人畫面上的字母不一樣。
+- **做了什麼**：AI 工具 14 → 12（`courses` 併進 `outline`、`unit_add concepts=`）；觸發字 12 個；SKILL.md 改短表（1.5k 字）；
+  q_edit 欄位說明縮短；給 AI 的 JSON 拿掉空欄位、`outline`／`stats` 精簡（每個結果 < 600 字）；`/mentor_giveup`＋按鈕（只給本人，
+  算 again、`assist: peeked`）；`/mentor` 的今天新學與沒題目的單元、給 AI 的 `no_items`／`next`；`/mentor_demo` 示範課；正解字母照畫面。
+- **決定**：D-016 示範課（擁有者在協作看板回答：內建一門約 10 題的小課，內容說明這個工具怎麼用）。D-017 AI 工具上限 12。
+- **驗證**：`tests/course_teacher` 全過（含新的 `test_finish.py`：`max_tools=12` 的假 AI 下 8 句常見說法都拿到全部 12 個工具）；
+  `synox.sdk check` 可以裝；`test_gates`、`test_build`、`test_isolation`、`test_synox_integration` 過。`test_links` 的 3 條失敗是分支上既有的
+  （其他工具升版、頁面還沒重新產生），跟這個工具無關。
+- **沒驗證的**：沒在真的本機小模型上跑（只用 SYNOX 的挑工具邏輯＋假 AI 驗）；沒實機。
+
 ## 2026-12-02｜審查｜兩裁決者審查 v0 後的修正（仍是 0.1.0-alpha.1）
 
 - **誰**：Claude（本機 session，worktree；裁判角色）
@@ -147,3 +166,5 @@
 | D-013 | 2026-12-02 | kind=python 沒有 `ai` 欄位：AI 叫得到的指令經單一出口送字，跟目前這題有關的只來自 `ai_view`，經 AI 時附一行精簡 JSON | F3 更正 | PLAN 第 1、10 節 |
 | D-014 | 2026-12-02 | AI 的 `q_edit` 只能改自己寫答案、沒進過題庫、不在練習裡的草稿；去重不含答案 | 審查 A1／A5：堵住「改成草稿再讀答案」「換 check 試答案」「照抄題目猜答案」 | ADR-0017 #5、`items.ai_may_edit` |
 | D-015 | 2026-12-02 | 選項是數字的選擇題，打數字＝選項原文；看不懂的數字一律請再寫一次 | 審查 B1、B4：寧可多問一次，不要悄悄判錯 | `engine/grade.py` |
+| D-016 | 2026-12-08 | `/mentor_demo` 示範課：10 題、內容是這個工具怎麼用，走一般加題的路 | 擁有者在協作看板決定 | `bridge/demo.py` |
+| D-017 | 2026-12-08 | AI 看得到的指令最多 12 個（`courses`、`concept_add`、`demo` 只給人打） | SYNOX 對本機模型每輪 12 個工具 | `bridge/commands.py`、`test_finish.py` |

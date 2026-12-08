@@ -91,7 +91,7 @@ SYNOX 用本機模型（Ollama、LM Studio）的話，Video Notes 選 `openai-co
 | `subprocess`（開別的程式） | 執行你設定的 Video Notes（exe 或它的 Python）。**它會連網**（下載影片、呼叫你在 Video Notes 選的 AI 服務、雲端語音辨識如果你選了）——那是 Video Notes 做的事，這個工具本身不連網 |
 | `filesystem:any`（讀 pack 以外的檔案） | 讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`（只讀、只收這種檔名；不改不刪） |
 
-只給擁有者（`access: owner`），只能私訊用。設定 `program` 等於「讓 SYNOX 執行這支程式」：AI 只能代填 `program`（VideoNotes 的檔名、資料夾或 `auto`），而且一定先送確認卡給你按；自動找到的也要確認過才會執行。
+只給擁有者（`access: owner`），只能私訊用。設定 `program` 等於「讓 SYNOX 執行這支程式」，所以 `program` 只收 VideoNotes 的 exe（`VideoNotes….exe`）、`VideoNotes.py`、它的資料夾或 `auto`（自動找到的），不管是你打的還是 AI 代填的；AI 代填（`callers: human, ai`）時一定先送確認卡給你按，其他設定（python、out、timeout、ai、model）只有你本人能改；自動找到的也要確認過才會執行。
 自動找 Video Notes 只看上面列的那些資料夾與 PATH（`filesystem:any`），不執行、不掃整顆硬碟。
 
 ## 資料存哪
@@ -105,7 +105,7 @@ SYNOX 用本機模型（Ollama、LM Studio）的話，Video Notes 選 `openai-co
 
 ## 測試
 
-`tests/test_video_notes.py`：用一支假的 Video Notes（`tests/fixtures/fake_videonotes.py`，只用標準函式庫）跑完整的路——
+`tests/test_video_notes.py`：用一支假的 Video Notes（`tests/fixtures/videonotes_fake/VideoNotes.py`，只用標準函式庫）跑完整的路——
 設定、做筆記、看進度、拿筆記、筆記庫、合併（含 AI 叫的要先按確認卡）、取消、失敗、重開 SYNOX、沒設定、
 工具畫面的讀與動作、打包與裝進空的 SYNOX、跑完不留明文檔。不下載影片、不跑 Whisper、不叫 AI、不開埠。
 另外測自動找（假的家目錄）、`program=auto`（人打與 AI 確認卡）、各種「怎麼修」、`ai=`／`model=` 轉給 Video Notes、`/v2n_fix` 是危險動作。

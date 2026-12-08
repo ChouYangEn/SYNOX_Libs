@@ -1,6 +1,6 @@
 # 🎓 course-teacher（自學家教）
 
-**狀態：v0，`0.1.0-alpha.1`、stage `test`——alpha，尚未實機驗證**（只跑過自動測試，還沒在真的 SYNOX／Telegram 上試過）。
+**狀態：v0，`0.1.0-alpha.3`、stage `test`——alpha，尚未實機驗證**（只跑過自動測試，還沒在真的 SYNOX／Telegram 上試過）。
 
 像一個住在你自己電腦裡的私人家教：幫你把一個領域拆成單元，出題讓你**先自己想**，答完立刻回饋，
 快忘的時候再考一次（間隔複習），並誠實告訴你哪些是真的會了。主要給成人與進階的自學者用。
@@ -14,18 +14,20 @@
 
 | 指令 | 做什麼 |
 |---|---|
-| `/mentor` | 今天要複習幾題、學幾題新的、大約幾分鐘；〔開始〕按鈕；附一行要每天提醒的 `/remind_add` |
+| `/mentor` | 今天要複習幾題、新學哪幾個單元、大約幾分鐘；哪些單元還沒有題目；〔開始〕按鈕；附一行要每天提醒的 `/remind_add` |
+| `/mentor_demo` | 一鍵加一門**示範課**（10 題，內容就是這個工具怎麼用），不用 AI 就能馬上練一場；不要了用 `/mentor_course_rm` 刪 |
 | `/mentor_new <課名> [goal=] [level=beginner／intermediate／advanced] [minutes=] [deadline=YYYY-MM-DD] [lang=] [cat=]` | 開一門課 |
-| `/mentor_courses`、`/mentor_outline [課]` | 我的課、一門課的大綱（單元、概念、各有幾題） |
-| `/mentor_unit_add <課> <單元名> [objectives=a;b] [order=] [cat=]`、`/mentor_concept_add <單元> <概念名> [desc=]` | 加單元、加概念 |
+| `/mentor_courses`、`/mentor_outline [課]` | 我的課、一門課的大綱（單元、概念、各有幾題）；`outline` 沒指定課而且有好幾門＝列出全部的課 |
+| `/mentor_unit_add <課> <單元名> [objectives=a;b] [concepts=甲,乙] [order=] [cat=]`、`/mentor_concept_add <單元> <概念名> [desc=]` | 加單元（可以順便加概念）、加概念 |
 | `/mentor_q_add unit=… kind=… stem=… answer=… check=…`（還有 `choices`、`accept`、`tol`、`explain`、`bloom`、`level`、`concepts`） | 加一題：**過了檢查直接進你的題庫**，沒過留在草稿區並寫原因 |
 | `/mentor_drafts [課]`、`/mentor_q_edit <題號> …`、`/mentor_q_rm ids=…` | 草稿區、改題（改完再檢查；改了答案就當新題）、刪題（危險） |
 | `/mentor_approve <題號,…>` | **只有你本人**：替一題草稿作保（只能蓋過「要人判斷」的檢查，例如雙解不一致；沒答案這種錯不行） |
 | `/mentor_quiz [course=] [unit=] [n=] [mode=mixed／review／new]` | 開一場練習：到期的複習＋新題，一題一則、帶按鈕 |
 | `/mentor_ans <答案>` | **只有你本人**：交這一題的答案（選擇、是非、自評卡直接按按鈕） |
 | `/mentor_rate again／hard／good／easy` | **只有你本人**：自評卡翻面之後評自己記得多少 |
-| `/mentor_next`、`/mentor_stop` | 跳過這一題（不算）、結束這一場 |
-| `/mentor_stats [課]` | 每個單元的正確率、學過幾題、明後天到期幾題、精熟幾個概念 |
+| `/mentor_giveup` | **只有你本人**：這題不會，看解答與詳解（算答錯、明天再考、這一場最後再出一次；不算精熟證據）。題目上的〔🤷 不會，看解答〕按鈕一樣 |
+| `/mentor_next`、`/mentor_stop` | 跳過這一題（不算、不給答案）、結束這一場 |
+| `/mentor_stats [課]`（好幾門課不寫＝每門一行） | 每個單元的正確率、學過幾題、明後天到期幾題、精熟幾個概念 |
 | `/mentor_settings …` | **只有你本人**：每天新題數、複習上限、分鐘、學習日幾點開始、要不要存答案原文、**嚴格度** |
 | `/mentor_course_rm <課> [with_log=yes]` | **只有你本人**：刪整門課（危險） |
 
@@ -34,9 +36,11 @@
 
 ## 怎麼練
 
+0. 第一次用：`/mentor_demo` 加示範課，`/mentor` 按〔開始〕練一場，十分鐘就知道怎麼用。
 1. 跟 AI 說想學什麼、每天有多少時間 → 它開課、排單元、出題（每題都會被檢查；過了的直接進**你自己的**題庫，標「AI 出的」）。
 2. 每天 `/mentor` → 按〔開始〕→ 一題一題作答：選擇、是非按按鈕，其他用 `/mentor_ans`。
 3. 答錯：還有機會就再想一次（不會先告訴你答案）；機會用完才給正解與詳解，這題在這一場最後再出一次。
+   完全不會：按〔🤷 不會，看解答〕，直接看解答學起來（算答錯）。
 4. 排程是固定階梯：答對的間隔 1 → 3 → 7 → 16 → 35 → 80 → 180 天，答錯回到明天。「學習日」從凌晨 4 點算（可以改）。
 
 **建議在新的對話裡練習**：出題的那段對話裡，AI 看過答案。
@@ -54,7 +58,7 @@
 
 ## 答案不會先給 AI
 
-- 交答案、自評、作保、設定、刪整門課只收你本人（`pack.json` 的 `callers`，SYNOX 在執行時擋，AI 的工具清單裡也沒有）。
+- 交答案、看解答、自評、作保、設定、刪整門課只收你本人（`pack.json` 的 `callers`，SYNOX 在執行時擋，AI 的工具清單裡也沒有）。
 - AI 叫得到的指令回的字裡**沒有**題庫的答案、接受清單、詳解；跟目前這一題有關的只有「第幾題、什麼題型、交了幾次、狀態」。
   草稿區給 AI 看時，只有「AI 自己寫、還沒進過題庫」的草稿附答案；你出的題、進過題庫的題一律不附。
 - AI 只能改（`q_edit`）自己出、還沒進過題庫、不在這一場練習裡的草稿；其他的題由你本人改。
@@ -97,3 +101,10 @@ AI 出的題會標「AI 出的」，覺得有錯就改或刪。
 
 信心與校準、三層提示、放棄並看解答、錯題回報、教材來源與逐字核對（v0.5）；FSRS、概念圖、診斷、單位與數學式（v1）；
 家教模式、自由作答、完整畫面、匯入（v2）。完整規劃：`docs/course-teacher/PLAN.md`。
+
+## 小模型（本機、約 9k context）
+
+SYNOX 對本機模型每輪最多給 12 個工具。這個工具給 AI 的剛好 12 個（`today`、`new`、`outline`、`unit_add`、`q_add`、`q_edit`、`q_rm`、
+`drafts`、`quiz`、`next`、`stop`、`stats`）：說到觸發字（學習、複習、考我、小考、測驗、出題、練習題、我想學、家教、背單字、背起來、學得怎樣）
+時一個都不會被擠掉。`/mentor_courses`、`/mentor_concept_add`、`/mentor_demo` 只給人打（`outline`、`unit_add concepts=` 代替）。
+AI 拿到的每個結果都在 600 字以內（`tests/course_teacher/test_finish.py`）。

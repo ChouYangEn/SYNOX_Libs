@@ -177,7 +177,7 @@ tests/test_<名字>.py          測試（第 4 節）
 | `category` | 工具（資料夾名） |
 |---|---|
 | 記錄與日記 | notes、bullet、diary |
-| 時間與待辦 | todo、calendar、habits、workday、google-calendar、todoist、apple-reminders |
+| 時間與待辦 | todo、calendar、habits、workday、google-calendar、apple-reminders（todoist 2026-12 併進 todo） |
 | 錢 | money、google-sheets |
 | 生活資訊 | weather、road、speech |
 | 學習與興趣 | course-teacher、guitar、video-notes |

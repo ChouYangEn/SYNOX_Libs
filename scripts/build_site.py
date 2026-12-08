@@ -467,6 +467,8 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
     urls = online_urls(root)
     online = t["online_url"]
     version = t["version"]
+    download = links.download_versions(root).get(t["name"], version)      # 發佈頁上有的那一版（docs/released.json）
+    dev_note = (f"這一版 v{version} 還在開發、還沒放上發佈頁，現在下載到的是 v{download}。" if download != version else "")
     return {
         "generated_note": generated_note("scripts/site_tool_template.html"),
         "title": t["title"], "full_title": t["full_title"], "emoji": t["emoji"], "name": t["name"], "version": version,
@@ -478,7 +480,8 @@ def tool_page_data(t: dict, blocks: dict, root: str = ROOT) -> dict:
         "about": paragraphs("about", "about"), "needs": paragraphs("needs", "needs"), "setup": paragraphs("setup", "setup"),
         "install": paragraphs("install", "install"), "ai": paragraphs("ai", "ai"),
         "facts": "".join(facts).rstrip("\n"), "status_items": status.rstrip("\n"),
-        "pack_file": links.pack_file(t["name"], version), "pack_url": links.pack_url(t["name"], root=root),
+        "pack_file": links.pack_file(t["name"], download), "pack_url": links.pack_url(t["name"], root=root),
+        "dev_note": dev_note,
         "tools_url": links.tools_url(root=root), "tools_zip": links.tools_zip(root), "tag": links.release_tag(root),
         "readme_url": readme_url(t["name"]), "source_url": f"{links.REPO_URL}/tree/main/packs/{t['name']}",
         "overview_url": urls.get(INDEX_PAGE, "index.html"), "online_url": online,

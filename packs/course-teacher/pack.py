@@ -35,7 +35,7 @@ def install(app, pack):
     for cmd in commands.table(Field, kit.checks):
         nodes[cmd.name] = kit.command(group, cmd.name, _handler(pack, cmd, g), cmd.summary, fields=cmd.fields,
                                       positional=cmd.positional, effect=EFFECTS[cmd.effect], default=cmd.default,
-                                      ai=not cmd.human)
+                                      ai=cmd.ai and not cmd.human)
     try:
         app.registry.bind_callback(views.PREFIX, nodes["ans"].path, _on_button(pack, g))
     except ValueError:
@@ -90,7 +90,17 @@ def _emit(api, chat_id, reply, via_ai):
         if text:
             api.send_message(chat_id, text, reply_markup=markup)
     if via_ai and reply.ai is not None:
-        api.send_message(chat_id, AI_LINE + json.dumps(reply.ai, ensure_ascii=False, separators=(",", ":")))
+        api.send_message(chat_id, AI_LINE + json.dumps(compact(reply.ai), ensure_ascii=False, separators=(",", ":")))
+
+
+def compact(value):
+    """給 AI 的精簡 JSON 再瘦一點（小模型的 context 很小）：拿掉空的欄位（None、""、[]、{}）；False 與 0 有意思，留著。"""
+    if isinstance(value, dict):
+        out = {k: compact(v) for k, v in value.items()}
+        return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+    if isinstance(value, list):
+        return [compact(v) for v in value]
+    return value
 
 
 def _button_locks(pack, user, chat_id, docs):
@@ -107,7 +117,7 @@ class _Clicker:
 
 
 def _on_button(pack, g):
-    """按鈕：mt:go（開始／繼續）、mt:<場次>:<nonce>:<動作>。按的人一定是本人（綁在 ans 上，SYNOX 先 authorize）。"""
+    """按鈕：mt:go（開始／繼續）、mt:<場次>:<nonce>:<動作>（a/t 作答、f 翻面、r 自評、g 看解答、s 跳過、x 結束）。按的人一定是本人（綁在 ans 上，SYNOX 先 authorize）。"""
     def on_button(api, cb):
         user = cb.clicker_id
         docs = Docs(pack.store.of(user))
@@ -166,6 +176,9 @@ def _act(api, cb, ctx, data):
     elif act[:1] == "r" and act[1:] in ("1", "2", "3", "4") and item.get("kind") == "self":
         api.remove_buttons(cb.chat_id, cb.message_id)
         return commands.rate(ctx, {"grade": ("again", "hard", "good", "easy")[int(act[1:]) - 1]})
+    elif act == "g" and item.get("kind") != "self":
+        api.remove_buttons(cb.chat_id, cb.message_id)
+        return commands.giveup(ctx, {})
     elif act == "s":
         api.remove_buttons(cb.chat_id, cb.message_id)
         return commands.next_(ctx, {})

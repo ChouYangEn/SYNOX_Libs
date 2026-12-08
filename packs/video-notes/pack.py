@@ -229,6 +229,21 @@ def ai_steps(help_url=""):
     return lines
 
 
+def ai_summary(checks):
+    """--check 的 AI 項目 → 給人看的一兩行。Video Notes 的 --check 只說「哪幾家有金鑰」與「選用的那家不能用」，
+    不說選的是哪一家（openai-compat、Claude 訂閱能用時都不會出現），所以不猜「目前選用」。"""
+    ai = [c for c in checks if isinstance(c, dict) and str(c.get("name", "")).startswith("AI")]
+    label = lambda c: str(c.get("name", "")).split("：", 1)[-1]
+    out = []
+    broken = [label(c) for c in ai if c.get("level") == "error"]
+    if broken:
+        out.append("目前選用的 AI 沒準備好：" + "、".join(broken[:2]))
+    ready = [label(c) for c in ai if c.get("level") != "error" and "沒選用" not in str(c.get("message", ""))]
+    if ready:
+        out.append("有金鑰的 AI 服務：" + "、".join(ready[:4]) + "（實際選哪個看 Video Notes 的設定頁，或用 /v2n_setup ai=… 指定）")
+    return out
+
+
 def check_fixes(checks, platform=None, help_url=""):
     """--check 沒過的項目 → 一行一行怎麼修（ffmpeg、JS 環境、yt-dlp、AI…）。"""
     platform = sys.platform if platform is None else platform
@@ -255,25 +270,33 @@ def check_fixes(checks, platform=None, help_url=""):
     return out
 
 
+def program_problem(program):
+    """program 只收 VideoNotes 的 exe／VideoNotes.py／資料夾（設定＝SYNOX 之後會執行哪支程式）。回 None＝可以；回字＝白話哪裡不行。
+    不分誰下的：AI 代填時 SYNOX 先送確認卡，按 ✅ 之後執行的身分是「人按的」，工具分不出來，所以人打的也照這條。"""
+    path = (program or "").strip().strip('"').strip("'")
+    if not path or path in ("-", "清除", "none") or path.lower() in AUTO_WORDS:
+        return None
+    if not os.path.exists(path):
+        return f"🎬 找不到這個位置：{path}（請確認路徑；是 exe 就連檔名一起給）"
+    if os.path.isdir(path):
+        return None
+    name = os.path.basename(path).lower()
+    if name.startswith("videonotes") and name.endswith((".exe", ".py")):
+        return None
+    if name in ("videonotes", "video-notes") and os.access(path, os.X_OK):
+        return None                             # PATH 上的啟動檔（Linux／macOS）
+    return "🎬 這不像 Video Notes（檔名要是 VideoNotes….exe 或 VideoNotes.py，或給它的資料夾）。"
+
+
 def ai_program_problem(values):
-    """AI 代使用者設定位置時的檢查（給 AI 的只有 program）。回 None＝可以；回字＝白話哪裡不行。
-    只收 VideoNotes 的 exe／VideoNotes.py／資料夾，不收別的程式（設定決定 SYNOX 會執行哪支程式）。"""
+    """AI 代使用者設定位置時的檢查（給 AI 的只有 program）。回 None＝可以；回字＝白話哪裡不行。"""
     extra = sorted(k for k in values if k != "program")
     if extra:
         return "🎬 AI 只能設定 program（Video Notes 在哪）；" + "、".join(extra) + " 請你自己用 /v2n_setup 設。"
     path = (values.get("program") or "").strip().strip('"').strip("'")
     if not path:
         return "🎬 請給 Video Notes 的位置（它的 exe、VideoNotes.py，或它的資料夾），或 auto＝用自動找到的。"
-    if path.lower() in AUTO_WORDS:
-        return None
-    if not os.path.exists(path):
-        return f"🎬 找不到這個位置：{path}（請對方確認路徑；是 exe 就連檔名一起給）"
-    if os.path.isdir(path):
-        return None
-    name = os.path.basename(path).lower()
-    if name.startswith("videonotes") and name.endswith((".exe", ".py")):
-        return None
-    return "🎬 這不像 Video Notes（檔名要是 VideoNotes….exe 或 VideoNotes.py，或給它的資料夾）。"
+    return program_problem(path)
 
 
 def parse_envelope(text):
@@ -942,6 +965,8 @@ def install(app, pack):
                     value = seen["found"][0]
                 if value and not os.path.exists(value):
                     raise Problem(f"🎬 找不到：{value}")
+                if key == "program" and program_problem(value):
+                    raise Problem(program_problem(value))
                 updates[key] = value
         if "ai" in values:
             value = values["ai"].strip()
@@ -993,10 +1018,7 @@ def install(app, pack):
         for c in bad[:15]:
             mark = "❌" if c.get("level") == "error" else "⚠️"
             lines.append(f"{mark} {c.get('name', '')}：{str(c.get('message', ''))[:200]}")
-        chosen = [c for c in checks if isinstance(c, dict) and str(c.get("name", "")).startswith("AI")
-                  and "沒選用" not in str(c.get("message", ""))]
-        if chosen:                              # Video Notes 自己選的 AI 服務（「未設定（目前沒選用）」的不算）
-            lines.append("目前選用的 AI（Video Notes 的設定）：" + "、".join(str(c.get("name", "")).split("：", 1)[-1] for c in chosen[:3]))
+        lines += ai_summary(checks)
         s = settings(user)
         if s.get("ai"):
             lines.append(f"這個工具叫它時指定：ai={s['ai']}" + (f"、model={s['model']}" if s.get("model") else ""))

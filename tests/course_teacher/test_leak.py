@@ -29,9 +29,9 @@ def setup(r):
 
 
 SWEEP = (
-    q("today"), q("courses"), q("outline", course="c1"), q("outline", course="不存在"), q("drafts"), q("drafts", course="c1"),
+    q("today"), q("outline"), q("outline", course="c1"), q("outline", course="不存在"), q("drafts"), q("drafts", course="c1"),
     q("stats"), q("stats", course="c9"), q("new", title="假的外洩測試課"), q("unit_add", course="c9", title="x"),
-    q("concept_add", unit="u9", name="x"), q("q_add", unit="u1", kind="bogus", stem="x"),
+    q("unit_add", course="c9", title="x", concepts="y"), q("q_add", unit="u1", kind="bogus", stem="x"),
     q("q_edit", id="q999", stem="x"), q("q_edit", id="q1"),
 )
 

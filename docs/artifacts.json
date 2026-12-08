@@ -4,13 +4,13 @@
     {"title": "SYNOX 工具庫（入口）", "url": "https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL", "local": "docs/site/index.html", "tool": null, "made_by": "手寫", "rev": "2026-12-08.10", "lock": ""},
     {"title": "SYNOX 衣櫃", "url": "https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR", "local": "docs/site/wardrobe.html", "tool": null, "made_by": "scripts/build_costumes.py page（樣板 scripts/wardrobe_template.html）", "rev": "2026-12-02.4", "lock": ""},
     {"title": "隨手記", "url": "https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh", "local": "docs/site/notes.html", "tool": "notes", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
-    {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
+    {"title": "待辦", "url": "https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961", "local": "docs/site/todo.html", "tool": "todo", "made_by": "手寫", "rev": "2026-12-08.2", "lock": ""},
     {"title": "記帳", "url": "https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d", "local": "docs/site/money.html", "tool": "money", "made_by": "手寫", "rev": "2026-12-08.2", "lock": ""},
     {"title": "行事曆", "url": "https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5", "local": "docs/site/calendar.html", "tool": "calendar", "made_by": "手寫", "rev": "2026-12-02.6", "lock": ""},
     {"title": "子彈筆記", "url": "https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3", "local": "docs/site/bullet.html", "tool": "bullet", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "每日日記", "url": "https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt", "local": "docs/site/diary.html", "tool": "diary", "made_by": "手寫", "rev": "2026-12-02.4", "lock": ""},
     {"title": "Notion", "url": "https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ", "local": "docs/site/notion.html", "tool": "notion", "made_by": "手寫", "rev": "2026-12-02.6", "lock": ""},
-    {"title": "Todoist", "url": "https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw", "local": "docs/site/todoist.html", "tool": "todoist", "made_by": "手寫", "rev": "2026-12-02.6", "lock": ""},
+    {"title": "Todoist（已合併到待辦）", "url": "https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw", "local": "docs/site/todoist.html", "tool": null, "made_by": "手寫（下架通知）", "rev": "2026-12-08.2", "lock": ""},
     {"title": "Google 日曆", "url": "https://claude.ai/artifact/NyhRhPrRL1n9NMMbMEv3mx", "local": "docs/site/google-calendar.html", "tool": "google-calendar", "made_by": "手寫", "rev": "2026-12-02.6", "lock": ""},
     {"title": "Apple 提醒事項", "url": "https://claude.ai/artifact/Jm4tdCTZdaQ1mc1waTatYp", "local": "docs/site/apple-reminders.html", "tool": "apple-reminders", "made_by": "手寫", "rev": "2026-12-02.6", "lock": ""},
     {"title": "Google 試算表（只加列）", "url": "https://claude.ai/artifact/H74Xn3PdwzCsseG9dEkq1r", "local": "docs/site/google-sheets.html", "tool": "google-sheets", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
@@ -23,10 +23,10 @@
     {"title": "路況", "url": "https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj", "local": "docs/site/road.html", "tool": "road", "made_by": "手寫", "rev": "2026-12-08.6", "lock": ""},
     {"title": "語音", "url": "https://claude.ai/artifact/8sQFAFD8P2hWz2hq6D3T6a", "local": "docs/site/speech.html", "tool": "speech", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "USB 鑰匙", "url": "https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4", "local": "docs/site/usb-keys.html", "tool": "usb-keys", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
-    {"title": "影片筆記", "url": "https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo", "local": "docs/site/video-notes.html", "tool": "video-notes", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-08.2", "lock": ""},
+    {"title": "影片筆記", "url": "https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo", "local": "docs/site/video-notes.html", "tool": "video-notes", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-08.4", "lock": ""},
     {"title": "天氣與穿衣", "url": "https://claude.ai/artifact/ER354vSaimgmJuRZPba42H", "local": "docs/site/weather.html", "tool": "weather", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
     {"title": "工作區", "url": "https://claude.ai/artifact/AnVu5pm15GSH5bwsEijq82", "local": "docs/site/workspace.html", "tool": "workspace", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.6", "lock": ""},
-    {"title": "自學家教", "url": "https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn", "local": "docs/site/course-teacher.html", "tool": "course-teacher", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-02.4", "lock": ""}
+    {"title": "自學家教", "url": "https://claude.ai/artifact/Jq3swBan7XNDkvxQfoetmn", "local": "docs/site/course-teacher.html", "tool": "course-teacher", "made_by": "手寫", "rev": "2026-12-08.2", "lock": ""}
   ],
   "unpublished": [
     {"title": "要上班嗎", "local": "docs/site/workday.html", "tool": "workday", "made_by": "scripts/build_site.py（產生）", "rev": "2026-12-03.0", "lock": ""}

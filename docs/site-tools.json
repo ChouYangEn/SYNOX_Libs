@@ -1,15 +1,14 @@
 {
   "說明": "工具在公開頁上的字，scripts/build_site.py 讀：入口頁（docs/site/index.html）的卡片，和產生的工具頁（沒有手寫頁的工具，docs/site/<名字>.html）。不打包進 .synoxpack，所以改這裡不用升工具的 version。每一欄都可以不寫：卡片的欄位（emoji、name、line、example、status、network）沒寫就用 pack.json 的 site 區塊，再沒有就從 pack.json 猜（title 的 emoji 與名字、summary、help 的第一個範例、capabilities 有沒有 network）。產生的工具頁還收：default（哪一個 help 指令是群組的預設、打 /群組）、examples（{指令: 範例}，換掉 help 的範例）、effects（{指令: read／write／danger}，跟 SYNOX 宣告的一樣，測試會比）、commands（help 沒寫指令時的清單：[打的字, 做什麼, read／write／danger]）、disclaimer（非官方聲明）、about（這是什麼，一段一個）、needs（要先準備）、facts（資料與安全：[圖示, 標題, 內容]）、net（連不連網那一條後面的細節）、notes（現在的狀態）；字裡可以寫 `程式碼`、**粗體**、[字](https://網址)。有 about 的頁就不再標「說明頁還沒寫」。欄位與優先順序見 docs/CONTRIBUTING-TOOLS.md「公開頁上的樣子」。order：卡片順序（沒列的照 pack.json 的 order、再照名字排在後面）。",
-  "order": ["notes", "todo", "money", "calendar", "bullet", "diary", "notion", "todoist", "google-calendar", "google-sheets", "apple-reminders", "usb-keys"],
+  "order": ["notes", "todo", "money", "calendar", "bullet", "diary", "notion", "google-calendar", "google-sheets", "apple-reminders", "usb-keys"],
   "tools": {
     "notes": {"line": "記一筆、找、刪", "example": "/note 買牛奶"},
-    "todo": {"line": "重要度、專案、到期日、打勾完成", "example": "/todo !! 繳電費 明天", "status": "網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過"},
+    "todo": {"line": "重要度、專案、到期日、打勾完成、改期；預設存在這台電腦，也可以改接你的 Todoist", "example": "/todo !! 繳電費 明天", "status": "Todoist 併進來了（0.2.0）；只在自動測試裡跑過，還沒實機試過", "network": false},
     "money": {"line": "支出、收入、轉帳、預算、信用卡、週月檢討，附完整的記帳畫面", "example": "/money 120 午餐", "status": "還沒在真的 SYNOX／Telegram 上實機試過"},
     "calendar": {"line": "存在這台電腦的行程，可以匯出給別的日曆用", "example": "/cal 明天 14:00 看牙醫", "status": "網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過"},
     "bullet": {"line": "快速記錄、今天、月誌、搬到今天", "example": "/bj • 買牛奶", "status": "網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過"},
     "diary": {"name": "每日日記", "line": "挑題組寫一篇（靈修、心情、反思、工作），做成一頁 HTML 或一張卡片", "example": "/diary 今天很好", "status": "還沒在真的 SYNOX／Telegram 上實機試過"},
     "notion": {"line": "搜尋、讀頁面、加一列、改欄位", "example": "/notion 會議", "status": "還沒真的連上去測過，只用假資料試過"},
-    "todoist": {"line": "看、加、完成、改期 Todoist 的待辦", "example": "/todoist !! 繳電費 明天", "status": "還沒真的連上去測過，只用假資料試過"},
     "google-calendar": {"line": "看今天／這週、加行程、刪行程", "example": "/gcal 明天 14:00 看牙醫", "status": "還沒真的連上去測過，只用假資料試過"},
     "apple-reminders": {"line": "看、加、完成提醒事項（新版 iCloud 的讀不到）", "example": "/applerem_add 買牛奶", "status": "還沒真的連上去測過，只用假資料試過"},
     "usb-keys": {"line": "把隨身碟登記成鑰匙，選一把鎖訊息或檔案；解開時那支碟要插著", "example": "/usb_keys", "status": "還沒在真的隨身碟上實機試過，只用假的隨身碟試過；要另外裝 usbtether 函式庫", "net": "這裡會執行的是它用的 usbtether 函式庫：在 Windows 用 PowerShell 讀隨身碟的硬體資訊；不連網、不開網路埠。"},
@@ -125,7 +124,7 @@
         ["📤", "資料送到哪", "影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。"],
         ["🔒", "存在哪", "設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。"],
         ["📂", "讀哪些檔", "只讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`，不改不刪（所以安裝報告會列 `filesystem:any`）。"],
-        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 你本人打就直接生效；AI 只能代填 `program`（VideoNotes 的路徑或 `auto`），而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。自動找到的也要你確認過才會執行。"]
+        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 你本人打就直接生效；`program` 不管誰給，都只收 VideoNotes 的 exe／VideoNotes.py、資料夾或 `auto`（自動找到的）；AI 只能代填 `program`，而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。自動找到的也要你確認過才會執行。"]
       ],
       "notes": [
         "**🔧 test**：在 Linux 上用**真的** Video Notes 原始碼（v2.2.0-alpha.2）＋真的 SYNOX 跑通過：沒裝→安裝步驟、自動找到、AI 代設（確認卡）、檢查與怎麼修、做一支本機影片的筆記、拿筆記、筆記庫。AI 與雲端語音辨識用本機的假服務代替；**還沒在 Windows 與真的 AI 服務上試過**。",

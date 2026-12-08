@@ -138,7 +138,7 @@ def test_manifest_is_public_owner_only_and_honest():
     m = synox_manifest.read(FOLDER, strict=True)
     assert "publish" not in m.raw and NAME in PACK_NAMES
     assert m.access == "owner" and m.surfaces == ["dm"] and m.data == "user" and m.storage == "vault"
-    assert m.group == "resetter" and m.stage == "test" and m.version.endswith("-alpha.1")
+    assert m.group == "resetter" and m.stage == "test" and m.version.endswith("-alpha.2")
     assert m.capabilities == ["subprocess"]                      # 最小：只經 JobRunner 叫別的程式
     report = synox_scan.scan(m)
     assert report.problems(m) == [], report.problems(m)
