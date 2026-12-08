@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">
-<meta name="artifact-rev"  content="2026-12-08.8">
+<meta name="artifact-rev"  content="2026-12-08.10">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -228,7 +228,7 @@ footer a{color:var(--sub)}
 const R="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/",A="https://claude.ai/artifact/";
 const M="伺服器版也能用",S="單人用";
 // 擁有者實機試過的版本；卡片的版本在清單裡才標「實測通過」，升版後自動拿掉（repo 裡是 docs/site-tools.json 的 verified）
-const V={"guitar":["0.4.0-alpha.1","0.4.0"]};
+const V={"guitar":["0.4.0-alpha.1","0.4.0"],"road":["0.1.0-alpha.1","0.1.1-alpha.1"]};
 // [圖示, 名字, 一句話, 試試, 誰, 上網(0 不用/1 要/2 執行別的程式), 階段(a/t), 備註, 檔名, 說明頁, 說明頁還沒寫]
 const T=[
 ["📒","隨手記","記一筆、找、刪","/note 買牛奶",M,0,"a","能用，但還沒有人長期用過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","notes-0.1.2","NpYbd3FtMAkXmASXc1pJzh"],
@@ -253,7 +253,7 @@ const T=[
 ["🍎","Apple 提醒事項","看、加、完成提醒事項（新版 iCloud 的讀不到）","/applerem_add 買牛奶",S,1,"a","只用假資料試過；下一版 0.1.3-alpha.1 開發中（只補工具分類）","apple-reminders-0.1.2","Jm4tdCTZdaQ1mc1waTatYp"],
 ["💼","要上班嗎","今天要不要上班：照政府辦公日曆或你存的班表回答；也能替伴侶、家人記輪班與月班表","/workday 明天",S,1,"t","只用假資料試過，還沒在真的 SYNOX 上試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","workday-0.1.0-alpha.1","https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/workday/README.md"],
 ["🌤️","天氣與穿衣","天氣與預報、依體感給穿衣建議、空氣品質、颱風假停班停課（公開資料，免金鑰）","/wx 台北",S,1,"a","只用假資料試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","weather-0.1.0-alpha.1","ER354vSaimgmJuRZPba42H"],
-["🚗","路況","台灣國道即時路況、事故施工、起點到終點的行車時間；常用路線一次查","/road 國1 北 林口 五股",S,1,"a","基本查詢擁有者已實機試過（0.1.0）；下一版 0.1.1-alpha.1 開發中（設定值檢查、指令說明看得懂），等實機重測","road-0.1.0-alpha.1","L5GGRx383dKj12TjQhUATj"],
+["🚗","路況","台灣國道即時路況、事故施工、起點到終點的行車時間；常用路線一次查","/road 國1 北 林口 五股",S,1,"a","0.1.1-alpha.1 已由擁有者在真機用真實路況資料試過，可以用；發佈頁目前可下載的是 0.1.0-alpha.1，下一版 0.1.1-alpha.1（設定值檢查、指令說明看得懂）等發佈","road-0.1.0-alpha.1","L5GGRx383dKj12TjQhUATj"],
 ["🎙️","語音","文字唸成音檔、音檔轉成文字或字幕；Azure、OpenAI、Google 任選，用你自己的金鑰","/speech 今天天氣很好",S,1,"a","只用假資料試過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","speech-0.1.0-alpha.1","8sQFAFD8P2hWz2hq6D3T6a"],
 ["🖼️","網頁轉長圖","把網址或資料夾裡的網頁檔截成一整張不截斷的長圖","/snap file=report.html",S,1,"a","還沒在真的 SYNOX 上試過，只用 Edge 實測過；下一版 0.1.0-alpha.2 開發中（只補工具分類）","html-snap-0.1.0-alpha.1","QFSfSdudvkYrXUdNE68NUU",1]];
 const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -287,6 +287,6 @@ bind("#seg",b=>f=b.dataset.f);bind("#seg2",b=>nf=b.dataset.n);
 q.addEventListener("input",draw);draw();
 }
 </script>
-<p class="stamp in" style="font:10px/1.6 var(--mono);color:var(--sub);opacity:.55;padding-bottom:28px;word-break:break-all" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>98ef4e1442 · 2026-12-08</span></p>
+<p class="stamp in" style="font:10px/1.6 var(--mono);color:var(--sub);opacity:.55;padding-bottom:28px;word-break:break-all" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>7117a0e989 · 2026-12-08</span></p>
 </body>
 </html>

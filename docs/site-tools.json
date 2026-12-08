@@ -119,6 +119,7 @@
     },
 
     "road": {
+      "verified": ["0.1.1-alpha.1"],
       "default": "now",
       "status": "只用假資料試過，還沒在真的 SYNOX 上試過",
       "disclaimer": "這不是交通部高速公路局、TDX（交通部運輸資料流通服務）或 Google 的官方工具，與它們沒有關係；Google 是 Google LLC 的商標。路況、事故與施工資訊**以官方公告與現場標示為準**。",

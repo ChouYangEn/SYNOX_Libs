@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">
-<meta name="artifact-rev"  content="2026-12-08.4">
+<meta name="artifact-rev"  content="2026-12-08.6">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -195,7 +195,7 @@ footer .made { flex-basis: 100%; }
     <p class="lede">在聊天裡查台灣國道：某一段現在的車速、要開多久、有沒有事故施工；從 A 開車到 B 要多久；常查的路存起來一次查。</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha</span>
-      <span class="badge good">✓ 基本查詢已實機（0.1.0-alpha.1）</span>
+      <span class="badge good">✓ 實測通過（0.1.1-alpha.1）</span>
       <span class="badge">國道路況免金鑰</span>
       <span class="badge">要連網</span>
       <span class="badge" title="只有安裝 SYNOX 的那個人能用；伺服器版的其他人看不到">👤 單人用</span>
@@ -205,7 +205,7 @@ footer .made { flex-basis: 100%; }
 
 <div class="release" aria-label="版本與狀態">
   <div><b>0.1.0</b><span>基本查詢擁有者實機試過，發佈頁可下載</span></div>
-  <div><b>0.1.1</b><span>開發中：設定先檢查、說明看得懂；等實機重測</span></div>
+  <div><b>0.1.1</b><span>實測通過（0.1.1-alpha.1）：真實路況資料查得到；尚未發佈，發佈頁還是 0.1.0</span></div>
   <div><b>8</b><span>個指令，都附對話示範</span></div>
 </div>
 
@@ -221,7 +221,7 @@ footer .made { flex-basis: 100%; }
 <!-- ================================================================ 使用者親測（每個工具頁都有這一區） -->
 <section id="tested" class="tested">
   <h2>使用者親測</h2>
-  <p class="intro">擁有者在真的 SYNOX 上用過的結果。之後實測的對話會照吉他頁的方式重畫在這裡。</p>
+  <p class="intro">擁有者在真的 SYNOX 上用過的結果，對話照吉他頁的方式畫在這裡。</p>
   <div class="cases">
     <div class="case">
       <p class="case-h">實測 1 · 基本查詢 <small>0.1.0-alpha.1 · /road 等</small></p>
@@ -231,10 +231,24 @@ footer .made { flex-basis: 100%; }
       </ul>
     </div>
     <div class="case">
-      <p class="case-h">0.1.1-alpha.1 重測清單 <small>等擁有者實機</small></p>
+      <p class="case-h">實測 2 · 真實路況資料 <small>實機・真實路況資料・0.1.1-alpha.1 · /road</small></p>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/road 國1 北 林口 五股</div></div>
+        <div class="row bot"><div class="bubble wide txt">🚗 國道1號 北向 林口→五股（3 段，8.4 公里）
+約 9 分 17 秒・平均 54 km/h・🟡 車多
+🟡 林口→泰山轉接道 46 km/h・6 分 45 秒
+🟢 泰山轉接道→高公局 82 km/h・1 分 13 秒
+🟡 高公局→五股 77 km/h・1 分 19 秒
+
+資料時間 17:42（高速公路局開放資料）</div></div>
+        <figcaption>擁有者在真的 SYNOX、用真實的高速公路局開放資料查到的結果（公開的路況資料）。這次真資料驗過了：段數、車速、時間都查得到。</figcaption>
+      </figure>
+    </div>
+    <div class="case">
+      <p class="case-h">0.1.1-alpha.1 重測清單 <small>8 項代測通過；真實資料已實機</small></p>
       <ul class="found">
         <li><i class="tag ai">代測通過</i><span><b>8 項都照預期</b>：在真的 SYNOX 程式裡、用假的路況資料跑過 <code>/road_set road 〈地名〉</code>、<code>/road_set road 國1</code>、<code>/road_set</code>、<code>/road_settings</code>、<code>/road_save</code>、<code>/road_rm</code>、<code>/road_eta</code>、<code>/road 國1 北 林口 五股</code>；下面的對話示範就是那次跑出來的。</span></li>
-        <li><i class="tag note">還沒驗</i><span><b>真的即時資料</b>：代測的機器連不到高速公路局的網站，所以真資料這次沒驗；0.1.0 實機查得到。</span></li>
+        <li><i class="tag ok">實機通過</i><span><b>真的即時資料</b>：代測的機器連不到高速公路局的網站，所以代測沒驗；擁有者之後在真的機器上查到了（見上面實測 2）。</span></li>
       </ul>
     </div>
   </div>
@@ -402,7 +416,7 @@ Google：到 Google Cloud Console 建專案、啟用「Routes API」、在「憑
 <section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><b>🧪 alpha</b>：0.1.0-alpha.1 的基本查詢擁有者實機試過；0.1.1-alpha.1（設定先檢查、說明看得懂）只在假資料上代測過，等實機重測。</li>
+    <li><b>🧪 alpha・✓ 實測通過</b>：0.1.0-alpha.1 與 0.1.1-alpha.1 的基本查詢，擁有者都在真的 SYNOX、用真實路況資料試過（見上面「使用者親測」）；設定先檢查、說明看得懂這幾項還只在假資料上代測過。</li>
     <li>TDX、Google 的行車時間都還沒拿真的金鑰試過；TDX 的開車參數是照文件寫的，查不到時改用 <code>/road_set provider google</code>。</li>
     <li>只有國道與高公局管的快速公路；路況是「現在」的，沒有預測。交流道名稱照高速公路局的叫法，寫錯時回覆會列出有哪些。</li>
     <li>完整的寫法、設定與常見問題，看 <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/road/README.md" target="_blank" rel="noopener">README</a>。</li>
@@ -416,7 +430,7 @@ Google：到 Google Cloud Console 建專案、啟用「Routes API」、在「憑
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
   <span class="made">示範輸出由 v0.1.1-alpha.1 程式實際執行產生</span>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">線上版 <a href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj</a> · 本機版 docs/site/road.html · 頁面版本 <span data-stamp>5b67d64bcb · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">線上版 <a href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj</a> · 本機版 docs/site/road.html · 頁面版本 <span data-stamp>de4cddc717 · 2026-12-08</span></p>
 
 </div>
 <script>
