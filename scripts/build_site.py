@@ -499,7 +499,9 @@ def _blank(text: str) -> str:
 
 def outputs(root: str = ROOT) -> dict:
     """{本機檔（相對 root）: 產生器現在的輸出（頁面版本留空）}。"""
-    out = {INDEX_PAGE: index_html(root)}
+    out = {}
+    if not is_hand_written(os.path.join(root, INDEX_PAGE)):   # 入口頁線上版改版後是手寫頁（沒有 GENERATED 那行）：不再覆蓋
+        out[INDEX_PAGE] = index_html(root)
     for t in tools(root):
         if not t["hand_written"]:
             out[t["local"]] = tool_html(t, root)

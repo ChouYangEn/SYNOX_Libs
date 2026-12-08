@@ -29,6 +29,7 @@ PY="$SYNOX_HOME/.venv/bin/python"           # 先 python3 -m venv "$SYNOX_HOME/.
 - 工具的版本或狀態（實測通過、alpha、發佈）一改，**同一次就要更新所有相關線上頁**，不用等人提醒：
   查 [docs/artifacts.json](docs/artifacts.json)，`tool` 是這個工具的頁＋入口頁（`docs/site/index.html`）；
   先改本機正本 `docs/site/*.html`（產生的頁改樣板／產生器），rev 照 [docs/ARTIFACTS.md](docs/ARTIFACTS.md) 用 `scripts/artifact_meta.py` 記，再發佈；沒發佈的頁在交接單列出來。
+  線上頁比本機新時，先把線上版拉回本機（docs/site）再改，見 artifact-sync-protocol。
 - 測試不連網、不開埠、不叫 AI；接外面服務用假 HTTP。
 - **全部用假資料**：不寫真名、信箱、帳號、金額、本機路徑、token、私鑰。不需要也不准拿任何私人資料或金鑰。
 - 對 SYNOX `dev` 的測試應該全綠；`synox_bot`／`host_bot` 會先替每個工具寫 `packs.lock`（SYNOX 不載入沒上鎖的工具），不要在測試裡繞過它，也不要為了變綠改既有測試的期望。

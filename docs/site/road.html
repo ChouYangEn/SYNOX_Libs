@@ -7,7 +7,6 @@
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- generated: scripts/build_site.py（樣板 scripts/site_tool_template.html；資料 packs/*/pack.json、docs/site-tools.json、docs/artifacts.json）。不要手改這一頁：改樣板或資料，再跑 python scripts/build_site.py。 -->
 <title>路況 · SYNOX 工具</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +137,7 @@ footer a { color: var(--muted); }
   <div class="tile" aria-hidden="true">🚗</div>
   <div>
     <h1>路況</h1>
-    <p class="meta">road · v0.1.1-alpha.1 · 群組：路況</p>
+    <p class="meta">road · 開發中 v0.1.1-alpha.1（發佈頁上是 0.1.0-alpha.1）· 群組：路況</p>
     <p class="lede">台灣國道即時路況（速度、旅行時間、壅塞、事故施工），起點到終點的行車時間，常用路線一次查</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
@@ -182,8 +181,8 @@ footer a { color: var(--muted); }
 <section>
   <h2>怎麼裝</h2>
   <ol class="steps">
-    <li><div><b>拿到 <code>road-0.1.1-alpha.1.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/road-0.1.1-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
+    <li><div><b>拿到 <code>road-0.1.0-alpha.1.synoxpack</code></b>
+      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/road-0.1.0-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install road</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
@@ -205,6 +204,7 @@ footer a { color: var(--muted); }
 <section>
   <h2>現在的狀態</h2>
   <ul class="honest">
+    <li><b>0.1.1-alpha.1 開發中的改動</b>（尚未發佈）：<code>/road_set</code> 先檢查值（國道只收認得的）、各指令的說明看得懂；發佈頁上現在能下載的是 0.1.0-alpha.1。</li>
     <li><b>🧪 alpha</b>：只用假資料的自動測試跑過，還沒在真的 SYNOX／Telegram 上長時間用過。</li>
     <li>TDX 的開車時間參數是照文件寫的，還沒拿真的金鑰驗過，可能查不到；查不到時改用 <code>/road_set provider google</code>。</li>
     <li>只有國道與高公局管的快速公路；路況是「現在」的，沒有預測。沒資料的路段用 90 km/h 估，回覆會標出來。</li>
@@ -218,7 +218,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/road/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">線上版 <a href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj</a> · 本機版 docs/site/road.html · 頁面版本 <span data-stamp>5037992c2e · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">線上版 <a href="https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj">https://claude.ai/artifact/L5GGRx383dKj12TjQhUATj</a> · 本機版 docs/site/road.html · 頁面版本 <span data-stamp>82c1df817d · 2026-12-08</span></p>
 
 </div>
 </body>
