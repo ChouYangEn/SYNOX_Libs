@@ -17,7 +17,13 @@
   "python": { "module": "pack" },
   "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2", "sdk": ">=0.2.3,<0.3" },
   "skill": "SKILL.md",
-  "callers": { "setup": ["human"] },
+  "callers": { "setup": ["human", "ai"] },
+  "agent": {
+    "index": "影片／YouTube 轉筆記摘要（VideoNotes）：做筆記、看進度、拿筆記、設定它在哪、檢查用哪個 AI",
+    "triggers": ["影片", "YouTube", "youtu.be", "筆記", "摘要", "逐字稿", "VideoNotes", "Video Notes", "v2n", "用哪個AI", "用誰的", "執行檔"],
+    "load": "on_trigger",
+    "skill": { "file": "SKILL.md" }
+  },
   "health": { "check": "check" },
   "web": {
     "app": {
@@ -38,7 +44,7 @@
       "list": { "plain": "列出已經整理過的影片與合併", "examples": [{ "text": "新聞", "note": "只列標題有這個字的" }] },
       "combine": { "plain": "把筆記庫裡好幾支合併成一份", "examples": [{ "text": "1,2,3 title=今天的新聞", "note": "合併前三項" }] },
       "cancel": { "plain": "停掉一個還在做的工作", "examples": ["2"] },
-      "setup": { "plain": "告訴我 Video Notes 裝在哪裡" },
+      "setup": { "plain": "告訴我 Video Notes 裝在哪裡，AI 代填時會先請你確認" },
       "check": { "plain": "檢查 Video Notes 能不能用" }
     }
   }

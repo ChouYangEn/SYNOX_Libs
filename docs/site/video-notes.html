@@ -168,7 +168,7 @@ footer a { color: var(--muted); }
   <ol class="steps">
     <li><div><b>先裝好 Video Notes</b>：到 <a href="https://github.com/ChouYangEn/PersonalToolZoo/releases" target="_blank" rel="noopener">PersonalToolZoo 的發佈頁</a> 下載最新的 <code>VideoNotes_v…</code>（Windows 是 <code>VideoNotes(vX.Y.Z).exe</code>），放在你自己選的資料夾；或從原始碼跑（<code>tools\video-notes\run.bat</code>，第一次會建好它自己的 <code>.venv</code>）。</div></li>
     <li><div><b>在電腦上檢查它能不能用</b>：照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，然後跑一次 <code>VideoNotes --check</code>，確定沒有錯誤（要 v2 以後，有 <code>--json</code>）。</div></li>
-    <li><div><b>在 SYNOX 告訴我它在哪</b>（只有你本人能打）：<code>/v2n_setup program=&lt;資料夾或檔案&gt;</code>。exe 版給放 exe 的資料夾（會挑最新的 <code>VideoNotes*.exe</code>）；原始碼版給 Video Notes 的工具資料夾或 <code>VideoNotes.py</code>（會用它旁邊 <code>.venv</code> 的 Python，要用別的再加 <code>python=&lt;python.exe&gt;</code>）。其他都可以不填。</div></li>
+    <li><div><b>在 SYNOX 告訴我它在哪</b>（你打，或把路徑貼給 AI、按確認卡）：<code>/v2n_setup program=&lt;資料夾或檔案&gt;</code>。exe 版給放 exe 的資料夾（會挑最新的 <code>VideoNotes*.exe</code>）；原始碼版給 Video Notes 的工具資料夾或 <code>VideoNotes.py</code>（會用它旁邊 <code>.venv</code> 的 Python，要用別的再加 <code>python=&lt;python.exe&gt;</code>）。其他都可以不填。</div></li>
     <li><div><b>再打 <code>/v2n_check</code></b>：SYNOX 會替你跑一次檢查，有 ❌ 就照它寫的「怎麼辦」修；沒問題就 <code>/v2n &lt;影片網址&gt;</code>。</div></li>
     <li><div>卡在這一頁的哪一步，把 SYNOX 回你的那句話貼給 AI 看就好，不用自己猜路徑。</div></li>
   </ol>
@@ -182,7 +182,7 @@ footer a { color: var(--muted); }
     <li><code>/v2n_list 新聞</code><span>列出已經整理過的影片與合併</span><i class="fx read">唯讀</i></li>
     <li><code>/v2n_combine 1,2,3 title=今天的新聞</code><span>把筆記庫裡好幾支合併成一份</span><i class="fx danger" title="AI 要做這件事時，SYNOX 會先送確認卡給你按">危險</i></li>
     <li><code>/v2n_cancel 2</code><span>停掉一個還在做的工作</span><i class="fx write">會寫入</i></li>
-    <li><code>/v2n_setup</code><span>告訴我 Video Notes 裝在哪裡</span><i class="fx write">會寫入</i></li>
+    <li><code>/v2n_setup</code><span>告訴我 Video Notes 裝在哪裡，AI 代填時會先請你確認</span><i class="fx write">會寫入</i></li>
     <li><code>/v2n_check</code><span>檢查 Video Notes 能不能用</span><i class="fx read">唯讀</i></li>
   </ul>
 </section>
@@ -207,7 +207,7 @@ footer a { color: var(--muted); }
     <li><span>📤</span><span><b>資料送到哪</b>：影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。</span></li>
     <li><span>🔒</span><span><b>存在哪</b>：設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。</span></li>
     <li><span>📂</span><span><b>讀哪些檔</b>：只讀 Video Notes 輸出資料夾裡的 <code>notes.&lt;slug&gt;.md</code>，不改不刪（所以安裝報告會列 <code>filesystem:any</code>）。</span></li>
-    <li><span>👤</span><span><b>誰能用</b>：只給擁有者，只能私訊；<code>/v2n_setup</code> 只有你本人能打（它決定 SYNOX 會執行哪支程式）。</span></li>
+    <li><span>👤</span><span><b>誰能用</b>：只給擁有者，只能私訊；<code>/v2n_setup</code> 你本人打就直接生效；AI 只能代填 <code>program</code>（檔名要是 VideoNotes 的 exe／VideoNotes.py 或資料夾），而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。</span></li>
   </ul>
 </section>
 
@@ -226,7 +226,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/video-notes/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>23bc82df97 · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>5c7bb30af3 · 2026-12-08</span></p>
 
 </div>
 </body>

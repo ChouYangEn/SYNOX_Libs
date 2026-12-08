@@ -1,6 +1,6 @@
 # 🎬 影片筆記（video-notes）
 
-> 🔧 **test（測試中）**，`0.1.0-alpha.2`（尚未實機驗證：只對假的 Video Notes 測過）。
+> 🔧 **test（測試中）**，`0.1.0-alpha.3`（尚未實機驗證：只對假的 Video Notes 測過）。
 
 把影片網址交給**你電腦上已經裝好的 Video Notes**（命令列＋網頁的影片筆記工具）整理成筆記。
 這個工具只是一座橋：不附 Whisper、yt-dlp、AI 套件（那些約 2 GB，都在 Video Notes 自己的環境裡），
@@ -17,9 +17,9 @@
 | `/v2n_combine 1,2,3 [title=…] [preset=…] [profile=…] [yes=是]` | 把筆記庫裡好幾支合併成一份（會用到 AI；Video Notes 說規模很大時要加 `yes=是`） |
 | `/v2n_cancel [編號]` | 停掉還在做或排隊的工作（做好的檔案留著，再做一次會沿用） |
 | `/v2n_check` | Video Notes 的自我檢查（ffmpeg、JS 環境、yt-dlp、金鑰有沒有設…；不連網） |
-| `/v2n_setup [program=…] [python=…] [out=…] [timeout=…]` | 設定（**只有你本人**能打，AI 不能叫）；不帶參數＝看現在的設定 |
+| `/v2n_setup [program=…] [python=…] [out=…] [timeout=…]` | 設定；不帶參數＝看現在的設定。AI 只能代填 `program`（VideoNotes 的 exe、VideoNotes.py 或資料夾），**一定先送確認卡給你按** |
 
-AI 也可以替你叫前七個（例如「幫我把這支影片做成筆記」）；`setup` 不行。
+AI 也可以替你叫（例如「幫我把這支影片做成筆記」、貼上 VideoNotes 的路徑、問它用哪個 AI）；`setup` 與 `combine` 都先送確認卡。
 **AI 想合併時一定先送確認卡給你**（`combine` 標成危險：會花 AI 額度），你按 ✅ 才排進去；你自己打 `/v2n_combine` 直接做。
 
 工具畫面（SYNOX 網頁「工具」→ 影片筆記 → 打開畫面）：上面是做筆記的表單，中間是工作清單（按「重新整理」更新進度、可以停掉），

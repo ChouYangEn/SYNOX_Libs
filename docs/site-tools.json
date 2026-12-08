@@ -99,7 +99,7 @@
       "setup": [
         "**先裝好 Video Notes**：到 [PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn/PersonalToolZoo/releases) 下載最新的 `VideoNotes_v…`（Windows 是 `VideoNotes(vX.Y.Z).exe`），放在你自己選的資料夾；或從原始碼跑（`tools\\video-notes\\run.bat`，第一次會建好它自己的 `.venv`）。",
         "**在電腦上檢查它能不能用**：照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，然後跑一次 `VideoNotes --check`，確定沒有錯誤（要 v2 以後，有 `--json`）。",
-        "**在 SYNOX 告訴我它在哪**（只有你本人能打）：`/v2n_setup program=<資料夾或檔案>`。exe 版給放 exe 的資料夾（會挑最新的 `VideoNotes*.exe`）；原始碼版給 Video Notes 的工具資料夾或 `VideoNotes.py`（會用它旁邊 `.venv` 的 Python，要用別的再加 `python=<python.exe>`）。其他都可以不填。",
+        "**在 SYNOX 告訴我它在哪**（你打，或把路徑貼給 AI、按確認卡）：`/v2n_setup program=<資料夾或檔案>`。exe 版給放 exe 的資料夾（會挑最新的 `VideoNotes*.exe`）；原始碼版給 Video Notes 的工具資料夾或 `VideoNotes.py`（會用它旁邊 `.venv` 的 Python，要用別的再加 `python=<python.exe>`）。其他都可以不填。",
         "**再打 `/v2n_check`**：SYNOX 會替你跑一次檢查，有 ❌ 就照它寫的「怎麼辦」修；沒問題就 `/v2n <影片網址>`。",
         "卡在這一頁的哪一步，把 SYNOX 回你的那句話貼給 AI 看就好，不用自己猜路徑。"
       ],
@@ -110,7 +110,7 @@
         ["📤", "資料送到哪", "影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。"],
         ["🔒", "存在哪", "設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。"],
         ["📂", "讀哪些檔", "只讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`，不改不刪（所以安裝報告會列 `filesystem:any`）。"],
-        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 只有你本人能打（它決定 SYNOX 會執行哪支程式）。"]
+        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 你本人打就直接生效；AI 只能代填 `program`（檔名要是 VideoNotes 的 exe／VideoNotes.py 或資料夾），而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。"]
       ],
       "notes": [
         "**🔧 test**：只對假的 Video Notes 測過（不下載影片、不跑語音辨識、不叫 AI），**還沒在真的 SYNOX＋真的 Video Notes 上試過**。",

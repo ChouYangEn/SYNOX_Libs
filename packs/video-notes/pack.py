@@ -104,6 +104,25 @@ def help_text(text, help_url=""):
     return "\n".join(lines)
 
 
+def ai_program_problem(values):
+    """AI 代使用者設定位置時的檢查（給 AI 的只有 program）。回 None＝可以；回字＝白話哪裡不行。
+    只收 VideoNotes 的 exe／VideoNotes.py／資料夾，不收別的程式（設定決定 SYNOX 會執行哪支程式）。"""
+    extra = sorted(k for k in values if k != "program")
+    if extra:
+        return "🎬 AI 只能設定 program（Video Notes 在哪）；" + "、".join(extra) + " 請你自己用 /v2n_setup 設。"
+    path = (values.get("program") or "").strip().strip('"').strip("'")
+    if not path:
+        return "🎬 請給 Video Notes 的位置（它的 exe、VideoNotes.py，或它的資料夾）。"
+    if not os.path.exists(path):
+        return f"🎬 找不到這個位置：{path}（請對方確認路徑；是 exe 就連檔名一起給）"
+    if os.path.isdir(path):
+        return None
+    name = os.path.basename(path).lower()
+    if name.startswith("videonotes") and name.endswith((".exe", ".py")):
+        return None
+    return "🎬 這不像 Video Notes（檔名要是 VideoNotes….exe 或 VideoNotes.py，或給它的資料夾）。"
+
+
 def parse_envelope(text):
     """輸出裡最後一份 {"ok": …} JSON（Video Notes 用 indent=2 印好幾行；前面是 stderr 的進度）。沒有回 None。"""
     text = text or ""
@@ -728,7 +747,13 @@ def install(app, pack):
         api.send_message(chat_id, core_cancel(user, number(values, "n")))
 
     def cmd_setup(api, chat_id, user, values):
-        kit.require_human()
+        if kit.caller().kind == "ai":           # AI 可以代填 program（SYNOX 會先送確認卡給你按）；其他都只有本人
+            bad = ai_program_problem(values)
+            if bad:
+                raise Problem(bad)
+            values = {"program": values["program"].strip().strip('"').strip("'")}
+        else:
+            kit.require_human()
         updates = {}
         for key in ("program", "python"):
             if key in values:
@@ -773,6 +798,11 @@ def install(app, pack):
         for c in bad[:15]:
             mark = "❌" if c.get("level") == "error" else "⚠️"
             lines.append(f"{mark} {c.get('name', '')}：{str(c.get('message', ''))[:200]}")
+        chosen = [c for c in checks if isinstance(c, dict) and str(c.get("name", "")).startswith("AI")
+                  and "沒選用" not in str(c.get("message", ""))]
+        if chosen:                              # Video Notes 自己選的 AI 服務（「未設定（目前沒選用）」的不算）
+            lines.append("目前選用的 AI（Video Notes 的設定）：" + "、".join(str(c.get("name", "")).split("：", 1)[-1] for c in chosen[:3]))
+        lines.append("用哪個 AI：照 Video Notes 自己的設定（它資料夾的 .env 與設定頁），跟 SYNOX 的 AI 無關。")
         if not envelope.get("ok") and envelope.get("error"):
             err = error_summary(envelope["error"])
             if err["action"]:
@@ -789,30 +819,30 @@ def install(app, pack):
                   Field("focus", "特別想知道的主題"),
                   Field("outputs", "額外的輸出形式，逗號隔開（例如 tree-md,html-tabs）"),
                   Field("redo", "要重做的階段：download、transcribe、notes 或 all（不給＝沿用做過的）")]
-    kit.command(g, "add", guarded(cmd_add), "影片做筆記：把影片網址交給 Video Notes 下載、轉逐字稿、整理成筆記（背景做，做完通知）",
+    kit.command(g, "add", guarded(cmd_add), "影片筆記：YouTube／影片網址 → 逐字稿＋AI 筆記摘要（VideoNotes，背景做）",
                 default=True, effect=WRITE, fields=add_fields, positional=1)
-    kit.command(g, "status", guarded(cmd_status), "看進度：最近的工作，或某個工作做到哪裡",
+    kit.command(g, "status", guarded(cmd_status), "影片筆記進度（做好了沒）",
                 fields=[Field("n", "工作編號")])
-    kit.command(g, "get", slow(guarded(cmd_get)), "拿筆記：某個工作（或筆記庫某一項）的 Markdown 筆記全文",
+    kit.command(g, "get", slow(guarded(cmd_get)), "拿影片筆記全文（Markdown 摘要）",
                 fields=[Field("n", "工作編號（不給＝最新做好的）"), Field("item", "筆記庫的編號（/v2n_list）"),
                         Field("slug", "哪一份（同一支影片有好幾種整理方式時）")], positional=1)
-    kit.command(g, "list", slow(guarded(cmd_list)), "列出筆記庫：已經整理過的影片與合併（編號給 get、combine 用）",
+    kit.command(g, "list", slow(guarded(cmd_list)), "列出做過的影片筆記（筆記庫）",
                 fields=[Field("keyword", "標題關鍵字")])
     # DANGER：合併會花 AI 額度，AI 想叫它時 SYNOX 一律先送確認卡給你按（跟 Video Notes 自己的「規模大要確認」無關）；
     # 你自己打的照常直接做，工具畫面上會先跳確認框。
-    kit.command(g, "combine", guarded(cmd_combine), "合併多支：把筆記庫裡好幾支影片的分析合併成一份筆記（背景做，會用到 AI）",
+    kit.command(g, "combine", guarded(cmd_combine), "合併好幾支影片筆記成一份（用 AI 額度）",
                 effect=DANGER, positional=1,
                 fields=[Field("items", "筆記庫的編號，至少兩個，逗號隔開", required=True), Field("title", "合併後的標題"),
                         Field("preset", "常用組合（例如 news-roundup、course）"), Field("profile", "整理方式"),
                         Field("yes", "規模很大也照做", choices=("是", "否"))])
-    kit.command(g, "cancel", guarded(cmd_cancel), "停掉一個還在做或排隊的工作（做好的檔案留著）", effect=WRITE,
+    kit.command(g, "cancel", guarded(cmd_cancel), "停掉影片筆記工作", effect=WRITE,
                 fields=[Field("n", "工作編號（不給＝最新的那個）")])
-    kit.command(g, "setup", guarded(cmd_setup), "設定 Video Notes 裝在哪裡（只有你本人能改）", effect=WRITE, ai=False,
+    kit.command(g, "setup", guarded(cmd_setup), "設定 VideoNotes 在哪（給它 exe／資料夾路徑；會先請你確認）", effect=DANGER,
                 fields=[Field("program", "VideoNotes 的 exe、VideoNotes.py 或工具資料夾"),
                         Field("python", "要用哪個 Python（只有 VideoNotes.py 需要；留空＝它旁邊的 .venv）"),
                         Field("out", "筆記輸出在哪：downloads、data 或資料夾路徑（留空＝Video Notes 自己的設定）"),
                         Field("timeout", "一個工作最多跑幾分鐘")], positional=0)
-    kit.command(g, "check", slow(guarded(cmd_check)), "檢查 Video Notes 能不能用（ffmpeg、JS 環境、yt-dlp、AI 金鑰有沒有設…，不連網）")
+    kit.command(g, "check", slow(guarded(cmd_check)), "檢查 VideoNotes 能不能用、用哪個 AI（影片筆記）")
 
     # ── 畫面（web.app）：讀與動作，跟指令同一份核心 ──
 
