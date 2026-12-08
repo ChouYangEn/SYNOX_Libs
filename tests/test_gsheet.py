@@ -194,7 +194,7 @@ def code_of(text):
 def test_manifest_and_scan_pass_strict():
     m = manifest.read(FOLDER, strict=True)
     assert m.kind == "python" and m.capabilities == ["network"] and m.storage == "vault" and m.auth == "oauth"
-    assert m.access == "owner" and m.raw["stage"] == "alpha" and m.raw["version"] == "0.1.0-alpha.1"
+    assert m.access == "owner" and m.raw["stage"] == "alpha" and m.raw["version"] == "0.1.0-alpha.2"
     assert m.raw["auth"]["oauth"]["scopes"] == ["https://www.googleapis.com/auth/drive.file"]
     report = scan.scan(m)
     assert report.problems(m) == []

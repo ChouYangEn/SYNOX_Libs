@@ -144,7 +144,7 @@ def test_manifest_owner_only_filesystem_any_human_callers():
     assert m.access == "owner" and m.capabilities == ["filesystem:any"] and m.group == "fs"
     with open(os.path.join(FOLDER, "pack.json"), encoding="utf-8") as f:
         raw = json.load(f)
-    assert raw["stage"] == "alpha" and raw["version"] == "0.1.0-alpha.1" and raw["requires"]["sdk"]
+    assert raw["stage"] == "alpha" and raw["version"] == "0.1.0-alpha.2" and raw["requires"]["sdk"]
     assert {k: v for k, v in raw["callers"].items()} == {
         "allow": ["human"], "unallow": ["human"], "resume": ["human"], "set": ["human"], "confirm": ["human"]}
     with open(os.path.join(FOLDER, "SKILL.md"), encoding="utf-8") as f:
