@@ -96,6 +96,13 @@
         "Video Notes（[PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn/PersonalToolZoo/releases) 的 `VideoNotes_v…`，或從原始碼跑），要 v2 以後（有 `--json`）。照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，跑一次 `VideoNotes --check` 沒有錯誤。",
         "裝好這個工具後，你本人打 `/v2n_setup program=<Video Notes 的位置>`，再打 `/v2n_check`。"
       ],
+      "setup": [
+        "**先裝好 Video Notes**：到 [PersonalToolZoo 的發佈頁](https://github.com/ChouYangEn/PersonalToolZoo/releases) 下載最新的 `VideoNotes_v…`（Windows 是 `VideoNotes(vX.Y.Z).exe`），放在你自己選的資料夾；或從原始碼跑（`tools\\video-notes\\run.bat`，第一次會建好它自己的 `.venv`）。",
+        "**在電腦上檢查它能不能用**：照它的 README 準備好 ffmpeg、JS 環境與 AI 服務，然後跑一次 `VideoNotes --check`，確定沒有錯誤（要 v2 以後，有 `--json`）。",
+        "**在 SYNOX 告訴我它在哪**（只有你本人能打）：`/v2n_setup program=<資料夾或檔案>`。exe 版給放 exe 的資料夾（會挑最新的 `VideoNotes*.exe`）；原始碼版給 Video Notes 的工具資料夾或 `VideoNotes.py`（會用它旁邊 `.venv` 的 Python，要用別的再加 `python=<python.exe>`）。其他都可以不填。",
+        "**再打 `/v2n_check`**：SYNOX 會替你跑一次檢查，有 ❌ 就照它寫的「怎麼辦」修；沒問題就 `/v2n <影片網址>`。",
+        "卡在這一頁的哪一步，把 SYNOX 回你的那句話貼給 AI 看就好，不用自己猜路徑。"
+      ],
       "effects": {"add": "write", "status": "read", "get": "read", "list": "read", "combine": "danger", "cancel": "write", "setup": "write", "check": "read"},
       "net": "Video Notes 會下載影片、呼叫你在它那邊選的 AI 服務（還有雲端語音辨識，如果你選了）——那是 Video Notes 做的事。",
       "facts": [

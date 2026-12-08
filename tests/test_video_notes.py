@@ -407,3 +407,62 @@ def test_app_says_how_to_set_up(vn_bot, owner):
     bot = vn_bot()
     data = ok(opened(bot, owner).read("jobs"))
     assert data["ready"] is False and "/v2n_setup" in data["hint"]
+
+
+# ── 第一次設定：導到說明頁（網址從 pack.json 的 help_url 來，不寫死在 pack.py） ──────────
+
+def help_url_in_manifest():
+    return synox_manifest.read(FOLDER).raw["help_url"]
+
+
+def test_help_url_matches_the_registered_page():
+    url = help_url_in_manifest()
+    with open(os.path.join(ROOT, "docs", "artifacts.json"), encoding="utf-8") as f:
+        pages = {p["tool"]: p for p in json.load(f)["pages"] if p.get("tool")}
+    assert url == pages[NAME]["url"]
+    with open(os.path.join(FOLDER, "pack.py"), encoding="utf-8") as f:
+        assert "claude.ai/artifact" not in f.read()
+
+
+def test_setup_page_has_the_first_setup_anchor():
+    with open(os.path.join(ROOT, "docs", "site", "video-notes.html"), encoding="utf-8") as f:
+        text = f.read()
+    assert 'id="first-setup"' in text and "VideoNotes --check" in text and "/v2n_setup program=" in text
+
+
+def test_help_text_gives_link_and_one_line_for_experts():
+    m = load_module(NAME)
+    text = m.help_text("🎬 哪裡不對。", "https://example.com/page")
+    assert "https://example.com/page#first-setup" in text and "/v2n_setup program=" in text
+    assert "https://" not in m.help_text("x", "")        # 沒網址：只剩進階那一行
+    assert m.help_text("x", "https://example.com/p#old").count("#") == 1
+
+
+def test_setup_problems_are_flagged_other_problems_are_not(tmp_path):
+    m = load_module(NAME)
+    for settings in ({}, {"program": str(tmp_path / "gone.exe")}, {"program": str(tmp_path)}):
+        with pytest.raises(m.Problem) as e:
+            m.resolve_program(settings)
+        assert e.value.setup is True, settings
+    assert m.Problem("x").setup is False
+
+
+def test_not_set_up_replies_point_to_the_help_page(vn_bot, owner):
+    bot = vn_bot()
+    link = help_url_in_manifest() + "#first-setup"
+    for cmd in (f"/v2n {URL}", "/v2n_list", "/v2n_check", "/v2n_combine 1,2"):
+        bot.talk(owner, cmd)
+        reply = bot.last(owner)
+        assert link in reply and "/v2n_setup program=" in reply, (cmd, reply)
+    assert link in ok(opened(bot, owner).read("jobs"))["hint"]
+
+
+def test_wrong_path_after_setup_also_points_to_the_help_page(vn, owner, tmp_path):
+    bot = vn
+    moved = tmp_path / "moved"
+    moved.mkdir()
+    (moved / "VideoNotes.py").write_text("", encoding="utf-8")
+    bot.say(owner, f"/v2n_setup program={moved} python={sys.executable}")
+    os.remove(moved / "VideoNotes.py")                  # 設定好之後被搬走了
+    bot.talk(owner, "/v2n_list")
+    assert help_url_in_manifest() + "#first-setup" in bot.last(owner), bot.last(owner)

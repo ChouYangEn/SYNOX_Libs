@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`video-notes` 沒設定／找不到／檢查沒過時，回覆帶「第一次設定」說明頁連結**（0.1.0-alpha.3 內，同一個尚未發佈的升版）：不再只叫人打 `/v2n_setup program=…`；改成一句白話＋說明頁連結（網址來自 `pack.json` 的 `help_url`，連到頁上的 `#first-setup`）＋一行給進階的指令；SKILL.md 要 AI 把連結交給使用者、不要叫他自己打路徑。說明頁（`docs/site-tools.json` 新欄位 `setup`，`scripts/site_tool_template.html` 新增一段 `id="first-setup"`）加「第一次設定」四步（下載 Video Notes、`--check`、`/v2n_setup`、`/v2n_check`）。線上頁待發佈（見交接檔）。
 - **工具分類統一（文件）**：`docs/CONTRIBUTING-TOOLS.md` 新增「工具分類」＝總覽頁七個分類（記錄與日記、時間與待辦、錢、生活資訊、學習與興趣、檔案與電腦、接別的服務）當 `pack.json` `category` 唯一來源；各工具的 `category` 實際寫入要升 `version`，待下一次各工具發版時一起改。
 - **`road` 0.1.0-alpha.1 → 0.1.1-alpha.1（alpha；基本查詢已實機，這版修正尚未實機驗證）：`/road_set` 先檢查值再存、各指令說明看得懂**：實機回報 `/road_set road 永和運動中心？` 竟然「改好了」；現在預設國道只收認得的國道（國1～國10、國1甲、國3甲、五楊、台61～台88，國道一號、中山高等寫法也行），其餘 provider／dir／unit／lines／events 錯了都回可以填什麼；`/road_set`、`/road_settings` 用白話說明每一項（做什麼、可填、例子），`/road_save`、`/road_rm`、`/road_eta` 不帶字會說明用法（常用路線是什麼、要金鑰怎麼設）；指令欄位改成不強制必填，讓這些說明真的出得來。`tests/test_road.py` 補案例。代測（真的 SYNOX＋假 HTTP）：8 項重測都照預期；修掉兩個舊測試抓到的字樣回歸（`/road_save` 回覆保留「存好了：名字」、provider 錯誤保留「只能是 auto、tdx、google」），存「起點 到 終點」的回覆不再括號套括號；README、SKILL.md 改寫成每個指令附一個例子與實際回覆。
 - **`money` 0.5.0-alpha.4 → 0.5.0-alpha.5（**alpha，尚未實機驗證**）：明細點開一筆後，最下面的「刪掉」按鈕是一塊沒字的紅色、存摺那一行第二行字與餘額被切掉**：原因是 `.btn.danger` 只指定字色，共用樣式的紅底把紅字吃掉；現在底色、字色、框線一起寫死（亮／暗色都清楚，撲滿、規劃、設定的危險鈕一併修好），`.entry` 明確不限高、不裁切、金額欄不縮。只改 `style.css`。

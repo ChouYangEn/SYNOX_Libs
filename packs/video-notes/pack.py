@@ -43,17 +43,17 @@ WORD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_+\-]{0,40}$")                  # p
 LIST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_+\-]{0,40}(,[A-Za-z0-9][A-Za-z0-9_+\-]{0,40}){0,15}$")
 SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+\-]{0,80}$")
 OUT_WORDS = ("downloads", "data")
-SETUP_HINT = ("🎬 還沒告訴我 Video Notes 裝在哪裡。請你本人在這裡打：\n"
-              "/v2n_setup program=<VideoNotes 的 exe、VideoNotes.py，或它的工具資料夾>\n"
-              "（從原始碼跑的會自動用它旁邊 .venv 的 Python；要用別的 Python 再加 python=<python.exe>）")
+SETUP_HINT = "🎬 還沒告訴我 Video Notes 裝在哪裡（它是另外裝的程式，這個工具只是橋）。"
+SETUP_ANCHOR = "#first-setup"          # 說明頁「第一次設定」那一段（scripts/site_tool_template.html 的 id）
 
 
 class Problem(Exception):
     """回使用者一句話（指令回訊息、畫面顯示），不算工具壞掉。"""
 
-    def __init__(self, text):
+    def __init__(self, text, setup=False):
         super().__init__(text)
         self.text = str(text)
+        self.setup = bool(setup)        # True＝Video Notes 沒設定／找不到／不能用：回覆要帶說明頁連結
 
 
 # ── 純函式（不碰 SYNOX，測試直接叫） ─────────────────────────────────────
@@ -62,7 +62,7 @@ def resolve_program(settings):
     """設定 → (argv 前綴, cwd)。找不到就丟 Problem（白話：哪裡不對、怎麼改）。"""
     program = (settings.get("program") or "").strip().strip('"')
     if not program:
-        raise Problem(SETUP_HINT)
+        raise Problem(SETUP_HINT, setup=True)
     path = os.path.abspath(os.path.expanduser(program))
     if os.path.isdir(path):
         script = os.path.join(path, "VideoNotes.py")
@@ -72,10 +72,10 @@ def resolve_program(settings):
             exes = sorted((n for n in os.listdir(path) if n.lower().startswith("videonotes") and n.lower().endswith(".exe")),
                           key=lambda n: os.path.getmtime(os.path.join(path, n)), reverse=True)
             if not exes:
-                raise Problem(f"🎬 這個資料夾裡找不到 VideoNotes.py 或 VideoNotes 的 exe：{path}\n用 /v2n_setup program=… 改。")
+                raise Problem(f"🎬 這個資料夾裡找不到 VideoNotes.py 或 VideoNotes 的 exe：{path}", setup=True)
             path = os.path.join(path, exes[0])
     if not os.path.isfile(path):
-        raise Problem(f"🎬 找不到設定的 Video Notes：{path}\n可能搬家或刪掉了；用 /v2n_setup program=… 重新設定。")
+        raise Problem(f"🎬 找不到設定的 Video Notes：{path}\n可能搬家或刪掉了。", setup=True)
     folder = os.path.dirname(path)
     if path.lower().endswith(".exe"):
         return [path], folder
@@ -88,11 +88,20 @@ def resolve_program(settings):
                     break
         if not python:
             raise Problem("🎬 VideoNotes.py 旁邊沒有 .venv（它自己的 Python 環境）。先照 Video Notes 的說明跑一次 run.bat 建好，"
-                          "或用 /v2n_setup python=<python.exe> 指定。")
+                          "或用 /v2n_setup python=<python.exe> 指定。", setup=True)
         if not os.path.isfile(python):
-            raise Problem(f"🎬 找不到設定的 Python：{python}\n用 /v2n_setup python=… 改（留空＝用 .venv 的）。")
+            raise Problem(f"🎬 找不到設定的 Python：{python}\n用 /v2n_setup python=… 改（留空＝用 .venv 的）。", setup=True)
         return [python, path], folder
-    raise Problem("🎬 program 要是 VideoNotes 的 .exe、VideoNotes.py，或它的工具資料夾。")
+    raise Problem("🎬 program 要是 VideoNotes 的 .exe、VideoNotes.py，或它的工具資料夾。", setup=True)
+
+
+def help_text(text, help_url=""):
+    """設定相關的問題：原本那句話＋白話的下一步（說明頁連結；給進階使用者的一行指令）。help_url 空的就只有指令。"""
+    lines = [text.rstrip()]
+    if help_url:
+        lines.append("📖 第一次設定一步一步怎麼弄（去哪下載、怎麼檢查）：" + help_url.split("#")[0] + SETUP_ANCHOR)
+    lines.append("進階：/v2n_setup program=<VideoNotes 的 exe、VideoNotes.py，或它的工具資料夾>")
+    return "\n".join(lines)
 
 
 def parse_envelope(text):
@@ -269,6 +278,12 @@ def notes_argv(values):
 
 def install(app, pack):
     g = pack.group
+    help_url = str((getattr(pack.manifest, "raw", None) or {}).get("help_url") or "")   # 說明頁網址：只看 pack.json，不寫死
+
+    def explain(p):
+        """Problem → 要回給人的字：設定相關的帶說明頁連結，其他照原樣。"""
+        return help_text(p.text, help_url) if p.setup else p.text
+
     lock = threading.RLock()                    # 同一個執行緒可以再拿（launch 裡面會改紀錄）
     live = {}                                   # (tg_id, 工作編號) → JobRunner 的 job id（這次啟動開的才有）
 
@@ -340,7 +355,7 @@ def install(app, pack):
             job = app.jobs.run(f"video-notes-{name}", prefix + tail + ["--json"], cwd=cwd, timeout=SYNC_TIMEOUT,
                                env=env(), log_path=log_path(user, f"sync-{name}"))
         except OSError as e:
-            raise Problem(f"🎬 叫不起 Video Notes：{type(e).__name__}（檔案被擋或不是程式？用 /v2n_check 看）") from None
+            raise Problem(f"🎬 叫不起 Video Notes：{type(e).__name__}（檔案被擋或不是程式？用 /v2n_check 看）", setup=True) from None
         text = read_log(job.log_path)
         remove(job.log_path)                    # 筆記庫的標題、路徑不留在明文檔
         envelope = parse_envelope(text)
@@ -348,7 +363,7 @@ def install(app, pack):
             raise Problem(f"🎬 Video Notes 超過 {SYNC_TIMEOUT} 秒沒有回應，先停掉了。")
         if envelope is None:
             tail_text = "\n".join(text.strip().splitlines()[-5:])
-            raise Problem("🎬 Video Notes 沒有回傳看得懂的結果（版本太舊、還不支援 --json？）。最後幾行：\n" + tail_text[-600:])
+            raise Problem("🎬 Video Notes 沒有回傳看得懂的結果（版本太舊、還不支援 --json？）。最後幾行：\n" + tail_text[-600:], setup=True)
         return envelope
 
     # ── 背景工作 ──
@@ -391,7 +406,7 @@ def install(app, pack):
         try:
             prefix, cwd = resolve_program(settings(user))
         except Problem as p:
-            finish_record(user, n, "failed", error={"code": "needs_config", "reason": p.text, "action": ""})
+            finish_record(user, n, "failed", error={"code": "needs_config", "reason": explain(p), "action": ""})
             return
         if urls:                                 # 網址放檔案（--file），不進 argv、不進 SYNOX 的 log
             with open(urls_path(user, n), "w", encoding="utf-8") as f:
@@ -654,7 +669,7 @@ def install(app, pack):
             try:
                 fn(api, chat_id, user, values)
             except Problem as p:
-                api.send_message(chat_id, p.text)
+                api.send_message(chat_id, explain(p))
         return run
 
     def slow(fn):
@@ -745,7 +760,7 @@ def install(app, pack):
             resolve_program(s)
             lines.append("  ✅ 找得到 Video Notes。用 /v2n_check 檢查它的環境（ffmpeg、AI…）。")
         except Problem as p:
-            lines.append(p.text)
+            lines.append(explain(p))
         api.send_message(chat_id, "\n".join(lines))
 
     def cmd_check(api, chat_id, user, values):
@@ -762,6 +777,8 @@ def install(app, pack):
             err = error_summary(envelope["error"])
             if err["action"]:
                 lines.append(f"怎麼辦：{err['action']}")
+        if not envelope.get("ok"):              # --check 沒過：給說明頁（第一次設定怎麼弄）
+            lines = [help_text("\n".join(lines), help_url)]
         say(api, chat_id, "\n".join(lines))
 
     url_field = Field("urls", "影片網址（好幾支用空白隔開）", required=True)
@@ -804,7 +821,7 @@ def install(app, pack):
             try:
                 return fn(*args)
             except Problem as p:
-                raise kit.AppError(p.text) from None
+                raise kit.AppError(explain(p)) from None
         return run
 
     def read_jobs(user, params):
@@ -814,7 +831,7 @@ def install(app, pack):
             resolve_program(settings(user))
             ready, hint = True, ""
         except Problem as p:
-            ready, hint = False, p.text
+            ready, hint = False, explain(p)
         rows = []
         for rec in load(user)["jobs"][-20:][::-1]:
             row = {"id": rec["id"], "state": rec["state"], "state_text": STATE_TEXT.get(rec["state"], rec["state"]),
