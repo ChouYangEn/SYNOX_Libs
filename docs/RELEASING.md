@@ -5,11 +5,15 @@
 | 層 | 版本在哪 | tag | 什麼時候動 |
 |---|---|---|---|
 | 工具版本 | 各自的 `packs/<name>/pack.json` 的 `version`，每個工具獨立 | `<name>/v<version>`（例 `guitar/v0.4.0`），每個發佈過的工具版本一個，**簽章**（`git tag -s`，同一把鑰匙），指到發佈 commit | 改了工具就升（[CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md) 第 5 節） |
-| 目錄版本 | 根目錄 `VERSION` | `v<VERSION>`（例 `v0.6.1`）：簽過的 `dist/index.json` 快照，SYNOX 從這裡安裝 | **每次發佈都升**；只改核心（`_shared`、打包腳本）沒動工具也升 |
+| 目錄版本 | 根目錄 `VERSION`（現在 0.6.0） | `v<VERSION>`（例 `v0.6.0`）：既有的目錄發佈頁，SYNOX 從這裡安裝 | **凍結**：發佈單一工具**不動它**。只有工具庫本身改了、而且 SYNOX／安裝端在意時才升（`index.json` 或打包格式變了、build／簽章流程的輸出格式變了） |
 
+- **發佈一個（或幾個）工具 ＝ 升那個工具的 `version` ＋ 簽章 tag `<name>/v<version>` ＋ 更新現有目錄發佈頁**（上傳新的簽過的檔、備份後換 `index.json`）。
+  `v<VERSION>` tag **不搬、不重建**；發佈頁是同一頁原地更新。「是哪個 commit 打出這個工具的檔」只看 `<name>/v<version>` 這個 tag。
+- **SDK 版本不在這個 repo**：SDK 是 SYNOX 的 `synox.sdk`（`SDK_VERSION`），每個工具用自己 `pack.json` 的 `requires.sdk` 宣告相容範圍，不靠目錄版本。
 - **不要把目錄版本塞進工具版本**（semver 的預發行排序會亂；相容性已經由 `requires.sdk` 管）。
 - **不可變**：`<name> <version>` 一旦發佈，它的 `.synoxpack` sha256 就永遠不能變。要改內容＝升 `version`。
   上面的 tag 已經指到某個 commit 就不搬、不刪、不重建。已發佈的 tag（含 `v0.6.0`）一律不動。
+  沒改版的工具**沿用**之前發佈的檔與 `index.json` 那一筆（不重簽、不覆蓋；重新 build 的 zip 時間不同，sha256 本來就會變）。
 - 工具 tag 只給工具（`packs/`）；外觀（`costumes/`）、私人工具不打。
 
 ## 流程
@@ -22,7 +26,7 @@
    CHANGELOG        (d2) 擁有者電腦：從發佈 commit 重新 build → sign_dist.py 簽＋重算 → --check
                                                 │
                                                 ▼
-                    (e) 備份 index → 上傳檔 → 最後換 index.json → tag＋發佈頁（pre-release）→ 每個連結 200
+                    (e) 備份 index → 上傳「改版工具」的檔 → 最後換 index.json（原地更新現有發佈頁）→ 每個連結 200 → 工具 tag
                                                 │
                                                 ▼
                     (f) 重新發佈線上頁 ─→ (g) 標成 Latest 之後：LINK_MODE 切到 latest（只做一次）
@@ -30,19 +34,19 @@
 
 | 步驟 | 做什麼 | 指令／文件 |
 |---|---|---|
-| (a) | 加或改工具；改了就升 `pack.json` 的 `version`、CHANGELOG 一行；要開新 tag 才改 `VERSION` | [CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md) |
+| (a) | 加或改工具；改了就升 `pack.json` 的 `version`、CHANGELOG 一行；**不改 `VERSION`**（只有工具庫本身的格式／流程輸出變了才改） | [CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md) |
 | (b) | 全部打包：`dist/`＋入口頁重新產生＋每頁下載連結改成現在的版本＋重新蓋頁面版本 | `python scripts/build.py`（先 `python scripts/build.py --check`） |
 | (c) | 測試（`test_links`、`test_site_pages`、`test_build_site`、`test_sign_dist` 一定要過） | `python -m pytest -q` |
 | (d) | commit（`dist/` 不進 git）、合併到 main。合併出來的那個 commit 就是**發佈 commit**：tag 會指到它 | |
-| (d2) | **只在擁有者自己的電腦**：checkout 發佈 commit、重新 `build.py`、`sign_dist.py` 簽每個 `.synoxpack` 並用**簽過的檔**重算 `index.json`／`SHA256SUMS`／tools zip、`sign_dist.py --check` | 下面「簽章」 |
-| (e) | 備份發佈頁上的 `index.json` → 上傳 `.synoxpack`、zip、`SHA256SUMS` → **最後**才換 `index.json` → tag 指到發佈 commit、發佈頁標 pre-release → 每個連結 HEAD 200 | 下面「上傳到發佈頁」 |
-| (e2) | 簽完、驗過、發佈頁上傳完之後，在擁有者電腦建**工具 tag**（跟 `v<VERSION>` 指到同一個發佈 commit） | 下面「每個工具各自的版本 tag」 |
+| (d2) | **只在擁有者自己的電腦**：checkout 發佈 commit、重新 `build.py`、`sign_dist.py` 簽 `.synoxpack` 並用**簽過的檔**重算 `index.json`／`SHA256SUMS`／tools zip、`sign_dist.py --check`；沒改版的工具沿用發佈頁上原本的檔與 index 那一筆 | 下面「簽章」 |
+| (e) | 備份發佈頁上的 `index.json` → 上傳改版工具的 `.synoxpack`（帶版本＋別名）、zip、`SHA256SUMS` → **最後**才換 `index.json`（現有 `v<VERSION>` 發佈頁原地更新，tag 不動）→ 每個連結 HEAD 200 | 下面「上傳到發佈頁」 |
+| (e2) | 簽完、驗過、發佈頁上傳完之後，在擁有者電腦建**工具 tag** `<name>/v<version>`（指到打出那個檔的發佈 commit；`v<VERSION>` 不動） | 下面「每個工具各自的版本 tag」 |
 | (f) | 列出改到的頁；每一頁照同步標頭的順序重新發佈到同一個網址（讀線上版 → `compare` → `lock` → 發佈 → `release` → 發佈 → 讀回來一致 → commit） | `python scripts/build_site.py --list-republish --since <上一個 tag>`、`python scripts/artifact_meta.py`；[ARTIFACTS.md](ARTIFACTS.md)「更新一頁」第 5 步 |
 | (g) | 發佈頁標成 Latest 之後（只做一次）：`LINK_MODE = "latest"`、重新產生頁面、重新發佈全部線上頁 | 下面「標成 Latest」 |
 
 檢查清單（照順序）：
 
-- [ ] 改到的工具都升了 `version`，CHANGELOG 有寫；開新 tag 的話 `VERSION` 也改了
+- [ ] 改到的工具都升了 `version`，CHANGELOG 有寫；`VERSION` **沒動**（除非工具庫的 index／打包／簽章輸出格式變了）
 - [ ] `python scripts/build.py --check` ✅、`python scripts/build.py` 跑完（印出「公開頁產生」「下載連結更新」的頁），改到的頁一起 commit
 - [ ] `python -m pytest -q` 全過
 - [ ] 合併到 main（`git merge --no-ff`），記下**發佈 commit**：`git rev-parse HEAD`
@@ -51,9 +55,9 @@
       `git log --oneline <發佈 commit>..origin/main -- packs costumes catalog.json VERSION scripts` 是空的（發佈 commit 之後沒有會影響 `dist/` 的 commit）
 - [ ] `sign_dist.py --key <私鑰路徑>` ✅（簽了幾個、驗了幾個都是 official）→ `sign_dist.py --check` ✅
 - [ ] 備份 `index.json` → 上傳檔、zip、`SHA256SUMS` → 最後換 `index.json`
-- [ ] tag `v<VERSION>` 指到發佈 commit（`git rev-parse v<VERSION>^{commit}` ＝ 發佈 commit）、發佈頁是 pre-release
+- [ ] 現有 `v<VERSION>` 發佈頁原地更新、tag `v<VERSION>` 沒被搬（`git rev-parse v<VERSION>^{commit}` 跟發佈前一樣）
 - [ ] 每個連結 HEAD 都 200
-- [ ] 工具 tag：`pack_tags.py --prev <上一版 index.json> --index dist/index.json` 沒有「sha256 不同」→ 照印出的 `git tag -s` 建 → `pack_tags.py … --check --commit <發佈 commit>` ✅ → 推上去
+- [ ] 工具 tag：`pack_tags.py --prev <發佈前備份的 index.json> --index dist/index.json` 沒有「sha256 不同」→ 照印出的 `git tag -s` 建 → `pack_tags.py … --check --commit <發佈 commit>` ✅（每個新的 `<name>/v<ver>` 指到打出它的 commit）→ 推上去
 - [ ] `--list-republish` 列出的每一頁都照 lock → 發佈 → release → 發佈 重新發佈了，`artifact_meta.py compare` 都是「一致」（rev 新、lock 空、頁面版本＝本機），`docs/artifacts.json` 與頁面已 commit
 - [ ] 新工具第一次上線：`artifact_meta.py bump` → 不帶 url 發佈 → `artifact_meta.py set-url` → 帶 url 再發佈一次（[ARTIFACTS.md](ARTIFACTS.md)「新增一頁」）
 
@@ -156,7 +160,7 @@ Remove-Item Env:SYNOX_PACK_KEY_PASSWORD; Remove-Variable s     # 用完馬上清
 
 `TAG` ＝ `v` ＋ VERSION。**index.json 一定先備份舊的，再覆蓋。** 簽章（上面）做完、`sign_dist.py --check` 過了才開始。
 
-**新的 tag**（例如第一次發 `v0.3.1`）：先開一個**草稿**發佈頁、tag 指到發佈 commit（草稿還不會建立 tag，也還沒人看得到），
+**新的目錄 tag**（只有 `VERSION` 因為工具庫本身變了而升才有；單一工具發佈不走這段，直接做下面 a～c 原地更新現有發佈頁）（例如第一次發 `v0.3.1`）：先開一個**草稿**發佈頁、tag 指到發佈 commit（草稿還不會建立 tag，也還沒人看得到），
 照下面 a～c 上傳，全部傳完才把草稿發出去（這時才建立 tag），再做 d 的檢查。
 新 tag 的發佈頁上還沒有 `index.json`：a 備份的是**上一個 tag** 的 `index.json`（`gh release download <上一個 tag> …`）。
 
@@ -180,9 +184,10 @@ mkdir -p release-backup
 gh release download "$TAG" -R "$REPO" -p index.json -O "release-backup/index-backup-$STAMP.json"   # 新 tag：$TAG 換成上一個 tag
 gh release upload "$TAG" -R "$REPO" "release-backup/index-backup-$STAMP.json"
 
-# b. 工具與外觀：帶版本的檔、別名、tools zip、SHA256SUMS（全部 --clobber：
+# b. 只傳這次改版的工具：帶版本的檔、別名；加上 tools zip、SHA256SUMS（沒改版的工具、外觀沿用發佈頁上原本的檔，不重傳、不覆蓋）。全部 --clobber：
+#    （index.json 沒改版的那些筆照抄備份的舊值，只換改版工具那一筆；tools zip、SHA256SUMS 要跟 index.json 一致）
 #    同名的 0.1.1 檔重新打包後 zip 時間不同、sha256 會變，不覆蓋的話 index.json 的 sha256 對不上）
-gh release upload "$TAG" -R "$REPO" --clobber dist/*.synoxpack dist/tools-*.zip dist/tools.zip dist/SHA256SUMS
+gh release upload "$TAG" -R "$REPO" --clobber dist/guitar-0.4.0.synoxpack dist/guitar.synoxpack dist/tools-*.zip dist/tools.zip dist/SHA256SUMS   # 例：只發 guitar 0.4.0
 
 # c. 最後才換 index.json（目錄指到的檔都已經在上面了）
 gh release upload "$TAG" -R "$REPO" --clobber dist/index.json
@@ -205,7 +210,7 @@ python scripts/build_site.py --list-republish --since <上一個 tag>
 
 注意：
 
-- **tag 一定指到「產生這批檔的那個 commit」**（發佈 commit）：`dist/` 是從它 build、簽的。發佈 commit 之後、tag 建立之前，
+- **每個新的工具 tag 一定指到「打出那個工具檔的 commit」**（發佈 commit；目錄 tag `v<VERSION>` 不搬）：`dist/` 是從它 build、簽的。發佈 commit 之後、tag 建立之前，
   不要再合併會影響 `dist/` 的 commit（`packs/`、`costumes/`、`catalog.json`、`VERSION`、`scripts/`）；只改文件的可以。
   有的話：要嘛 tag 照樣指發佈 commit（之後的改動等下一版），要嘛從新的 main 重新 build、重新簽、重新上傳，tag 改指新的 commit。
 
@@ -218,8 +223,8 @@ python scripts/build_site.py --list-republish --since <上一個 tag>
 
 ## 每個工具各自的版本 tag
 
-在擁有者電腦、`sign_dist.py --check` 過、發佈頁上傳完之後（跟 `v<VERSION>` 指到**同一個**發佈 commit）。
-`<上一版 index.json>` ＝上傳步驟 a 備份下來的那份（`release-backup/index-backup-*.json`）；`scripts/pack_tags.py` 不連網、不簽章，只讀它、`pack.json` 與 git。
+在擁有者電腦、`sign_dist.py --check` 過、發佈頁上傳完之後（指到打出那個檔的發佈 commit；`v<VERSION>` 不動、不用跟它同一個 commit）。
+`<上一版 index.json>` ＝上傳步驟 a 備份下來的那份（＝發佈前現有發佈頁上的 `index.json`）（`release-backup/index-backup-*.json`）；`scripts/pack_tags.py` 不連網、不簽章，只讀它、`pack.json` 與 git。
 
 ```bash
 RELEASE_COMMIT=<發佈 commit>
