@@ -97,7 +97,7 @@ def test_manifest_is_public_owner_only_and_honest():
     assert sorted(m.capabilities) == ["filesystem:any", "subprocess"]
     report = synox_scan.scan(m)
     assert report.problems(m) == [], report.problems(m)
-    assert m.raw["callers"]["setup"] == ["human"]
+    assert m.raw["callers"]["setup"] == ["human", "ai"]       # AI 代填 program，但一定先送確認卡（DANGER）
 
 
 def test_named_build_passes_synox_gates(tmp_path):
@@ -218,10 +218,10 @@ def test_without_setup_every_command_says_how(vn_bot, owner):
     assert "還沒設定" in bot.last(owner)
 
 
-def test_setup_is_not_an_ai_tool(vn_bot):
+def test_setup_is_an_ai_tool_but_asks_first(vn_bot):
     bot = vn_bot()
     node = bot.app.registry.node("v2n.setup")
-    assert node is not None and node.ai is False
+    assert node is not None and node.ai is True and node.effect == "danger"
     assert bot.app.registry.node("v2n.add").ai is True
 
 
@@ -407,3 +407,116 @@ def test_app_says_how_to_set_up(vn_bot, owner):
     bot = vn_bot()
     data = ok(opened(bot, owner).read("jobs"))
     assert data["ready"] is False and "/v2n_setup" in data["hint"]
+
+
+# ── 第一次設定：導到說明頁（網址從 pack.json 的 help_url 來，不寫死在 pack.py） ──────────
+
+def help_url_in_manifest():
+    return synox_manifest.read(FOLDER).raw["help_url"]
+
+
+def test_help_url_matches_the_registered_page():
+    url = help_url_in_manifest()
+    with open(os.path.join(ROOT, "docs", "artifacts.json"), encoding="utf-8") as f:
+        pages = {p["tool"]: p for p in json.load(f)["pages"] if p.get("tool")}
+    assert url == pages[NAME]["url"]
+    with open(os.path.join(FOLDER, "pack.py"), encoding="utf-8") as f:
+        assert "claude.ai/artifact" not in f.read()
+
+
+def test_setup_page_has_the_first_setup_anchor():
+    with open(os.path.join(ROOT, "docs", "site", "video-notes.html"), encoding="utf-8") as f:
+        text = f.read()
+    assert 'id="first-setup"' in text and "VideoNotes --check" in text and "/v2n_setup program=" in text
+
+
+def test_help_text_gives_link_and_one_line_for_experts():
+    m = load_module(NAME)
+    text = m.help_text("🎬 哪裡不對。", "https://example.com/page")
+    assert "https://example.com/page#first-setup" in text and "/v2n_setup program=" in text
+    assert "https://" not in m.help_text("x", "")        # 沒網址：只剩進階那一行
+    assert m.help_text("x", "https://example.com/p#old").count("#") == 1
+
+
+def test_setup_problems_are_flagged_other_problems_are_not(tmp_path):
+    m = load_module(NAME)
+    for settings in ({}, {"program": str(tmp_path / "gone.exe")}, {"program": str(tmp_path)}):
+        with pytest.raises(m.Problem) as e:
+            m.resolve_program(settings)
+        assert e.value.setup is True, settings
+    assert m.Problem("x").setup is False
+
+
+def test_not_set_up_replies_point_to_the_help_page(vn_bot, owner):
+    bot = vn_bot()
+    link = help_url_in_manifest() + "#first-setup"
+    for cmd in (f"/v2n {URL}", "/v2n_list", "/v2n_check", "/v2n_combine 1,2"):
+        bot.talk(owner, cmd)
+        reply = bot.last(owner)
+        assert link in reply and "/v2n_setup program=" in reply, (cmd, reply)
+    assert link in ok(opened(bot, owner).read("jobs"))["hint"]
+
+
+def test_wrong_path_after_setup_also_points_to_the_help_page(vn, owner, tmp_path):
+    bot = vn
+    moved = tmp_path / "moved"
+    moved.mkdir()
+    (moved / "VideoNotes.py").write_text("", encoding="utf-8")
+    bot.say(owner, f"/v2n_setup program={moved} python={sys.executable}")
+    os.remove(moved / "VideoNotes.py")                  # 設定好之後被搬走了
+    bot.talk(owner, "/v2n_list")
+    assert help_url_in_manifest() + "#first-setup" in bot.last(owner), bot.last(owner)
+
+
+# ── AI 呼叫：路徑 → setup、網址 → add、「用哪個 AI」→ check ─────────────────────────────
+
+def test_ai_program_problem_accepts_only_videonotes(tmp_path):
+    m = load_module(NAME)
+    exe = tmp_path / "VideoNotes.v9.9.9-alpha.1.exe"
+    exe.write_bytes(b"")
+    other = tmp_path / "notepad.exe"
+    other.write_bytes(b"")
+    assert m.ai_program_problem({"program": str(exe)}) is None
+    assert m.ai_program_problem({"program": f'"{exe}"'}) is None
+    assert m.ai_program_problem({"program": str(tmp_path)}) is None
+    assert "不像 Video Notes" in m.ai_program_problem({"program": str(other)})
+    assert "找不到" in m.ai_program_problem({"program": str(tmp_path / "VideoNotes-gone.exe")})
+    assert "只能設定 program" in m.ai_program_problem({"program": str(exe), "out": "downloads"})
+    assert m.ai_program_problem({})
+
+
+def test_ai_setup_with_a_path_asks_then_saves(vn_bot, owner, tmp_path):
+    fake_exe = tmp_path / "VideoNotes.v9.9.9-alpha.1.exe"
+    fake_exe.write_bytes(b"")
+    bot = vn_bot([{"tool": "v2n__setup", "args": {"program": str(fake_exe)}}])
+    bot.talk(owner, f"VideoNotes 的執行檔位置 {fake_exe}")
+    assert "AI 想執行：/v2n_setup" in bot.last(owner), bot.last(owner)
+    bot.say(owner, "/v2n_setup")
+    assert "還沒設定" in bot.last(owner)                     # 還沒按：什麼都沒存
+    go = [b for b in bot.buttons(owner) if b.startswith("agent_ok:go:")][0]
+    bot.press_and_wait(owner, go)
+    bot.say(owner, "/v2n_setup")
+    assert str(fake_exe) in bot.last(owner)
+
+
+def test_ai_add_with_a_video_url(vn_bot, owner, tmp_path):
+    bot = vn_bot([{"tool": "v2n__add", "args": {"urls": URL}}])
+    bot.say(owner, f"/v2n_setup program={FAKE} python={sys.executable} out={tmp_path / 'out'} timeout=5")
+    bot.talk(owner, f"幫我把這支 YouTube 做成筆記 {URL}")
+    assert "✅ 完成" in wait_done(bot, owner, 1)
+
+
+def test_check_says_which_ai_is_used(vn, owner):
+    vn.talk(owner, "/v2n_check")
+    assert "用哪個 AI：照 Video Notes 自己的設定" in vn.last(owner), vn.last(owner)
+    assert "目前選用的 AI" not in vn.last(owner)          # 假的 Video Notes 沒有 AI 那幾項：不亂編
+
+
+def test_ai_facing_text_is_short_and_keyword_rich():
+    m = synox_manifest.read(FOLDER, strict=True)
+    agent = m.raw["agent"]
+    assert {"影片", "YouTube", "筆記", "摘要", "VideoNotes"} <= set(agent["triggers"]) and len(agent["triggers"]) <= 12
+    text = open(os.path.join(FOLDER, "SKILL.md"), encoding="utf-8").read()
+    assert text.startswith("---\nname: video-notes\n") and len(text) < 2200      # 小模型（約 9k 字元的 context）也放得下
+    pack = load_module(NAME)
+    assert pack  # 載入得起來

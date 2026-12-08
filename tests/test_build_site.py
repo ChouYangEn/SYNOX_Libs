@@ -42,6 +42,8 @@ def test_overview_is_what_the_generator_makes_now():
 
 def test_every_tool_has_a_card_linking_its_online_page():
     page = _read(os.path.join(ROOT, "docs", "site", "index.html"))
+    if build_site.is_hand_written(os.path.join(ROOT, build_site.INDEX_PAGE)):
+        pytest.skip("入口頁已改手寫（線上版是正本）：卡片與版本字樣要手動改，見 docs/ARTIFACTS.md")
     assert build_site.GENERATED in page
     urls = build_site.online_urls()
     versions = links.current_versions()
@@ -70,7 +72,8 @@ def test_hand_written_tool_pages_are_left_alone():
             assert not hand_written, name   # 沒登記的一定是產生的（還沒發佈）
         if not hand_written:
             generated.add(local)
-    assert set(build_site.outputs()) == {build_site.INDEX_PAGE} | generated
+    index_generated = not build_site.is_hand_written(os.path.join(ROOT, build_site.INDEX_PAGE))
+    assert set(build_site.outputs()) == ({build_site.INDEX_PAGE} if index_generated else set()) | generated
 
 
 def test_template_typos_are_caught():
@@ -228,20 +231,23 @@ def test_tools_with_page_text_are_real_pages():
     """寫了 about 的工具：產生的頁有「這是什麼」「資料與安全」，不再標「說明頁還沒寫」（頁上與入口頁卡片都是）；
     capabilities 有 subprocess、沒有 network 的工具不能只說「不連網」。"""
     index = _read(os.path.join(ROOT, "docs", "site", "index.html"))
+    index_generated = build_site.GENERATED in index
     for t in build_site.tools():
         if t["hand_written"]:
             continue
         page = _read(os.path.join(ROOT, t["local"]))
         assert "<h2>資料與安全</h2>" in page, t["name"]
-        card = index[index.rindex("<article", 0, index.index(f"{t['name']} · v")):]
-        card = card[:card.index("</article>")]
+        card = ""
+        if index_generated:       # 手寫的入口頁卡片是 JS 組的，不逐張比
+            card = index[index.rindex("<article", 0, index.index(f"{t['name']} · v")):]
+            card = card[:card.index("</article>")]
         if t["site"].get("about"):
             assert "<h2>這是什麼</h2>" in page and build_site.NO_PAGE not in page, t["name"]
             assert build_site.NO_PAGE not in card, t["name"]
         else:
-            assert build_site.NO_PAGE in page and build_site.NO_PAGE in card, t["name"]
+            assert build_site.NO_PAGE in page and (build_site.NO_PAGE in card or not index_generated), t["name"]
         if build_site.runs_programs(t) and not t["network"]:
-            assert build_site.NET_SUBPROCESS in page and build_site.NET_SUBPROCESS in card, t["name"]
+            assert build_site.NET_SUBPROCESS in page and (build_site.NET_SUBPROCESS in card or not index_generated), t["name"]
             assert ">不連網<" not in page and ">不用上網<" not in card, t["name"]
 
 

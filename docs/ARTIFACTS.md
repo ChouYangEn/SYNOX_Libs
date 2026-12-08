@@ -8,7 +8,7 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
 
 | 頁 | 本機檔 | 線上網址 | 怎麼來的 |
 |---|---|---|---|
-| SYNOX 工具庫（入口） | `docs/site/index.html` | https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL | **產生**：`scripts/build_site.py`（樣板 `scripts/site_index_template.html`） |
+| SYNOX 工具庫（入口） | `docs/site/index.html` | https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL | 手寫（2026-12-08 起：線上版是使用者改版的正本，已拉回本機；`build_site.py` 不再產生，樣板 `scripts/site_index_template.html` 留著但沒用） |
 | SYNOX 衣櫃 | `docs/site/wardrobe.html` | https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR | **產生**：`scripts/build_costumes.py page`（樣板 `scripts/wardrobe_template.html`） |
 | 隨手記（notes） | `docs/site/notes.html` | https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh | 手寫 |
 | 待辦（todo） | `docs/site/todo.html` | https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961 | 手寫 |
@@ -79,8 +79,10 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
 ## 更新一頁（內容改了 → 線上也要改）
 
 1. 改正本：
-   - 入口頁：版面、文案改 `scripts/site_index_template.html`；工具卡片的字改 `docs/site-tools.json` 或 pack.json 的 `site`；
-     然後 `python scripts/build_site.py`（**不要手改 `docs/site/index.html`**，`build_site.py --check` 與測試會擋）。
+   - 入口頁：**現在是手寫頁**，直接改 `docs/site/index.html`（同步標頭不要動），再 `python scripts/site_stamp.py index.html`。
+     卡片資料在頁內 JS 的 `T` 陣列（檔名＝下載的版本）、「✓ 實測通過」看 JS 的 `V`；`build_site.py` 不會幫你改，
+     所以工具升版、改狀態或實測通過時，入口頁的卡片、版本與徽章要**手動**跟著改（AGENTS.md 的規定）。
+     `site-tools.json` 的 `verified` 與卡片字只管產生的頁。入口頁線上比本機新時，先拉回本機再改。
    - 衣櫃頁：`python scripts/build_costumes.py page && python scripts/site_stamp.py wardrobe.html`。
    - 手寫的工具頁：直接改 `docs/site/<名字>.html`（同步標頭那四行不要動），再 `python scripts/site_stamp.py <名字>.html`。
    - 只是版本變了：`python scripts/build.py`（或 `python scripts/links.py`）會把每一頁的下載連結與版本字樣改好、重新蓋版本。

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">
-<meta name="artifact-rev"  content="2026-12-02.6">
+<meta name="artifact-rev"  content="2026-12-08.2">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -134,7 +134,7 @@ footer a { color: var(--muted); }
   <div class="tile" aria-hidden="true">💰</div>
   <div>
     <h1>記帳</h1>
-    <p class="meta">money · v0.5.0-alpha.2 · 群組：記帳</p>
+    <p class="meta">money · 開發中 v0.5.0-alpha.5（發佈頁上是 alpha.2）· 群組：記帳</p>
     <p class="lede">花了多少、賺了多少隨手記一筆，月底看錢都去哪了。</p>
     <div class="badges">
       <span class="badge stage">🧪 alpha 早期版</span>
@@ -155,7 +155,7 @@ footer a { color: var(--muted); }
     <li><code>/money_month</code><span>這個月花多少、照類別分，預算還剩多少</span><i class="fx read">唯讀</i></li>
     <li><code>/money_list</code><span>最近幾筆，可以用關鍵字、類別、月份篩</span><i class="fx read">唯讀</i></li>
     <li><code>/money_undo</code><span>撤銷最近一次寫入</span><i class="fx write">會寫入</i></li>
-    <li><code>/money_rm t_01…</code><span>刪掉某一筆（編號是 /money_list 每筆後面那一串；只有你本人能打，AI 叫不到）</span><i class="fx danger">危險</i></li>
+    <li><code>/money_rm t_01…</code><span>刪掉某一筆（編號是 /money_list 每行開頭的 #編號；會先跳確認卡；AI 也能叫，一樣先出確認卡）</span><i class="fx danger">危險</i></li>
     <li><code>/money_budget 20000</code><span>設每期的生活費預算（0＝拿掉）</span><i class="fx write">會寫入</i></li>
     <li><code>/money_template 基本</code><span>載入現成的類別範本（不給名稱＝列出有哪些）</span><i class="fx write">會寫入</i></li>
     <li><code>/money_import_statement 對帳單.html dry_run=yes</code><span>0.5.0：匯入對帳單（先試算；檔案要先放進自己的檔案資料夾；只有你本人能打）</span><i class="fx write">會寫入</i></li>
@@ -171,6 +171,7 @@ footer a { color: var(--muted); }
     <div><span class="bubble">薪水進來 32000</span><span class="arrow">→ 記一筆收入</span></div>
     <div><span class="bubble">這個月花多少？</span><span class="arrow">→ 照類別列出來</span></div>
     <div><span class="bubble">剛剛那筆記錯了</span><span class="arrow">→ 撤銷最後一筆</span></div>
+    <div><span class="bubble">把第 12 筆刪掉</span><span class="arrow">→ 先列出來對編號，跳確認卡，你按確認才刪</span></div>
   </div>
 </section>
 
@@ -191,7 +192,7 @@ footer a { color: var(--muted); }
   <ul class="facts">
     <li><span>📁</span><span><b>存在哪</b>：你自己的資料夾裡的一本帳（SQLite 檔，個人版 <code>data/money/files/book/</code>），每天第一次寫入前自動備份。<b>沒有加密</b>：誰能讀那個資料夾，就讀得到你的帳。</span></li>
     <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
-    <li><span>⚠️</span><span><b>危險動作</b>：<code>/money_rm</code> 刪掉一筆帳，只有你本人能打（AI 叫不到）；刪錯了用 <code>/money_undo</code> 救回來。</span></li>
+    <li><span>⚠️</span><span><b>危險動作</b>：<code>/money_rm</code> 刪掉一筆帳，一定先跳確認卡（你自己打或 AI 叫都一樣，AI 不會自己決定要刪哪一筆）；刪錯了用 <code>/money_undo</code> 救回來。</span></li>
     <li><span>🤖</span><span><b>跟 AI 說、請 AI 寫檢討</b>：你對 AI 說的話，和 AI 寫週月檢討時讀的這一期數字（<code>/money_report</code>），會送到你在 SYNOX 設定的 AI 服務，用的是你那邊的 AI 額度（照那家服務計費）。<code>/money_review_run</code> 目前沒有接上任何 AI：不花錢、不寫東西。</span></li>
     <li><span>👥</span><span><b>伺服器版</b>：成員也能用，每個人一本帳，指令與畫面互相看不到；但帳本沒有加密，伺服器的管理者讀得到。</span></li>
     <li><span>↩️</span><span><b>從 0.3.x 升上來</b>：第一次打開時舊的帳自動轉進新帳本（可以整批撤銷，舊資料另存不刪），舊指令照樣能打。不能自動退回 0.3.x。要有支援多檔工具的 SYNOX。</span></li>
@@ -201,8 +202,9 @@ footer a { color: var(--muted); }
 <section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="sim">🧪 alpha</i><b>0.4.0 整個重做、0.5.0 補上對帳單匯入與「寫檢討的 AI」接頭，都還沒在真的 SYNOX／Telegram 上實機試過</b>（版本號因此是 <code>0.5.0-alpha.2</code>）；指令與畫面之後可能會改。</li>
+    <li><i class="sim">🧪 alpha</i><b>0.4.0 整個重做、0.5.0 補上對帳單匯入與「寫檢討的 AI」接頭，都還沒在真的 SYNOX／Telegram 上實機試過</b>（開發中的版本號是 <code>0.5.0-alpha.5</code>，這一版同樣還沒實機試過、還沒發佈；發佈頁 v0.6.0 上的是 <code>0.5.0-alpha.2</code>）；指令與畫面之後可能會改。</li>
     <li><b>0.5.0 新增</b>：對帳單匯入（成交明細、期貨選擇權日報表、已實現損益；網頁另存的 html 或 CSV）：照對帳單寫的數字記、全部核對、重匯不會多記。格式寫在可以自己改的「格式描述檔」，內建的只是範例，你的對帳單不一定直接認得（<code>/money_formats</code> 看能用哪些）。<code>/money_review_run</code> 是給之後「接上的 AI」用的接頭，現在不會寫任何東西；平常照舊由 AI 助理讀 <code>/money_report</code> 寫好、用 <code>/money_review_save</code> 存回來。</li>
+    <li><b>0.5.0-alpha.5 開發中的改動</b>（尚未發佈）：「可能重複」的提示改準、列出新舊編號；<code>/money_list</code> 每行開頭是 <code>#編號</code>，AI 要刪帳時先重新列出再對編號；明細裡紅色「刪掉」鈕的字不再看不到。</li>
     <li><b>自動測試</b>：<code>tests/money/</code> 全過：記帳引擎、指令、六個分頁的畫面、舊指令與 0.3.x 資料轉換、CSV、對帳單匯入、寫檢討的接頭、每個人的帳互相看不到。另外有所有工具共用的安全檢查與打包測試。全部是假資料、沒有連真的 Telegram。</li>
   </ul>
 </section>
@@ -213,7 +215,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/money/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">線上版 <a href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d</a> · 本機版 docs/site/money.html · 頁面版本 <span data-stamp>41dd60e6bc · 2026-12-05</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">線上版 <a href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d</a> · 本機版 docs/site/money.html · 頁面版本 <span data-stamp>fb6a66141f · 2026-12-08</span></p>
 
 </div>
 </body>

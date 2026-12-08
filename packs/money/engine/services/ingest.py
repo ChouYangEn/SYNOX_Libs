@@ -119,8 +119,13 @@ def _flag_duplicate(w: Writer, res: dict[str, Any]) -> None:
     other = pair["duplicate_of"]
     res.update({"status": "possible_duplicate", "duplicate_of": other, "pair_id": pair["pair_id"]})
     when = other["date"][5:] + (" " + other["time"] if other["time"] else "")
-    res["_warnings"].append(f"「{res['desc'] or res['amount']}」看起來跟 {when}「{other['desc']}」{other['amount']:,} 重複"
-                            f"（{pair['reason']}）；兩筆都先算，請問使用者要怎麼處理（/money_dedup {pair['pair_id']} keep_both／delete_newer／merge）")
+    res["_warnings"].append(
+        f"「{res['desc'] or res['amount']}」（新，編號 {res['id']}）看起來跟 {when}「{other['desc']}」（舊，編號 {other['id']}）"
+        f"{other['amount']:,} 重複（{pair['reason']}）；兩筆都先算，請問使用者要怎麼處理："
+        f"保留兩筆＝什麼都不用做（也可 money__dedup id={pair['pair_id']} action=keep_both 讓它不再問）；"
+        f"刪掉新的＝money__dedup id={pair['pair_id']} action=delete_newer（或 money__rm id={res['id']}，會先出確認卡）；"
+        f"合併＝money__dedup id={pair['pair_id']} action=merge（保留舊的，補上新的品項、收據、時間）"
+        f"（使用者自己打：/money_dedup {pair['pair_id']} keep_both／delete_newer／merge）")
 
 
 # ---------------------------------------------------------------- 各種紀錄
