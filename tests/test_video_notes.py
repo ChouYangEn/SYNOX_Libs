@@ -520,3 +520,161 @@ def test_ai_facing_text_is_short_and_keyword_rich():
     assert text.startswith("---\nname: video-notes\n") and len(text) < 2200      # 小模型（約 9k 字元的 context）也放得下
     pack = load_module(NAME)
     assert pack  # 載入得起來
+
+
+# ── 自動找 Video Notes、任何前提不成立都帶「怎麼弄」（0.1.0-alpha.4） ─────────────────────────
+
+def fake_source_install(home):
+    """家目錄下的 PersonalToolZoo clone（從原始碼跑）：tools/video-notes/VideoNotes.py＝假的 Video Notes，
+    .venv/bin/python 指向目前的 Python（resolve_program 會挑它）。"""
+    folder = home / "PersonalToolZoo" / "tools" / "video-notes"
+    (folder / ".venv" / "bin").mkdir(parents=True)
+    with open(FAKE, encoding="utf-8") as f:
+        (folder / "VideoNotes.py").write_text(f.read(), encoding="utf-8")
+    os.symlink(sys.executable, folder / ".venv" / "bin" / "python")
+    return folder
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    """假的家目錄（自動找的範圍），PATH 上沒有 VideoNotes。"""
+    h = tmp_path / "home"
+    h.mkdir()
+    monkeypatch.setenv("HOME", str(h))
+    monkeypatch.delenv("VIDEO_NOTES_HOME", raising=False)
+    monkeypatch.setenv("PATH", os.path.dirname(sys.executable))
+    return h
+
+
+def test_candidate_places_start_with_the_recommended_default(tmp_path):
+    m = load_module(NAME)
+    h = str(tmp_path)
+    places = m.candidate_places(h, environ={}, platform="linux")
+    assert places[0] == os.path.join(h, "VideoNotes")
+    assert os.path.join(h, "PersonalToolZoo", "tools", "video-notes") in places
+    assert os.path.join(h, "Downloads") in places
+    win = m.candidate_places(h, environ={"LOCALAPPDATA": os.path.join(h, "L")}, platform="win32")
+    assert os.path.join(h, "L", "Programs", "VideoNotes") in win
+    custom = m.candidate_places(h, environ={"VIDEO_NOTES_HOME": os.path.join(h, "elsewhere")}, platform="linux")
+    assert custom[0] == os.path.join(h, "elsewhere")
+
+
+def test_detect_finds_exe_source_and_path_but_only_looks(tmp_path):
+    m = load_module(NAME)
+    exe_dir = tmp_path / "VideoNotes"
+    exe_dir.mkdir()
+    (exe_dir / "VideoNotes(v9.9.9).exe").write_bytes(b"")
+    no_venv = tmp_path / "src" / "video-notes"
+    no_venv.mkdir(parents=True)
+    (no_venv / "VideoNotes.py").write_text("", encoding="utf-8")
+    other = tmp_path / "Downloads"
+    other.mkdir()
+    (other / "something-else.exe").write_bytes(b"")
+    seen = m.detect([str(exe_dir), str(no_venv), str(other), str(tmp_path / "missing")], which=lambda name: None)
+    assert seen["found"] == [str(exe_dir)]
+    assert [p for p, _ in seen["partial"]] == [str(no_venv)] and ".venv" in seen["partial"][0][1]
+    on_path = tmp_path / "bin" / "VideoNotes"
+    on_path.parent.mkdir()
+    on_path.write_text("#!/bin/sh\n", encoding="utf-8")
+    os.chmod(on_path, 0o755)
+    seen = m.detect([], which=lambda name: str(on_path) if name == "VideoNotes" else None)
+    assert seen["found"] == [str(on_path)]
+
+
+def test_guide_text_offers_the_found_one_or_install_steps():
+    m = load_module(NAME)
+    text = m.guide_text("🎬 還沒設定。", "https://example.com/p", found=["/h/VideoNotes"], home="/h")
+    assert "找到 Video Notes：/h/VideoNotes" in text and "program=auto" in text and "https://example.com/p#first-setup" in text
+    assert "requirements.txt" not in text
+    linux = m.guide_text("🎬 還沒設定。", "", home="/h", platform="linux")
+    assert m.REPO_URL in linux and "requirements.txt" in linux and "/v2n_setup program=" in linux
+    win = m.guide_text("🎬 還沒設定。", "", home="/h", platform="win32")
+    assert m.RELEASES_URL in win and os.path.join("/h", "VideoNotes") in win and "requirements.txt" not in win
+    partial = m.guide_text("🎬 x", "", partial=[("/h/p", "VideoNotes.py 旁邊沒有 .venv")], home="/h", platform="linux")
+    assert "找到 /h/p，但VideoNotes.py 旁邊沒有 .venv" in partial
+
+
+def test_check_fixes_map_each_failure_to_a_step():
+    m = load_module(NAME)
+    checks = [{"name": "ffmpeg", "level": "error"}, {"name": "JavaScript 執行環境", "level": "error"},
+              {"name": "yt-dlp", "level": "error", "error": {"code": "dependency_outdated", "remedy": {"action": "升級 yt-dlp"}}},
+              {"name": "AI：Claude 訂閱（Claude Code）", "level": "error"}, {"name": "GPU／CUDA", "level": "warn"}]
+    win = "\n".join(m.check_fixes(checks, platform="win32", help_url="https://example.com/p"))
+    assert "/v2n_fix" in win and "winget install Gyan.FFmpeg" in win and "升級 yt-dlp" in win
+    assert "claude 登入" in win and "openai-compat" in win and "https://example.com/p#ai" in win
+    assert "GPU" not in win
+    linux = "\n".join(m.check_fixes(checks, platform="linux"))
+    assert "/v2n_fix" not in linux and "apt install ffmpeg" in linux
+    assert m.check_fixes([{"name": "ffmpeg", "level": "ok"}]) == []
+
+
+def test_not_set_up_but_found_offers_it_then_auto_saves(vn_bot, owner, home):
+    folder = fake_source_install(home)
+    bot = vn_bot()
+    bot.say(owner, f"/v2n {URL}")
+    assert f"找到 Video Notes：{folder}" in bot.last(owner) and "program=auto" in bot.last(owner), bot.last(owner)
+    bot.say(owner, "/v2n_setup")
+    assert "還沒設定" in bot.last(owner)                   # 找到了也不會自己存、自己跑
+    bot.say(owner, "/v2n_setup program=auto")
+    assert str(folder) in bot.last(owner) and "找得到 Video Notes" in bot.last(owner), bot.last(owner)
+    bot.talk(owner, "/v2n_check")
+    assert "✅ Video Notes 可以用" in bot.last(owner) and "/v2n <影片網址>" in bot.last(owner), bot.last(owner)
+
+
+def test_nothing_found_gives_install_steps(vn_bot, owner, home):
+    bot = vn_bot()
+    bot.say(owner, "/v2n_setup program=auto")
+    reply = bot.last(owner)
+    assert "常見的位置找不到" in reply and "1. " in reply and help_url_in_manifest() + "#first-setup" in reply, reply
+
+
+def test_ai_setup_auto_asks_first(vn_bot, owner, home):
+    folder = fake_source_install(home)
+    bot = vn_bot([{"tool": "v2n__setup", "args": {"program": "auto"}}])
+    bot.talk(owner, "VideoNotes 裝好了，用你找到的那個")
+    assert "AI 想執行：/v2n_setup" in bot.last(owner), bot.last(owner)
+    go = [b for b in bot.buttons(owner) if b.startswith("agent_ok:go:")][0]
+    bot.press_and_wait(owner, go)
+    bot.say(owner, "/v2n_setup")
+    assert str(folder) in bot.last(owner), bot.last(owner)
+
+
+def test_check_failure_lists_fixes_and_ai_choices(vn, owner, monkeypatch):
+    monkeypatch.setenv("FAKE_VN_BROKEN", "ffmpeg,ai")
+    vn.talk(owner, "/v2n_check")
+    reply = vn.last(owner)
+    assert "❌ Video Notes 有問題" in reply and "怎麼修" in reply and "ffmpeg" in reply, reply
+    assert "claude 登入" in reply and "openai-compat" in reply and "SYNOX 自己的 AI" in reply, reply
+    assert help_url_in_manifest() + "#first-setup" in reply and "再打 /v2n_check" in reply
+
+
+def test_job_failing_for_environment_says_to_check(vn, owner):
+    vn.say(owner, "/v2n https://example.com/authfail")
+    text = wait_done(vn, owner, 1)
+    assert "❌ 失敗" in text and "/v2n_check" in text and "claude 重新登入" in text, text
+    vn.say(owner, "/v2n https://example.com/fail")              # 網路問題不是環境：不多那一行
+    assert "環境或設定問題" not in wait_done(vn, owner, 2)
+
+
+def test_setup_ai_and_model_go_to_video_notes(vn, owner):
+    vn.say(owner, "/v2n_setup ai=openai-compat model=llama3.1")
+    assert "ai：openai-compat，model：llama3.1" in vn.last(owner), vn.last(owner)
+    vn.say(owner, f"/v2n {URL}")
+    wait_done(vn, owner, 1)
+    argv = argv_calls(vn.out)[-1]["argv"]
+    assert "--provider=openai-compat" in argv and "--model=llama3.1" in argv
+    vn.say(owner, "/v2n_setup ai=chatgpt")
+    assert "ai 要是" in vn.last(owner)
+    vn.say(owner, "/v2n_setup ai=- model=-")
+    vn.say(owner, f"/v2n {URL}")
+    wait_done(vn, owner, 2)
+    assert not any(a.startswith(("--provider", "--model")) for a in argv_calls(vn.out)[-1]["argv"])
+
+
+def test_fix_is_danger_and_explains_off_windows(vn, owner):
+    from isdtelekit.core.registry import DANGER
+    assert vn.app.registry.node("v2n.fix").effect == DANGER
+    assert vn.app.registry.node("v2n.setup").effect == DANGER
+    if sys.platform != "win32":
+        vn.talk(owner, "/v2n_fix")
+        assert "只有 Windows 版" in vn.last(owner) and "apt install ffmpeg" in vn.last(owner)

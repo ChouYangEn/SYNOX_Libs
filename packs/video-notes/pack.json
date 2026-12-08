@@ -2,7 +2,7 @@
   "name": "video-notes",
   "title": "🎬 影片筆記",
   "summary": "把影片網址交給你電腦上已經裝好的 Video Notes 整理成筆記：看進度、拿 Markdown、列筆記庫、合併好幾支（要先另外裝 Video Notes）",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "stage": "test",
   "category": "學習與興趣",
   "help_url": "https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo",
@@ -44,8 +44,9 @@
       "list": { "plain": "列出已經整理過的影片與合併", "examples": [{ "text": "新聞", "note": "只列標題有這個字的" }] },
       "combine": { "plain": "把筆記庫裡好幾支合併成一份", "examples": [{ "text": "1,2,3 title=今天的新聞", "note": "合併前三項" }] },
       "cancel": { "plain": "停掉一個還在做的工作", "examples": ["2"] },
-      "setup": { "plain": "告訴我 Video Notes 裝在哪裡，AI 代填時會先請你確認" },
-      "check": { "plain": "檢查 Video Notes 能不能用" }
+      "setup": { "plain": "告訴我 Video Notes 在哪，或用自動找到的那個", "examples": [{ "text": "program=auto", "note": "用自動找到的 Video Notes" }] },
+      "check": { "plain": "檢查能不能用、缺什麼、怎麼補、用哪個 AI" },
+      "fix": { "plain": "Windows 缺 ffmpeg 或 Deno 時從官方下載補上" }
     }
   }
 }

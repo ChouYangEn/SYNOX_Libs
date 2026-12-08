@@ -92,6 +92,9 @@ def main(argv):
     p.add_argument("--folders", default="")
     p.add_argument("--title", default="")
     p.add_argument("-y", "--yes", action="store_true")
+    p.add_argument("--provider", default="")
+    p.add_argument("--model", default="")
+    p.add_argument("--install-deps", nargs="?", const="missing", default=None)
     args = p.parse_args(argv)
     if args.file:                                   # 跟真的一樣：一行一個網址，# 開頭的略過
         with open(args.file, encoding="utf-8-sig") as f:
@@ -103,9 +106,20 @@ def main(argv):
     if not args.json:
         return fail("bad_input", "測試裡一定要 --json", exit_code=2)
     if args.check:
+        broken = os.environ.get("FAKE_VN_BROKEN", "")     # 測試用：假裝缺 ffmpeg、AI 沒設定（逗號隔開）
+        if broken:
+            checks = [{"name": "ffmpeg", "level": "error" if "ffmpeg" in broken else "ok", "message": "找不到 ffmpeg"},
+                      {"name": "AI：Claude 訂閱（Claude Code）", "level": "error" if "ai" in broken else "ok",
+                       "message": "目前選用的 Claude 訂閱（Claude Code） 沒有金鑰或不可用",
+                       "error": {"code": "auth_required", "reason": "沒有金鑰或不可用",
+                                 "remedy": {"kind": "needs_config", "action": "在 .env 設定金鑰，或到設定頁換一個 AI 服務"}}}]
+            err = {"code": "dependency_missing", "reason": "自我檢查有錯誤", "remedy": {"kind": "none", "action": ""}}
+            return emit({"ok": False, "error": err, "data": {"checks": checks}}, 3)
         return emit({"ok": True, "data": {"checks": [{"name": "ffmpeg", "level": "ok", "message": "找到了"},
                                                      {"name": "yt-dlp", "level": "warn", "message": "已經 40 天沒更新"}],
                                           "summary": {"total": 2, "error": 0, "warn": 1}}})
+    if args.install_deps:
+        return emit({"ok": True, "data": {"installed": ["ffmpeg"]}})
     if args.library:
         return emit({"ok": True, "data": library(root)})
     if args.combine:
@@ -127,6 +141,12 @@ def main(argv):
         return 1
     entries, errors = [], []
     for n, url in enumerate(args.urls, 1):
+        if "authfail" in url:
+            err = {"code": "auth_required", "reason": "Claude Code 沒登入", "retryable": False,
+                   "remedy": {"kind": "needs_config", "action": "執行 claude 重新登入"}, "detail": "", "source": "llm:claude-sub"}
+            errors.append(err)
+            entries.append({"url": url, "title": "", "folder": "", "status": "failed", "error": err})
+            continue
         if "fail" in url:
             err = {"code": "network_unreachable", "reason": "連不上影片網站", "retryable": True,
                    "remedy": {"kind": "none", "action": "檢查網路後再試一次", "url": ""}, "detail": "", "source": "yt-dlp"}
