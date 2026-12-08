@@ -1,7 +1,7 @@
 # 🎸 guitar（吉他和弦）
 
-> **0.4.0-alpha.1：alpha（尚未實機驗證）**——只在這個 repo 的自動測試裡跑過，還沒在真的 SYNOX／Telegram 上試過；
-> 圖在 Telegram／網頁看起來對不對、冷門按法按不按得到，列在 repo 根目錄的 `HumanTestList.md`。
+> **0.4.0：alpha（穩定度；這版已在真的環境實機驗證過）**——使用者實機試過、確認能用；穩定度仍是 alpha，還沒到 beta 的長時間使用門檻。
+> 冷門按法按不按得到之類的細項，仍列在 repo 根目錄的 `HumanTestList.md`。
 > 要 SYNOX SDK 0.2.5 以上（`kit.send_image`／`kit.edit_image`，回覆帶圖）。（也含 0.2.0-alpha.2 的修正：網頁面板只用相對網址讀資料。）
 
 把「吉他和弦全書」做成 SYNOX 工具：聊天裡直接查和弦（**回和弦圖**）、**貼一份譜就移調**、問夾 capo 怎麼彈最簡單、拿分散和弦 TAB；
