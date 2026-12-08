@@ -103,14 +103,14 @@
         "**再打 `/v2n_check`**：SYNOX 會替你跑一次檢查，有 ❌ 就照它寫的「怎麼辦」修；沒問題就 `/v2n <影片網址>`。",
         "卡在這一頁的哪一步，把 SYNOX 回你的那句話貼給 AI 看就好，不用自己猜路徑。"
       ],
-      "effects": {"add": "write", "status": "read", "get": "read", "list": "read", "combine": "danger", "cancel": "write", "setup": "write", "check": "read"},
+      "effects": {"add": "write", "status": "read", "get": "read", "list": "read", "combine": "danger", "cancel": "write", "setup": "danger", "check": "read"},
       "net": "Video Notes 會下載影片、呼叫你在它那邊選的 AI 服務（還有雲端語音辨識，如果你選了）——那是 Video Notes 做的事。",
       "facts": [
         ["💰", "會花錢嗎", "做筆記與合併會用到你在 Video Notes 設定的 AI 服務，**可能收費**（照那家服務的價錢，算在你的帳號）。AI 想合併時會先送確認卡給你按。"],
         ["📤", "資料送到哪", "影片的逐字稿與內容會送到你在 Video Notes 選的 AI 服務。這個工具本身不碰、不存任何 AI 金鑰；交給子程序的環境會拿掉看起來像密鑰的變數。"],
         ["🔒", "存在哪", "設定與最近 30 個工作的結果加密存在 SYNOX 的保管箱；執行中的暫存檔讀完就刪。筆記、逐字稿、影音在 Video Notes 自己的輸出資料夾。SYNOX 的 log 會記下每個工作的命令列（Video Notes 的位置與選項；網址不在裡面）。"],
         ["📂", "讀哪些檔", "只讀 Video Notes 輸出資料夾裡的 `notes.<slug>.md`，不改不刪（所以安裝報告會列 `filesystem:any`）。"],
-        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 你本人打就直接生效；AI 只能代填 `program`（檔名要是 VideoNotes 的 exe／VideoNotes.py 或資料夾），而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。"]
+        ["👤", "誰能用", "只給擁有者，只能私訊；`/v2n_setup` 你本人打就直接生效；`program` 不管誰給，都只收 VideoNotes 的 exe／VideoNotes.py 或資料夾；AI 只能代填 `program`，而且一定先送確認卡給你按（它決定 SYNOX 會執行哪支程式）。"]
       ],
       "notes": [
         "**🔧 test**：只對假的 Video Notes 測過（不下載影片、不跑語音辨識、不叫 AI），**還沒在真的 SYNOX＋真的 Video Notes 上試過**。",
