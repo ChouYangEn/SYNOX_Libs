@@ -2,7 +2,8 @@
 
 打分（≥ 0.7 就建一組待確認）：
 - 先篩：同種類、還沒刪、金額相同（兩筆都有外幣時外幣差 ≤1%）、日期差 ≤ 1 天、不在同一批。
-- 基本 0.4；同帳戶 +0.3；內容＋商家的雙字詞相似度 ≥ 0.5 時 +0.4；兩筆都有時間而且差超過 2 小時 −0.5。
+- 基本 0.4；同帳戶 +0.3；內容＋商家的雙字詞相似度 ≥ 0.5 時 +0.4（不到 0.5：兩筆說明完全沒有共同字 −0.3、類別不同 −0.4，
+  所以「午餐 10,000」跟「APPL 股票 10,000」只因為同金額同帳戶不會被當成重複）；兩筆都有時間而且差超過 2 小時 −0.5。
 兩筆都先算進統計，直到使用者處理：兩筆都留／刪較新的／合併（保留較舊的，補上較新那筆的品項、收據、時間、商家）。
 同一對處理過就不再問（dedup_pairs 唯一鍵）。
 """
@@ -54,6 +55,14 @@ def score(a: dict, b: dict) -> tuple[float, list[str]]:
     if sim >= 0.5:
         s += 0.4
         reasons.append("內容很像")
+    else:
+        # 同金額同帳戶不夠：兩筆都寫了說明、卻完全沒有共同字（午餐 vs 股票），或類別明明不同，就不是同一筆
+        if text_a.strip() and text_b.strip() and sim == 0:
+            s -= 0.3
+            reasons.append("內容完全不同")
+        if a.get("category_id") and b.get("category_id") and a["category_id"] != b["category_id"]:
+            s -= 0.4
+            reasons.append("類別不同")
     ta, tb = _minutes(a), _minutes(b)
     if ta is not None and tb is not None:
         gap = abs(ta - tb)

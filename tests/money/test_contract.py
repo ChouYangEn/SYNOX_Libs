@@ -434,3 +434,9 @@ def test_real_synox_loader_loads_money_as_a_package(synox_bot):
     assert bot.app.registry.node("money.add") is not None
     specs, problems = specs_of(bot.app)
     assert "money" in specs and "money" not in problems
+
+
+def test_rm_and_dedup_are_reachable_by_ai_and_rm_needs_confirmation():
+    cmds = commands()
+    assert cmds["rm"].ai and cmds["rm"].effect.upper() == "DANGER"      # AI 呼叫一律先出確認卡
+    assert cmds["dedup"].ai

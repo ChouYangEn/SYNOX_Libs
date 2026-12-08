@@ -334,7 +334,7 @@ def run_dedup(book, values):
         text = "\n".join([f"新找到 {len(found)} 組可能重複" + ("；還沒處理的：" if pairs else "")]
                          + [_pair_text(book, p) for p in pairs])
         if pairs:
-            text += "\n處理：/money_dedup <組> keep_both（兩筆都留）／delete_newer（刪較新的）／merge（合併）"
+            text += "\n處理：money__dedup id=<組> action=keep_both（兩筆都留）／delete_newer（刪較新的）／merge（合併）"
         return Result(data={"found": len(found), "pairs": pairs, "batch_id": batch_id, "write_seq": _seq(book)},
                       text=text)
     if not pair.isdigit():
@@ -523,6 +523,7 @@ COMMANDS = (
     Cmd("edit", "改某一筆（只改有給的；- 清掉）", WRITE, edit_fields(), run_edit,
         ai={"scenario": "使用者說某一筆記錯了要改金額、類別、日期時（先查出編號）"}, positional=1, app=True),
     Cmd("rm", "刪掉某一筆（可以整批復原）", DANGER, [Field("id", "哪一筆（編號）", required=True)], run_rm,
+        ai={"scenario": "使用者明確說要刪掉某一筆（含重複記的那筆）時；先查出編號，會先出確認卡"},
         positional=1, app=True, describe=describe_rm),
     Cmd("undo", "撤銷最近一次寫入（整批）", WRITE, [], run_undo,
         ai={"scenario": "使用者說剛剛那筆記錯了、要取消剛剛的動作時"}, app=True),
@@ -537,7 +538,8 @@ COMMANDS = (
         Field("id", "哪一組（不給＝重新找一次）"),
         Field("action", "keep_both／delete_newer／merge"),
         Field("expect_a", "第一筆最後修改的時間（畫面用）"),
-        Field("expect_b", "第二筆最後修改的時間（畫面用）")], run_dedup, positional=2, app=True),
+        Field("expect_b", "第二筆最後修改的時間（畫面用）")], run_dedup, positional=2, app=True,
+        ai={"scenario": "記完一筆工具回「可能重複」、使用者決定兩筆都留、刪掉新的或合併時（組號在提醒裡）"}),
     Cmd("list", "最近幾筆（可以用期別、日期、類別、大類、帳戶、關鍵字、月份、種類篩）", READ, [
         Field("n", "筆數"),
         Field("period", "哪一期（例如 2030-01）"),

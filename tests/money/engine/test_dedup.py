@@ -98,3 +98,34 @@ def test_resolve_guards(conn):
     with pytest.raises(Conflict):
         with db.write(conn) as w:
             dedup.resolve(w, pair["pair_id"], "keep_both")
+
+
+@pytest.mark.parametrize("a,b,flagged", [
+    (_row(description="午餐", amount=10000), _row(description="APPL 股票", amount=10000), False),     # 同金額同帳戶、內容完全不同
+    (_row(description="午餐", amount=10000, category_id=1), _row(description="便當", amount=10000, category_id=2), False),
+    (_row(description="午餐", amount=10000, category_id=1), _row(description="午餐", amount=10000, category_id=1), True),
+])
+def test_same_amount_alone_is_not_a_duplicate(a, b, flagged):
+    s, reasons = dedup.score(a, b)
+    assert (s >= dedup.THRESHOLD) is flagged, (s, reasons)
+
+
+def test_check_skips_lunch_vs_stock_same_day(conn):
+    _add(conn, "午餐", amount=10000)
+    _, pair = _add(conn, "APPL 股票", amount=10000)
+    assert pair is None and dedup.pending(conn) == []
+
+
+def test_flag_warning_names_ids_and_executable_tools(conn):
+    from money_engine.services import ingest
+    _add(conn, "麻油雞", time="20:13")
+    b, pair = _add(conn, "麻油雞晚餐", time="20:15")
+    res = {"id": b["id"], "desc": "麻油雞晚餐", "amount": 260, "_warnings": []}
+    # 直接用同一組比對結果組出提醒文字
+    with db.write(conn) as w:
+        w.conn.execute("DELETE FROM dedup_pairs")
+        ingest._flag_duplicate(w, res)
+    text = res["_warnings"][0]
+    assert b["id"] in text and pair["duplicate_of"]["id"] in text
+    assert f"money__dedup id={res['pair_id']} action=delete_newer" in text and f"money__rm id={b['id']}" in text
+    assert "merge" in text and "keep_both" in text

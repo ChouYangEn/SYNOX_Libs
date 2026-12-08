@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`money` 0.5.0-alpha.2 → 0.5.0-alpha.3（**alpha，尚未實機驗證**）：「可能重複」提示改準、選項都能執行**：以前只要同金額、同帳戶、差一天內就算重複（午餐 10,000 與「APPL 股票」10,000 被誤報），現在說明完全沒共同字或類別不同就不算；提醒寫出新舊編號與組號，並指明 `money__dedup`（keep_both／delete_newer／merge）與 `money__rm`（DANGER，先出確認卡）給 AI 叫，SKILL／record.md 補對照；`tests/money/engine/test_dedup.py`、`test_ledger.py` 補案例。
 - **發佈流程：每個工具各自的版本 tag，`VERSION` 凍結（不動任何工具的版本）**：工具發佈＝升 `pack.json` 的 `version` ＋ 簽章 tag `<name>/v<version>` ＋ 原地更新現有目錄發佈頁；根目錄 `VERSION`（0.6.0）與 `v<VERSION>` tag 不動，只有工具庫本身的 index／打包／簽章格式變了才升；SDK 版本在 SYNOX（`requires.sdk`）；新的 `scripts/pack_tags.py` 列出這次要建的 tag、`--check` 驗 tag 指到發佈 commit、`--index` 擋「同名同版本 sha256 變了」；`docs/RELEASING.md`、`docs/CONTRIBUTING-TOOLS.md` 補規則，`tests/test_pack_tags.py`。
 - **`guitar` 0.4.0-alpha.1 → 0.4.0（使用者已在真的環境實機驗證 0.4.0，確認能用）**：只拿掉 `-alpha.1` 後綴與 README 的「尚未實機驗證」說明，程式沒變；`stage` 仍是 `alpha`。公開頁與發佈檔仍是 v0.6.0 的 alpha.1，跟下一次發佈一起更新。
 - **GitHub 帳號改名，連結改用新帳號名（不動任何工具的版本）**：`scripts/links.py` 的 `REPO_URL`、入口頁與衣櫃頁的樣板、`docs/site/*.html`、`docs/site-tools.json`、`README.md`、`docs/RELEASING.md` 裡 `github.com/<帳號>/…` 的網址都換成新帳號名，不再靠 GitHub 的舊名轉址（舊名被別人註冊後轉址就失效）。改到的頁重新蓋頁面版本；線上頁的 rev 不動，跟下一次發佈一起上線。已發佈的 v0.6.0 檔案與 `index.json` 不重做。工具內 README 連到其他 repo 的三處（`claude-resetter`、`usb-keys`、`video-notes`）要升工具版本，這次沒動。
