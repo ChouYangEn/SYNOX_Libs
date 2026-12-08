@@ -184,13 +184,20 @@ mkdir -p release-backup
 gh release download "$TAG" -R "$REPO" -p index.json -O "release-backup/index-backup-$STAMP.json"   # 新 tag：$TAG 換成上一個 tag
 gh release upload "$TAG" -R "$REPO" "release-backup/index-backup-$STAMP.json"
 
+# a2. 合併（不連網、不簽章）：把備份的舊 index.json、發佈頁上現有的檔、這次簽過的 dist/ 合成這次要傳的那一組。
+#     先把發佈頁現有的 .synoxpack 全抓到 release-backup/released/（沒改版的檔 tools zip／SHA256SUMS 要用）：
+gh release download "$TAG" -R "$REPO" -p '*.synoxpack' -D release-backup/released
+python scripts/release_merge.py --prev-index "release-backup/index-backup-$STAMP.json" --prev-files release-backup/released --dist dist --out release-merge [guitar ...]
+#     不列工具名＝自動偵測版本有變的；同版本 sha256 不同、列了卻沒改版、缺沒改版的檔都會停。
+#     輸出 release-merge/upload/ ＝要上傳的檔（改版工具的檔與別名、tools zip、SHA256SUMS、index.json），並印出下面 b～c 與工具 tag 的指令。
+
 # b. 只傳這次改版的工具：帶版本的檔、別名；加上 tools zip、SHA256SUMS（沒改版的工具、外觀沿用發佈頁上原本的檔，不重傳、不覆蓋）。全部 --clobber：
 #    （index.json 沒改版的那些筆照抄備份的舊值，只換改版工具那一筆；tools zip、SHA256SUMS 要跟 index.json 一致）
 #    同名的 0.1.1 檔重新打包後 zip 時間不同、sha256 會變，不覆蓋的話 index.json 的 sha256 對不上）
-gh release upload "$TAG" -R "$REPO" --clobber dist/guitar-0.4.0.synoxpack dist/guitar.synoxpack dist/tools-*.zip dist/tools.zip dist/SHA256SUMS   # 例：只發 guitar 0.4.0
+gh release upload "$TAG" -R "$REPO" --clobber release-merge/upload/!(index.json)   # a2 的輸出（bash extglob；或照 release_merge 印的清單）例：只發 guitar 0.4.0
 
 # c. 最後才換 index.json（目錄指到的檔都已經在上面了）
-gh release upload "$TAG" -R "$REPO" --clobber dist/index.json
+gh release upload "$TAG" -R "$REPO" --clobber release-merge/upload/index.json   # 合併後的（沒改版的筆是舊的）
 #    新 tag：這時才把草稿發出去、檢查 tag 指到發佈 commit（上一段最後兩行）
 
 # d. 驗：每個頁面連到的檔都下載得到（草稿發出去之後才看得到）
@@ -229,8 +236,8 @@ python scripts/build_site.py --list-republish --since <上一個 tag>
 ```bash
 RELEASE_COMMIT=<發佈 commit>
 PREV=release-backup/index-backup-<STAMP>.json
-# 1. 不可變檢查＋列出這次要建的 tag（用簽過、重算後的 dist/index.json；有「sha256 不同」就停，先查原因）
-python scripts/pack_tags.py --prev "$PREV" --index dist/index.json --commit "$RELEASE_COMMIT"
+# 1. 不可變檢查＋列出這次要建的 tag（用 release_merge 合併後的 index.json；有「sha256 不同」就停，先查原因）
+python scripts/pack_tags.py --prev "$PREV" --index release-merge/upload/index.json --commit "$RELEASE_COMMIT"
 # 2. 照印出的指令在擁有者電腦簽（用跟 .synoxpack 同一把鑰匙；git 要先設好簽章）：
 #    git tag -s guitar/v0.4.0 "$RELEASE_COMMIT" -m "guitar 0.4.0"
 # 3. 檢查每個 tag 都在、都指到發佈 commit
