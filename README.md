@@ -13,11 +13,11 @@
 
 | 工具 | 指令（例） | 做什麼 | 穩定度 | 建議群組 | 說明頁 |
 |---|---|---|---|---|---|
-| [📒 notes](packs/notes/README.md) | `/note 買牛奶`、`/note_list`、`/note_rm 1` | 隨手記一筆、找、刪 | 🧪 alpha | 入門 | [看說明](https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh) |
+| [📓 notes](packs/notes/README.md) | `/note 買牛奶`、`/note • 繳電費`、`/note_today`、`/note_month`、`/note_find` | 子彈筆記：隨手記一筆、• 任務 ○ 事件 – 筆記、今天、月誌、遷移、主題清單、找（0.2 起併入舊的 bullet） | 🧪 alpha | 入門、規劃 | [看說明](https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh) |
 | [✅ todo](packs/todo/README.md) | `/todo !! 繳電費 明天 #家事`、`/todo_list` | 待辦：重要度、專案、到期 | 🧪 alpha | 入門、規劃 | [看說明](https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961) |
 | [💰 money](packs/money/README.md) | `/money 120 午餐`、`/money_in 32000 薪資`、`/money_month` | 完整記帳：六個分頁、每一格預算、信用卡與負債、每週檢討、撲滿；舊版資料自動轉入 | 🧪 alpha | 記帳 | [看說明](https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d) |
 | [📅 calendar](packs/calendar/README.md) | `/cal 明天 14:00 看牙醫`、`/cal_week`、`/cal_ics` | 行事曆、匯出 .ics | 🧪 alpha | 規劃 | [看說明](https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5) |
-| [• bullet](packs/bullet/README.md) | `/bj • 買牛奶`、`/bj_today`、`/bj_migrate` | 子彈筆記 | 🧪 alpha | 規劃 | [看說明](https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3) |
+| [• bullet](packs/bullet/README.md) | `/bj_export` | **舊版，已合併到 notes**：最後一版照樣能用，`/bj_export` 把資料搬到 `/note`；下一次發佈起不再打包 | 🧪 alpha | 舊版子彈筆記（只用來搬資料） | [看說明](https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3) |
 | [📔 diary](packs/diary/README.md) | `/diary 今天很好`、`/diary_put today three-lines …`、`/diary_export today jot` | 每日日記：挑題組（靈修、心情、反思、工作）寫一篇，做成一頁 HTML 或一張卡片 | 🔧 test | 日記 | [看說明](https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt) |
 | [🗂 notion](packs/notion/README.md) | `/notion 會議`、`/notion_read`、`/notion_row` | 用你自己的 integration token 搜尋、讀、加一列、改欄位 | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ) |
 | [✅ todoist](packs/todoist/README.md) | `/todoist !! 繳電費 明天`、`/todoist_list`、`/todoist_done 3` | Todoist 的待辦：看、加、完成、改期 | 🧪 alpha | 接外面的服務 | [看說明](https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw) |

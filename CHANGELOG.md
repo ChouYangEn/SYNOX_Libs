@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Changed
+- **`notes` 0.1.2 → 0.2.0-alpha.1（alpha，尚未實機驗證）：「📒 隨手記」與「• 子彈筆記」合成一個「📓 子彈筆記」，指令一律 `/note…`**（使用者決定：兩個工具重疊、讓人混淆）。子彈筆記的模型（• 任務 ○ 事件 – 筆記、`/note_today`、`/note_month`、`/note_migrate` 按鈕、`/note_done`、`/note_col` 主題清單）加上隨手記的 `/note_find`（舊名 `/note_list` 照樣能打）、`/note_rm`、`/note_clear`（DANGER）；`/note <字>` 沒寫符號＝筆記。0.1.x 的資料由 `migrations.py`（`data_schema` 1）在載入前升上來；新增 `agent` 區塊（觸發字）、面板 `GET /today`、`category` 記錄與日記；`requires` 改 `synox >=0.2.2`、`sdk >=0.2.3,<0.3`。舊 `/bj` 的資料用 `/note_import` 搬（SDK 讀不到別的工具的資料）。
+- **`bullet` 0.1.3-alpha.1 → 0.1.4-alpha.1（最後一版，alpha，尚未實機驗證）**：已合併到 `notes`。照樣能用、回覆多一行提示；新增 `/bj_export`（回幾則 `/note_import bj1 …`，整段貼回去就搬好）。`catalog.json`：「規劃」群組改列 `notes`，`bullet` 移到新的「舊版子彈筆記（只用來搬資料）」群組；下一次發佈後搬進 `legacy/`。
 - **GitHub 帳號改名，連結改用新帳號名（不動任何工具的版本）**：`scripts/links.py` 的 `REPO_URL`、入口頁與衣櫃頁的樣板、`docs/site/*.html`、`docs/site-tools.json`、`README.md`、`docs/RELEASING.md` 裡 `github.com/<帳號>/…` 的網址都換成新帳號名，不再靠 GitHub 的舊名轉址（舊名被別人註冊後轉址就失效）。改到的頁重新蓋頁面版本；線上頁的 rev 不動，跟下一次發佈一起上線。已發佈的 v0.6.0 檔案與 `index.json` 不重做。工具內 README 連到其他 repo 的三處（`claude-resetter`、`usb-keys`、`video-notes`）要升工具版本，這次沒動。
 
 ### Added

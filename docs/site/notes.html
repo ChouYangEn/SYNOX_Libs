@@ -7,13 +7,20 @@
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- SYNOX 工具庫：單一工具的說明頁。樣板＝這一頁（notes）；其他工具照抄版面，只換內容。改完跑 scripts/site_stamp.py 更新最下面的頁面版本。 -->
-<title>隨手記 · SYNOX 工具</title>
+<!-- 手寫頁（2026-12-08 照吉他頁的格式改版：隨手記＋子彈筆記合成一個）：對話示範的回覆是 packs/notes/pack.py（與舊的 packs/bullet 的 /bj_export）
+     在測試用的假 store 裡實際跑出來的，一字不改（時間固定 2026-11-10）。改了工具的回覆字樣就要重跑再貼。 -->
+<title>子彈筆記 · SYNOX 工具</title>
+<meta name="claude:search" content="SYNOX 工具庫裡子彈筆記工具（notes，以前的隨手記）的介紹頁。看每個指令打下去會回什麼：隨手記一筆、任務事件筆記、今天、月誌、遷移按鈕、主題清單、找、刪，還有從舊的 /bj 子彈筆記搬過來，都排成聊天對話的樣子。深淺色都能看。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* 跟 SYNOX 介紹頁同一套 token（青綠主色、藍灰中性色、三個狀態色），版面簡化成一欄。 */
+/* VOICE  everyday：給開車的人看的工具說明，安靜、整齊
+   IDEA   在聊天裡問路況：每個指令都附「打下去會看到什麼」
+   PICTURE 指令的對話示範（工具真的回的字），第一個預設打開
+   COLOUR 跟 SYNOX 介紹頁、吉他頁同一套 token：藍灰底、青綠主色、三個狀態色
+   TYPE   霞鶩文楷（標題）＋ Noto Sans TC（內文）＋ IBM Plex Mono（指令）
+   LAYOUT 一欄 820px；手機上同一順序 */
 :root {
   --bg: #f3f5f8; --surface: #ffffff; --sunken: #eef1f5; --line: #e2e7ee; --line-2: #cdd5df;
   --ink: #131b26; --muted: #465264; --faint: #6a7687;
@@ -45,81 +52,131 @@
   --glow: radial-gradient(60% 50% at 85% 0%, rgba(53,224,196,.14), transparent 70%);
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg) var(--glow) no-repeat; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.75;
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg) var(--glow) no-repeat; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.75; overflow-x: clip;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 820px; margin-inline: auto; }
 h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.3; margin: 0; text-wrap: balance; }
-h2 { font-size: 24px; margin-bottom: 14px; }
+h2 { font-size: 24px; margin-bottom: 6px; }
 p { margin: 0; }
 a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-code { font-family: var(--mono); font-size: .88em; background: var(--sunken); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; word-break: break-word; }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--sunken); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
 section { padding-block: 34px; }
+.intro { color: var(--muted); font-size: 15.5px; margin-bottom: 18px; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 20px; font-size: 14.5px; }
 .top a { text-decoration: none; font-weight: 500; }
 .top .src { color: var(--muted); }
 
-.hero { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 18px 30px; }
-@media (max-width: 520px) { .hero { grid-template-columns: 1fr; gap: 14px; } }
+.hero { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 18px 8px; }
 .tile { width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; font-size: 40px; line-height: 1; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .hero h1 { font-size: clamp(32px, 6vw, 44px); }
 .meta { font-family: var(--mono); font-size: 13px; color: var(--faint); margin-top: 4px; }
 .lede { font-size: 18px; color: var(--muted); margin-top: 12px; }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; border-radius: 999px; padding: 3px 12px; background: var(--sunken); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.badge.stage { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
-.badge.good { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.badge.good { color: var(--ok); background: var(--ok-soft); border-color: transparent; font-weight: 700; }
 
-/* 指令：一列一個，右邊是它會做什麼（唯讀／會寫入／危險） */
-.cmds { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
-.cmds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: center; }
-.cmds li:first-child { border-top: 0; }
-.cmds code { background: none; border: 0; padding: 0; font-size: 14.5px; color: var(--ink); font-weight: 600; }
-.cmds span { grid-column: 1; color: var(--muted); font-size: 14.5px; }
-.cmds .fx { grid-column: 2; grid-row: 1 / span 2; }
+/* 版本條：一眼看到「正式版、實測過」 */
+.release { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.release > div { padding: 14px 18px; border-left: 1px solid var(--line); }
+.release > div:first-child { border-left: 0; background: var(--ok-soft); }
+.release b { display: block; font-family: var(--mono); font-size: clamp(22px, 4vw, 28px); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.release > div:first-child b { color: var(--ok); }
+.release span { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+
+/* ── 共用：對話（跟 SYNOX 介紹頁同一套泡泡：使用者靠右淺青綠、助理靠左淺灰、系統藥丸、確認卡） ── */
+.chat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.chat .row { display: flex; }
+.chat .row.me { justify-content: flex-end; }
+.bubble { max-width: 82%; padding: 9px 14px; border-radius: 14px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.me .bubble { background: var(--accent-soft); border-bottom-right-radius: 5px; }
+.me .bubble.cmd { font-family: var(--mono); font-size: 14.5px; }
+.bot .bubble { background: var(--sunken); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.bot .bubble.wide { max-width: 100%; width: 100%; }
+.bot .bubble.aside { background: transparent; border-style: dashed; color: var(--faint); font-size: 14px; }
+.sys { align-self: center; text-align: center; font-size: 12.5px; color: var(--faint); background: var(--sunken); border-radius: 999px; padding: 3px 12px; }
+.cap { white-space: pre-line; }
+.out { font-family: var(--mono); font-size: 13px; line-height: 1.55; white-space: pre; overflow-x: auto; margin: 8px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.chat figcaption { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; line-height: 1.6; }
+.chat table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+.chat th, .chat td { text-align: left; padding: 5px 10px; border-top: 1px solid var(--line); }
+.chat th { color: var(--faint); font-weight: 500; font-size: 13px; border-top: 0; }
+.chat ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+
+/* ── 使用者親測 ── */
+.tested .cases { display: grid; gap: 18px; }
+.tested .case-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 15px; font-weight: 700; margin-bottom: -2px; }
+.tested .case-h small { font-weight: 400; color: var(--faint); font-size: 13px; }
+.found { list-style: none; margin: 18px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.found li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+.found li:first-child { border-top: 0; }
+.found b { color: var(--ink); font-weight: 500; }
+.found .tag { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 9px; line-height: 22px; height: 22px; white-space: nowrap; }
+.tag.ok { color: var(--ok); background: var(--ok-soft); }
+.tag.note { color: var(--warn); background: var(--warn-soft); }
+.tag.ai { color: var(--muted); background: var(--sunken); border: 1px solid var(--line); }
+
+/* ── 指令：一列一個，點開看對話示範 ── */
+.demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13.5px; color: var(--faint); }
+.demo-bar button { font: inherit; font-size: 13.5px; color: var(--accent); background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 14px; min-height: 36px; cursor: pointer; }
+.demos { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.demo { border-top: 1px solid var(--line); }
+.demo:first-child { border-top: 0; }
+.demo summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 16px; align-items: center; min-height: 48px; }
+.demo summary::-webkit-details-marker { display: none; }
+.demo summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--faint); border-bottom: 2px solid var(--faint); transform: rotate(-45deg); transition: transform .15s; grid-row: 1 / span 2; justify-self: center; }
+.demo[open] summary::before { transform: rotate(45deg); }
+.demo summary:hover { background: var(--sunken); }
+.demo summary code { background: none; border: 0; padding: 0; font-size: 14.5px; color: var(--ink); font-weight: 600; }
+.demo summary span { grid-column: 2; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.demo summary .fx { grid-column: 3; grid-row: 1 / span 2; }
+.demo .chat { margin: 0 16px 16px; box-shadow: none; background: var(--bg); }
 .fx { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
 .fx.read { color: var(--ok); background: var(--ok-soft); }
 .fx.write { color: var(--accent); background: var(--accent-soft); }
-.fx.danger { color: var(--bad); background: var(--bad-soft); }
+@media (prefers-reduced-motion: reduce) { .demo summary::before { transition: none; } }
 
-.say { display: grid; gap: 10px; }
-.say div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.bubble { background: var(--accent-soft); border-radius: 14px 14px 5px 14px; padding: 7px 14px; font-size: 15px; }
-.arrow { color: var(--faint); font-size: 14px; }
-
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+.prose b { color: var(--ink); font-weight: 500; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 10px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--accent-ink); background: var(--accent); border-radius: 8px; height: 28px; display: grid; place-items: center; }
 .steps b { font-weight: 500; }
 .steps p { color: var(--muted); font-size: 14.5px; }
-
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .facts li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; font-size: 15px; color: var(--muted); }
 .facts li b { color: var(--ink); font-weight: 500; }
-
 .honest { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
 .honest li { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 .honest li:first-child { border-top: 0; }
 .honest b { color: var(--ink); font-weight: 500; }
-.wip, .sim { display: inline-block; font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 9px; line-height: 20px; margin-right: 6px; white-space: nowrap; }
-.wip { color: var(--warn); background: var(--warn-soft); }
-.sim { color: var(--muted); background: var(--sunken); border: 1px solid var(--line); }
 
 footer { border-top: 1px solid var(--line); margin-top: 30px; padding-block: 24px 16px; color: var(--faint); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 footer a { color: var(--muted); }
-@media (max-width: 520px) {
-  .top a { display: inline-block; padding-block: 10px; }
-  footer a { display: inline-block; padding-block: 8px; }
-  .say div { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .arrow { padding-left: 6px; }
-  .cmds li { padding: 12px 14px; }
-  .lede { font-size: 17px; }
-}
-/* 給開發者對版本：線上版和本機版的「頁面版本」一樣＝同一份 */
 .stamp { font-family: var(--mono); font-size: 10px; color: var(--faint); opacity: .55; padding-bottom: 28px; word-break: break-all; }
 .stamp a { color: inherit; }
+@media (max-width: 520px) {
+  .hero { grid-template-columns: 1fr; gap: 14px; }
+  .lede { font-size: 17px; }
+  .top a { display: inline-block; padding-block: 10px; }
+  footer a { display: inline-block; padding-block: 8px; }
+  .release > div { padding: 12px 10px; }
+  .release span { font-size: 13px; }
+  .chat { padding: 14px 12px 12px; }
+  .bubble { max-width: 92%; }
+  .demo summary { padding: 12px; gap: 2px 10px; }
+  .demo .chat { margin: 0 8px 12px; }
+  .found li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .found .tag { justify-self: start; }
+}
+.txt { white-space: pre-wrap; }
+.badge.stage { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.brand { font-size: 13.5px; color: var(--faint); border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; margin-top: 16px; }
+.brand b { color: var(--muted); font-weight: 500; }
+footer .made { flex-basis: 100%; }
 </style>
 </head>
 <body>
@@ -131,13 +188,13 @@ footer a { color: var(--muted); }
 </header>
 
 <div class="hero">
-  <div class="tile" aria-hidden="true">📒</div>
+  <div class="tile" aria-hidden="true">📓</div>
   <div>
-    <h1>隨手記</h1>
-    <p class="meta">notes · v0.1.2 · 群組：入門</p>
-    <p class="lede">想到什麼就記一筆，之後找得到、刪得掉。</p>
+    <h1>子彈筆記</h1>
+    <p class="meta">notes · 開發中 v0.2.0-alpha.1（發佈頁上是 0.1.2「隨手記」）· 群組：入門、規劃</p>
+    <p class="lede">想到什麼就記一筆；也能照子彈筆記（Bullet Journal）的方法記任務、事件、想法，看今天、看這個月，把沒做完的搬到今天。</p>
     <div class="badges">
-      <span class="badge stage">🧪 alpha 早期版</span>
+      <span class="badge stage">🧪 alpha</span>
       <span class="badge good">加密存在這台電腦</span>
       <span class="badge">不連網</span>
       <span class="badge" title="SYNOX 開成伺服器版時，每個人都能用，各自一份資料，互相看不到。">👥 伺服器版也能用：每人一份資料</span>
@@ -145,52 +202,206 @@ footer a { color: var(--muted); }
   </div>
 </div>
 
+<div class="release" aria-label="版本與狀態">
+  <div><b>0.1.2</b><span>發佈頁上的「📒 隨手記」，可下載</span></div>
+  <div><b>0.2.0</b><span>開發中：隨手記＋子彈筆記合成一個；等實機</span></div>
+  <div><b>10</b><span>個指令，都附對話示範</span></div>
+</div>
+
 <section>
+  <h2>這是什麼</h2>
+  <div class="prose">
+    <p>以前有兩個工具：「📒 隨手記」（<code>/note</code>）和「• 子彈筆記」（<code>/bj</code>），做的事很像、容易搞混。<b>從 0.2.0 起合成這一個</b>，指令一律 <code>/note…</code>。</p>
+    <p><code>/note 買牛奶</code> 跟以前一樣隨手記一筆；開頭打 <code>•</code> 就是要做的事、<code>○</code> 是有時間的事件。每天一頁（<code>/note_today</code>）、每月一頁（<code>/note_month</code>），沒做完的任務用 <code>/note_migrate</code> 一件一件決定要不要搬到今天；書單、想去的地方記進主題清單（<code>col=書單</code>）。</p>
+    <p>也可以直接跟 AI 說「幫我記一下…」「我這個月記了什麼」「把沒做完的搬過來」。</p>
+  </div>
+</section>
+
+<!-- ================================================================ 使用者親測（每個工具頁都有這一區） -->
+<section id="tested" class="tested">
+  <h2>使用者親測</h2>
+  <p class="intro">擁有者在真的 SYNOX 上用過的結果。之後實測的對話會照吉他頁的方式重畫在這裡。</p>
+  <div class="cases">
+    <div class="case">
+      <p class="case-h">0.2.0-alpha.1 實測清單 <small>等擁有者實機</small></p>
+      <ul class="found">
+        <li><i class="tag ai">代測通過</i><span><b>自動測試都過</b>：在真的 SYNOX 程式裡載入、記、找、刪、今天、月誌、遷移按鈕、主題清單、全部刪；舊的隨手記資料在載入前升級；從舊的 <code>/bj</code> 匯出再匯入。下面的對話示範就是程式實際跑出來的。</span></li>
+        <li><i class="tag note">還沒驗</i><span><b>真的 SYNOX／Telegram</b>：升級時的資料轉換、網頁面板、AI 叫指令、確認卡，都還沒在真的環境用過。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="commands">
   <h2>指令</h2>
-  <ul class="cmds">
-    <li><code>/note 買牛奶</code><span>記一筆</span><i class="fx write">會寫入</i></li>
-    <li><code>/note_list 牛奶</code><span>列出全部，或只列含關鍵字的</span><i class="fx read">唯讀</i></li>
-    <li><code>/note_rm 3</code><span>刪掉一筆（編號看 /note_list）</span><i class="fx write">會寫入</i></li>
-    <li><code>/note_clear</code><span>全部刪掉</span><i class="fx danger">危險：會先問你</i></li>
-  </ul>
+  <p class="intro">點一列看打下去會回什麼。回覆是 v0.2.0-alpha.1 的程式實際跑出來的、一字不改，只是排成對話；資料是假的，時間固定在 2026-11-10（二）。</p>
+  <div class="demo-bar"><span>10 個指令 · 唯讀的不會存任何東西</span><button type="button" id="toggle-all" aria-pressed="false">全部展開</button></div>
+  <div class="demos">
+
+    <details class="demo" data-cmd="note" open>
+      <summary><code>/note 買牛奶要低脂的</code><span>記一筆。沒寫符號＝– 筆記；開頭 • 是任務、○ 是事件</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note 買牛奶要低脂的</div></div>
+        <div class="row bot"><div class="bubble txt">📓 記到今天：[5] – 買牛奶要低脂的</div></div>
+        <div class="row me"><div class="bubble cmd">/note • 寄包裹</div></div>
+        <div class="row bot"><div class="bubble txt">📓 記到今天：[6] • 寄包裹</div></div>
+        <figcaption>也可以 <code>kind=task|event|note</code> 指定、<code>date=2026-11-02</code> 補記以前某一天。隨手記的習慣照舊：打什麼就記什麼，不猜。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_today">
+      <summary><code>/note_today</code><span>今天的每日記錄</span><i class="fx read">唯讀</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_today</div></div>
+        <div class="row bot"><div class="bubble wide txt">📓 11/10（二）
+[5] – 買牛奶要低脂的
+[6] × 寄包裹
+[9] ○ 14:00 看牙醫
+----
+以前還有 3 件任務沒處理 → /note_migrate</div></div>
+        <figcaption>• 待做、× 完成、&gt; 已遷移、✗ 不做了、○ 事件、– 筆記。網頁的工具頁有同一份「今天」小面板。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_month">
+      <summary><code>/note_month</code><span>月誌：有記東西的每一天＋這個月還沒做完的任務</span><i class="fx read">唯讀</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_month</div></div>
+        <div class="row bot"><div class="bubble wide txt">📅 2026-11 月誌
+ 02 一  •1/1
+ 09 一 ○ 19:00 社團聚餐 •2/2
+▸10 二 ○ 14:00 看牙醫 •0/1 –1
+----
+這個月還沒做完的任務（3）
+[1] 11/09 • 繳電費
+[2] 11/09 • 回信給房東
+[4] 11/02 • 回顧</div></div>
+        <figcaption>•0/1＝這天的任務還有 0 件沒做、共 1 件；–1＝1 則筆記。看別的月份：<code>/note_month 2026-10</code>。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_migrate">
+      <summary><code>/note_migrate</code><span>以前沒做完的任務，一件一件決定（按鈕）</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_migrate</div></div>
+        <div class="row bot"><div class="bubble txt">🔀 遷移（還有 3 件）
+[1] • 繳電費
+記在 11/09，現在要怎麼辦？<div class="kb"><div><span>➡️ 搬到今天</span><span>× 已完成</span></div><div><span>✗ 不做了</span><span>略過</span></div></div></div></div>
+        <div class="sys">按「➡️ 搬到今天」：上面跳出「搬到今天了（新編號 10）」，同一張卡換成下一件</div>
+        <div class="row bot"><div class="bubble txt">🔀 遷移（還有 2 件）
+[2] • 回信給房東
+記在 11/09，現在要怎麼辦？<div class="kb"><div><span>➡️ 搬到今天</span><span>× 已完成</span></div><div><span>✗ 不做了</span><span>略過</span></div></div></div></div>
+        <figcaption>四顆按鈕：搬到今天（舊的標 &gt;，今天多一筆新的）／已完成／不做了／略過。卡片 24 小時後過期；只有本人按得動。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_done">
+      <summary><code>/note_done 6</code><span>任務打勾（編號看 /note_today）</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_done 6</div></div>
+        <div class="row bot"><div class="bubble txt">× 完成：寄包裹</div></div>
+        <figcaption>只有任務能打勾；事件、筆記會說「只有任務能打勾」。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_find">
+      <summary><code>/note_find 牛奶</code><span>找內容或清單名有這個字的；不寫＝最近 30 筆</span><i class="fx read">唯讀</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_find 牛奶</div></div>
+        <div class="row bot"><div class="bubble txt">🔎 含「牛奶」的（1 筆）
+[5] 11/10 – 買牛奶要低脂的</div></div>
+        <figcaption>以前的 <code>/note_list</code> 照樣能打，是同一個指令。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_col">
+      <summary><code>/note_col 書單</code><span>主題清單：不寫＝列出全部，寫名稱＝看那一本</span><i class="fx read">唯讀</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note 原子習慣 col=書單</div></div>
+        <div class="row bot"><div class="bubble txt">📓 記到「書單」：[7] – 原子習慣</div></div>
+        <div class="row me"><div class="bubble cmd">/note_col</div></div>
+        <div class="row bot"><div class="bubble txt">📚 主題清單
+• 書單（2）
+看一本：/note_col &lt;名稱&gt;</div></div>
+        <div class="row me"><div class="bubble cmd">/note_col 書單</div></div>
+        <div class="row bot"><div class="bubble txt">📚 書單（2）
+[7] – 原子習慣
+[8] – 被討厭的勇氣</div></div>
+        <figcaption>主題清單（書單、想去的地方…）裡的東西不會混進每日記錄和月誌。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_rm">
+      <summary><code>/note_rm 7</code><span>刪掉一筆（記錯、分類錯了時用）</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_rm 7</div></div>
+        <div class="row bot"><div class="bubble txt">🗑 刪掉了：[7] – 原子習慣</div></div>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_clear">
+      <summary><code>/note_clear</code><span>全部刪掉</span><i class="fx danger">危險：AI 要做會先問你</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/note_clear</div></div>
+        <div class="row bot"><div class="bubble txt">🗑 全部刪掉了（9 筆）。編號接著往下編，不會重複。</div></div>
+        <figcaption>救不回來。你自己打就直接刪；AI 要做會先送一張確認卡，你按了才刪。</figcaption>
+      </figure>
+    </details>
+
+    <details class="demo" data-cmd="note_import">
+      <summary><code>/note_import bj1 …</code><span>把舊的 /bj 子彈筆記搬過來（AI 不會叫它）</span><i class="fx write">會寫入</i></summary>
+      <figure class="chat">
+        <div class="row me"><div class="bubble cmd">/bj_export</div></div>
+        <div class="row bot"><div class="bubble wide txt">📦 共 3 筆，分成 1 則。先裝好新版「📓 子彈筆記」（notes 0.2 以上），再把下面每一則整段複製、原樣送出（同一則送兩次不會重複）。搬完可以到設定頁移除這個舊工具。</div></div>
+        <div class="row bot"><div class="bubble wide txt">/note_import bj1 1|20261109|t|o|||繳電費 ¶ 2|20261109|n|o||書單|原子習慣 ¶ 3|20261109|e|o|||19:00 社團聚餐</div></div>
+        <div class="row me"><div class="bubble cmd">/note_import bj1 1|20261109|t|o|||繳電費 ¶ 2|20261109|n|o||書單|原子習慣 ¶ 3|20261109|e|o|||19:00 社團聚餐</div></div>
+        <div class="row bot"><div class="bubble txt">📥 從舊的子彈筆記搬進 3 筆。看今天：/note_today；看月誌：/note_month</div></div>
+        <figcaption>上半是在舊的 <code>bullet</code> 打 <code>/bj_export</code>，下半是把它回的那一則原樣貼回來。編號重新編，狀態、日期、主題清單、遷移的來源都留著；同一則貼兩次不會重複。</figcaption>
+      </figure>
+    </details>
+
+  </div>
 </section>
 
 <section>
-  <h2>直接跟 AI 說</h2>
-  <div class="say">
-    <div><span class="bubble">幫我記一下：買牛奶</span><span class="arrow">→ 記一筆</span></div>
-    <div><span class="bubble">我記過什麼跟牛奶有關的？</span><span class="arrow">→ 用關鍵字找</span></div>
-    <div><span class="bubble">筆記全部刪掉</span><span class="arrow">→ 先送確認卡，你按了才刪</span></div>
-  </div>
+  <h2>從以前的版本搬過來</h2>
+  <ol class="steps">
+    <li><div><b>用過「📒 隨手記」：不用做什麼</b>
+      <p>升到 0.2 之後，SYNOX 第一次載入前會先備份，再把每一則舊筆記變成一筆「– 筆記」，記在當初記下的那一天，編號照舊。</p></div></li>
+    <li><div><b>用過「• 子彈筆記」（<code>/bj</code>）：自己搬一次</b>
+      <p>工具只讀得到自己的資料，所以要你幫忙：先把 <code>bullet</code> 升到最後一版（0.1.4），打 <code>/bj_export</code>，把它回的每一則 <code>/note_import bj1 …</code> 整段複製、原樣送出。</p></div></li>
+    <li><div><b>看過沒問題，就移除舊工具</b>
+      <p>打 <code>/note_today</code>、<code>/note_month</code> 看看都在，再到設定頁移除 <code>bullet</code>（移除只是搬走資料夾，資料不動）。</p></div></li>
+  </ol>
 </section>
 
 <section>
   <h2>怎麼裝</h2>
   <ol class="steps">
-    <li><div><b>拿到 <code>notes-0.1.2.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/notes-0.1.2.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。也可以用工具庫的 <code>scripts\build.py notes</code> 自己打包。</p></div></li>
+    <li><div><b>拿到 notes 的 <code>.synoxpack</code></b>
+      <p>到 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/tag/v0.6.0" target="_blank" rel="noopener">GitHub 發佈頁</a>下載（0.2.0 還在開發中，發佈頁上目前是 0.1.2「隨手記」）；要一次拿全部工具就下載那一頁的 <code>tools-…zip</code>，解開放進 SYNOX 資料夾的 <code>tools\</code>。</p></div></li>
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install notes</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
-      <p>裝好後打 <code>/help</code> 就多一頁「📒 隨手記」。</p></div></li>
+      <p>裝好後打 <code>/help</code> 就多一頁「📓 子彈筆記」。</p></div></li>
   </ol>
 </section>
 
 <section>
   <h2>資料與安全</h2>
   <ul class="facts">
-    <li><span>🔒</span><span><b>存在哪</b>：<code>data/notes.json.enc</code>，保管箱加密；金鑰在 Windows 上綁這個帳號。</span></li>
-    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開別的程式。</span></li>
+    <li><span>🔒</span><span><b>存在哪</b>：<code>data/notes.json.enc</code>，保管箱加密。</span></li>
+    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開檔、不開別的程式。</span></li>
     <li><span>⚠️</span><span><b>危險動作</b>：<code>/note_clear</code> 一次刪光，AI 要做會先送確認卡。</span></li>
-    <li><span>👥</span><span><b>伺服器版</b>：每個人一份筆記，互相看不到。</span></li>
+    <li><span>👥</span><span><b>伺服器版</b>：每個人一份，用每個人自己的金鑰加密，互相看不到；但伺服器的管理者有主金鑰。</span></li>
   </ul>
 </section>
 
 <section>
   <h2>現在的狀態</h2>
   <ul class="honest">
-    <li><i class="sim">🧪 未實測</i><b>還沒有人長時間實際用過</b>（所以標 alpha）；指令與資料格式之後可能會改。</li>
-    <li><b>自動測試</b>：<code>tests/test_notes.py</code> 1 個：記兩筆、用關鍵字找、刪不存在的和存在的、確認存檔是加密的。<code>/note_clear</code> 沒有專門的測試。另外有所有工具共用的安全檢查與打包測試。</li>
+    <li><b>0.2.0-alpha.1 還沒實機</b>：只在自動測試裡跑過（<code>tests/test_notes.py</code>：每個指令、遷移按鈕、資料升級、從 <code>/bj</code> 搬過來、伺服器版每人一份）。</li>
+    <li>指令的完整參數看 <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/notes/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
 
@@ -199,9 +410,22 @@ footer a { color: var(--muted); }
   <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">所有工具</a>
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/notes/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
+  <span class="made">示範輸出由 v0.2.0-alpha.1 程式實際執行產生</span>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">線上版 <a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh</a> · 本機版 docs/site/notes.html · 頁面版本 <span data-stamp>8d897654c0 · 2026-12-05</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">線上版 <a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh</a> · 本機版 docs/site/notes.html · 頁面版本 <span data-stamp>837ce4cf3c · 2026-12-08</span></p>
 
 </div>
+<script>
+{
+  const btn = document.getElementById("toggle-all");
+  const demos = [...document.querySelectorAll(".demo")];
+  if (btn) btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-pressed") !== "true";
+    demos.forEach(d => { d.open = open; });
+    btn.setAttribute("aria-pressed", String(open));
+    btn.textContent = open ? "全部收起" : "全部展開";
+  });
+}
+</script>
 </body>
 </html>

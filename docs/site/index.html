@@ -144,21 +144,21 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
   <div class="tools">
     <article class="tool">
       <div class="t-head">
-        <span class="t-ico" aria-hidden="true">📒</span>
-        <div><b class="t-title">隨手記</b>
-          <span class="t-line">記一筆、找、刪</span></div>
+        <span class="t-ico" aria-hidden="true">📓</span>
+        <div><b class="t-title">子彈筆記</b>
+          <span class="t-line">隨手記一筆，也能當子彈筆記：• 任務 ○ 事件 – 筆記、今天、月誌、把沒做完的搬到今天</span></div>
       </div>
       <p class="t-try">打這句試試 <code class="t-ex">/note 買牛奶</code></p>
       <dl class="t-facts">
         <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
         <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 能用，但還沒有人長期用過</dd></div>
+        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 隨手記與舊的子彈筆記合成這一個，還沒在真的 SYNOX／Telegram 上實機試過</dd></div>
       </dl>
       <div class="t-foot">
-        <span class="t-name">notes · v0.1.2</span>
+        <span class="t-name">notes · v0.2.0-alpha.1</span>
         
         <a class="t-more" href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/notes-0.1.2.synoxpack" aria-label="下載 隨手記">下載</a>
+        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/notes-0.2.0-alpha.1.synoxpack" aria-label="下載 子彈筆記">下載</a>
       </div>
     </article>
     <article class="tool">
@@ -220,25 +220,6 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
     </article>
     <article class="tool">
       <div class="t-head">
-        <span class="t-ico" aria-hidden="true">•</span>
-        <div><b class="t-title">子彈筆記</b>
-          <span class="t-line">快速記錄、今天、月誌、搬到今天</span></div>
-      </div>
-      <p class="t-try">打這句試試 <code class="t-ex">/bj • 買牛奶</code></p>
-      <dl class="t-facts">
-        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
-        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
-        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過</dd></div>
-      </dl>
-      <div class="t-foot">
-        <span class="t-name">bullet · v0.1.3-alpha.1</span>
-        
-        <a class="t-more" href="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">看說明 →</a>
-        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/bullet-0.1.3-alpha.1.synoxpack" aria-label="下載 子彈筆記">下載</a>
-      </div>
-    </article>
-    <article class="tool">
-      <div class="t-head">
         <span class="t-ico" aria-hidden="true">📔</span>
         <div><b class="t-title">每日日記</b>
           <span class="t-line">挑題組寫一篇（靈修、心情、反思、工作），做成一頁 HTML 或一張卡片</span></div>
@@ -273,6 +254,25 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
         <i class="pill">說明頁還沒寫</i>
         <a class="t-more" href="https://claude.ai/artifact/4FJEhLxDrfZCBqjiK7Ndn4">看說明 →</a>
         <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/usb-keys-0.1.0-alpha.1.synoxpack" aria-label="下載 USB 鑰匙">下載</a>
+      </div>
+    </article>
+    <article class="tool">
+      <div class="t-head">
+        <span class="t-ico" aria-hidden="true">•</span>
+        <div><b class="t-title">子彈筆記（舊版）</b>
+          <span class="t-line">已經合併到新的「📓 子彈筆記」（/note）；最後一版只用來把資料搬過去</span></div>
+      </div>
+      <p class="t-try">打這句試試 <code class="t-ex">/bj_export</code></p>
+      <dl class="t-facts">
+        <div><dt>誰能用</dt><dd><i class="pill" title="伺服器版裡每個人都能用，各自一份資料">👥 伺服器版也能用</i></dd></div>
+        <div><dt>上網</dt><dd><i class="pill ok">不用上網</i></dd></div>
+        <div><dt>測過嗎</dt><dd><i class="pill stage">早期版 alpha</i> 舊版：用過 /bj 的人打 /bj_export 搬到 /note，搬完就可以移除；新使用者不用裝</dd></div>
+      </dl>
+      <div class="t-foot">
+        <span class="t-name">bullet · v0.1.4-alpha.1</span>
+        
+        <a class="t-more" href="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">看說明 →</a>
+        <a class="btn primary" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/bullet-0.1.4-alpha.1.synoxpack" aria-label="下載 子彈筆記（舊版）">下載</a>
       </div>
     </article>
     <article class="tool">
@@ -662,7 +662,7 @@ footer a { color: var(--muted); display: inline-block; padding-block: 8px; }
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 介紹頁</a>
 </footer>
 <p class="marks">這些工具都不是工具名稱裡提到的公司或機關（例如 Apple、Google、Notion、Todoist、Anthropic）的官方產品，與它們沒有關係；那些名稱是各自所有者的商標。</p>
-<p class="stamp" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>79608f4572 · 2026-12-05</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>6598f5a551 · 2026-12-08</span></p>
 
 </div>
 </body>

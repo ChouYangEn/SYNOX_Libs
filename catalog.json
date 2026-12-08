@@ -2,7 +2,7 @@
   "bundles": {
     "starter": {
       "title": "入門：每天用得到",
-      "summary": "隨手記、待辦。第一次用 SYNOX 建議先裝這兩個（提醒是 SYNOX 的系統指令，不用裝）",
+      "summary": "子彈筆記（隨手記一筆、今天、月誌）、待辦。第一次用 SYNOX 建議先裝這兩個（提醒是 SYNOX 的系統指令，不用裝）",
       "packs": ["notes", "todo"]
     },
     "money": {
@@ -48,7 +48,12 @@
     "planner": {
       "title": "規劃：行程與筆記",
       "summary": "行事曆、待辦、子彈筆記",
-      "packs": ["calendar", "todo", "bullet"]
+      "packs": ["calendar", "todo", "notes"]
+    },
+    "bullet-move": {
+      "title": "舊版子彈筆記（只用來搬資料）",
+      "summary": "用過 /bj 的人才要：升到最後一版，打 /bj_export 把資料搬到新的 /note，搬完就可以移除。新使用者不用裝",
+      "packs": ["bullet"]
     },
     "usb-keys": {
       "title": "USB 鑰匙",

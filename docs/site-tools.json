@@ -1,12 +1,12 @@
 {
   "說明": "工具在公開頁上的字，scripts/build_site.py 讀：入口頁（docs/site/index.html）的卡片，和產生的工具頁（沒有手寫頁的工具，docs/site/<名字>.html）。不打包進 .synoxpack，所以改這裡不用升工具的 version。每一欄都可以不寫：卡片的欄位（emoji、name、line、example、status、network）沒寫就用 pack.json 的 site 區塊，再沒有就從 pack.json 猜（title 的 emoji 與名字、summary、help 的第一個範例、capabilities 有沒有 network）。產生的工具頁還收：default（哪一個 help 指令是群組的預設、打 /群組）、examples（{指令: 範例}，換掉 help 的範例）、effects（{指令: read／write／danger}，跟 SYNOX 宣告的一樣，測試會比）、commands（help 沒寫指令時的清單：[打的字, 做什麼, read／write／danger]）、disclaimer（非官方聲明）、about（這是什麼，一段一個）、needs（要先準備）、facts（資料與安全：[圖示, 標題, 內容]）、net（連不連網那一條後面的細節）、notes（現在的狀態）；字裡可以寫 `程式碼`、**粗體**、[字](https://網址)。有 about 的頁就不再標「說明頁還沒寫」。欄位與優先順序見 docs/CONTRIBUTING-TOOLS.md「公開頁上的樣子」。order：卡片順序（沒列的照 pack.json 的 order、再照名字排在後面）。",
-  "order": ["notes", "todo", "money", "calendar", "bullet", "diary", "notion", "todoist", "google-calendar", "google-sheets", "apple-reminders", "usb-keys"],
+  "order": ["notes", "todo", "money", "calendar", "diary", "notion", "todoist", "google-calendar", "google-sheets", "apple-reminders", "usb-keys", "bullet"],
   "tools": {
-    "notes": {"line": "記一筆、找、刪", "example": "/note 買牛奶"},
+    "notes": {"name": "子彈筆記", "line": "隨手記一筆，也能當子彈筆記：• 任務 ○ 事件 – 筆記、今天、月誌、把沒做完的搬到今天", "example": "/note 買牛奶", "status": "隨手記與舊的子彈筆記合成這一個，還沒在真的 SYNOX／Telegram 上實機試過"},
     "todo": {"line": "重要度、專案、到期日、打勾完成", "example": "/todo !! 繳電費 明天", "status": "網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過"},
     "money": {"line": "支出、收入、轉帳、預算、信用卡、週月檢討，附完整的記帳畫面", "example": "/money 120 午餐", "status": "還沒在真的 SYNOX／Telegram 上實機試過"},
     "calendar": {"line": "存在這台電腦的行程，可以匯出給別的日曆用", "example": "/cal 明天 14:00 看牙醫", "status": "網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過"},
-    "bullet": {"line": "快速記錄、今天、月誌、搬到今天", "example": "/bj • 買牛奶", "status": "網頁面板改了讀資料的網址，還沒在真的 SYNOX 網頁上實機試過"},
+    "bullet": {"name": "子彈筆記（舊版）", "line": "已經合併到新的「📓 子彈筆記」（/note）；最後一版只用來把資料搬過去", "example": "/bj_export", "status": "舊版：用過 /bj 的人打 /bj_export 搬到 /note，搬完就可以移除；新使用者不用裝"},
     "diary": {"name": "每日日記", "line": "挑題組寫一篇（靈修、心情、反思、工作），做成一頁 HTML 或一張卡片", "example": "/diary 今天很好", "status": "還沒在真的 SYNOX／Telegram 上實機試過"},
     "notion": {"line": "搜尋、讀頁面、加一列、改欄位", "example": "/notion 會議", "status": "還沒真的連上去測過，只用假資料試過"},
     "todoist": {"line": "看、加、完成、改期 Todoist 的待辦", "example": "/todoist !! 繳電費 明天", "status": "還沒真的連上去測過，只用假資料試過"},

@@ -10,11 +10,11 @@ SYNOX 的 `synox/packs/catalog.py` 寫死了入口頁、衣櫃頁與 9 個工具
 |---|---|---|---|
 | SYNOX 工具庫（入口） | `docs/site/index.html` | https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL | **產生**：`scripts/build_site.py`（樣板 `scripts/site_index_template.html`） |
 | SYNOX 衣櫃 | `docs/site/wardrobe.html` | https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR | **產生**：`scripts/build_costumes.py page`（樣板 `scripts/wardrobe_template.html`） |
-| 隨手記（notes） | `docs/site/notes.html` | https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh | 手寫 |
+| 子彈筆記（notes；0.2 起併入舊的 bullet） | `docs/site/notes.html` | https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh | 手寫 |
 | 待辦（todo） | `docs/site/todo.html` | https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961 | 手寫 |
 | 記帳（money） | `docs/site/money.html` | https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d | 手寫 |
 | 行事曆（calendar） | `docs/site/calendar.html` | https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5 | 手寫 |
-| 子彈筆記（bullet） | `docs/site/bullet.html` | https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3 | 手寫 |
+| 子彈筆記舊版（bullet；已合併到 notes，只剩公告） | `docs/site/bullet.html` | https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3 | 手寫（公告頁） |
 | 每日日記（diary） | `docs/site/diary.html` | https://claude.ai/artifact/HRobvC114kdVY9CtkocFMt | 手寫 |
 | Notion | `docs/site/notion.html` | https://claude.ai/artifact/B36np3VigMinvyFuyz74dJ | 手寫 |
 | Todoist | `docs/site/todoist.html` | https://claude.ai/artifact/D3zgGcZ9h1LRrDLu2QD5Mw | 手寫 |

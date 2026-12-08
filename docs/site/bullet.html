@@ -7,8 +7,8 @@
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- SYNOX 工具庫：單一工具的說明頁。樣板＝這一頁（notes）；其他工具照抄版面，只換內容。改完跑 scripts/site_stamp.py 更新最下面的頁面版本。 -->
-<title>子彈筆記 · SYNOX 工具</title>
+<!-- 手寫頁（2026-12-08）：子彈筆記（bullet）已經合併到 notes，這一頁只剩一則公告，指到新的「📓 子彈筆記」頁。 -->
+<title>子彈筆記（舊版）已合併 · SYNOX 工具</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -133,77 +133,34 @@ footer a { color: var(--muted); }
 <div class="hero">
   <div class="tile" aria-hidden="true">•</div>
   <div>
-    <h1>子彈筆記</h1>
-    <p class="meta">bullet · v0.1.3-alpha.1 · 群組：規劃</p>
-    <p class="lede">子彈筆記是一種用簡單符號（• 要做的事、○ 事件、– 想法）快速記下每一天的手帳方法；這個工具幫你記今天、看整個月，並把沒做完的事搬到今天。</p>
+    <h1>子彈筆記（舊版）已合併</h1>
+    <p class="meta">bullet · 最後一版 v0.1.4-alpha.1 · 指令 /bj</p>
+    <p class="lede">「• 子彈筆記」和「📒 隨手記」已經合成一個工具：<a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">📓 子彈筆記</a>，指令一律 <code>/note…</code>。</p>
     <div class="badges">
-      <span class="badge stage">🧪 alpha 早期版</span>
-      <span class="badge good">加密存在這台電腦</span>
-      <span class="badge">不連網</span>
-      <span class="badge" title="SYNOX 開成伺服器版時，每個人都能用，各自一份資料，互相看不到。">👥 伺服器版也能用：每人一份資料</span>
+      <span class="badge stage">已合併，不再更新</span>
     </div>
   </div>
 </div>
 
 <section>
-  <h2>指令</h2>
-  <ul class="cmds">
-    <li><code>/bj • 買牛奶</code><span>記一筆到今天（• 任務、○ 事件、– 筆記；沒寫符號就看字猜）</span><i class="fx write">會寫入</i></li>
-    <li><code>/bj_today</code><span>看今天的記錄</span><i class="fx read">唯讀</i></li>
-    <li><code>/bj_month 2026-10</code><span>月誌：這個月每一天＋還沒做完的任務（不寫月份＝這個月）</span><i class="fx read">唯讀</i></li>
-    <li><code>/bj_migrate</code><span>以前沒做完的任務一件一件按按鈕：搬到今天／已完成／不做了／略過</span><i class="fx write">會寫入</i></li>
-    <li><code>/bj_done 1</code><span>任務打勾（編號看 /bj_today）</span><i class="fx write">會寫入</i></li>
-  </ul>
-  <p style="margin-top:10px;color:var(--muted);font-size:14.5px">還有刪掉一筆的 <code>/bj_rm</code>、主題清單（像書單）的 <code>/bj_col</code>，見 README。</p>
-</section>
-
-<section>
-  <h2>直接跟 AI 說</h2>
-  <div class="say">
-    <div><span class="bubble">記到手帳：今天 3 點和客戶開會</span><span class="arrow">→ 記一筆事件</span></div>
-    <div><span class="bubble">把沒做完的搬過來</span><span class="arrow">→ 送一張有按鈕的卡，你自己一件一件按</span></div>
-    <div><span class="bubble">把《原子習慣》加到書單</span><span class="arrow">→ 記進「書單」主題清單</span></div>
-  </div>
-</section>
-
-<section>
-  <h2>怎麼裝</h2>
+  <h2>用過 /bj 的人</h2>
   <ol class="steps">
-    <li><div><b>拿到 <code>bullet-0.1.3-alpha.1.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/bullet-0.1.3-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。也可以用工具庫的 <code>scripts\build.py bullet</code> 自己打包。</p></div></li>
-    <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
-      <p>也可以 <code>python -m synox tools install bullet</code>。</p></div></li>
-    <li><div><b>看完檢查報告，按確認</b>
-      <p>裝好後打 <code>/help</code> 就多一頁「• 子彈筆記」。</p></div></li>
+    <li><div><b>裝新版「📓 子彈筆記」（notes 0.2 以上）</b>
+      <p>說明與每個指令的示範在 <a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">新的說明頁</a>。</p></div></li>
+    <li><div><b>把 bullet 升到最後一版，打 <code>/bj_export</code></b>
+      <p>它會回一則或幾則 <code>/note_import bj1 …</code>，每一則整段複製、原樣送出，資料就搬過去了（同一則送兩次不會重複）。</p></div></li>
+    <li><div><b>看過沒問題，到設定頁移除 bullet</b>
+      <p>移除只是搬走資料夾，資料不動。下一次發佈起 bullet 不再打包。</p></div></li>
   </ol>
 </section>
 
-<section>
-  <h2>資料與安全</h2>
-  <ul class="facts">
-    <li><span>🔒</span><span><b>存在哪</b>：<code>data/bullet.json.enc</code>，保管箱加密。</span></li>
-    <li><span>🌐</span><span><b>連不連網</b>：不連網、不開檔、不開別的程式。</span></li>
-    <li><span>⏳</span><span><b>遷移卡片</b>：按鈕 24 小時後過期；別人按你的卡片不會生效。</span></li>
-    <li><span>👥</span><span><b>伺服器版</b>：每個人一份手帳，互相看不到。</span></li>
-  </ul>
-</section>
-
-<section>
-  <h2>現在的狀態</h2>
-  <ul class="honest">
-    <li><i class="sim">🧪 未實測</i><b>還沒有人長時間實際用過</b>（所以標 alpha）；指令與資料格式之後可能會改。</li>
-    <li><i class="sim">🧪 未實測</i><b>網頁「今天」面板</b>：只測了它回傳的資料，沒在真的瀏覽器裡看過畫面。</li>
-    <li><b>自動測試</b>：<code>tests/test_bullet.py</code> 8 個，全部通過：猜分類、記錄／打勾／刪除、遷移按鈕（含 24 小時過期、別人按不了）、月誌與主題清單、伺服器版每人分開。遷移卡上的「✗ 不做了」按鈕沒有專門的測試。另外有所有工具共用的安全檢查與打包測試。</li>
-  </ul>
-</section>
-
 <footer>
-  <span>SYNOX 工具庫 · bullet</span>
+  <span>SYNOX 工具庫 · bullet（已合併到 notes）</span>
   <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">所有工具</a>
+  <a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh">📓 子彈筆記</a>
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/bullet/README.md" target="_blank" rel="noopener">README</a>
-  <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">線上版 <a href="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3</a> · 本機版 docs/site/bullet.html · 頁面版本 <span data-stamp>24d805c935 · 2026-12-05</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">線上版 <a href="https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3">https://claude.ai/artifact/BTdPArDtbddRk4ijNqExZ3</a> · 本機版 docs/site/bullet.html · 頁面版本 <span data-stamp>d09b51c9b8 · 2026-12-08</span></p>
 
 </div>
 </body>
