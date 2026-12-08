@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`money` 編號說明改對（0.5.0-alpha.5 內，同一個尚未發佈的升版）**：記帳的編號是 `t_` 開頭的一長串（不是 1、2、3），alpha.4 的說明卻寫「# 後面的數字」、缺編號時的提示還說「在每一行最後面」，小模型可能只抄一段或找錯地方；現在 AI 情境、缺編號提示都寫「`#` 後面 `t_` 開頭那一串，整串照抄」。`tests/money/test_ledger.py` 原本斷言 `#1 `（以為是流水號、從沒對過），改成檢查每行開頭 `#t_…`。
 - **`road` 0.1.1-alpha.1 標「✓ 實測通過」（程式沒變）**：擁有者在真機用真實路況資料查 `/road 國1 北 林口 五股`（3 段、8.4 公里、約 9 分 17 秒），結果正確；`docs/site-tools.json` 加 `verified`，路況頁加實機對話與綠色狀態，入口頁路況卡片標綠。
 - **`video-notes` 沒設定／找不到／檢查沒過時，回覆帶「第一次設定」說明頁連結**（0.1.0-alpha.3 內，同一個尚未發佈的升版）：不再只叫人打 `/v2n_setup program=…`；改成一句白話＋說明頁連結（網址來自 `pack.json` 的 `help_url`，連到頁上的 `#first-setup`）＋一行給進階的指令；SKILL.md 要 AI 把連結交給使用者、不要叫他自己打路徑。說明頁（`docs/site-tools.json` 新欄位 `setup`，`scripts/site_tool_template.html` 新增一段 `id="first-setup"`）加「第一次設定」四步（下載 Video Notes、`--check`、`/v2n_setup`、`/v2n_check`）。線上頁待發佈（見交接檔）。
 - **小模型也找得到、AI 能設定**：實機回報（約 9k context 的本機模型）貼了 VideoNotes 路徑沒反應、貼 YouTube 網址說「做不到」。原因在我們：pack.json 沒有 `agent` 區塊（沒觸發字，工具被每輪 12 個的上限擠掉）、SKILL.md 沒有 frontmatter（技能索引是空的）、`setup` 不給 AI。現在：加 `agent`（觸發字影片／YouTube／筆記／摘要／VideoNotes…）、SKILL.md 改成短版附 frontmatter、各指令說明縮短並帶關鍵字、`setup` 讓 AI 代填 `program`（`callers` 加 `ai`、標危險＝一定先送確認卡；只收 VideoNotes 的 exe／VideoNotes.py／資料夾）、`/v2n_check` 回「目前選用的 AI」。對真的 VideoNotes v2.2.0-alpha.2 的 `--check` 實測過。

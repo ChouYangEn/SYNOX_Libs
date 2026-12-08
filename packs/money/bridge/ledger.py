@@ -126,7 +126,7 @@ def line(book, t):
 
 
 def list_line(book, t):
-    """查詢結果一筆一行：編號放最前面（#12），AI 照抄也不會漏；要改、要刪就拿這個編號。"""
+    """查詢結果一筆一行：編號放最前面（#t_01…，整串照抄），AI 照抄也不會漏；要改、要刪就拿這個編號。"""
     return f"#{t['id']} " + line(book, t).rsplit("　編號 ", 1)[0]
 
 
@@ -236,7 +236,7 @@ run_iou = _add_as("iou", "iou")
 def _id(values, field="id"):
     v = _get(values, field)
     if not v:
-        raise InvalidInput("要寫哪一筆（編號）", hint="編號在 /money_list 的每一行最後面", fields={field: "缺少"})
+        raise InvalidInput("要寫哪一筆（編號）", hint="編號在 /money_list 每一行開頭的 # 後面（t_ 開頭那一串）", fields={field: "缺少"})
     return v
 
 
@@ -529,7 +529,7 @@ COMMANDS = (
     Cmd("edit", "改某一筆（只改有給的；- 清掉）", WRITE, edit_fields(), run_edit,
         ai={"scenario": "使用者說某一筆記錯了要改金額、類別、日期時（先查出編號）"}, positional=1, app=True),
     Cmd("rm", "刪掉某一筆（可以整批復原）", DANGER, [Field("id", "哪一筆（編號）", required=True)], run_rm,
-        ai={"scenario": "使用者說要刪某一筆時；沒有編號就先 money__list 取編號（#後面的數字）；會先出確認卡"},
+        ai={"scenario": "使用者說要刪某一筆時；沒有編號就先 money__list 取編號（# 後面 t_ 開頭那一串，整串照抄）；會先出確認卡"},
         positional=1, app=True, describe=describe_rm),
     Cmd("undo", "撤銷最近一次寫入（整批）", WRITE, [], run_undo,
         ai={"scenario": "使用者說剛剛那筆記錯了、要取消剛剛的動作時"}, app=True),
