@@ -88,7 +88,7 @@ def merge_index(prev: dict, new: dict, names: list) -> dict:
     return merged
 
 
-def stage(prev_index: str, prev_files: str, dist: str, out: str, names: list = None, say=print) -> dict:
+def stage(prev_index: str, prev_files: str, dist: str, out: str, names: list = None, say=print, allow_unsigned: bool = False) -> dict:
     """合併。出任何問題丟 MergeError、不留下半成品。回 {"released": [...], "upload": [...], "out": 資料夾, "index": 合併後的 index}。"""
     prev, new = load_index(prev_index), load_index(os.path.join(dist, links.INDEX_FILE))
     if prev.get("library_version") != new.get("library_version"):
@@ -109,7 +109,7 @@ def stage(prev_index: str, prev_files: str, dist: str, out: str, names: list = N
                 raise MergeError(f"{dist} 裡缺 {f}（先 build.py、sign_dist.py）")
             if build.sha256_of(path) != cur[n]["sha256"]:
                 raise MergeError(f"{f} 的 sha256 跟新 index.json 對不上：先跑 sign_dist.py --check")
-            if not sign_dist.has_signature(path):
+            if not allow_unsigned and not sign_dist.has_signature(path):
                 raise MergeError(f"{f} 沒簽章：先 sign_dist.py 簽（擁有者電腦）")
     merged = merge_index(prev, new, names)
     old = _entries(prev)
@@ -181,9 +181,11 @@ def main(argv=None) -> int:
     p.add_argument("--prev-files", required=True, help="發佈頁上現有 .synoxpack 的資料夾（沒改版的檔從這裡拿）")
     p.add_argument("--dist", default="dist", help="簽過的 dist/（預設 dist）")
     p.add_argument("--out", default="release-merge", help="輸出資料夾（預設 release-merge）")
+    p.add_argument("--allow-unsigned", action="store_true",
+                   help="允許改版工具還沒簽章（先上傳未簽的檔、之後簽了再覆蓋；預設不允許）")
     a = p.parse_args(argv)
     try:
-        result = stage(a.prev_index, a.prev_files, a.dist, a.out, a.names)
+        result = stage(a.prev_index, a.prev_files, a.dist, a.out, a.names, allow_unsigned=a.allow_unsigned)
     except MergeError as e:
         print(f"❌ {e}")
         return 2
