@@ -2,7 +2,7 @@
   "name": "course-teacher",
   "title": "🎓 自學家教",
   "summary": "自學一個領域：開課、出題、作答評分、間隔複習、看自己是不是真的變強（存在你自己的保管箱，加密）",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "stage": "test",
   "category": "學習與興趣",
   "kind": "python",
@@ -19,6 +19,7 @@
   "callers": {
     "ans": ["human", "remote"],
     "rate": ["human", "remote"],
+    "giveup": ["human", "remote"],
     "approve": ["human", "remote"],
     "settings": ["human"],
     "course_rm": ["human"]
@@ -28,17 +29,18 @@
     "files": ["store", "store:courses", "store:items", "store:cards", "store:log", "store:sources", "store:exams"]
   },
   "help": {
-    "featured": ["quiz", "new", "ans", "stats"],
+    "featured": ["quiz", "new", "ans", "giveup", "stats"],
     "commands": {
       "quiz": {"plain": "開始練習，複習到期的題目再加新題", "examples": [{"text": "n=10", "note": "這一場 10 題"}]},
       "new": {"plain": "開一門新的課", "examples": [{"text": "高中力學 minutes=20", "note": "每天 20 分鐘"}]},
       "ans": {"plain": "交這一題的答案", "examples": ["25", {"text": "25 m", "note": "數值題可以帶單位"}]},
+      "giveup": {"plain": "這題不會，看解答與詳解；算答錯，明天再考一次"},
       "stats": {"plain": "看進步，每個單元答對多少、還記得多少"}
     }
   },
   "agent": {
     "index": "自學一個領域：開課、出題、練習、間隔複習、看進步",
-    "triggers": ["學習", "複習", "考我", "出題", "練習題", "我想學", "家教", "背起來"],
+    "triggers": ["學習", "複習", "考我", "小考", "出題", "練習題", "我想學", "家教", "背單字", "背起來", "學得怎樣", "測驗"],
     "load": "on_trigger",
     "skill": {"file": "SKILL.md", "topics": {"authoring": "skills/authoring.md"}},
     "provides": ["learn.course", "learn.quiz", "learn.review"],

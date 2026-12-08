@@ -35,7 +35,7 @@ def install(app, pack):
     for cmd in commands.table(Field, kit.checks):
         nodes[cmd.name] = kit.command(group, cmd.name, _handler(pack, cmd, g), cmd.summary, fields=cmd.fields,
                                       positional=cmd.positional, effect=EFFECTS[cmd.effect], default=cmd.default,
-                                      ai=not cmd.human)
+                                      ai=cmd.ai and not cmd.human)
     try:
         app.registry.bind_callback(views.PREFIX, nodes["ans"].path, _on_button(pack, g))
     except ValueError:
@@ -107,7 +107,7 @@ class _Clicker:
 
 
 def _on_button(pack, g):
-    """按鈕：mt:go（開始／繼續）、mt:<場次>:<nonce>:<動作>。按的人一定是本人（綁在 ans 上，SYNOX 先 authorize）。"""
+    """按鈕：mt:go（開始／繼續）、mt:<場次>:<nonce>:<動作>（a/t 作答、f 翻面、r 自評、g 看解答、s 跳過、x 結束）。按的人一定是本人（綁在 ans 上，SYNOX 先 authorize）。"""
     def on_button(api, cb):
         user = cb.clicker_id
         docs = Docs(pack.store.of(user))
@@ -166,6 +166,9 @@ def _act(api, cb, ctx, data):
     elif act[:1] == "r" and act[1:] in ("1", "2", "3", "4") and item.get("kind") == "self":
         api.remove_buttons(cb.chat_id, cb.message_id)
         return commands.rate(ctx, {"grade": ("again", "hard", "good", "easy")[int(act[1:]) - 1]})
+    elif act == "g" and item.get("kind") != "self":
+        api.remove_buttons(cb.chat_id, cb.message_id)
+        return commands.giveup(ctx, {})
     elif act == "s":
         api.remove_buttons(cb.chat_id, cb.message_id)
         return commands.next_(ctx, {})
