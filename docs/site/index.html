@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="artifact-url"  content="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">
-<meta name="artifact-rev"  content="2026-12-08.12">
+<meta name="artifact-rev"  content="2026-12-09.2">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -118,6 +118,9 @@ a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
 .th small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
 .get{display:inline-flex;align-items:center;min-height:32px;padding:0 16px;border-radius:999px;background:var(--card2);color:var(--ac);font-weight:700;font-size:14px;letter-spacing:.02em}
 .get:hover{background:var(--ac);color:var(--acink);text-decoration:none}
+.get.off{color:var(--warn);background:var(--warnsoft);cursor:default;font-weight:500;font-size:12.5px;padding:0 12px}
+.get.off:hover{background:var(--warnsoft);color:var(--warn)}
+.t p.stop{margin:0;padding:8px 12px;border-radius:12px;background:var(--warnsoft);color:var(--warn);font-size:13.5px;font-weight:700}
 .t p.d{margin:0;color:var(--sub);font-size:15px;line-height:1.55}
 .try{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:9px 12px;font-family:var(--mono);font-size:13.5px;overflow-x:auto;white-space:nowrap}
 .try::before{content:"›";color:var(--ac);font-weight:700}
@@ -228,6 +231,8 @@ footer a{color:var(--sub)}
 const R="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/",A="https://claude.ai/artifact/";
 const M="伺服器版也能用",S="單人用";
 // 擁有者實機試過的版本；卡片的版本在清單裡才標「實測通過」，升版後自動拿掉（repo 裡是 docs/site-tools.json 的 verified）
+// 暫停提供的工具：卡片不放「取得」、改放這句（工具還在修；修好、實機試過再拿掉）
+const P={"money":"暫停提供：還在修，先別裝"};
 const V={"guitar":["0.4.0-alpha.1","0.4.0"],"road":["0.1.0-alpha.1","0.1.1-alpha.1"]};
 // [圖示, 名字, 一句話, 試試, 誰, 上網(0 不用/1 要/2 執行別的程式), 階段(a/t), 備註, 檔名, 說明頁, 說明頁還沒寫]
 const T=[
@@ -258,8 +263,8 @@ const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'
 const NET=["不用上網","要上網","會執行別的程式"];
 const card=t=>{const [ic,n,d,tr,who,net,st,note,f,doc,nodoc]=t,id=f.replace(/-\d.*$/,""),v=f.slice(id.length+1),ok=(V[id]||[]).includes(v);
 return `<article class="t${ok?" ok":""}" id="t-${e(id)}"><div class="th"><span class="ic" aria-hidden="true">${ic}</span><div><h3>${e(n)}</h3><small>${who===M?"👥 ":"👤 "}${e(who)}</small></div>
-<a class="get" href="${R}${f}.synoxpack" aria-label="取得 ${e(n)}">取得</a></div>
-<p class="d">${e(d)}</p><div class="try">${e(tr)}</div>
+${P[id]?`<span class="get off" title="${e(P[id])}">暫停提供</span>`:`<a class="get" href="${R}${f}.synoxpack" aria-label="取得 ${e(n)}">取得</a>`}</div>
+${P[id]?`<p class="stop">⏸ ${e(P[id])}</p>`:""}<p class="d">${e(d)}</p><div class="try">${e(tr)}</div>
 <div class="tags">${ok?`<span class="tag ok" title="v${e(v)}：擁有者在真的 SYNOX 上試過這一版">✓ 實測通過</span>`:""}<span class="tag">${NET[net]}</span><span class="tag w" title="${e(note)}">${st==="t"?"test 測試中":"alpha 早期版"}</span>${nodoc?'<span class="tag">說明頁還沒寫</span>':""}</div>
 <div class="tf"><code>${e(id)} · v${e(v)}</code><a href="${/^https:/.test(doc)?doc:A+doc}">看說明 ›</a></div></article>`};
 const CAT=[
@@ -274,7 +279,7 @@ const idOf=t=>t[8].replace(/-\d.*$/,"");
 const catOf=t=>CAT.find(c=>c[4].includes(idOf(t)));
 const g=document.getElementById("g"+"rid"),q=document.getElementById("q");let f="all",nf="all";
 document.getElementById("seg").innerHTML=`<button type="button" data-f="all" aria-pressed="true">全部<span>${T.length}</span></button>`+CAT.map(c=>`<button type="button" data-f="${c[0]}" aria-pressed="false">${c[2]}<span>${c[4].length}</span></button>`).join("");
-document.getElementById("starter").innerHTML=["notes","todo","money"].map(id=>{const t=T.find(x=>idOf(x)===id);return `<a class="mini" href="#t-${id}"><span class="ic" aria-hidden="true">${t[0]}</span><span><b>${e(t[1])}</b><small>${e(t[3])}</small></span></a>`}).join("");
+document.getElementById("starter").innerHTML=["notes","todo","guitar"].map(id=>{const t=T.find(x=>idOf(x)===id);return `<a class="mini" href="#t-${id}"><span class="ic" aria-hidden="true">${t[0]}</span><span><b>${e(t[1])}</b><small>${e(t[3])}</small></span></a>`}).join("");
 const pick=t=>(f==="all"||catOf(t)[0]===f)&&(nf==="all"||(nf==="net"?t[5]===1:t[5]!==1));
 const draw=()=>{const s=q.value.trim().toLowerCase(),ok=t=>pick(t)&&(!s||(t[1]+t[2]+t[3]+t[8]).toLowerCase().includes(s));
 const html=CAT.map(c=>{const L=T.filter(t=>c[4].includes(idOf(t))&&ok(t));if(!L.length)return "";
@@ -285,6 +290,6 @@ bind("#seg",b=>f=b.dataset.f);bind("#seg2",b=>nf=b.dataset.n);
 q.addEventListener("input",draw);draw();
 }
 </script>
-<p class="stamp in" style="font:10px/1.6 var(--mono);color:var(--sub);opacity:.55;padding-bottom:28px;word-break:break-all" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>a0928eb314 · 2026-12-08</span></p>
+<p class="stamp in" style="font:10px/1.6 var(--mono);color:var(--sub);opacity:.55;padding-bottom:28px;word-break:break-all" data-online="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">線上版 <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL">https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL</a> · 本機版 docs/site/index.html · 頁面版本 <span data-stamp>b5470d42ea · 2026-12-09</span></p>
 </body>
 </html>

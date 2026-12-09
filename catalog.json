@@ -6,8 +6,8 @@
       "packs": ["notes", "todo"]
     },
     "money": {
-      "title": "記帳",
-      "summary": "記支出、收入、轉帳，看這個月，設預算與單項上限",
+      "title": "記帳（暫停提供）",
+      "summary": "暫停提供：還在修，先別裝。修好、在真的 SYNOX 上試過之後再放回來",
       "packs": ["money"]
     },
     "diary": {

@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- **`money` 暫停提供（使用者決定：記帳還有問題，先讓大家用比較安全的）**：入口頁「第一次用？先裝這三個」的記帳換成實測通過的吉他和弦；記帳卡片與說明頁拿掉下載、改寫「暫停提供：還在修，先別裝」；README、`catalog.json`、`docs/site-tools.json` 同步標示。工具本身沒改、不升版。
 - **`video-notes` 自動找不讀環境變數、不查 PATH（0.1.0-alpha.4 內，同一個尚未發佈的升版）**：alpha.4 的自動找用了 `shutil.which`（PATH）、`os.environ`（`VIDEO_NOTES_HOME`、`LOCALAPPDATA`）與 `sys`，違反「叫別的程式的工具只用少數模組、不讀環境變數」（`tests/test_gates.py`）。現在只看固定的常見資料夾（Windows 用 `~\AppData\Local\Programs\VideoNotes`），作業系統用 `os` 判斷；放別處用 `/v2n_setup`。README、說明頁同步。
 - **`notes` 0.1.3-alpha.1 → 0.2.0-alpha.1（alpha，尚未實機驗證）：「📒 隨手記」與「• 子彈筆記」合成一個「📓 子彈筆記」，指令一律 `/note…`**（使用者決定：兩個工具重疊、讓人混淆）。子彈筆記的模型（• 任務 ○ 事件 – 筆記、`/note_today`、`/note_month`、`/note_migrate` 按鈕、`/note_done`、`/note_col` 主題清單）加上隨手記的 `/note_find`（舊名 `/note_list` 照樣能打）、`/note_rm`、`/note_clear`（DANGER）；`/note <字>` 沒寫符號＝筆記。0.1.x 的資料由 `migrations.py`（`data_schema` 1）在載入前升上來；新增 `agent` 區塊（觸發字）、面板 `GET /today`、`category` 記錄與日記；`requires` 改 `synox >=0.2.2`、`sdk >=0.2.3,<0.3`。舊 `/bj` 的資料用 `/note_import` 搬（SDK 讀不到別的工具的資料）。
 - **`bullet` 0.1.3-alpha.2 → 0.1.4-alpha.1（最後一版，alpha，尚未實機驗證）**：已合併到 `notes`。照樣能用、回覆多一行提示；新增 `/bj_export`（回幾則 `/note_import bj1 …`，整段貼回去就搬好）。`catalog.json`：「規劃」群組改列 `notes`，`bullet` 移到新的「舊版子彈筆記（只用來搬資料）」群組；下一次發佈後搬進 `legacy/`。
