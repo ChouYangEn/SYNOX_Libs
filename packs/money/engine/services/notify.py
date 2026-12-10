@@ -2,7 +2,7 @@
 SYNOX 的排程（/money_review_due）只負責**送到使用者手上**。
 
 - 週報：每週 `notify.weekday`（預設 4＝週五）起，這一週（週一到今天）的生活費、跟上週比、花最多的、最大一筆、
-  這個月還可以花多少、卡費要留多少、要注意的事。只有數字，不叫 AI。那天電腦沒開，之後同一週內補送。
+  這期（寫出日期）還可以花多少、卡費要留多少、要注意的事。只有數字，不叫 AI。那天電腦沒開，之後同一週內補送。
 - 週檢討書：同一天（預設週五）再附一篇 AI 寫的**這一週**檢討（檢討排程早上做好的，`review.weekly` 預設開）。
   還沒做好就只送數字週報，不等它。
 - 檢討書：日曆月底前 `review.month_days_before_end` 天（預設 1）那一期的月檢討（AI 寫的，檢討排程早上做）；
@@ -19,7 +19,7 @@ from typing import Any
 
 from .. import clock
 from ..db import Writer, row_dict
-from . import allowance, cardcash, health, plans, report, reviews, settings, stats
+from . import allowance, cardcash, health, periods, plans, report, reviews, settings, stats
 
 WEEK, WEEK_REVIEW, MONTH = "week_report", "week_review", "month_review"
 FALLBACK_AFTER = 2
@@ -56,12 +56,15 @@ def week_text(conn: sqlite3.Connection, today: date) -> tuple[str, str]:
         t = rep["top"][0]
         lines.append(f"最大一筆：{t['desc']} {money(t['amount'], places)}")
     s = stats.period_summary(conn)["living"]
+    p = periods.current(conn)
+    this = f"這期（{periods.span(p)}）"                  # 一期是起算日到隔月前一天，不是日曆月：寫出日期才不會誤會
+    nxt = f"；{periods.closing_hint(p)}" if periods.closing_hint(p) else ""
     if s["budget"]:
         if s["remaining"] >= 0:
             per = f"，每天 {money(s['per_day_left'], places)}、還有 {s['days_left']} 天" if s["per_day_left"] is not None else ""
-            lines.append(f"這個月生活費還可以花 {money(s['remaining'], places)}{per}")
+            lines.append(f"{this}生活費還可以花 {money(s['remaining'], places)}{per}{nxt}")
         else:
-            lines.append(f"這個月生活費已經超過 {money(-s['remaining'], places)}")
+            lines.append(f"{this}生活費已經超過 {money(-s['remaining'], places)}{nxt}")
     for c in cardcash.all_cards(conn):
         if c["ready"] and c["keep"]:
             lines.append(f"{c['account']}：{c['bank'] or '銀行'}要留 {money(c['keep'], places)} 給卡費（{_md(date.fromisoformat(c['bill']['due']))} 繳 {money(c['bill']['left'], places)}）")
@@ -78,7 +81,8 @@ def _review_text(conn: sqlite3.Connection, rv: dict[str, Any]) -> str:
     text = reviews.digest_text(rv, plans.bucket_names(conn), report.decimals_of(conn))
     if rv["kind"] == "week":
         return ("📝 這週的檢討書\n" + text + "\n（記帳本的「檢討」分頁可以看全文）")[:LIMIT]
-    return ("📝 這個月的檢討書\n" + text + "\n（記帳本的「檢討」分頁可以看全文、按「照這個分」改下個月的分配）")[:LIMIT]
+    return (f"📝 {periods.which(periods.get(conn, rv['key']))}的檢討書\n" + text
+            + "\n（記帳本的「檢討」分頁可以看全文、按「照這個分」改下一期的分配）")[:LIMIT]
 
 
 def _wanted(conn: sqlite3.Connection, today: date) -> list[dict[str, Any]]:
@@ -103,7 +107,8 @@ def _wanted(conn: sqlite3.Connection, today: date) -> list[dict[str, Any]]:
             if not rep["count"]:
                 return out                                    # 那一期一筆都沒有：不送空的報表
             out.append({"kind": MONTH, "key": key, "title": "檢討書（數字版）",
-                        "text": ("📝 這個月的數字（AI 這次沒整理到，先給你數字）\n" + report.text(rep, report.decimals_of(conn)))[:LIMIT]})
+                        "text": (f"📝 {periods.which(periods.get(conn, key))}的數字（AI 這次沒整理到，先給你數字）\n"
+                                 + report.text(rep, report.decimals_of(conn)))[:LIMIT]})
     return out
 
 

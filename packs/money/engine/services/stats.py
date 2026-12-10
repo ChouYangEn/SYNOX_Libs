@@ -51,7 +51,7 @@ LEFT JOIN buckets tb ON tb.id = 'trading'"""
 ROWS_SQL = f"""
 SELECT t.id, t.date, t.time, t.kind, t.amount, t.financed, t.purpose, t.category_id, t.account_id, t.debt_id,
        t.description, t.for_period, t.nature, c.meal_slot,
-       c.name AS category, g.name AS group_name, COALESCE(c.bucket_override, g.bucket_id) AS bucket_id, COALESCE(b.is_living, 0) AS is_living,
+       c.name AS category, c.system_key AS system_key, g.name AS group_name, COALESCE(c.bucket_override, g.bucket_id) AS bucket_id, COALESCE(b.is_living, 0) AS is_living,
        {TO_BUCKET_SQL}
 FROM transactions t
 LEFT JOIN categories c ON c.id = t.category_id
@@ -150,6 +150,22 @@ def caps(conn: sqlite3.Connection, period_key: str | None = None) -> list[dict[s
     return list(out.values())
 
 
+def plan_income(salary: int, other: int, expected: int | None, *, is_open: bool = True) -> tuple[int, str]:
+    """分配與健康檢查用的「這期收入」（單機版 0.19.1 帶過來）：回 (金額, 依據)。
+
+    以前是「這期實際入帳的收入，0 才用預計收入」——薪水還沒入帳時，一筆退款回饋就把預計薪水整個蓋掉，
+    跳出「分配比收入多」的誤報。現在薪水（系統類別 salary）跟其他收入分開看，預計與實際不重複算：
+    - 期還在進行、有填預計收入：max(實際薪水, 預計收入)＋其他實際收入；
+    - 期已經結束、或沒填預計收入：實際薪水＋其他實際收入；
+    - 都沒有：0。
+    依據：`salary`＝實際薪水、`expected`＝用了預計收入、`actual`＝只有其他實際收入（或 0）。"""
+    if is_open and expected and salary < int(expected):
+        return int(expected) + other, "expected"
+    if salary:
+        return salary + other, "salary"
+    return other, "actual"
+
+
 def period_summary(conn: sqlite3.Connection, period_key: str | None = None) -> dict[str, Any]:
     period = periods.get(conn, period_key)
     plan = plans.get(conn, period.key)
@@ -221,10 +237,13 @@ def period_summary(conn: sqlite3.Connection, period_key: str | None = None) -> d
 
     buckets = {b: 0 for b in plans.bucket_ids(conn)}
     income = 0
+    salary = 0
     financed = 0
     for r in allocation_rows(conn, period, rows):
         if r["kind"] == "income":
             income += r["amount"]
+            if r["system_key"] == "salary":                   # 薪資用系統代號找（不是名字）
+                salary += r["amount"]
             continue
         if r["kind"] == "expense" and r["financed"]:
             financed += r["amount"]
@@ -250,7 +269,11 @@ def period_summary(conn: sqlite3.Connection, period_key: str | None = None) -> d
         "categories": [{"name": k, "spent": v, "count": counts[k]} for k, v in
                        sorted(by_category.items(), key=lambda kv: -kv[1])],
         "daily": daily,
-        "allocation": {"income": income, "income_expected": plan["income_expected"], "plan": plan["buckets"],
+        "allocation": {"income": income, "income_expected": plan["income_expected"],
+                       "income_salary": salary, "income_other": income - salary,
+                       **dict(zip(("income_plan", "income_basis"),
+                                  plan_income(salary, income - salary, plan["income_expected"], is_open=is_open))),
+                       "plan": plan["buckets"],
                        "actual": buckets, "financed": financed,
                        "debts_due": [{"name": d["name"], "no": d["no"], "amount": d["amount"], "due_date": d["due_date"],
                                       "status": d["status"]} for d in debts_due]},

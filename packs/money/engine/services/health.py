@@ -22,7 +22,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from . import allowance, balances, bills, cardcash, cards, conflicts, debts, inbox, plans, recurring, stats
+from . import allowance, balances, bills, cardcash, cards, conflicts, debts, inbox, periods, plans, recurring, stats
 
 SPENDING = ("giving", "fixed")                               # 花出去的用途：超過計畫要提醒（生活費另外看）
 ORDER = {"bad": 0, "warn": 1, "good": 2}
@@ -36,19 +36,21 @@ def checks(conn: sqlite3.Connection, period_key: str | None = None, *, wallet_su
     from . import wallet
     s = stats.period_summary(conn, period_key)
     plan = plans.get(conn, s["period"]["key"])
+    p = periods.get(conn, s["period"]["key"])
     lv = s["living"]
     out: list[dict[str, str]] = []
 
     if not lv["budget"]:
         out.append(_item("warn", "還沒設生活費預算", "living"))
     elif lv["spent"] > lv["budget"]:
-        out.append(_item("bad", f"生活費超支 {lv['spent'] - lv['budget']:,}", "living"))
+        out.append(_item("bad", allowance.living_over_text(p, lv), "living"))     # 跟額度提醒同一句（帶期別日期）
     elif s["period"]["open"] and lv["pace"] and lv["daily_spent"] > lv["pace"] * 1.1:       # 長期用的不算在「每天」
-        out.append(_item("warn", f"生活費花得比時間快（多 {lv['daily_spent'] - lv['pace']:,}）", "living"))
+        out.append(_item("warn", f"{periods.which(p)}生活費花得比時間快"
+                         + allowance.paren(f"多 {lv['daily_spent'] - lv['pace']:,}", periods.closing_hint(p)), "living"))
     else:
         out.append(_item("good", "生活費正常", "living"))
 
-    income = s["allocation"]["income"] or plan["income_expected"] or 0
+    income = s["allocation"]["income_plan"]                   # 薪水入帳前用預計的＋其他收入（stats.plan_income）
     line = allowance.plan_line(conn, plan, income)            # 沒分完＝緩衝（綠）；分超過＝黃（可以，但要講清楚哪裡多）
     if line:
         out.append(line)

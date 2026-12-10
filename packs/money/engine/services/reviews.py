@@ -4,7 +4,7 @@
   （預設開，`review.weekly=false` 可以關掉，見 notify.py）。跟月報一樣故意在那一段還沒結束時做，
   好讓使用者週末還來得及調整；一週一份，週末補完也不會重做；
   月報＝期名那個月的**日曆月底前 review.month_days_before_end 天**（預設 1：2026-10 期在 10/30 做，資料到那天，
-  好讓使用者月底前想下個月的分配）。
+  好讓使用者月底前想下一期的分配）。
   每種只補最近 2 份，往前第 3、4 份沒做的標 skipped；比第一筆記帳還早的不建。
 - 一份＝(kind, key) 唯一。狀態：running（30 分鐘沒結束算卡住，可以重跑）→ done／failed（最多試 3 次）／
   deferred（額度用完，next_attempt_after 之後再試，不算失敗）／skipped（太舊、或那段時間沒有任何記帳）。
@@ -245,12 +245,13 @@ def _context(conn: sqlite3.Connection, rep: dict[str, Any]) -> dict[str, Any]:
     if rep["kind"] != "month":
         return {"currency": money, **{k: v for k, v in (("soft_caps", caps), ("allowance", quota)) if v}}
     a = rep["allocation"]
-    base = a["income"] or a["income_expected"] or sum((a["plan"] or {}).values())
+    base = a.get("income_plan", a["income"] or a["income_expected"]) or sum((a["plan"] or {}).values())
     nxt = periods.shift(conn, periods.get(conn, rep["key"]), 1).key
     groups = [g["name"] for g in refdata.groups(conn) if g["is_living"]]
     accounts = [x["name"] for x in refdata.accounts(conn)
                 if x["kind"] in ("bank", "securities", "e_wallet", "cash") and (x.get("reserve_group") or x["kind"] != "cash")]
-    basis = "這一期實際收入" if a["income"] else ("這一期預計收入" if a["income_expected"] else "這一期計畫的六大類合計")
+    basis = {"salary": "這一期實際薪水＋其他收入", "expected": "這一期預計收入（薪水還沒全部入帳）＋其他收入"}.get(a.get("income_basis") or "")
+    basis = basis or ("這一期實際收入" if a["income"] else "這一期計畫的六大類合計")
     return {"base": int(base or 0), "basis": basis, "next_period": nxt, "groups": groups, "accounts": accounts,
             "soft_caps": caps, "allowance": quota, "currency": money,
             "buckets": [{"id": b["id"], "name": b["name"]} for b in plans.buckets(conn)],   # 使用者自己加的也算
@@ -313,7 +314,7 @@ def schema(ctx: dict[str, Any], kind: str) -> dict[str, Any]:
 
 def prompt(rep: dict[str, Any], ctx: dict[str, Any]) -> str:
     month = rep["kind"] == "month"
-    span = "下個月" if month else "下週"
+    span = "下一期" if month else "下週"
     lines = [
         f"你是使用者的理財教練。下面是他 {rep['label']} 的記帳資料（JSON，{unit_text(ctx.get('currency'))}）。",
         f"請用繁體中文寫一份{report.KIND_NAMES[rep['kind']]}檢討，語氣像朋友：直接、具體、引用數字，不說教。",
@@ -482,7 +483,7 @@ def digest_text(rv: dict[str, Any], names: dict[str, str] | None = None, places:
         lines.append(rv["title"])
     if rv["summary"]:
         lines.append(rv["summary"])
-    for name, key in (("做得好", "good"), ("要注意", "watch"), ("下個月" if rv["kind"] == "month" else "下週", "strategy")):
+    for name, key in (("做得好", "good"), ("要注意", "watch"), ("下一期" if rv["kind"] == "month" else "下週", "strategy")):
         if rv[key]:
             lines.append(name + "：")
             # 重要的用「※」不用 emoji：CLI 的 --json 不能有 emoji（聊天助理會解析）

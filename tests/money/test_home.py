@@ -120,7 +120,7 @@ def test_check_lists_overspending_in_plain_words(make_money):
     with_plan(bot)
     record(bot, {"amount": 7000, "category": "午餐", "desc": "範例便當店"})
     reply = bot.command("check", OWNER)
-    assert "要處理：生活費超支 800" in reply
+    assert "要處理：1/1–1/31 這期生活費超支 800" in reply          # 提醒寫出期別日期（G01／B12）
     items = bot.read("allowance", OWNER)
     assert items["ok"] is False and items["items"][0]["key"] == "living:over"
 

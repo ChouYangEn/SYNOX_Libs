@@ -112,7 +112,7 @@ def home(conn: sqlite3.Connection, period_key: str | None = None) -> dict[str, A
     s = stats.period_summary(conn, key)
     plan = plans.get(conn, key)
     lv = s["living"]
-    income = s["allocation"]["income"] or plan["income_expected"] or 0
+    income = s["allocation"]["income_plan"]                   # 薪水入帳前用預計的＋其他收入（stats.plan_income）
     planned = sum(int(v or 0) for v in plan["buckets"].values())
     w = wallet.summary(conn, key)
     items = health.checks(conn, key, wallet_summary=w)
@@ -125,6 +125,7 @@ def home(conn: sqlite3.Connection, period_key: str | None = None) -> dict[str, A
                        "follows": plan["living_follows"]},        # 生活費是不是「大類加起來」（不是自己填的）
             "wallet": w,
             "plan": {"income": income, "income_actual": s["allocation"]["income"], "income_expected": plan["income_expected"],
+                     "income_basis": s["allocation"]["income_basis"],
                      "planned": planned, "unassigned": income - planned if income else 0, "source": plan["source"]},
             "envelopes": env,
             "moves": moves.summary(conn, key),                # 這期的額度挪用：清單＋統計（沒有就不畫）

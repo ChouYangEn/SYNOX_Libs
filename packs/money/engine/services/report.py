@@ -176,6 +176,7 @@ def build(conn: sqlite3.Connection, kind: str, key: str | None = None, *, includ
         alloc = s["allocation"]
         plan = plans.get(conn, rng["key"])
         out["allocation"] = {"income": alloc["income"], "income_expected": plan["income_expected"],
+                             "income_plan": alloc["income_plan"], "income_basis": alloc["income_basis"],
                              "plan": plan["buckets"], "actual": alloc["actual"], "financed": alloc["financed"],
                              "debts_due": alloc["debts_due"]}
         rolling = {b["id"]: {"name": b["name"], "carry": plans.rollover_carry(conn, b["id"], rng["key"])}

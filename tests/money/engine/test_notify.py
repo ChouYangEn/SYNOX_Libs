@@ -30,7 +30,7 @@ def test_week_report_on_or_after_friday(conn):
     assert text.startswith("📊 這週的錢（10/5–10/10，週一到週六）")
     assert "生活費花了 2,220" in text and "上週一整週 900" in text
     assert "花最多的：吃好喝好 1,300、購物 800" in text and "最大一筆：燒肉 1,300" in text
-    assert "這個月生活費還可以花" in text and "❌" not in text
+    assert "這期（10/5–11/4）生活費還可以花" in text and "這個月" not in text and "❌" not in text   # 期別不是日曆月：寫日期（G01／B12）
     with db.write(conn) as w:
         again = notify.due(w)
     assert [i["id"] for i in again] == [items[0]["id"]]                     # 同一週不會多一份
@@ -82,7 +82,7 @@ def test_month_review_letter(conn, home):
                 "strategy": ["下個月吃好 2,000"]})
             items = notify.due(w)
         assert [(i["kind"], i["key"]) for i in items] == [(notify.MONTH, "2037-10")]
-        assert items[0]["text"].startswith("📝 這個月的檢討書") and "吃好偏高" in items[0]["text"]
+        assert items[0]["text"].startswith("📝 10/5–11/4 這期的檢討書") and "吃好偏高" in items[0]["text"]
         with db.write(conn) as w:
             notify.mark_sent(w, [items[0]["id"]])
     assert reviews.get(conn, rid)["sent_at"]                                 # 檢討的摘要不會再送一次

@@ -682,9 +682,9 @@ function envelopes(app, d) {
   const p = d.plan;
   let note = null;
   if (p.income && p.unassigned > 0) note = h("div", { class: "note-line" }, `還有 ${num(p.unassigned)} 沒分配`);
-  else if (p.income && p.unassigned < 0) note = h("div", { class: "note-line bad", title: "每一格的計畫加起來，比這個月收入還多。到規劃看是不是有兩格其實是同一筆錢。" }, `分配比收入多 ${num(-p.unassigned)}`);
+  else if (p.income && p.unassigned < 0) note = h("div", { class: "note-line bad", title: "每一格的計畫加起來，比這期收入還多（薪水還沒入帳時用預計的薪水＋其他收入）。到規劃看是不是有兩格其實是同一筆錢。" }, `分配比收入多 ${num(-p.unassigned)}`);
   return h("section", { class: "card" }, h("div", { class: "row" }, h("h2", null, "錢怎麼分"),
-    h("span", null, p.income ? h("span", { class: "muted small" }, `收入 ${num(p.income)}${p.income_actual ? "" : "（預計）"}`) : null,
+    h("span", null, p.income ? h("span", { class: "muted small" }, `收入 ${num(p.income)}${p.income_basis === "expected" ? (p.income_actual ? "（薪水用預計的）" : "（預計）") : ""}`) : null,
       infoButton(app, "錢怎麼分", [
         "薪水先分成一格一格：每一格是這個月要做的事，右邊是「已做 / 計畫」。",
         "記帳時，記到屬於那一格的項目，那一格就自動往前（不用另外按）；做到了會寫「✓ 做完了」，還沒做到寫「還差 N」。",

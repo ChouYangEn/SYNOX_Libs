@@ -24,6 +24,17 @@ def _item(level: str, text: str, key: str, tip: str = "") -> dict[str, str]:
     return {"level": level, "text": text, "key": key, "tip": tip}
 
 
+def paren(*parts: str) -> str:
+    """有內容的幾段用「；」接起來包進全形括號；都沒有就是空字串。"""
+    kept = [x for x in parts if x]
+    return f"（{'；'.join(kept)}）" if kept else ""
+
+
+def living_over_text(p: periods.Period, lv: dict[str, Any]) -> str:
+    """「11/5–12/4 這期生活費超支 1,200」（最後 3 天加「下一期 12/5 開始」）。總清單與健康檢查共用同一句，週報才去得掉重複。"""
+    return f"{periods.which(p)}生活費超支 {lv['spent'] - lv['budget']:,}" + paren(periods.closing_hint(p))
+
+
 def plan_line(conn: sqlite3.Connection, plan: dict[str, Any], income: int) -> dict[str, str] | None:
     """薪水分好了沒。沒分完＝緩衝（綠）；分超過＝黃，而且要講清楚是哪裡多出來的。"""
     planned = sum(int(v or 0) for v in plan["buckets"].values())
@@ -55,7 +66,7 @@ def check(conn: sqlite3.Connection, period_key: str | None = None) -> list[dict[
     plan = plans.get(conn, p.key)
     s = stats.period_summary(conn, p.key)
     lv = s["living"]
-    income = s["allocation"]["income"] or plan["income_expected"] or 0
+    income = s["allocation"]["income_plan"]                 # 薪水入帳前用預計的＋其他收入（stats.plan_income）
     out: list[dict[str, str]] = []
 
     line = plan_line(conn, plan, income)
@@ -75,11 +86,14 @@ def check(conn: sqlite3.Connection, period_key: str | None = None) -> list[dict[
     # 這一期走太快（只在進行中的期講）
     if p.is_open() and lv["budget"]:
         if lv["spent"] > lv["budget"]:
-            out.append(_item("bad", f"生活費超支 {lv['spent'] - lv['budget']:,}", "living:over",
-                             "這一期生活費已經花超過了，之後的日子就是負的；想想哪些可以不花，或下期預算要不要調。"))
+            out.append(_item("bad", living_over_text(p, lv), "living:over",
+                             f"這一期（{periods.span(p)}，每月 {periods.start_day(conn)} 號換期，不是日曆月）生活費已經花超過了，"
+                             "之後的日子就是負的；想想哪些可以不花，或下期預算要不要調。"))
         elif lv["pace"] and lv["daily_spent"] > lv["pace"] * 1.15 and lv["per_day_left"] is not None:
-            out.append(_item("warn", f"生活費花得比時間快，剩下每天只有 {lv['per_day_left']:,}", "living:pace",
-                             f"照天數到今天該花 {lv['pace']:,}，實際 {lv['daily_spent']:,}（本來每天 {lv['daily_budget']:,}）。"))
+            out.append(_item("warn", f"{periods.which(p)}生活費花得比時間快，剩下每天只有 {lv['per_day_left']:,}"
+                             + paren(periods.closing_hint(p)), "living:pace",
+                             f"照天數到今天該花 {lv['pace']:,}，實際 {lv['daily_spent']:,}（本來每天 {lv['daily_budget']:,}；"
+                             f"{periods.left_text(p)}）。"))
 
     # 每一格：花出去的超過計畫、還沒指定記哪些、到期沒做
     today = clock.today()
@@ -100,7 +114,7 @@ def check(conn: sqlite3.Connection, period_key: str | None = None) -> list[dict[
                                  f"{abs(e['carry']):,}），這期記了 {e['used']:,}。多的下期的額度會先補。"))
             else:
                 out.append(_item("warn", f"{e['name']}比計畫多 {-e['left']:,}", f"over:{bid}",
-                                 f"計畫 {e['plan']:,}，這期記了 {e['used']:,}。如果其中一筆是預繳下個月的，"
+                                 f"計畫 {e['plan']:,}，這期記了 {e['used']:,}。如果其中一筆是預繳下一期的，"
                                  "到明細把那一筆的「算哪一期」改成下期，這期就不會被算超過。"))
         t = templates.get(bid)
         if t and e["state"] == "todo" and t["level"] == "warn":
@@ -194,9 +208,11 @@ def note_for(conn: sqlite3.Connection, txn: dict[str, Any]) -> str | None:
     if bucket == "living" or (bucket is None and txn["kind"] == "expense"):
         lv = s["living"]
         if lv["budget"] and p.is_open() and lv["spent"] > lv["budget"]:
-            return f"生活費這期超支 {lv['spent'] - lv['budget']:,}（預算 {lv['budget']:,}）"
+            return (f"{periods.which(p)}生活費超支 {lv['spent'] - lv['budget']:,}"
+                    + paren(f"預算 {lv['budget']:,}", periods.left_text(p), periods.closing_hint(p)))
         if lv["budget"] and p.is_open() and lv["pace"] and lv["daily_spent"] > lv["pace"] * 1.15 and lv["per_day_left"] is not None:
-            return f"生活費花得比時間快：剩下每天 {lv['per_day_left']:,}（本來 {lv['daily_budget']:,}）"
+            return (f"{periods.which(p)}生活費花得比時間快：剩下每天 {lv['per_day_left']:,}"
+                    + paren(f"本來 {lv['daily_budget']:,}", periods.left_text(p), periods.closing_hint(p)))
         return None
     if not bucket:
         return None
@@ -206,7 +222,7 @@ def note_for(conn: sqlite3.Connection, txn: dict[str, Any]) -> str | None:
         plan_amount = max(plan_amount + plans.rollover_carry(conn, bucket, p.key), 0)    # 滾存：能用的＝這期撥的＋前期留下的（欠太多就是 0）
     used = int(s["allocation"]["actual"].get(bucket) or 0)
     name = names.get(bucket, bucket)
-    when = f"（{int(p.key[5:])}月那期）" if p.key != own.key else "這期"
+    when = f" {periods.which(p)}"                          # 「房租 11/5–12/4 這期做到了」：期別跟日曆月不同，一律寫日期
     if not plan_amount and not (rolling and used):
         return None
     if used == plan_amount:

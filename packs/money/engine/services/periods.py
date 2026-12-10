@@ -52,6 +52,46 @@ class Period:
                 "elapsed": self.elapsed(today), "open": self.is_open(today)}
 
 
+# ── 給人看的期別字（單機版 0.19.1 帶過來）───────────────────────────────────────────
+# 一期是起算日到隔月前一天，跟日曆月不同；提醒只寫「這期」「這個月」，月初幾天（其實是上一期的最後幾天）看到「超支」
+# 會以為月初就花光了。所以講到「這期」的提醒一律帶上日期，最後幾天再說一句下一期哪天開始。只改字，不改任何數字。
+CLOSING_DAYS = 3                                          # 一期的最後幾天（含今天）要提醒「下一期 M/D 開始」
+
+
+def _md(d: date) -> str:
+    return f"{d.month}/{d.day}"
+
+
+def span(p: Period) -> str:
+    """「11/5–12/4」"""
+    return f"{_md(p.start)}–{_md(p.end)}"
+
+
+def which(p: Period, today: date | None = None) -> str:
+    """「11/5–12/4 這期」（進行中）、「10/5–11/4 那期」（已經過了或還沒到）。"""
+    return f"{span(p)} {'這期' if p.is_open(today) else '那期'}"
+
+
+def days_left(p: Period, today: date | None = None) -> int:
+    """這期還剩幾天（含今天）；不是進行中的期是 0。跟 stats 的 living.days_left 同一個算法。"""
+    today = today or clock.today()
+    return (p.end - today).days + 1 if p.is_open(today) else 0
+
+
+def left_text(p: Period, today: date | None = None) -> str:
+    """「這期還剩 5 天」／「今天是這期最後一天」；不是進行中的期回空字串。"""
+    n = days_left(p, today)
+    if not n:
+        return ""
+    return "今天是這期最後一天" if n == 1 else f"這期還剩 {n} 天"
+
+
+def closing_hint(p: Period, today: date | None = None) -> str:
+    """一期最後 CLOSING_DAYS 天：「下一期 12/5 開始」；其他時候空字串。"""
+    n = days_left(p, today)
+    return f"下一期 {_md(p.end + timedelta(days=1))} 開始" if 0 < n <= CLOSING_DAYS else ""
+
+
 def start_day(conn: sqlite3.Connection) -> int:
     value = int(settings.get(conn, "period_start_day", 5))
     if not 1 <= value <= 31:

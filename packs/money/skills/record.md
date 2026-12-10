@@ -21,6 +21,9 @@
 - 「昨天在範例便當店吃晚餐 150，刷範例卡」→ `money__add amount=150 desc=晚餐 merchant=範例便當店 date=昨天 account=範例卡`
 - 「鞋子退貨退了 800」→ `money__add amount=800 desc=鞋子退貨 refund=yes`
 
+**記完一筆看回覆裡的提醒（⚠️ 那幾行）**：有「房租 11/5–12/4 這期做到了 ✓」就恭喜一句；有「比計畫多…」「生活費花得比時間快」「超支」要原樣轉告——
+句子裡的期別日期不要省掉（一期是起算日到隔月前一天，不是日曆月；最後 3 天會多一句「下一期 M/D 開始」），並問是不是預繳（是的話改標 for_period）。
+
 ## 記一筆收入：`money__in`
 
 欄位跟 `money__add` 一樣（amount、desc、category、account、date…）。

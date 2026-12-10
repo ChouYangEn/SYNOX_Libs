@@ -227,7 +227,7 @@ def test_review_due_lists_the_month_review_then_sends_it(make_money):
     assert "該寫檢討了" in first and "月報 2030-01" in first and "檢討書" not in first
     save(bot, good_answer())
     after = bot.command("review_due", OWNER)
-    assert "這個月的檢討書" in after and "月報 2030-01" not in after
+    assert "1/1–1/31 這期的檢討書" in after and "月報 2030-01" not in after   # 月檢討書寫出期別日期（G01／B12）
     assert "money plan_apply" not in after and "/money_review_apply" in after
     assert "檢討書" not in bot.command("review_due", OWNER)              # 送過了
 
