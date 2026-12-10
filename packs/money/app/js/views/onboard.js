@@ -106,6 +106,7 @@ export async function start(app) {
       h("p", { class: "muted" }, "填了，總覽最上面的大數字就是「還可以花多少」。可以跳過，之後在「規劃」填。"),
       h("label", { class: "field" }, "每期大概收入多少", income),
       h("label", { class: "field" }, "生活費留多少", living),
+      h("p", { class: "muted small" }, "想每天自動收到週報與檢討書：在聊天打一次 /schedule_add 20:30 /money_review_due（工具自己不排程）。"),
       h("div", { class: "actions" },
         h("button", { type: "button", class: "btn", onclick: () => finish({}, "") }, "跳過"), save)];
   };

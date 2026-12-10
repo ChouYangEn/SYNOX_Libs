@@ -28,6 +28,12 @@ description: 使用者提到花了多少錢、收入、轉帳存錢、代墊或�
 | 「這期還能花多少」「額度還好嗎」「這個月花多少」 | `money__summary`、`money__check`、`money__month` | skills/budget.md |
 | 「這週花在哪」「幫我寫這個月的檢討」 | `money__report`，寫完 `money__review_save` | skills/review.md |
 | 一張收據很多品項、一則訊息好幾筆帳 | `money__ingest` | skills/ingest.md |
+| 傳網銀或電子錢包的截圖（明細、餘額）、「緊急金還差多少」 | `money__ingest`（balance、expense、income） | skills/balance.md |
+| 傳水電瓦斯帳單、「固定的記了沒」 | `money__ingest`（bill）、`money__summary` | skills/bills.md |
+| 股票、對帳單、倉、可虧損、捐贈 | `money__ingest`（trade） | skills/piggy.md |
+| 問「今天記了什麼」「某類別花多少」「卡費要準備多少」 | `money__list`、`money__summary`、`money__month` | skills/query.md |
+| desc 怎麼寫、類別怎麼選、「幫我整理舊帳」 | `money__edit` | skills/style.md |
+| 不確定該用哪個、工具回了錯 | 先讀主題檔 | skills/pitfalls.md |
 | 不確定某一種紀錄要寫哪些欄位 | `money__ingest`（只給 `schema=<種類>`，例 `schema=trade`；不會寫入） | skills/ingest.md |
 
 ## 一定要守

@@ -63,5 +63,6 @@
 
 ## 排程
 
-每天跑一次 `/money_review_due`：回的字就是要給使用者的週報、檢討書（回了就算送出），
-最後一段「該寫檢討了：…」是提醒你照上面的步驟寫。
+工具自己不排程。使用者要每天自動收到，請他在聊天打一次（SYNOX 內建的排程，SYNOX 要開著）：
+`/schedule_add 20:30 /money_review_due`（該送的週報、檢討書；回了就算送出，最後一段「該寫檢討了：…」是提醒你照上面的步驟寫），
+有接上寫檢討的 AI 才加 `/schedule_add 10:30 /money_review_run`；平日中午問午餐：`/schedule_add 12:00 /money_lunch`。

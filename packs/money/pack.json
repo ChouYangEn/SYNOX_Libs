@@ -32,7 +32,9 @@
     "skill": { "file": "SKILL.md",
                "topics": { "record": "skills/record.md", "categories": "skills/categories.md",
                            "transfer": "skills/transfer.md", "iou": "skills/iou.md", "debt": "skills/debt.md",
-                           "budget": "skills/budget.md", "review": "skills/review.md", "ingest": "skills/ingest.md" } },
+                           "budget": "skills/budget.md", "review": "skills/review.md", "ingest": "skills/ingest.md",
+                           "balance": "skills/balance.md", "bills": "skills/bills.md", "piggy": "skills/piggy.md",
+                           "query": "skills/query.md", "style": "skills/style.md", "pitfalls": "skills/pitfalls.md" } },
     "provides": ["money.record", "money.report", "money.review"]
   },
   "web": {

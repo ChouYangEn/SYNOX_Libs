@@ -209,7 +209,7 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><i class="sim">🧪 alpha</i><b>0.4.0 整個重做、0.5.0 補上對帳單匯入與「寫檢討的 AI」接頭，都還沒在真的 SYNOX／Telegram 上實機試過</b>（開發中的版本號是 <code>0.6.0-alpha.1</code>，這一版同樣還沒實機試過、還沒發佈；發佈頁 v0.6.0 上的是 <code>0.5.0-alpha.2</code>）；指令與畫面之後可能會改。</li>
     <li><b>0.5.0 新增</b>：對帳單匯入（成交明細、期貨選擇權日報表、已實現損益；網頁另存的 html 或 CSV）：照對帳單寫的數字記、全部核對、重匯不會多記。格式寫在可以自己改的「格式描述檔」，內建的只是範例，你的對帳單不一定直接認得（<code>/money_formats</code> 看能用哪些）。<code>/money_review_run</code> 是給之後「接上的 AI」用的接頭，現在不會寫任何東西；平常照舊由 AI 助理讀 <code>/money_report</code> 寫好、用 <code>/money_review_save</code> 存回來。</li>
-    <li><b>0.6.0-alpha.1 開發中的改動</b>（尚未發佈）：補齊單機版記帳本的功能、修掉盤點出來的 bug（見工具的 README「跟單機版不一樣的地方」）；薪水入帳前「錢怎麼分」用預計的薪水，一筆退款不再讓它誤報「分配比收入多」；提醒寫出是哪一期（「11/5–12/4 這期」），不再寫「這個月」。</li>
+    <li><b>0.6.0-alpha.1 開發中的改動</b>（尚未發佈）：補齊單機版記帳本的功能、修掉盤點出來的 26 個 bug（每個都有測試；會讓數字不一樣的寫在工具的 README「跟單機版不一樣的地方」）：整本帳匯出、從檔案換上整本（認得單機版的帳本，轉換前後逐項比對）；匯入舊試算表與手記的股票總帳（xlsx，表名欄名寫在描述檔）；<code>/money_quick</code> 快速記帳選單、<code>/money_lunch</code> 午餐提醒、<code>/money_piggy</code>、<code>/money_invest</code>；餘額核對紀錄、備用金水位、重新對帳一張信用卡帳單。薪水入帳前「錢怎麼分」用預計的薪水；提醒寫出是哪一期（「11/5–12/4 這期」）。這一版一樣不連網、沒有雲端同步。</li>
     <li><b>0.5.0-alpha.5 的改動</b>（尚未發佈，併進 0.6.0-alpha.1）：「可能重複」的提示改準、列出新舊編號；<code>/money_list</code> 每行開頭是 <code>#編號</code>，AI 要刪帳時先重新列出再對編號；明細裡紅色「刪掉」鈕的字不再看不到。</li>
     <li><b>自動測試</b>：<code>tests/money/</code> 全過：記帳引擎、指令、六個分頁的畫面、舊指令與 0.3.x 資料轉換、CSV、對帳單匯入、寫檢討的接頭、每個人的帳互相看不到。另外有所有工具共用的安全檢查與打包測試。全部是假資料、沒有連真的 Telegram。</li>
   </ul>
@@ -221,7 +221,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/money/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">線上版 <a href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d</a> · 本機版 docs/site/money.html · 頁面版本 <span data-stamp>fba0de0f45 · 2026-12-10</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">線上版 <a href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d">https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d</a> · 本機版 docs/site/money.html · 頁面版本 <span data-stamp>d16f28f791 · 2026-12-10</span></p>
 
 </div>
 </body>

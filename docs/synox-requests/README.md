@@ -26,4 +26,10 @@
 |---|---|---|
 | [R8](20261202-r8-telegram-photo-caption-to-ai.md) | Telegram 照片的說明文字（caption）跟圖一起交給對話 AI | 先說是誰、哪個月，再傳照片 |
 
+記帳（`money`）的需求：
+
+| 單 | 一句話 | 沒有之前 |
+|---|---|---|
+| [R9](20261210-r9-money-standalone-gaps.md) | 指令可以不回話、按鈕回呼、建議排程、給工具用的 AI 入口 | 回一句、文字選單、自己打 `/schedule_add`、對話 AI 照手冊寫 |
+
 另有較早的跨工具需求在 `docs/handoff/synox-requests/`（S1、S2，與日記無關）。
