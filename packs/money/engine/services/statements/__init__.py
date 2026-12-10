@@ -3,7 +3,7 @@
     格式描述檔（JSON）  一份對帳單長什麼樣子：表頭、欄位對照、日期寫法、交易種類的字、契約乘數、稅率……
                         內建的放在工具裡的 engine/formats/；使用者自己的放在自己的檔案資料夾的 formats/（同一個 id 用自己的）
     adapter            一種「對帳單內容」怎麼變成帳本裡的交易：trades（成交明細）、futures（期貨選擇權日報表）、
-                        realized（已實現損益）。每個 adapter 是這個資料夾裡的一個模組，登記在 ADAPTERS
+                        realized（已實現損益）、workbook（舊試算表）、stock_ledger（手記的股票總帳）。每個 adapter 是這個資料夾裡的一個模組，登記在 ADAPTERS
     讀取器              tables.py（html 表格、CSV）、files.py（唯一碰檔案的地方，只讀）
 
 別家券商：格式一樣是這三種之一 → 只要加一份描述檔（不用改程式）；完全不一樣的內容 → 加一個 adapter 模組、登記進 ADAPTERS。
@@ -22,9 +22,10 @@ from types import MappingProxyType
 from typing import Any
 
 from ...errors import InvalidInput, NotFound
-from . import files, formats, futures, realized, tables, trades
+from .. import xlsxlite
+from . import files, formats, futures, realized, stockbook, tables, trades, workbook
 
-ADAPTERS = MappingProxyType({m.KIND: m for m in (trades, futures, realized)})
+ADAPTERS = MappingProxyType({m.KIND: m for m in (trades, futures, realized, workbook, stockbook)})
 
 
 def _load(origin: str, items: list[tuple[str, str]]) -> tuple[list[formats.Format], list[dict[str, Any]]]:
@@ -78,6 +79,12 @@ def detect(data: bytes) -> tuple[formats.Format, list, list]:
     for fmt in catalog()["formats"]:
         if fmt.source != source:
             continue
+        if source == "xlsx":                        # 活頁簿：描述檔 header 列的工作表都在才算對得上
+            if "xlsx" not in cache:
+                cache["xlsx"] = xlsxlite.load(data)
+            if all(name in cache["xlsx"] for name in fmt.header):
+                hits.append((fmt, cache["xlsx"], None))
+            continue
         key = fmt.encoding.lower()
         if key not in cache:
             cache[key] = tables.read(data, source, fmt.encoding)
@@ -96,10 +103,17 @@ def read(file: str, fmt_name: str | None = None) -> tuple[formats.Format, dict[s
     name, data = files.statement(file)
     if fmt_name:
         fmt = get(fmt_name)
-        found = tables.find(tables.read(data, fmt.source, fmt.encoding), fmt.header)
-        if not found:
-            raise InvalidInput(f"這個檔裡找不到「{fmt.title}」的表", hint="表頭要有：" + "、".join(fmt.header))
-        head, body = found
+        if fmt.source == "xlsx":
+            book = xlsxlite.load(data)
+            missing = [name for name in fmt.header if name not in book]
+            if missing:
+                raise InvalidInput(f"這個檔裡沒有「{fmt.title}」要的工作表", hint="要有：" + "、".join(missing))
+            head, body = book, None
+        else:
+            found = tables.find(tables.read(data, fmt.source, fmt.encoding), fmt.header)
+            if not found:
+                raise InvalidInput(f"這個檔裡找不到「{fmt.title}」的表", hint="表頭要有：" + "、".join(fmt.header))
+            head, body = found
     else:
         fmt, head, body = detect(data)
     return fmt, ADAPTERS[fmt.kind].read(fmt, head, body, name)

@@ -89,3 +89,25 @@ def test_review_run_uses_the_registered_provider(make_money):
     assert "寫好了" in out and "範例標題" in out and len(calls) == 1
     bot.module.session.writer.register(bot.pack, None)
     assert bot.command("review_run", OWNER, "kind=week").startswith("❌")
+
+
+def test_import_statement_reads_an_old_sheet_by_part(make_money):
+    """M8（G16）：舊試算表照內容認（zip 開頭），part= 只匯某幾段；重跑不會多。"""
+    from datetime import date
+
+    from .xlsx_fake import make_xlsx
+    bot = make_money()
+    tags = ["[ TAGS ]", "Breakfast", "Lunch", "小日記"]
+    data = make_xlsx({"記帳": [["假的記帳表"], [], [], tags, ["規劃額度", 900, 1500], ["實際總花銷", 40, 110],
+                               [date(2030, 1, 6), 40, 110, "假的一天"], ["合計", 40, 110]]})
+    path = bot.pack.path_of(OWNER, "舊表")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+    out = bot.command("import_statement", OWNER, "舊表 part=ledger dry_run=yes")
+    assert out.startswith("試算") and "workbook_sample" in out and "新記 2 筆" in out
+    out = bot.command("import_statement", OWNER, "舊表 part=ledger")
+    assert "新記 2 筆" in out and "小日記 1 天" in out
+    assert "新記 0 筆、之前記過 2 筆" in bot.command("import_statement", OWNER, "舊表 part=ledger")
+    out = bot.command("import_statement", OWNER, "舊表 part=nope")
+    assert out.startswith("❌") and "part" in out

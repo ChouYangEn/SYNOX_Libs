@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "workbook_sample",
+  "kind": "workbook",
+  "title": "舊試算表（範例格式：自己的試算表請複製這份、改成自己表上的字）",
+  "source": "xlsx",
+  "header": ["記帳"],
+  "sheets": {"ledger": "記帳", "overview": "總覽", "detail": "細項", "invest": "投資"},
+  "ledger": {
+    "marker": "[ TAGS ]",
+    "tags": {"Breakfast": "早餐", "Lunch": "午餐", "Dinner": "晚餐", "Drinks": "飲料", "Commute": "大眾運輸",
+             "Fun": "娛樂", "Misc": "雜支"},
+    "lend_tag": "Lend",
+    "note_tag": "小日記",
+    "items_tag": "Misc",
+    "item_prices": "Misc Prices",
+    "item_names": "Misc Items",
+    "separator": "；",
+    "unknown_account": "未指定（舊表匯入）",
+    "lend_account": "借出（舊表）"
+  },
+  "debts": {"blocks": {"自借款": "self_loan", "分期": "card_installment"}, "total_word": "總額", "account": "銀行帳戶"},
+  "assets": {
+    "date_label": "最後統計日期", "head": "資產類別", "amount": "目前金額", "end": "資產總價值",
+    "keep_zero_groups": ["現金資產"], "skip_groups": ["不動產"], "securities_group": "投資資產",
+    "reserve_words": {"預備金": "預備金", "活存": "緊急花銷緩衝"},
+    "renames": [{"group": "投資資產", "contains": "股票", "name": "證券戶（股票）", "purpose": "股票市值（不含預備金那一檔）",
+                 "minus": ["預備金", "ETF"]}]
+  },
+  "plan": {
+    "salary_label": "表定薪資", "month_label": "目前月份", "head": "支出類別", "amount": "預計金額", "end": "預計支出總計",
+    "buckets": {"捐贈": "giving", "固定支出": "fixed", "存錢": "saving", "生活支出": "living", "投資": "invest"},
+    "deductions": {"所得稅": "所得稅", "自提": "勞退自提", "勞保": "勞保", "健保": "健保"},
+    "fixed": {"手機": ["手機費", "手機網路"]},
+    "rent": {"word": "房租", "utilities_word": "水電", "utilities": 1000, "category": "房租"},
+    "salary_name": "薪水", "salary_category": "薪資", "account": "銀行帳戶", "day": 5
+  },
+  "invest": {
+    "capital_label": "原始入金額度", "start_label": "進場日期", "rate_label": "年化增長率(%)", "date_label": "最後統計日期",
+    "month_head": "進場月份", "gain": "收穫", "holdings_head": "資產類別", "holdings_amount": "目前金額",
+    "holdings_end": ["目前累計", "總目標額"], "account": "證券戶"
+  }
+}

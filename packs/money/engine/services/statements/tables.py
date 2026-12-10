@@ -79,7 +79,9 @@ def read(data: bytes, source: str, encoding: str = "utf-8") -> list[list[list[st
 
 
 def guess_source(data: bytes) -> str:
-    """沒指定格式時：看起來像網頁（有 <table）就是 html，不然當 CSV。"""
+    """沒指定格式時：zip 開頭是 xlsx；看起來像網頁（有 <table）就是 html；不然當 CSV。"""
+    if data[:4] == b"PK\x03\x04":                       # zip：xlsx 檔
+        return "xlsx"
     head = data[:200_000].lower()
     return "html" if b"<table" in head else "csv"
 

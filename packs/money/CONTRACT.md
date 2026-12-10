@@ -195,7 +195,7 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `import_csv` | W6 | WRITE | — | file*、dry_run |
 | `book_export` | 0.6.0 | WRITE | — | kind（book＝整本 .db，預設；month＝一個月的 CSV）、period、file。寫到自己檔案資料夾的 `exports/`；回的是檔案資料夾裡的位置，不給完整路徑 |
 | `review_run` | 0.5.0 | WRITE | — | kind（week／month；不給＝把該寫的都寫）、key。請接上的「寫檢討的提供者」寫；沒有提供者回 `llm_unavailable`、什麼都不寫 |
-| `import_statement` | 0.5.0 | WRITE | — | file*、format（描述檔 id；不給＝照表頭自己認，剛好一份對得上才用）、account、book、close、dry_run。撲滿只支援整數幣別（跟 piggy 同一個守門） |
+| `import_statement` | 0.5.0 | WRITE | — | file*、format（描述檔 id；不給＝照表頭自己認，剛好一份對得上才用）、account、book、close、part（0.6.0：舊試算表只匯某幾段，ledger／debts／assets／plan／invest 逗號分開）、dry_run。kind 有 trades／futures／realized（html、CSV）與 workbook／stock_ledger（xlsx，0.6.0）。撲滿只支援整數幣別（跟 piggy 同一個守門） |
 | `formats` | 0.5.0 | READ | — | （無）列出能用的描述檔（內建＋自己的）與壞掉的（每一個問題） |
 | `quick` | 0.6.0 | READ | — | amount、category、page。快速記帳的文字選單：給金額 → 常用的類別；再給類別 → 常記的品項；每一行是一個照抄就能記的 `/money_add`（工具裡沒有按鈕回呼） |
 | `lunch` | 0.6.0 | READ | — | （無）午餐吃了嗎：給排程在平日中午跑；不用問時回一句「不用問」（指令一定要回話） |

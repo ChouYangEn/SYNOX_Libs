@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "stock_ledger_sample",
+  "kind": "stock_ledger",
+  "title": "手記的股票總帳（範例格式：自己的總帳請複製這份、改成自己表上的字與欄位）",
+  "source": "xlsx",
+  "header": ["進出紀錄"],
+  "stock": {
+    "sheet": "進出紀錄",
+    "columns": {"date": 0, "product": 1, "action": 2, "shares": 3, "price": 4, "gross": 5, "fee": 6, "tax": 7, "net": 8,
+                "note": 11},
+    "marks": {"ratio": 11, "date": 12, "note": 13},
+    "buy_words": ["買入"],
+    "sell_words": ["賣出"],
+    "day_mark": "沖",
+    "patterns": ["^\\s*(?P<name>.+?)\\s*[\\(（]\\s*(?P<code>[0-9]{4,6}[A-Z]?)(?:ETF)?\\s*[\\)）]",
+                 "^\\s*(?P<code>[0-9]{4,6}[A-Z]?)\\s+(?P<name>\\S.*?)\\s*$"],
+    "day_sheet": {"name": "當沖", "columns": {"product": 0, "side": 3, "buy_date": 4, "buy_shares": 5, "buy_price": 6,
+                                             "buy_fee": 7, "sell_date": 8, "sell_shares": 9, "sell_price": 10,
+                                             "sell_fee": 11, "tax": 12, "reason": 14}},
+    "text_sheets": [{"name": "心得", "product": 0, "date": 1, "text": 2, "skip": ["略"]}],
+    "accounts": {"invest": "證券-投資", "trading": "證券-操盤"},
+    "books": {"invest_history": "投資歷史倉", "trading_history": "操盤歷史倉", "current": "{year} 投資"},
+    "ref_prefix": "stock"
+  }
+}

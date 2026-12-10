@@ -4,7 +4,6 @@
    - ("cmd", 指令, 用法)：指令要在、用法裡的欄位（key=…）要是那個指令的欄位；
    - ("read", 讀的名字)：畫面讀要在（聊天沒有對應時，資料照樣拿得到）；
    - ("skill", 檔)：給 AI 的手冊（單機版的 guide）；
-   - ("later", 里程碑)：還沒搬的（M8 搬完會改成 cmd）；
    - ("na", 為什麼)：刻意不搬的（雲端同步：擁有者決定這次不做）。
 2. 每一個 cmd 用法在一本有假資料的帳裡真的跑一次（指令那一層，跟人打字一樣）：不能丟例外、不能回「❌」。
    寫入的用法照順序跑（後面的會用到前面記的東西）。
@@ -128,8 +127,8 @@ CAPS = {
     "category edit": ("cmd", "cat_add", "id={category} keywords=範例甜點"),
     "setting list": ("cmd", "setting", ""),
     "setting set": ("cmd", "setting", "notify.weekday 4"),
-    "import xlsx": ("later", "M8"),
-    "import stocks": ("later", "M8"),
+    "import xlsx": ("cmd", "import_statement", "file=沒有這個檔 part=ledger dry_run=yes"),
+    "import stocks": ("cmd", "import_statement", "file=沒有這個檔 format=stock_ledger_sample dry_run=yes"),
     "import futures": ("cmd", "import_statement", "file=沒有這個檔.html dry_run=yes"),
     "import trades": ("cmd", "import_statement", "file=沒有這個檔.html dry_run=yes"),
     "import realized": ("cmd", "import_statement", "file=沒有這個檔.html dry_run=yes"),
@@ -157,7 +156,7 @@ SYNC = ("status", "auth", "init", "join", "recover", "pending", "approve", "devi
 CAPS.update({f"sync {a}": ("na", "雲端同步：擁有者決定這次不做（帳本不連網、access 維持 member）；儲存層的接縫留著") for a in SYNC})
 
 # 跑起來會回「❌」才對的（檔案不在、AI 沒接上、沒有東西要對）：只要回的是白話的錯、不是例外
-EXPECTED_REFUSAL = {"import futures", "import trades", "import realized", "ledger import-csv", "review run",
+EXPECTED_REFUSAL = {"import xlsx", "import stocks", "import futures", "import trades", "import realized", "ledger import-csv", "review run",
                     "book new", "dedup resolve",
                     "envelope do"}                     # 那一格還沒選過轉到哪個帳戶：跟單機版一樣請人先在畫面選一次
 
@@ -248,8 +247,7 @@ def fill(bot, text, user=OWNER):
 def test_every_capability_has_a_row():
     assert len(CAPS) == 141
     kinds = {v[0] for v in CAPS.values()}
-    assert kinds <= {"cmd", "read", "skill", "later", "na"}
-    assert sorted(k for k, v in CAPS.items() if v[0] == "later") == ["import stocks", "import xlsx"]
+    assert kinds <= {"cmd", "read", "skill", "na"}                            # M8 之後沒有「還沒搬」的
     assert all(k.startswith("sync ") for k, v in CAPS.items() if v[0] == "na")
 
 

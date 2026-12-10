@@ -7,12 +7,13 @@ ADAPTERS）只認「邏輯欄位」（date、symbol、shares…），照描述�
 
     schema      1（這份格式的版本）
     id          小寫英數字與 _（1～40 字）；指令的 format= 寫它
-    kind        哪一種 adapter：trades（成交明細）、futures（期貨選擇權日報表）、realized（已實現損益）
+    kind        哪一種 adapter：trades（成交明細）、futures（期貨選擇權日報表）、realized（已實現損益）、
+                workbook（舊試算表）、stock_ledger（手記的股票總帳）
     title       給人看的名字
-    source      html（網頁存下來的表格）或 csv
+    source      html（網頁存下來的表格）、csv，或 xlsx（workbook、stock_ledger 用；header 寫一定要有的工作表名）
     encoding    選填，預設 utf-8
     header      找表用：表頭一定有的那幾欄（也拿來自動認格式）
-    columns     邏輯欄位 → 表頭的字；adapter 要的欄位（REQUIRED）一定要有，而且要列在 header 裡
+    columns     邏輯欄位 → 表頭的字；adapter 要的欄位（REQUIRED）一定要有，而且要列在 header 裡（xlsx 的不用寫）
     date_formats 選填，日期的寫法（strptime 的格式），預設 ["%Y/%m/%d", "%Y-%m-%d"]
     source_tag  選填，記進帳本時的來源標記（重跑不會多記就靠它＋每一列的編號），預設＝"statement:" + id
 
@@ -29,7 +30,7 @@ from typing import Any
 from ...errors import InvalidInput
 
 SCHEMA = 1
-SOURCES = ("html", "csv")
+SOURCES = ("html", "csv", "xlsx")
 ID_RE = re.compile(r"^[a-z0-9_]{1,40}$")
 DEFAULT_DATES = ("%Y/%m/%d", "%Y-%m-%d")
 MAX_PATTERN = 300
@@ -80,7 +81,7 @@ def parse(text: str, *, origin: str, file: str, adapters) -> tuple[Format | None
         problems.append("title 要寫（80 字以內）")
     source = raw.get("source")
     if source not in SOURCES:
-        problems.append("source 要是 html 或 csv")
+        problems.append("source 要是 html、csv 或 xlsx")
     encoding = raw.get("encoding", "utf-8")
     if not isinstance(encoding, str) or not re.fullmatch(r"[A-Za-z0-9_-]{2,20}", encoding):
         problems.append("encoding 寫錯了（例：utf-8、big5）")
@@ -93,7 +94,7 @@ def parse(text: str, *, origin: str, file: str, adapters) -> tuple[Format | None
     if not strings(header) or not header or len(header) > MAX_HEADER:
         problems.append(f"header 要是表頭欄名的清單（1～{MAX_HEADER} 個）")
         header = []
-    columns = raw.get("columns")
+    columns = raw.get("columns", {} if source == "xlsx" else None)
     if not isinstance(columns, dict) or not all(isinstance(k, str) and isinstance(v, str) and v.strip()
                                                 for k, v in columns.items()):
         problems.append("columns 要是「邏輯欄位 → 表頭的字」的物件")

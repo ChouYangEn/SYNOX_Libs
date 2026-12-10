@@ -88,8 +88,12 @@ def run_import_statement(book, values) -> Result:
     dry = bool(yes(values.get("dry_run"), False))
     r = statements.run(book.conn, file, fmt_name=text_of(values, "format") or None, dry_run=dry, actor=book.actor,
                        account=text_of(values, "account") or None, book=text_of(values, "book") or None,
-                       close=bool(yes(values.get("close"), False)))
-    if r["kind"] == "futures":
+                       close=bool(yes(values.get("close"), False)), part=text_of(values, "part") or None)
+    if r["kind"] == "workbook":
+        head, warn = _workbook_text(book, r)
+    elif r["kind"] == "stock_ledger":
+        head, warn = _stock_text(book, r)
+    elif r["kind"] == "futures":
         head, warn = _futures_text(book, r)
     elif r["kind"] == "realized":
         head, warn = _realized_text(book, r)
@@ -99,6 +103,40 @@ def run_import_statement(book, values) -> Result:
         head = "試算（還沒寫進去）：" + head
     r["write_seq"] = db.write_seq(book.conn)
     return Result(data=r, text=head, warnings=warn)
+
+
+def _workbook_text(book, r):
+    """舊試算表：每個 part 一行；合計對不上、對不到的類別放提醒。"""
+    lines, warn = [f"舊試算表 {r['file']}（{r['format']}）："], []
+    for part, rep in r["parts"].items():
+        if part == "ledger":
+            lines.append(f"・記帳：{rep['days']} 天、新記 {rep['created']} 筆、之前記過 {rep['skipped']} 筆、小日記 {rep['notes']} 天，"
+                         f"合計 {_money(book, rep['total_imported'])}（表上 {_money(book, rep['total_expected'])}）")
+            warn += [f"{m['category']}：表上 {_money(book, m['sheet'])}、匯入 {_money(book, m['imported'])}"
+                     for m in rep["mismatches"]]
+            if rep["missing_categories"]:
+                warn.append("帳本裡找不到這些類別，那幾格記成待分類：" + "、".join(rep["missing_categories"]))
+        elif part == "debts":
+            lines.append(f"・負債：新建 {len(rep['created'])} 筆、之前建過 {rep['skipped']} 筆")
+        elif part == "assets":
+            lines.append(f"・資產：{len(rep['accounts'])} 個帳戶，核對日 {rep['as_of']}")
+        elif part == "plan":
+            lines.append(f"・計畫：{rep['plan_period']} 期，固定項目新建 "
+                         f"{sum(1 for x in rep['recurring'] if x['status'] == 'created')} 個")
+        elif part == "invest":
+            lines.append(f"・投資：{len(rep['months'])} 個月、部位 {rep['holdings']} 項")
+        warn += list(rep.get("notes") or []) if part != "ledger" else []
+    return "\n".join(lines), warn
+
+
+def _stock_text(book, r):
+    head = (f"股票總帳 {r['file']}：{r['rows']} 列，新記 {r['created']}、之前記過 {r['replayed']}；"
+            + "、".join(f"{k} {v} 筆" for k, v in r["by_book"].items()))
+    warn = [f"{m['code'] or '（沒代號）'}：總帳淨收付 {_money(book, m['sheet'])}、匯入 {_money(book, m['imported'])}"
+            for m in r["mismatches"]]
+    if r["undated_day_trades"]:
+        warn.append(f"當沖表有 {len(r['undated_day_trades'])} 組沒有日期，寫進操盤歷史倉的筆記")
+    return head, warn
 
 
 def run_formats(book, values) -> Result:
@@ -112,13 +150,15 @@ def run_formats(book, values) -> Result:
 
 
 COMMANDS = (
-    Cmd("import_statement", "匯入對帳單（自己檔案資料夾裡的 html 或 CSV；照格式描述檔讀，重跑不會多記）", WRITE, [
+    Cmd("import_statement", "匯入對帳單、舊試算表或股票總帳（自己檔案資料夾裡的 html、CSV、xlsx；照格式描述檔讀，重跑不會多記）", WRITE, [
         Field("file", "檔名（放在自己的檔案資料夾裡）", required=True),
         Field("format", "格式（描述檔的 id；不給＝自己認）"),
         Field("account", "證券帳戶（成交明細、已實現損益；不給＝投資那一層唯一的那個）"),
         Field("book", "記進哪一倉（期貨選擇權一定要；成交明細與已實現損益的當沖記進這一倉）"),
         Field("close", "期貨都平倉了就收倉（yes／no）"),
-        Field("dry_run", "試算就好、先不寫進去（yes／no）")], _whole_only(run_import_statement), positional=1),
+        Field("dry_run", "試算就好、先不寫進去（yes／no）"),
+        Field("part", "舊試算表只匯哪幾段：ledger、debts、assets、plan、invest（逗號分開；不給＝全部）")],
+        _whole_only(run_import_statement), positional=1),
     Cmd("formats", "能讀哪些對帳單格式（內建的與自己放的描述檔）", READ, [], run_formats, positional=0),
 )
 
