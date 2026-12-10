@@ -174,9 +174,40 @@ def _statement_lines(book, text, closing):
     return out
 
 
+CARD_OPS = (("list", "list"), ("清單", "list"), ("列出", "list"), ("reconcile", "reconcile"), ("重新對帳", "reconcile"),
+            ("對帳", "reconcile"))
+
+
+def _statements_text(conn, items: list) -> str:
+    if not items:
+        return "還沒有信用卡帳單"
+    lines = []
+    for s in items:
+        bits = [f"#{s['id']} {s['card']} 結帳 {s['closing_date']} {money(conn, s['total'])}"]
+        if s.get("due_date"):
+            bits.append(f"{s['due_date']} 前繳")
+        bits.append("已繳清" if s.get("paid") else "還沒繳清")
+        if s.get("problems"):
+            bits.append(f"{s['problems']} 列沒對上")
+        lines.append("　".join(bits))
+    return "\n".join(lines)
+
+
 def run_card_statement(book, values) -> Result:
     e = engine()
     conn = book.conn
+    op = choice(values.get("op"), CARD_OPS, "op") if text_of(values, "op") else None
+    if op == "list":                                   # 帳單清單（最近 12 張；可以只看一張卡）
+        items = e["cards"].statements(conn, text_of(values, "card") or None)
+        return Result(data={"statements": items}, text=_statements_text(conn, items))
+    if op == "reconcile":                              # 重新對帳一張（手動對過的不動）
+        if not text_of(values, "id"):
+            raise kit.AppError("重新對帳要給 id（哪一張帳單）", code="invalid", status=400)
+        sid = int_of(values["id"], "帳單")
+        with write(book, "card_statement reconcile") as w:
+            e["cards"].reconcile(w, sid)
+        d = e["cards"].detail(conn, sid)
+        return Result(data=stamp(book, w, {"statement": d}), text="重新對過了\n" + _detail_text(conn, d))
     rec = {}
     if text_of(values, "content"):
         rec = json_of(values["content"], "帳單內容")
@@ -325,10 +356,34 @@ def run_lend(book, values) -> Result:
 
 # ── 餘額核對 ───────────────────────────────────────────────────────────────────
 
+BALANCE_OPS = (("history", "history"), ("歷史", "history"), ("核對紀錄", "history"), ("reserves", "reserves"),
+               ("備用金", "reserves"), ("水位", "reserves"))
+
+
+def _balance_view(book, values, op) -> Result:
+    conn = book.conn
+    balances = engine()["balances"]
+    if op == "history":                                 # 核對紀錄（新的在上，最多 30 筆）
+        items = balances.snapshots(conn, text_of(values, "account") or None)
+        lines = [f"#{s['id']} {s['account']} {s['as_of']}：{money(conn, s['balance'])}"
+                 + (f"（{s['note']}）" if s.get("note") else "") for s in items]
+        return Result(data={"snapshots": items}, text="\n".join(lines) or "還沒有核對過餘額")
+    items = balances.reserves(conn)                     # 備用金水位（有底線或目標的帳戶，或同一個備用金群組）
+    word = {"crit": "低於底線", "warn": "還沒到目標", "good": "夠了"}
+    lines = [f"{r['name']}：{money(conn, r['balance'])}（{word[r['level']]}）"
+             + (f"，底線 {money(conn, r['floor'])}" if r["floor"] else "")
+             + (f"，目標 {money(conn, r['target'])}" if r["target"] else "")
+             + (f"；{r['extra']}" if r["extra"] else "") for r in items]
+    return Result(data={"reserves": items},
+                  text="\n".join(lines) or "還沒有設備用金（到設定頁的帳戶填底線或目標）")
+
+
 def run_balance(book, values) -> Result:
     e = engine()
     conn = book.conn
     balances = e["balances"]
+    if text_of(values, "op"):
+        return _balance_view(book, values, choice(values.get("op"), BALANCE_OPS, "op"))
     if text_of(values, "adjust"):
         with write(book, "balance adjust") as w:
             r = balances.adjust(w, int_of(values["adjust"], "核對紀錄"))
@@ -448,7 +503,9 @@ COMMANDS = (
         Field("lines4", "逐列（接著寫）"),
         Field("lines5", "逐列（接著寫）"),
         Field("content", "整張帳單（JSON：card、closing_date、total、lines；金額是最小單位）"),
-        Field("source_ref", "這張帳單的來源編號（重送不會多記）")], run_card_statement, positional=0),
+        Field("source_ref", "這張帳單的來源編號（重送不會多記）"),
+        Field("op", "list＝列出帳單（可以給 card）；reconcile＝重新對帳一張（給 id）；不給＝寫入一張"),
+        Field("id", "哪一張帳單（op=reconcile 用）")], run_card_statement, positional=0),
     Cmd("card_match", "帳單的一列：手動對到一筆帳，或處理沒對上的（補記、改成帳單金額、改到這張卡、不用管）", WRITE, [
         Field("line", "帳單的哪一列（列編號）", required=True),
         Field("txn", "對到哪一筆帳（帳的編號）"),
@@ -482,7 +539,8 @@ COMMANDS = (
         Field("balance", "實際餘額（信用卡寫負的）"),
         Field("as_of", "哪一天結束時（不給＝今天）"),
         Field("note", "備註"),
-        Field("adjust", "補一筆差額：核對紀錄的編號")], run_balance, positional=2),
+        Field("adjust", "補一筆差額：核對紀錄的編號"),
+        Field("op", "history＝核對紀錄（可以給 account）；reserves＝備用金水位")], run_balance, positional=2),
     Cmd("bill", "水電瓦斯帳單：列出、趨勢、新增、記繳費", WRITE, [
         Field("do", "list／trend／add／pay（不給＝列出）"),
         Field("id", "哪一張（帳單編號）"),

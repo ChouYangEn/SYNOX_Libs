@@ -91,6 +91,7 @@ export const ROUTES = [
   { method: "POST", path: "/api/books", act: "pbook" },
   { method: "PATCH", path: "/api/books/:id", act: "pbook" },
   { method: "POST", path: "/api/books/:id/tithe", act: "pbook", rename: { rate: "tithe_rate" } },
+  { method: "POST", path: "/api/books/:id/move", act: "pbook", fixed: { op: "move" } },
   { method: "POST", path: "/api/books/:id/close", act: "pbook_close", fixed: { do: "close" } },
   { method: "POST", path: "/api/books/:id/reopen", act: "pbook_close", fixed: { do: "reopen" } },
   { method: "POST", path: "/api/books/:id/archive", act: "pbook_close", fixed: { do: "archive" } },

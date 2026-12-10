@@ -645,9 +645,24 @@ function booksSetupCard(app, lv, L) {
         h("button", { type: "button", class: "btn small", onclick: () => bookForm(app, lv, b) }, "改"),
         b.status === "open" ? h("button", { type: "button", class: "btn small", onclick: () => confirmClose(app, b) }, "收倉")
           : h("button", { type: "button", class: "btn small", onclick: () => bookAction(app, b.id, "reopen", b.name) }, "重新打開"),
+        h("button", { type: "button", class: "btn small", onclick: () => moveInto(app, b) }, "搬交易進來"),
         h("button", { type: "button", class: "btn small danger", onclick: () => confirmArchive(app, b) }, "封存"))))),
     h("div", { class: "actions" }, newBtn, sim,
       L.archived ? h("button", { type: "button", class: "btn", onclick: () => archivedList(app, lv) }, `封存的 ${L.archived} 倉`) : null));
+}
+
+// 把同一個帳戶別的倉、一段時間的交易搬進這一倉（模擬倉的不搬）；收掉的倉會照新的交易重新結算，可以整批復原。
+function moveInto(app, b) {
+  const since = h("input", { type: "date", "aria-label": "從哪一天起" });
+  const until = h("input", { type: "date", "aria-label": "到哪一天" });
+  app.openModal({
+    title: `搬交易進「${b.name}」`,
+    body: [h("p", { class: "muted small" }, "這是做什麼的：同一個帳戶別的倉裡、這段時間的交易，改算進這一倉。日期不填＝全部。"),
+      f("從哪一天起（含）", since), f("到哪一天（含）", until)],
+    foot: [h("button", { type: "button", class: "btn primary", onclick: () => send(app,
+      () => api(`/api/books/${b.id}/move`, { method: "POST", body: { since: since.value || null, until: until.value || null } }),
+      `搬進 ${b.name} 了`) }, "搬")],
+  });
 }
 
 function confirmClose(app, b) {

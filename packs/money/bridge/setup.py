@@ -538,12 +538,36 @@ def _weekday_text(value: str) -> str:
     return v
 
 
+def _shown(key, value):
+    if value is None:
+        return "（預設）"
+    if key == "notify.weekday" and isinstance(value, int):
+        return WEEKDAYS[value]
+    if key == "quick.lunch_weekdays" and isinstance(value, str):
+        days = [WEEKDAYS[int(d)] for d in value.split(",") if d.strip().isdigit() and int(d) < 7]
+        return "、".join(days) or "哪天都不問"
+    return value
+
+
+def _settings_list(conn, only=None):
+    """列出帳本設定（設定頁那幾個）；only＝只看一個。唯讀，不寫資料庫。"""
+    rows = [r for r in _settings_view(conn) if only is None or r["key"] == only]
+    lines = [f"{r['label']}（{r['key']}）：{_shown(r['key'], r['value'])}" for r in rows]
+    if only is None:
+        lines.append("要改就打 /money_setting <設定> <值>（- 回到預設）")
+    return Result(data={"settings": rows}, text="\n".join(lines))
+
+
 def run_setting(book, values):
     conn = book.conn
     raw_key, raw = text(values, "key"), values.get("value")
-    if raw_key is None or raw is None:
-        raise refuse("要說改哪一個設定、改成什麼")
+    if raw_key is None:
+        if raw is not None:
+            raise refuse("要說改哪一個設定（key）")
+        return _settings_list(conn)                      # 不給 key＝列出全部
     key = _setting_key(raw_key)
+    if raw is None:
+        return _settings_list(conn, key)                 # 只給 key＝看那一個
     raw = str(raw).strip()
     with write(book, "setting set") as w:
         if is_clear(raw) or raw == "":
@@ -572,9 +596,7 @@ def run_setting(book, values):
             settings.put(w, key, value)
     value = settings.value(conn, key)
     label = next((lbl for k, lbl in SETTING_ROWS if k == key), key)
-    shown = "（預設）" if value is None else value
-    if key == "notify.weekday" and isinstance(value, int):
-        shown = WEEKDAYS[value]
+    shown = _shown(key, value)
     return Result(data=out(book, w, key=key, value=value, settings=_settings_view(conn), currency=_currency_now(conn)),
                   text=f"{label}：{shown}")
 
@@ -718,9 +740,9 @@ COMMANDS = (
         Field("asset_class", "算撲滿哪一層：cash／invest／trading／property（- 不算）"),
         Field("bucket", "轉進來的錢算哪一格（- 不綁）"),
         Field("active", "開著（yes／no）")], run_account, positional=0, app=True),
-    Cmd("setting", "改一個帳本設定（幣別、每期起算日、時差、提醒的星期幾…；- 回到預設）", WRITE, [
-        Field("key", "哪一個設定", required=True),
-        Field("value", "改成什麼", required=True)], run_setting, positional=2, app=True),
+    Cmd("setting", "看或改帳本設定（幣別、每期起算日、時差、提醒的星期幾…；不給＝列出全部；- 回到預設）", WRITE, [
+        Field("key", "哪一個設定（不給＝列出全部）"),
+        Field("value", "改成什麼（不給＝只看）")], run_setting, positional=2, app=True),
     Cmd("feature_on", "打開一個選配功能（捐贈、投資、還債、薪資扣繳、資金操盤）", WRITE,
         [Field("name", "哪一個", required=True)], run_feature_on, positional=1, app=True),
     Cmd("init", "第一次使用：幣別、每期起算日、起始類別（通用／空白）、要開的選配功能", WRITE, [

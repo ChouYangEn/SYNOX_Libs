@@ -520,6 +520,54 @@ def read_batches(book, params):
     return {"batches": batches.recent(book.conn, limit)}
 
 
+# ── 快速記帳的選單、午餐提醒（聊天用；按鈕在工具裡不能用，所以給文字選單：每一行照抄就記好）─────────────
+
+def _quick_line(conn, amount, category, desc):
+    words = " ".join(w for w in (str(amount), category, desc) if w)
+    return f"/money_add {words}"
+
+
+def run_quick(book, values):
+    """quick：給金額 → 常用的類別（照次數排、現在這一餐排第一）；再給類別 → 這一類最近與最常的品項。唯讀。"""
+    conn = book.conn
+    amount = table.amount_of(book, values, "amount") if _get(values, "amount") else None
+    shown = table.show(conn, amount) if amount is not None else None
+    page = int(_get(values, "page") or 1) if (_get(values, "page") or "1").isdigit() else 1
+    category = _get(values, "category")
+    if not category:
+        d = quick.categories(conn, limit=8, offset=(max(page, 1) - 1) * 8)
+        lines = [("記 " + shown + "，" if shown else "") + "選一個類別（照抄那一行）："]
+        lines += [(_quick_line(conn, shown, c["name"], "") if shown else f"/money_quick category={c['name']}")
+                  + ("　← 現在這一餐" if c["now"] else "") + (f"　（{c['count']} 次）" if c["count"] else "")
+                  for c in d["items"]]
+        if d["has_more"]:
+            lines.append(f"還有：/money_quick {shown or ''} page={page + 1}".replace("  ", " "))
+        return Result(data=d, text="\n".join(lines))
+    d = quick.items(conn, category, limit=4)
+    picks = d["recent"] + d["frequent"]
+    lines = [f"{d['category']}：選一個品項（照抄那一行；金額不一樣就改數字）"]
+    lines += [_quick_line(conn, shown or table.show(conn, x["amount"]), d["category"], x["desc"]) for x in picks]
+    lines.append(_quick_line(conn, shown or "<金額>", d["category"], "<買了什麼>") + "　← 別的")
+    return Result(data=d, text="\n".join(lines))
+
+
+def run_lunch(book, values):
+    """lunch：平日中午問「午餐吃了嗎」（排程 /schedule_add 12:00 /money_lunch）；週末、已經記了就不出聲。唯讀。"""
+    conn = book.conn
+    d = quick.lunch(conn, day=book.today)
+    if not d["ask"]:
+        why = "今天記過午餐了" if d["recorded"] else "今天不用問（不在午餐提醒的星期裡）"
+        return Result(data=d, text=why)
+    lines = ["午餐吃了嗎？照抄一行就記好："]
+    if d["suggestion"]:
+        x = d["suggestion"]
+        lines.append(_quick_line(conn, table.show(conn, x["amount"]), d["category"], x["desc"]) + "　← 平常吃的")
+    lines += [_quick_line(conn, table.show(conn, x["amount"]), d["category"], x["desc"]) for x in d["others"]]
+    lines.append(_quick_line(conn, "<金額>", d["category"], "<店家>") + "　← 別家／金額不一樣")
+    lines.append("今天沒吃就不用回")
+    return Result(data=d, text="\n".join(lines))
+
+
 # ── 表 ───────────────────────────────────────────────────────────────────────
 
 COMMANDS = (
@@ -564,6 +612,11 @@ COMMANDS = (
         ai={"scenario": "列出／查詢記帳（今天、某天、某類別、關鍵字）；回覆每筆開頭 #編號，改或刪前先用它"}, positional=1),
     Cmd("show", "看一筆的完整內容（品項、收據、改動紀錄）", READ, [Field("id", "哪一筆（編號）", required=True)],
         run_show, ai={"scenario": "使用者要看某一筆的細節時"}, positional=1),
+    Cmd("quick", "快速記帳的選單：給金額 → 常用的類別；再給類別 → 常記的品項（每一行照抄就記好）", READ, [
+        Field("amount", "金額"),
+        Field("category", "類別"),
+        Field("page", "類別的第幾頁")], run_quick, positional=2),
+    Cmd("lunch", "午餐吃了嗎（給排程在平日中午跑；週末、已經記了就不出聲）", READ, [], run_lunch),
 )
 
 READS = frozen({"meta": read_meta, "ref": read_ref, "guess": read_guess, "items": read_items, "passbook": read_passbook,

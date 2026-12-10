@@ -205,6 +205,8 @@ def run_review_due(book, values) -> Result:
     """週報、檢討書：做好的就回在這裡（回了就算送出）；該寫的檢討列出來；太舊的標成略過。peek=yes 只看不標。"""
     e = engine()
     conn = book.conn
+    if text_of(values, "op"):
+        return _sent_list(book, values)
     peek = bool(yes(values.get("peek"), False))
     reviews, notify, names = e["reviews"], _notify(), e["report"].KIND_NAMES
     items = reviews.due(conn, book.today)
@@ -218,6 +220,8 @@ def run_review_due(book, values) -> Result:
         messages = notify.due(w, book.today)
         if not peek and messages:
             notify.mark_sent(w, [m["id"] for m in messages])
+        if not peek:
+            _piggy().mark(w)             # 撲滿現金層：這一期「剩下的」順便記一筆（數字沒變就不寫）
     out = stamp(book, w, {})
     todo = [i for i in items if i["action"] == "run"]
     lines = [m["text"] for m in messages]
@@ -233,6 +237,26 @@ def run_review_due(book, values) -> Result:
 def _notify():
     from ..engine.services import notify
     return notify
+
+
+def _piggy():
+    from ..engine.services import piggy
+    return piggy
+
+
+NOTIFY_KINDS = (("week_report", "週報"), ("week_review", "週檢討書"), ("month_review", "檢討書"))
+
+
+def _sent_list(book, values) -> Result:
+    """review_due op=list：最近的通知紀錄（送了沒、什麼時候送的）；唯讀。"""
+    if text_of(values, "op").lower() not in ("list", "清單", "紀錄", "列出"):
+        raise kit.AppError("op 只能是 list（看送過的紀錄）", code="invalid", status=400)
+    n = int_of(values["n"], "幾筆") if text_of(values, "n") else 10
+    items = _notify().recent(book.conn, max(1, min(n, 50)))
+    names = dict(NOTIFY_KINDS)
+    lines = [f"#{r['id']} {names.get(r['kind'], r['kind'])} {r['key']}："
+             + (f"{r['sent_at'][:16]} 送了" if r.get("sent_at") else "還沒送") for r in items]
+    return Result(data={"items": items}, text="\n".join(lines) or "還沒有通知紀錄")
 
 
 STATUS_NAMES = (("done", "寫好了"), ("skipped", "略過"), ("deferred", "延後（AI 額度用完）"), ("failed", "失敗"),
@@ -277,10 +301,23 @@ def _result_line(conn, r: dict) -> str:
     return f"・{kind}　{status}"
 
 
+def _schema(values) -> Result:
+    """ingest schema=<種類>：那一種紀錄的格式（JSON Schema）；schema=all＝整批的格式。唯讀。"""
+    from ..engine import schemas
+    kind = text_of(values, "schema")
+    out = schemas.json_schema(None if kind.lower() in ("all", "全部") else kind)
+    return Result(data={"schema": out}, text=json.dumps(out, ensure_ascii=False))
+
+
 def run_ingest(book, values) -> Result:
     e = engine()
     conn = book.conn
+    if text_of(values, "schema"):
+        return _schema(values)
     raw = str(values.get("records") or "")
+    if not raw.strip():
+        raise kit.AppError("要給 records（紀錄的 JSON）；想看格式就給 schema=<種類>（例 schema=expense）",
+                           code="invalid", status=400)
     if len(raw) > FIELD_LIMIT:
         raise kit.AppError(f"一次送的內容太長（{len(raw)} 字，上限 {FIELD_LIMIT}），請分幾批送，每批用不同的 source_ref",
                            code="invalid", status=400)
@@ -331,15 +368,18 @@ COMMANDS = (
         Field("review", "要寫檢討：連寫檢討的規則與格式一起給（yes／no）")], run_report,
         ai={"scenario": "要寫檢討、或使用者問這週這個月花在哪裡時"}, positional=2),
     Cmd("review_due", "現在該送的週報與檢討書、該寫哪一份檢討（給排程；回覆了就算送出）", WRITE, [
-        Field("peek", "只看，不標成送出（yes／no）")], run_review_due, positional=0),
+        Field("peek", "只看，不標成送出（yes／no）"),
+        Field("op", "list＝看送過的通知紀錄（唯讀）"),
+        Field("n", "op=list 看幾筆（預設 10）")], run_review_due, positional=0),
     Cmd("review_run", "請接上的 AI 寫檢討（沒接上就回「沒有 AI」，其他照常）", WRITE, [
         Field("kind", "week／month（不給＝把該寫的都寫）"),
         Field("key", "哪一週或哪一期（例 2030-W03、2030-01）")], run_review_run, positional=0),
     Cmd("ingest", "一批混合紀錄（內容是一段 JSON；太長請分批）", WRITE, [
-        Field("records", "紀錄（JSON）", required=True),
+        Field("records", "紀錄（JSON；給 schema 時不用）"),
         Field("source_ref", "這一批的來源編號（重送不會多記）"),
         Field("dry_run", "試算就好、先不寫進去（yes／no）"),
-        Field("confirm", "日期 5 年多以前也照記（問過使用者、確定沒打錯年；yes／no）")], run_ingest,
+        Field("confirm", "日期 5 年多以前也照記（問過使用者、確定沒打錯年；yes／no）"),
+        Field("schema", "只看格式：哪一種紀錄（expense、trade…；all＝整批）")], run_ingest,
         ai={"scenario": "一則訊息裡有好幾筆帳、或一張收據有很多品項要一次記下時"}, positional=1),
 )
 

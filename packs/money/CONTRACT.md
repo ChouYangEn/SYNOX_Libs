@@ -134,7 +134,7 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `group` | W5 | WRITE | — | human、remote | id、name、bucket、icon、active |
 | `cat_add` | W5 | WRITE | — | — | name、group、keywords、kind、id、default_budget、cap_basis、icon、active、bucket |
 | `account` | W5 | WRITE | — | human、remote | id、name、kind、aliases、floor_amount、target_amount、card_closing_day、card_due_day、pay_from、asset_class、bucket、active |
-| `setting` | W5 | WRITE | — | human、remote | key、value |
+| `setting` | W5 | WRITE | — | human、remote | key、value（0.6.0：兩個都不給＝列出全部、只給 key＝看那一個；唯讀，不寫資料庫） |
 | `feature_on` | W5 | WRITE | — | human、remote | name |
 | `init` | W5 | WRITE | — | human、remote | currency、start_day、seed、features |
 | `book_new` | W5 | DANGER | — | human | confirm |
@@ -143,10 +143,10 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `review_save` | W7 | WRITE | ✓ | — | kind、key、content、grade、title、summary、good、watch、strategy、suggestion（content 是整份 JSON；也可以一欄一欄給） |
 | `trade_add` | W8 | WRITE | — | — | date、action、level、account、book、time、symbol、name、shares、price、gross、fee、tax、net、note、day_trade、stop_price、instrument、multiplier |
 | `trade_rm` | W8 | WRITE | — | — | id |
-| `pbook` | W8 | WRITE | — | human、remote | id、level、account、name、kind、start、end、start_date、end_date、capital、max_loss、per_trade_loss、tithe_rate、done、note |
+| `pbook` | W8 | WRITE | — | human、remote | id、level、account、name、kind、start、end、start_date、end_date、capital、max_loss、per_trade_loss、tithe_rate、done、note、op（0.6.0：move＝把交易搬進另一倉）、to、from、since、until |
 | `pbook_close` | W8 | WRITE | — | human、remote | id、do（close／reopen／archive／unarchive） |
 | `piggy_hide` | W8 | WRITE | — | human、remote | layer、key、hidden |
-| `piggy_set` | W8 | WRITE | — | human、remote | bench_rate、bench_low、tithe_rate、month_max_loss、bench_name（基準叫什麼；- 清掉） |
+| `piggy_set` | W8 | WRITE | — | human、remote | bench_rate、bench_low、tithe_rate、month_max_loss、bench_name（基準叫什麼；- 清掉）、op（0.6.0：mark＝現金層這一期記一筆） |
 | `count` | W8 | WRITE | — | — | account、symbol、shares、as_of、note |
 | `price_push` | W8 | WRITE | — | — | prices、at、source |
 | `book_import` | 0.6.0 | DANGER | — | human | file*、dry_run。從自己檔案資料夾裡的 .db 換上整本帳；現在這本先封存到 `book/archive/`。畫面不能上傳檔案，所以畫面也是給檔名 |
@@ -175,17 +175,17 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `check` | W4 | READ | ✓ | period |
 | `envelope` | W4 | READ | — | period |
 | `card` | W7 | READ | — | card、statement |
-| `card_statement` | W7 | WRITE | — | card、closing_date、total、due_date、period_start、min_payment、lines～lines5（「日期 說明 金額」用分號分開）、content（整份 JSON）、source_ref |
+| `card_statement` | W7 | WRITE | — | card、closing_date、total、due_date、period_start、min_payment、lines～lines5（「日期 說明 金額」用分號分開）、content（整份 JSON）、source_ref、op（0.6.0：list＝帳單清單；reconcile＝重新對帳一張）、id |
 | `card_match` | W7 | WRITE | — | line*、txn（選填：create／ignore 這類不用指定帳）、action |
 | `card_pay` | W7 | WRITE | — | id*、from_account、amount、date |
 | `debt` | W7 | WRITE | — | do（list／all／show／add／pay／edit）、id、name、kind、periods、principal、per、start、account、lender、nature、paid_before、no、from_account、date、note、active |
 | `lend` | W7 | READ | — | （無） |
-| `balance` | W7 | WRITE | — | account、balance、as_of、note、adjust（補差額：核對紀錄的編號） |
+| `balance` | W7 | WRITE | — | account、balance、as_of、note、adjust（補差額：核對紀錄的編號）、op（0.6.0：history＝核對紀錄；reserves＝備用金水位） |
 | `bill` | W7 | WRITE | — | do（list／trend／add／pay）、id、type、amount、usage、period_start、period_end、due_date、paid、account、date、note |
 | `attach` | W7 | WRITE | — | id*、file* |
 | `report` | W7 | READ | ✓ | kind（week／month）、key、period、full（連明細與小日記）、review（給寫檢討用的那一包） |
-| `review_due` | W7 | **WRITE** | — | peek（yes＝只看不標送出）。會把該送的標成送出（寫 notifications 表），所以是 WRITE |
-| `ingest` | W7 | WRITE | ✓ | records*（JSON 字串）、source_ref、dry_run、confirm |
+| `review_due` | W7 | **WRITE** | — | peek（yes＝只看不標送出）、op（0.6.0：list＝送過的通知紀錄）、n。會把該送的標成送出（寫 notifications 表）、撲滿現金層這一期順便記一筆，所以是 WRITE |
+| `ingest` | W7 | WRITE | ✓ | records（JSON 字串；給 schema 時不用）、source_ref、dry_run、confirm、schema（0.6.0：只看那一種紀錄的格式；all＝整批） |
 | `month` | W6 | READ | ✓ | month |
 | `budget` | W6 | WRITE | — | amount* |
 | `cap` | W6 | WRITE | — | category*、amount* |
@@ -197,6 +197,10 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `review_run` | 0.5.0 | WRITE | — | kind（week／month；不給＝把該寫的都寫）、key。請接上的「寫檢討的提供者」寫；沒有提供者回 `llm_unavailable`、什麼都不寫 |
 | `import_statement` | 0.5.0 | WRITE | — | file*、format（描述檔 id；不給＝照表頭自己認，剛好一份對得上才用）、account、book、close、dry_run。撲滿只支援整數幣別（跟 piggy 同一個守門） |
 | `formats` | 0.5.0 | READ | — | （無）列出能用的描述檔（內建＋自己的）與壞掉的（每一個問題） |
+| `quick` | 0.6.0 | READ | — | amount、category、page。快速記帳的文字選單：給金額 → 常用的類別；再給類別 → 常記的品項；每一行是一個照抄就能記的 `/money_add`（工具裡沒有按鈕回呼） |
+| `lunch` | 0.6.0 | READ | — | （無）午餐吃了嗎：給排程在平日中午跑；不用問時回一句「不用問」（指令一定要回話） |
+| `invest` | 0.6.0 | WRITE | — | op（summary／config／holdings）、account、capital、start、target_year。每月投資損益（舊試算表那一套）；只有 op=config 而且給了值才寫 |
+| `piggy` | 0.6.0 | READ | — | op（show／books／violations／positions／trades／prices）、level、book、symbol、archived、n。聊天看撲滿；跟畫面讀 `piggy` 同名但不同層（指令與讀分開登記） |
 
 這一節的指令不在 `routes.js` 裡：欄位由負責的人自己決定（名字、危險程度要改就在回報寫）。
 

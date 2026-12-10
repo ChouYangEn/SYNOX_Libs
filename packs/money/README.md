@@ -40,6 +40,23 @@
 誰欠誰（`/money_lend`）、核對帳戶餘額（`/money_balance`）、水電帳單（`/money_bill`）、
 把收據掛到一筆帳上（`/money_attach`，檔案要先放在自己的檔案資料夾）、CSV 匯入（`/money_import_csv`）。
 
+0.6.0 起聊天也能做的（`op=` 是同一個指令的另一種用法）：
+
+| 指令 | 做什麼 |
+|---|---|
+| `/money_balance op=history`、`op=reserves` | 餘額的核對紀錄；備用金水位（底線、目標、照最近的存法幾個月到） |
+| `/money_card_statement op=list`、`op=reconcile id=<帳單>` | 信用卡帳單清單；重新對帳一張（手動對過的不動） |
+| `/money_setting` | 不給東西＝列出全部設定；只給設定名＝看那一個 |
+| `/money_review_due op=list` | 送過哪些週報與檢討書 |
+| `/money_quick <金額> [類別]` | 快速記帳的文字選單：常用的類別 → 常記的品項；每一行照抄就記好 |
+| `/money_lunch` | 午餐吃了嗎（平日中午；排程 `/schedule_add 12:00 /money_lunch`） |
+| `/money_piggy op=show／books／violations／positions／trades／prices` | 聊天看撲滿（唯讀） |
+| `/money_pbook op=move to=<倉> [from=] [since=] [until=]` | 把一段時間的交易搬進另一倉（畫面：撲滿設定的「倉」→「搬交易進來」） |
+| `/money_piggy_set op=mark` | 現金層這一期「剩下的」記一筆（`/money_review_due` 每次也會順便記） |
+| `/money_invest [op=summary／config／holdings]` | 每月投資損益總表、本金與年化目標、最新的部位快照 |
+| `/money_ingest schema=<種類>` | 某一種紀錄的格式（不寫入） |
+| `/money_book_export [kind=month period=<期>]` | 整本帳（.db）或一個月的 CSV 寫到自己檔案資料夾的 `exports/` |
+
 ## 完整畫面（記帳本）
 
 六個分頁：

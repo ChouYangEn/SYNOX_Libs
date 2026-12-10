@@ -23,10 +23,10 @@ import re
 
 from ..engine import db
 from ..engine.errors import InvalidInput
-from ..engine.services import bench, books, piggy as piggy_service, quotes, reconcile, settings, trades
+from ..engine.services import bench, books, invest, piggy as piggy_service, quotes, reconcile, settings, trades
 from . import table
 from .home import _flag, _text
-from .table import CLEAR, WRITE, Cmd, Field, Result, frozen
+from .table import CLEAR, READ, WRITE, Cmd, Field, Result, frozen
 
 DOMAIN = "piggy"
 
@@ -315,8 +315,30 @@ def _book_values(book, values, fields):
     return out
 
 
+def _move(book, values):
+    """pbook op=move：同一個帳戶別的倉、一段時間的交易搬進 to 那一倉（模擬倉的不搬）；收掉的倉照新的交易重新結算。"""
+    to = _text(values, "to") or _text(values, "id")
+    if not to:
+        raise InvalidInput("搬交易要給 to（搬進哪一倉：編號或名字）", fields={"to": "必填"})
+    raw = _text(values, "from").replace("，", ",").replace("、", ",")
+    sources = [x.strip() for x in raw.split(",") if x.strip()] or None
+    since = table.day_or_none(values, "since", book.today)
+    until = table.day_or_none(values, "until", book.today)
+    with _write(book, "pbook move") as w:
+        r = books.move_trades(w, to, from_books=sources, since=since, until=until)
+        batch = w.batch_id if w.changes else None
+    if not r["moved"]:
+        return Result(data=_out(book, batch, **r), text=f"沒有要搬的交易（{r['to']}）")
+    return Result(data=_out(book, batch, **r),
+                  text=f"🐷 搬了 {r['moved']} 筆進「{r['to']}」（從 {'、'.join(r['from'])}，{r['since']} 起）")
+
+
 def run_pbook(book, values):
     conn = book.conn
+    if _text(values, "op"):
+        if _text(values, "op").lower() not in ("move", "搬", "搬交易"):
+            raise InvalidInput("op 只能是 move（把交易搬進另一倉）", fields={"op": "看不懂"})
+        return _move(book, values)
     giving = giving_on(conn)
     book_id = _int(values, "id")
     data = _book_values(book, values, BOOK_FIELDS if book_id is None else BOOK_EDIT_FIELDS)
@@ -394,8 +416,21 @@ SETTING_KEYS = (("bench_rate", "bench.rate"), ("bench_low", "bench.low"), ("tith
                 ("month_max_loss", "trading.month_max_loss"))
 
 
+def _mark(book):
+    """piggy_set op=mark：現金層這一期「分到最後剩下的」記一筆（review_due 每次也會順便記；數字沒變就不寫）。"""
+    with _write(book, "piggy_set mark") as w:
+        m = piggy_service.mark(w)
+        batch = w.batch_id if w.changes else None
+    text = f"{m['period_key']} 現金層剩下 {table.show(book.conn, m['amount'])}" + ("（沒變）" if m["status"] == "same" else "")
+    return Result(data=_out(book, batch, mark=m), text=text)
+
+
 def run_piggy_set(book, values):
     conn = book.conn
+    if _text(values, "op"):
+        if _text(values, "op").lower() not in ("mark", "記", "記一筆"):
+            raise InvalidInput("op 只能是 mark（現金層這一期記一筆）", fields={"op": "看不懂"})
+        return _mark(book)
     giving = giving_on(conn)
     with _write(book, "piggy_set") as w:
         for field, key in SETTING_KEYS:
@@ -449,6 +484,117 @@ def run_price_push(book, values):
     lines += [f"{r['symbol']} {r['price']}（{r['as_of']}，{next((n for k, n in STATUS_WORDS if k == r['status']), '')}）"
               for r in rows]
     return Result(data=_out(book, batch, items=rows), text="\n".join(lines))
+
+
+# ── 聊天看撲滿（唯讀）─────────────────────────────────────────────────────────────
+
+VIEW_WORDS = (("show", "show"), ("總覽", "show"), ("books", "books"), ("倉", "books"), ("violations", "violations"),
+              ("違規", "violations"), ("positions", "positions"), ("持股", "positions"), ("trades", "trades"),
+              ("交易", "trades"), ("prices", "prices"), ("價格", "prices"))
+
+
+def _show_text(book, d, level):
+    conn = book.conn
+    lines = [f"{lv['name']}：{table.show(conn, lv['big'])}" + (f"（{lv['count']} 個帳戶）" if lv["count"] else "（還沒有帳戶）")
+             for lv in d["levels"]]
+    for p in d["pending"]:
+        lines.append(f"待處理：{p['book']} 捐贈 {table.show(conn, p['amount'])}" if p["kind"] == "tithe"
+                     else f"待處理：{p['book']} 到 {p['end_date']} 結束了，該收倉")
+    if level == "cash":
+        c = d["cash"]
+        lines.append(f"結餘 {table.show(conn, c['balance'])} − 要留的 {table.show(conn, c['reserved'])} − 生活費還剩 "
+                     f"{table.show(conn, c['living_left'])} − 卡費要留 {table.show(conn, c['card_keep'])} ＝ 剩下 "
+                     f"{table.show(conn, c['leftover'])}")
+    return "\n".join(lines)
+
+
+def run_piggy_view(book, values):
+    """piggy op=show｜books｜violations｜positions｜trades｜prices：聊天看撲滿；只讀。"""
+    conn = book.conn
+    op = _pick(VIEW_WORDS, values, "op", "show／books／violations／positions／trades／prices") or "show"
+    cash = op == "show" and _text(values, "level").lower() in ("cash", "現金")
+    level = None if cash else _level(values)
+    book_id = books.resolve(conn, _text(values, "book"))["id"] if _text(values, "book") else None
+    limit = max(1, min(_int(values, "n", 20), 100))
+    if op == "show":
+        lv = "cash" if cash else level
+        d = piggy_service.piggy(conn, None, lv)
+        return Result(data=d, text=_show_text(book, d, lv))
+    if op == "books":
+        items = books.list_books(conn, layer=level, include_archived=_flag(values, "archived"))
+        return Result(data={"books": items}, text="\n".join(_book_line(book, b) for b in items) or "還沒有倉")
+    if op == "violations":
+        items = books.violations(conn, layer=level, book_id=book_id, limit=limit)
+        return Result(data={"violations": items}, text="\n".join(
+            f"{t['date']} {t['book']} {t['action_name']} {t['symbol']} {t['name']}：{t['violation']}" for t in items)
+            or "沒有違規")
+    if op == "positions":
+        names = [a["name"] for a in books.layer_accounts(conn, level)] if level and book_id is None else None
+        data = trades.positions(conn, accounts=names, book_id=book_id)
+        return Result(data=data, text=trades.text_positions(data))
+    if op == "trades":
+        names = [a["name"] for a in books.layer_accounts(conn, level)] if level and book_id is None else None
+        items = trades.all_trades(conn, accounts=names, book_id=book_id, symbol=_text(values, "symbol") or None,
+                                  limit=limit, offset=0)
+        return Result(data={"items": items}, text="\n".join(
+            f"#{t['id']} {t['date']} {t.get('action_name') or t['action']} {(t.get('symbol') or '')} {(t.get('name') or '')} "
+            f"{t['shares']:,}×{t['price']}　{_signed(book, t['net'])}" for t in items) or "還沒有交易明細")
+    items = quotes.recent(conn, limit)
+    return Result(data={"quotes": items}, text="\n".join(
+        f"{q['symbol']} {q['price']}（{q['as_of']}，{q['source']}）" for q in items) or "還沒有人塞過價格")
+
+
+# ── 舊的每月投資損益（舊試算表那一套；交易明細在撲滿）────────────────────────────────────
+
+INVEST_OPS = (("summary", "summary"), ("總表", "summary"), ("config", "config"), ("設定", "config"),
+              ("holdings", "holdings"), ("部位", "holdings"))
+
+
+def _pct(x):
+    return "—" if x is None else f"{x * 100:.1f}%"
+
+
+def run_invest(book, values):
+    """invest op=summary｜config｜holdings：每月損益總表、本金與年化目標（給了就改）、最新的部位快照。"""
+    conn = book.conn
+    op = _pick(INVEST_OPS, values, "op", "summary／config／holdings") or "summary"
+    account = _text(values, "account") or None
+    if op == "config":
+        changes = {}
+        if _text(values, "capital"):
+            changes["capital"] = table.amount_of(book, values, "capital", zero=True)
+        if _text(values, "start"):
+            changes["start"] = table.day_or_none(values, "start", book.today)
+        if _text(values, "target_year"):
+            raw = _text(values, "target_year").replace("％", "%")
+            try:
+                changes["target_year"] = float(raw[:-1]) / 100 if raw.endswith("%") else float(raw)
+            except ValueError:
+                raise InvalidInput("年化目標寫成 22% 或 0.22", fields={"target_year": "數字"}) from None
+        batch = None
+        if changes:
+            with _write(book, "invest config") as w:
+                cfg = invest.set_config(w, **changes)
+                batch = w.batch_id if w.changes else None
+        else:
+            cfg = invest.config(conn)
+        text = (f"本金 {table.show(conn, cfg['capital']) if cfg['capital'] else '沒設'}、起算 {cfg['start'] or '沒設'}、"
+                f"年化目標 {_pct(cfg['target_year']) if cfg['target_year'] else '沒設'}")
+        return Result(data=_out(book, batch, config=cfg), text=("存好了：" if batch else "") + text)
+    if op == "holdings":
+        h = invest.latest_holdings(conn, account)
+        lines = [f"{i['bucket']} {i['name']}{' ' + i['symbol'] if i.get('symbol') else ''}："
+                 f"{table.show(conn, i['market_value'])}" for i in h["items"]]
+        if lines:
+            lines.insert(0, f"最新的部位快照（{h['as_of']}）：")
+            lines.append(f"合計 {table.show(conn, h['total'])}")
+        return Result(data=h, text="\n".join(lines) or "還沒有部位快照（用 /money_ingest 的 holdings 記）")
+    d = invest.summary(conn, account)
+    if not d["count"]:
+        return Result(data=d, text="還沒有每月損益（用 /money_ingest 的 invest_pnl 記）")
+    lines = [f"{m['month']}：{_signed(book, m['pnl'])}（累計 {_signed(book, m['cumulative'])}）" for m in d["months"][-12:]]
+    lines.append(f"{d['count']} 個月合計 {_signed(book, d['total'])}，報酬 {_pct(d['return'])}，年化 {_pct(d['annualized'])}")
+    return Result(data=d, text="\n".join(lines))
 
 
 # ── 小數位數不是 0 的帳本：先不開放撲滿 ─────────────────────────────────────────────────
@@ -507,7 +653,12 @@ COMMANDS = (
         Field("per_trade_loss", "單次可虧損（- 清掉）"),
         Field("tithe_rate", "捐贈比例（例 10%；- 用預設）"),
         Field("done", "捐贈做了（yes／no）"),
-        Field("note", "備註")], _whole_only(run_pbook), positional=0, app=True),
+        Field("note", "備註"),
+        Field("op", "move＝把交易搬進另一倉（給 to；from、since、until 選填）"),
+        Field("to", "搬進哪一倉（編號或名字；op=move）"),
+        Field("from", "從哪幾倉搬（逗號分開；不給＝同帳戶所有的倉，模擬倉除外）"),
+        Field("since", "從哪一天起（含；op=move）"),
+        Field("until", "到哪一天（含；op=move）")], _whole_only(run_pbook), positional=0, app=True),
     Cmd("pbook_close", "收倉、重新打開、封存、從封存拿回來", WRITE, [
         Field("id", "哪一倉（編號）", required=True),
         Field("do", "close／reopen／archive／unarchive", required=True)], _whole_only(run_pbook_close), positional=2, app=True),
@@ -520,7 +671,8 @@ COMMANDS = (
         Field("bench_low", "保守線（例 5%）"),
         Field("tithe_rate", "捐贈比例（例 10%）"),
         Field("month_max_loss", "本月可虧損（0＝不設）"),
-        Field("bench_name", "基準叫什麼（自己取的名字或代號；那一檔不跟自己比；- 清掉）")], _whole_only(run_piggy_set), app=True),
+        Field("bench_name", "基準叫什麼（自己取的名字或代號；那一檔不跟自己比；- 清掉）"),
+        Field("op", "mark＝現金層這一期「剩下的」記一筆（排程的 review_due 也會順便記）")], _whole_only(run_piggy_set), app=True),
     Cmd("count", "記下實際股數（對明細；不改交易明細）", WRITE, [
         Field("account", "證券帳戶", required=True),
         Field("symbol", "代號", required=True),
@@ -531,6 +683,19 @@ COMMANDS = (
         Field("prices", "價格（例如 TEST1=101.5 TEST2=33）", required=True),
         Field("at", "什麼時候的價格（YYYY-MM-DD 或 YYYY-MM-DD HH:MM）"),
         Field("source", "從哪裡來")], _whole_only(run_price_push), positional=1, app=True),
+    Cmd("invest", "每月投資損益：總表、本金與年化目標（給了就改）、最新的部位快照", WRITE, [
+        Field("op", "summary（預設）／config／holdings"),
+        Field("account", "只看哪個帳戶"),
+        Field("capital", "本金（op=config）"),
+        Field("start", "起算日（op=config）"),
+        Field("target_year", "年化目標（例 22%；op=config）")], run_invest, positional=1),
+    Cmd("piggy", "看撲滿（唯讀）：總覽、倉、違規、持股、交易明細、最近的價格", READ, [
+        Field("op", "show（預設）／books／violations／positions／trades／prices"),
+        Field("level", "哪一層：cash（只有 show）／invest／trading"),
+        Field("book", "只看哪一倉（編號或名字）"),
+        Field("symbol", "只看哪一檔（op=trades）"),
+        Field("archived", "連封存的倉（yes／no；op=books）"),
+        Field("n", "最多幾筆（預設 20）")], _whole_only(run_piggy_view), positional=1),
 )
 
 READS = frozen({**{name: _whole_only(fn) for name, fn in (

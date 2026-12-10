@@ -28,6 +28,7 @@ description: 使用者提到花了多少錢、收入、轉帳存錢、代墊或�
 | 「這期還能花多少」「額度還好嗎」「這個月花多少」 | `money__summary`、`money__check`、`money__month` | skills/budget.md |
 | 「這週花在哪」「幫我寫這個月的檢討」 | `money__report`，寫完 `money__review_save` | skills/review.md |
 | 一張收據很多品項、一則訊息好幾筆帳 | `money__ingest` | skills/ingest.md |
+| 不確定某一種紀錄要寫哪些欄位 | `money__ingest`（只給 `schema=<種類>`，例 `schema=trade`；不會寫入） | skills/ingest.md |
 
 ## 一定要守
 
@@ -45,7 +46,15 @@ description: 使用者提到花了多少錢、收入、轉帳存錢、代墊或�
 | 誰欠我、我欠誰的淨額 | `/money_lend` |
 | 信用卡這期要繳多少、對帳單 | `/money_card`、`/money_card_match`、`/money_card_pay` |
 | 分期與負債的排程、還一期 | `/money_debt` |
-| 核對帳戶餘額 | `/money_balance` |
+| 核對帳戶餘額、核對紀錄、備用金水位 | `/money_balance`、`/money_balance op=history`、`/money_balance op=reserves` |
+| 信用卡帳單清單、重新對帳一張 | `/money_card_statement op=list`、`/money_card_statement op=reconcile id=<帳單編號>` |
+| 看全部設定 | `/money_setting`（不給東西＝列出） |
+| 送過哪些週報與檢討書 | `/money_review_due op=list` |
+| 快速記帳的選單（常用類別、常記的品項） | `/money_quick <金額>`，再 `/money_quick <金額> <類別>`；每一行照抄就記好 |
+| 午餐提醒（平日中午） | `/money_lunch`；排程：`/schedule_add 12:00 /money_lunch` |
+| 撲滿：總覽、倉、違規、持股、交易、最近的價格 | `/money_piggy op=show`（books／violations／positions／trades／prices） |
+| 撲滿：把一段時間的交易搬到另一倉、現金層這一期記一筆 | `/money_pbook op=move to=<倉> since=<日期>`、`/money_piggy_set op=mark` |
+| 每月投資損益總表、本金與年化目標、部位快照 | `/money_invest`（op=summary／config／holdings） |
 | 水電瓦斯帳單 | `/money_bill` |
 | 把收據檔掛到一筆帳上 | `/money_attach` |
 | 匯入對帳單（成交明細、期貨選擇權日報表、已實現損益；網頁存成 html 或 CSV） | 檔案先放進自己的檔案資料夾，再打 `/money_import_statement <檔名>`（先加 `dry_run=yes` 試算）；能讀哪些格式：`/money_formats` |
