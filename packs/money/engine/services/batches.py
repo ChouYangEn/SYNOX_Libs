@@ -24,7 +24,7 @@ PRIMARY_KEYS: dict[str, str] = {
     "invest_monthly": "id", "holdings_snapshots": "id", "reviews": "id", "buckets": "id", "notifications": "id",
     "category_groups": "id", "bucket_setaside": "id",
     "trades": "id", "books": "id", "quotes": "id", "cash_leftover": "period_key", "bucket_skips": "id",
-    "bucket_moves": "id", "holdings_counts": "id",
+    "bucket_moves": "id", "holdings_counts": "id", "merchant_aliases": "id",
 }
 
 
@@ -107,7 +107,7 @@ def _restore(w: Writer, table: str, key: str, before: dict | None) -> None:
             w.conn.execute(f"DELETE FROM {table} WHERE {pk} = ?", (key,))
         w.audit("delete", table, key, now, _current(w.conn, table, pk, key))
         if table == "transactions" and now.get("status") != "deleted":
-            _unlink(w, key)
+            _release(w, key)
         return
     items = before.pop("_items", None)
     cols = list(before)
@@ -122,10 +122,10 @@ def _restore(w: Writer, table: str, key: str, before: dict | None) -> None:
     after = _current(w.conn, table, pk, key)
     w.audit("restore" if now is None or now.get("status") == "deleted" else "update", table, key, now, after)
     if table == "transactions" and after and after.get("status") == "deleted" and (now or {}).get("status") != "deleted":
-        _unlink(w, key)
+        _release(w, key)
 
 
-def _unlink(w: Writer, txn_id: str) -> None:
+def _release(w: Writer, txn_id: str) -> None:
     """撤銷讓一筆交易變成刪掉：別的表指向它的連結（不是這一批設的那些）一起解開（B10）。"""
     from . import transactions as tx
-    tx.unlink(w, txn_id)
+    tx.release_links(w, txn_id)

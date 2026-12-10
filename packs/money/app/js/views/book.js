@@ -247,6 +247,9 @@ export function recordForm(app, ref, opts = {}) {
       delete body.to; delete body.purpose;
       if (k.noAccount) delete body.account;
     }
+    await post(body, value, who, k);
+  };
+  const post = async (body, value, who, k) => {
     busy = true;
     submitBtn.disabled = true;
     try {
@@ -263,7 +266,10 @@ export function recordForm(app, ref, opts = {}) {
       const notes = (r.warnings || []).filter((x) => !/重複/.test(x)).slice(0, 2);       // 額度提醒：做到了、超過了
       if (opts.onDone) opts.onDone(r);
       await app.afterWrite(r, `記好了：${when}${what}${notes.length ? `　${notes.join("；")}` : ""}`, r.batch_id);
-    } catch (e) { app.toast(errorText(e)); } finally { busy = false; submitBtn.disabled = false; }
+    } catch (e) {
+      if (isOldDate(e) && !body.confirm) askOldDate(app, body.date, () => post({ ...body, confirm: "yes" }, value, who, k));
+      else app.toast(errorText(e));
+    } finally { busy = false; submitBtn.disabled = false; }
   };
   kind.addEventListener("change", () => { draft.kind = kind.value; sync(); });
   account.addEventListener("change", () => { draft.account = account.value; if (!toField.hidden) syncTo(); });
@@ -309,13 +315,27 @@ function row(app, it, ref, periodKey) {
   return it.id && openId === it.id ? [line, editRow(app, it, ref)] : [line];
 }
 
+// 很久以前的日期（5 年多以前、比帳本最早的一筆還早）：先問一句是不是打錯年，確定了才帶 confirm 再送一次（B19）。
+function isOldDate(e) { return Boolean(e && e.fields && e.fields.date === "很久以前"); }
+function askOldDate(app, day, retry) {
+  app.openModal({
+    title: "這一天很久以前，年份沒打錯嗎？",
+    body: [h("p", null, `${day} 是 5 年多以前，帳本裡沒有那麼早的帳。`),
+      h("p", { class: "muted small" }, "打錯年就關掉這個視窗、改日期；確定是這一天再按下面的按鈕。")],
+    foot: [h("button", { type: "button", class: "btn primary", onclick: async () => { app.closeModal(); await retry(); } }, "對，就是這一天")],
+  });
+}
+
 // 點開一筆：欄位跟「記一筆」一樣，每改一格就存一次（都可以復原）。
 function editRow(app, it, ref) {
   const save = async (body, msg) => {
     try {
       const r = await api(`/api/txn/${it.id}`, { method: "PATCH", body });
       await app.afterWrite(r, msg, r.batch_id);
-    } catch (e) { app.toast(errorText(e)); }
+    } catch (e) {
+      if (isOldDate(e) && !body.confirm) askOldDate(app, body.date, () => save({ ...body, confirm: "yes" }, msg));
+      else app.toast(errorText(e));
+    }
   };
   const transfer = it.kind === "transfer";
   const lent = transfer && it.purpose === "lend";                 // 代墊

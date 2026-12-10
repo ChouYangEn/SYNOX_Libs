@@ -19,7 +19,9 @@ from typing import Any
 
 from .. import clock
 from ..db import Writer, row_dict
+from ..errors import InvalidInput
 from . import allowance, cardcash, health, periods, plans, report, reviews, settings, stats
+from .rounding import half_up
 
 WEEK, WEEK_REVIEW, MONTH = "week_report", "week_review", "month_review"
 FALLBACK_AFTER = 2
@@ -40,7 +42,7 @@ def week_text(conn: sqlite3.Connection, today: date) -> tuple[str, str]:
     lv = rep["living"]
     start = rep["start"] if isinstance(rep["start"], date) else date.fromisoformat(str(rep["start"]))
     lines = [f"📊 這週的錢（{_md(start)}–{_md(today)}，週一到週{WEEKDAYS[today.weekday()]}）"]
-    budget = round(lv["daily_budget"] * ((today - start).days + 1)) if lv["daily_budget"] else 0
+    budget = half_up(lv["daily_budget"] * ((today - start).days + 1)) if lv["daily_budget"] else 0
     if budget:
         diff = budget - lv["spent"]
         lines.append(f"生活費花了 {money(lv['spent'], places)}（到今天的額度 {money(budget, places)}，" + (f"還剩 {money(diff, places)}）" if diff >= 0 else f"多了 {money(-diff, places)}）"))
@@ -129,11 +131,26 @@ def due(w: Writer, today: date | None = None) -> list[dict[str, Any]]:
                            (item["title"], item["text"], item.get("review_id"), row["id"]))
             w.audit("update", "notifications", row["id"], row,
                     row_dict(w.conn.execute("SELECT * FROM notifications WHERE id = ?", (row["id"],)).fetchone()))
-    return pending(w.conn)
+    return pending(w.conn, today)
 
 
-def pending(conn: sqlite3.Connection) -> list[dict[str, Any]]:
-    return [row_dict(r) for r in conn.execute("SELECT * FROM notifications WHERE sent_at IS NULL ORDER BY id")]
+def _stale(row: dict[str, Any], today: date) -> bool:
+    """週報、週檢討書：那一週結束超過 STALE_AFTER 天還沒送出去就不送了（B22：以前很久沒跑，舊的週報會一次全送）。
+    月檢討書在 _wanted 就有同樣的期限。"""
+    if row["kind"] not in (WEEK, WEEK_REVIEW):
+        return False
+    try:
+        _start, end = periods.week_range(row["key"])
+    except InvalidInput:
+        return False
+    return (today - end).days > STALE_AFTER
+
+
+def pending(conn: sqlite3.Connection, today: date | None = None) -> list[dict[str, Any]]:
+    """還沒送、也還不算太舊的（太舊的留在表裡，sent_at 是空的，但不會再送）。"""
+    today = today or clock.today()
+    rows = [row_dict(r) for r in conn.execute("SELECT * FROM notifications WHERE sent_at IS NULL ORDER BY id")]
+    return [r for r in rows if not _stale(r, today)]
 
 
 def recent(conn: sqlite3.Connection, limit: int = 10) -> list[dict[str, Any]]:

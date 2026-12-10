@@ -23,6 +23,7 @@ from typing import Any
 
 from .. import clock
 from . import cardcash, periods, piggy, wallet
+from .rounding import half_up
 
 WARN_BELOW = 0.8          # 估出來的比計畫少兩成以上＝黃字提醒（多的不提醒：多出來不是壞事）
 
@@ -34,7 +35,7 @@ def compute(*, cash_total: int, unverified: int, reserved_items: list[dict[str, 
     reserved = sum(int(r["amount"]) for r in reserved_items)
     card_keep = sum(int(c["keep"]) for c in card_items)
     pool = cash_total - reserved - card_keep
-    per_day = round(max(pool, 0) / days_left) if days_left > 0 else None
+    per_day = half_up(max(pool, 0) / days_left) if days_left > 0 else None
     arrived = bool(salary and salary.get("arrived"))
     if arrived:
         basis, label = "after_salary", f"薪水 {_md(salary['date'])} 入帳後重算"

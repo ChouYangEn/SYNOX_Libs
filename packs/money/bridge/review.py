@@ -286,7 +286,7 @@ def run_ingest(book, values) -> Result:
                            code="invalid", status=400)
     dry_run = bool(yes(values.get("dry_run"), False))
     out = e["ingest"].run(conn, raw, actor=book.actor, source=source_of(book), source_ref=text_of(values, "source_ref") or None,
-                          dry_run=dry_run, command="ingest")
+                          dry_run=dry_run, command="ingest", confirm=bool(yes(values.get("confirm"), False)))
     s = out["summary"]
     head = ("試算（還沒寫進去）：" if dry_run else "") + f"這一批 {s['records']} 筆：新記 {s['new']}"
     if s["possible_duplicate"]:
@@ -338,7 +338,8 @@ COMMANDS = (
     Cmd("ingest", "一批混合紀錄（內容是一段 JSON；太長請分批）", WRITE, [
         Field("records", "紀錄（JSON）", required=True),
         Field("source_ref", "這一批的來源編號（重送不會多記）"),
-        Field("dry_run", "試算就好、先不寫進去（yes／no）")], run_ingest,
+        Field("dry_run", "試算就好、先不寫進去（yes／no）"),
+        Field("confirm", "日期 5 年多以前也照記（問過使用者、確定沒打錯年；yes／no）")], run_ingest,
         ai={"scenario": "一則訊息裡有好幾筆帳、或一張收據有很多品項要一次記下時"}, positional=1),
 )
 

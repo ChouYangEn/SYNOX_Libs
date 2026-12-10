@@ -16,6 +16,7 @@ from typing import Any
 
 from .. import clock
 from . import periods, plans
+from .rounding import half_up
 
 PURPOSE_BUCKET = {"saving": "saving", "investing": "invest", "debt": "debt", "pension": "fixed"}
 UNCATEGORIZED = "待分類"
@@ -258,9 +259,9 @@ def period_summary(conn: sqlite3.Connection, period_key: str | None = None) -> d
         "period": period.to_dict(today), "plan_source": plan["source"],
         "living": {
             "budget": budget, "spent": spent, "remaining": remaining,
-            "daily_budget": round(daily_budget), "days_left": days_left,
-            "per_day_left": round(max(remaining, 0) / days_left) if days_left else None,
-            "pace": round(effective * elapsed / period.days) if effective else 0,
+            "daily_budget": half_up(daily_budget), "days_left": days_left,
+            "per_day_left": half_up(max(remaining, 0) / days_left) if days_left else None,
+            "pace": half_up(effective * elapsed / period.days) if effective else 0,
             "stock": stock_total, "daily_spent": spent - stock_total,
             "over_days": sum(1 for d in daily if d["level"] in ("warn", "crit")),
             "uncategorized_count": len(uncategorized), "uncategorized_amount": sum(r["amount"] for r in uncategorized),
@@ -302,7 +303,7 @@ def weekday_pattern(conn: sqlite3.Connection, *, weeks: int = 8, today: date | N
     rest = sum(others) / len(others) if others else 0
     if not avg[pick] or avg[pick] < rest * 1.3:               # 沒有特別突出：不要亂講
         return None
-    return {"weekday": WEEKDAYS[pick], "avg": round(avg[pick]), "others": round(rest), "weeks": weeks}
+    return {"weekday": WEEKDAYS[pick], "avg": half_up(avg[pick]), "others": half_up(rest), "weeks": weeks}
 
 
 def text_summary(s: dict[str, Any]) -> str:

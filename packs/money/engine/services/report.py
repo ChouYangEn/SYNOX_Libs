@@ -14,6 +14,7 @@ from typing import Any
 
 from .. import clock
 from . import balances, inbox, invest, notes, periods, plans, settings, stats
+from .rounding import half_up
 
 KINDS = ("week", "month")
 KIND_NAMES = {"week": "週報", "month": "月報"}
@@ -96,7 +97,7 @@ def build(conn: sqlite3.Connection, kind: str, key: str | None = None, *, includ
     living = _living(rows)
     spent = sum(r["amount"] for r in living)
     budgets = _daily_budgets(conn, start, end)
-    budget = round(sum(budgets.values()))
+    budget = half_up(sum(budgets.values()))
     closed = end < today
     elapsed = rng["days"] if closed else max(0, (min(today, end) - start).days + 1)
 
@@ -114,7 +115,7 @@ def build(conn: sqlite3.Connection, kind: str, key: str | None = None, *, includ
             for g, amount in plan["group_budgets"].items():
                 group_budgets[g] = group_budgets.get(g, 0) + amount / p.days
     names = list(dict.fromkeys([*group_budgets, *by_group]))
-    groups = [{"name": g, "spent": by_group.get(g, 0), "budget": round(group_budgets.get(g, 0)),
+    groups = [{"name": g, "spent": by_group.get(g, 0), "budget": half_up(group_budgets.get(g, 0)),
                "share": round(by_group.get(g, 0) / spent, 3) if spent else 0,
                "previous": prev_groups.get(g, 0), "change": by_group.get(g, 0) - prev_groups.get(g, 0)}
               for g in names if by_group.get(g) or group_budgets.get(g)]
@@ -131,7 +132,7 @@ def build(conn: sqlite3.Connection, kind: str, key: str | None = None, *, includ
         if date.fromisoformat(day) > today:
             break
         st = stats.day_status(per_day.get(day, 0), daily_budget)
-        daily.append({"date": day, "total": per_day.get(day, 0), "budget": round(daily_budget), "status": st["text"],
+        daily.append({"date": day, "total": per_day.get(day, 0), "budget": half_up(daily_budget), "status": st["text"],
                       "level": st["level"]})
     levels = [d["level"] for d in daily]
 
@@ -152,8 +153,8 @@ def build(conn: sqlite3.Connection, kind: str, key: str | None = None, *, includ
         "start": start.isoformat(), "end": end.isoformat(), "closed": closed, "elapsed": elapsed,
         "living": {"spent": spent, "budget": budget, "remaining": budget - spent, "count": len(living),
                    "stock": sum(r["amount"] for r in living if r["nature"] == "stock"),
-                   "per_day": round(spent / elapsed) if elapsed else 0,
-                   "daily_budget": round(budget / rng["days"]) if budget else 0,
+                   "per_day": half_up(spent / elapsed) if elapsed else 0,
+                   "daily_budget": half_up(budget / rng["days"]) if budget else 0,
                    "uncategorized": sum(1 for r in living if r["category_id"] is None)},
         "previous": {"key": prev_key, "label": prev["label"], "spent": sum(r["amount"] for r in prev_rows),
                      "change": spent - sum(r["amount"] for r in prev_rows)},
@@ -222,7 +223,7 @@ def money(n: int | float, places: int = 0, *, signed: bool = False) -> str:
     if not places:
         return f"{n:+,}" if signed else f"{n:,}"
     sign = "+" if signed and n > 0 else ""
-    return sign + f"{Decimal(int(round(n))) / (Decimal(10) ** places):,.{places}f}"
+    return sign + f"{Decimal(int(half_up(n))) / (Decimal(10) ** places):,.{places}f}"
 
 
 def text(rep: dict[str, Any], places: int = 0) -> str:

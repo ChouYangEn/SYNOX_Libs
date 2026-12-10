@@ -17,6 +17,7 @@ from .. import clock
 from ..db import Writer, row_dict
 from ..errors import Conflict, InvalidInput, NotFound
 from . import periods, refdata, transactions as tx
+from .rounding import half_up
 
 ASSET_KINDS = ("cash", "bank", "securities", "e_wallet", "receivable", "pension")
 
@@ -155,7 +156,7 @@ def _monthly_inflow(conn: sqlite3.Connection, ids: list[int], months: int = 3) -
     total = conn.execute(f"SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE status = 'active' AND kind = 'transfer' "
                          f"AND to_account_id IN ({marks}) AND account_id NOT IN ({marks}) AND date BETWEEN ? AND ?",
                          (*ids, *ids, start.start.isoformat(), (p.start - timedelta(days=1)).isoformat())).fetchone()[0]
-    return round(total / months)
+    return half_up(total / months)
 
 
 def reserves(conn: sqlite3.Connection) -> list[dict[str, Any]]:

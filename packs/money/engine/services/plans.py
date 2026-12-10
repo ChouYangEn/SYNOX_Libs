@@ -19,7 +19,7 @@ import sqlite3
 from typing import Any
 
 from ..db import Writer, row_dict
-from ..errors import InvalidInput
+from ..errors import InvalidInput, NotFound
 from . import periods, refdata
 from .transactions import parse_amount
 
@@ -48,7 +48,8 @@ def _carry_cache(conn: sqlite3.Connection) -> dict[str, Any]:
 
 
 def rollover_carry(conn: sqlite3.Connection, bucket_id: str, period_key: str) -> int:
-    """滾存：這個用途從開始滾存的那一期，到這一期的前一期（最多往回 36 期），每一期「計畫 − 做到」加起來。
+    """滾存：這個用途從開始滾存的那一期，到這一期的前一期，每一期「計畫 − 做到」加起來（一路算到起算那一期，
+    不截斷：以前只走 36 期，三年後數字會悄悄變——B16；每一期的計畫與做到放在這條連線的快取裡）。
 
     沒用完的留下來（正的）、超過的欠下來（負的）；這一期能用的＝這一期的計畫＋這個數字。
     沒開滾存、起算的那一期壞掉或還沒到＝0。例：水電瓦斯每期撥 1,435，上期沒帳單 → 這期帶 1,435 進來，帳單 2,870 剛好用完。
@@ -60,7 +61,6 @@ def rollover_carry(conn: sqlite3.Connection, bucket_id: str, period_key: str) ->
     ck = (bucket_id, period_key)
     if ck in cache["carry"]:
         return cache["carry"][ck]
-    from ..errors import NotFound
     from . import stats                       # stats 也用 plans，這裡才引入
     try:
         start = periods.get(conn, row["rollover_from"])
@@ -70,7 +70,7 @@ def rollover_carry(conn: sqlite3.Connection, bucket_id: str, period_key: str) ->
         return 0
     chain: list[periods.Period] = []
     p = periods.shift(conn, target, -1)
-    while p.start >= start.start and len(chain) < 36:
+    while p.start >= start.start:
         chain.append(p)
         p = periods.shift(conn, p, -1)
     carry = 0
@@ -497,7 +497,7 @@ def _setaside_source(conn: sqlite3.Connection, bucket_id: str, given: str | None
     name = None
     try:
         name = envelopes._action(conn, b, 1, recurring.status(conn, period_key))["account"]
-    except Exception:                                      # 猜不出來就用預設，不要因為猜不到擋住
+    except (InvalidInput, NotFound):                       # 猜不出來就用預設，不要因為猜不到擋住；程式錯誤照樣丟出來（B17）
         name = None
     return refdata.resolve_account(conn, name or settings.get(conn, "default_account"))
 
@@ -527,7 +527,7 @@ def set_aside(w: Writer, bucket_id: str, period_key: str | None = None, *, amoun
                 from . import transactions as tx
                 try:
                     tx.delete(w, row["txn_id"])
-                except Exception:                           # 那一筆已經被刪掉了：撥額度的紀錄照樣拿掉
+                except NotFound:                            # 那一筆已經被刪掉了：撥額度的紀錄照樣拿掉（只接這一種，B17）
                     pass
             w.conn.execute("DELETE FROM bucket_setaside WHERE id = ?", (row["id"],))
             w.audit("delete", "bucket_setaside", row["id"], row, None)
@@ -609,7 +609,7 @@ def fold_bucket(w: Writer, bucket_id: str, into: str, *, add_to_parent: bool = T
     if claimed:
         set_bucket_categories(w, parent["id"], have + [c for c in claimed if c not in have])
     # 2. 建項目
-    day = 5                                                  # 沒有紀錄可參考就用 5 號（發薪日）；有就用你實際付的那天
+    day = periods.start_day(w.conn)                          # 沒有紀錄可參考就用期別起算日（B18：以前寫死 5 號）；有就用你實際付的那天
     if claimed:
         marks = ",".join("?" * len(claimed))
         last = w.conn.execute("SELECT t.date FROM transactions t JOIN categories c ON c.id = t.category_id "

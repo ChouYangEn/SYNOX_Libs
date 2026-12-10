@@ -99,6 +99,43 @@ def _text(value: Any, limit: int, field: str) -> str:
     return text
 
 
+def _clean(data: dict[str, Any]) -> None:
+    """新增與修改共用的欄位檢查（B13：以前修改只檢查金額、日期、時間、品項、備註，店家、對象、信心值照收）。"""
+    data["amount"] = parse_amount(data["amount"])
+    data["date"] = parse_date(data["date"])
+    data["time"] = parse_time(data.get("time"))
+    data["counterparty"] = _text(data.get("counterparty"), 100, "counterparty") or None
+    data["description"] = _text(data.get("description"), MAX_DESC, "desc")
+    data["merchant"] = _text(data.get("merchant"), MAX_MERCHANT, "merchant")
+    data["note"] = _text(data.get("note"), MAX_NOTE, "note")
+    c = data.get("confidence")
+    data["confidence"] = None if c in (None, "") else max(0.0, min(1.0, float(c)))
+
+
+OLD_YEARS = 5
+
+
+def check_old(conn: sqlite3.Connection, day: str, *, confirm: bool = False, field: str = "date") -> None:
+    """很久以前的日期要確認（B19）：早於今天 5 年、而且早於帳本裡最早的一筆，沒帶 confirm 就擋下來問一句。
+
+    打錯年（1950、2006）以前直接記進去；帳本本來就有那麼早的帳（搬舊帳本進來）就不用再問。"""
+    if confirm:
+        return
+    today = clock.today()
+    try:
+        limit = today.replace(year=today.year - OLD_YEARS)
+    except ValueError:                                    # 2/29
+        limit = today.replace(year=today.year - OLD_YEARS, day=28)
+    if day >= limit.isoformat():
+        return
+    first = conn.execute("SELECT MIN(date) FROM transactions WHERE status = 'active'").fetchone()[0]
+    if first and day >= first:
+        return
+    raise InvalidInput(f"日期 {day} 是 {OLD_YEARS} 年多以前，帳本裡沒有那麼早的帳",
+                       hint="年份有沒有打錯？確定是這一天的話，加上 confirm（確定）再送一次",
+                       fields={field: "很久以前"})
+
+
 def _check_rules(conn: sqlite3.Connection, data: dict[str, Any]) -> None:
     kind = data["kind"]
     if kind not in KINDS:
@@ -216,16 +253,15 @@ def create(w: Writer, *, kind: str, amount: Any, date: Any, account_id: int, tim
            for_period: str | None = None, nature: str | None = None, source: str = "cli", source_ref: str | None = None, item_idx: int = 0,
            payload_hash: str | None = None, debt_id: int | None = None) -> dict[str, Any]:
     data: dict[str, Any] = {
-        "kind": kind, "amount": parse_amount(amount), "date": parse_date(date), "time": parse_time(time),
+        "kind": kind, "amount": amount, "date": date, "time": time,
         "category_id": category_id, "account_id": account_id, "to_account_id": to_account_id, "purpose": purpose,
-        "counterparty": _text(counterparty, 100, "counterparty") or None,
-        "description": _text(description, MAX_DESC, "desc"), "merchant": _text(merchant, MAX_MERCHANT, "merchant"),
-        "note": _text(note, MAX_NOTE, "note"),
-        "confidence": None if confidence is None else max(0.0, min(1.0, float(confidence))),
+        "counterparty": counterparty, "description": description, "merchant": merchant, "note": note,
+        "confidence": confidence,
         "financed": 1 if financed else 0, "group_id": group_id,
         "currency": (currency or None) and str(currency).upper(), "foreign_amount": foreign_amount and str(foreign_amount),
         "for_period": for_period, "nature": nature, "debt_id": debt_id,
     }
+    _clean(data)
     _check_rules(w.conn, data)
     item_rows = _items(items)
     txn_id = ids.txn_id()
@@ -241,7 +277,9 @@ def create(w: Writer, *, kind: str, amount: Any, date: Any, account_id: int, tim
     return get(w.conn, txn_id)
 
 
-def update(w: Writer, txn_id: str, **changes: Any) -> dict[str, Any]:
+def update(w: Writer, txn_id: str, *, confirm: bool = False, **changes: Any) -> dict[str, Any]:
+    """改一筆（只改有給的）。跟新增同一套檢查（B13）；日期改到很久以前要 confirm（B19）；
+    轉帳改類別而沒說用途時，用途跟著新類別（B20：以前存錢改成帳戶互轉，purpose 還是 saving）。"""
     before = _snapshot(w.conn, txn_id)
     if before is None or before["status"] == "deleted":
         raise NotFound(f"找不到交易 {txn_id}")
@@ -251,11 +289,14 @@ def update(w: Writer, txn_id: str, **changes: Any) -> dict[str, Any]:
         if key not in EDITABLE:
             raise InvalidInput(f"不能改「{key}」")
         data[key] = value
-    data["amount"] = parse_amount(data["amount"])
-    data["date"] = parse_date(data["date"])
-    data["time"] = parse_time(data["time"])
-    data["description"] = _text(data["description"], MAX_DESC, "desc")
-    data["note"] = _text(data["note"], MAX_NOTE, "note")
+    _clean(data)
+    if "date" in changes and data["date"] != before["date"]:
+        check_old(w.conn, data["date"], confirm=confirm)
+    if ("category_id" in changes and "purpose" not in changes and data.get("category_id")
+            and data["category_id"] != before["category_id"] and data["kind"] == "transfer"):
+        cat = refdata.category_by_id(w.conn, data["category_id"])
+        if cat["kind"] == "transfer" and cat["transfer_purpose"]:
+            data["purpose"] = cat["transfer_purpose"]
     _check_rules(w.conn, data)
     data["updated_at"] = w.now
     w.conn.execute(f"UPDATE transactions SET {', '.join(f'{k} = ?' for k in data)} WHERE id = ?",
@@ -276,7 +317,7 @@ def delete(w: Writer, txn_id: str) -> dict[str, Any]:
         raise NotFound(f"找不到交易 {txn_id}")
     w.conn.execute("UPDATE transactions SET status = 'deleted', updated_at = ? WHERE id = ?", (w.now, txn_id))
     w.audit("delete", "transactions", txn_id, before, _snapshot(w.conn, txn_id))
-    unlink(w, txn_id)
+    release_links(w, txn_id)
     return get(w.conn, txn_id, include_deleted=True)
 
 
@@ -292,7 +333,7 @@ LINKS = (
 )
 
 
-def unlink(w: Writer, txn_id: str) -> list[tuple[str, int]]:
+def release_links(w: Writer, txn_id: str) -> list[tuple[str, int]]:
     """把指向這筆交易的連結解開（記 audit）；回解開了哪些（表, 編號）。信用卡帳單的狀態跟著重算。"""
     undone: list[tuple[str, int]] = []
     cards_touched: set[int] = set()
@@ -420,8 +461,8 @@ def query(conn: sqlite3.Connection, *, start: str | None = None, end: str | None
     if uncategorized:
         where.append("t.category_id IS NULL AND t.kind = 'expense'")
     if text:
-        where.append("(t.description LIKE ? OR t.merchant LIKE ? OR t.note LIKE ?)")
-        args.extend([f"%{text}%"] * 3)
+        where.append("(t.description LIKE ? ESCAPE '\\' OR t.merchant LIKE ? ESCAPE '\\' OR t.note LIKE ? ESCAPE '\\')")
+        args.extend([f"%{like_escape(text)}%"] * 3)
     clause = (" WHERE " + " AND ".join(where)) if where else ""
     total = conn.execute("SELECT COUNT(*) FROM transactions t LEFT JOIN categories c ON c.id = t.category_id"
                          + clause, args).fetchone()[0]
@@ -439,6 +480,11 @@ def query(conn: sqlite3.Connection, *, start: str | None = None, end: str | None
     nxt = offset + len(rows)
     return {"items": [present(r, items_by_txn.get(r["id"], [])) for r in rows], "total": total,
             "next_cursor": str(nxt) if nxt < total else None}
+
+
+def like_escape(text: str) -> str:
+    """搜尋字照字面找（B14）：%、_ 和跳脫字元本身前面加 \\，配 LIKE … ESCAPE '\\'。"""
+    return str(text).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def payload_hash(payload: dict[str, Any]) -> str:

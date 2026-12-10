@@ -44,7 +44,8 @@ def edit(w: Writer, txn_id: str, *, amount: Any = None, desc: str | None = None,
          account: str | None = None, to: str | None = None, date: str | None = None, time: str | None = None,
          merchant: str | None = None, note: str | None = None, purpose: str | None = None,
          counterparty: str | None = None, items: list | None = None, for_period: str | None = None,
-         nature: str | None = None, advance: bool | None = None) -> dict[str, Any]:
+         nature: str | None = None, advance: bool | None = None, confirm: bool = False) -> dict[str, Any]:
+    """confirm：日期改到很久以前（5 年多、比帳本最早的一筆還早）要確定沒打錯年（B19）。"""
     changes: dict[str, Any] = {"confidence": None}
     if amount is not None:
         changes["amount"] = amount
@@ -78,7 +79,7 @@ def edit(w: Writer, txn_id: str, *, amount: Any = None, desc: str | None = None,
         for key, value in _advance_changes(w, txn_id, advance).items():
             if key != "category_id" or not asked:
                 changes[key] = value
-    t = tx.update(w, txn_id, **changes)
+    t = tx.update(w, txn_id, confirm=confirm, **changes)
     if asked and changes["category_id"]:
         classify.learn(w, t)                                  # 改類別＝教它這家店歸哪裡
     return t

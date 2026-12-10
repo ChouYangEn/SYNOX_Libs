@@ -110,11 +110,11 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 
 | 名字 | 誰 | 危險 | 給 AI | 只收 | 欄位 |
 |---|---|---|---|---|---|
-| `add` | W3 | WRITE | ✓ | — | amount、category、desc、account、date、time、note、kind、to、purpose、refund、for_period、merchant、nature、counterparty、direction |
+| `add` | W3 | WRITE | ✓ | — | amount、category、desc、account、date、time、note、kind、to、purpose、refund、for_period、merchant、nature、counterparty、direction、confirm（5 年多以前的日期要 yes） |
 | `in` | W3 | WRITE | ✓ | — | 同 add |
 | `transfer` | W3 | WRITE | ✓ | — | 同 add |
 | `iou` | W3 | WRITE | — | — | 同 add |
-| `edit` | W3 | WRITE | ✓ | — | id、amount、desc、category、account、to、date、time、merchant、note、for_period、nature、counterparty、advance |
+| `edit` | W3 | WRITE | ✓ | — | id、amount、desc、category、account、to、date、time、merchant、note、for_period、nature、counterparty、advance、confirm |
 | `rm` | W3 | DANGER | — | — | id |
 | `undo` | W3 | WRITE | ✓ | — | （無） |
 | `revert` | W3 | DANGER | — | — | id |
@@ -184,7 +184,7 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `attach` | W7 | WRITE | — | id*、file* |
 | `report` | W7 | READ | ✓ | kind（week／month）、key、period、full（連明細與小日記）、review（給寫檢討用的那一包） |
 | `review_due` | W7 | **WRITE** | — | peek（yes＝只看不標送出）。會把該送的標成送出（寫 notifications 表），所以是 WRITE |
-| `ingest` | W7 | WRITE | ✓ | records*（JSON 字串）、source_ref、dry_run |
+| `ingest` | W7 | WRITE | ✓ | records*（JSON 字串）、source_ref、dry_run、confirm |
 | `month` | W6 | READ | ✓ | month |
 | `budget` | W6 | WRITE | — | amount* |
 | `cap` | W6 | WRITE | — | category*、amount* |
@@ -325,6 +325,11 @@ W6 在這裡判斷「剛建好、而且這個人有 0.3.1 的舊資料」→ 轉
 - `pack.json` 的 `agent` 區塊（SYNOX 現在會忽略、嚴格安裝也不拒）：索引一行、觸發字、手冊主題檔
   `skills/{record,categories,transfer,iou,debt,budget,review,ingest}.md`（W7 寫）。
 - 給 AI 的指令（13 個）：`add`、`in`、`transfer`、`edit`、`undo`、`list`、`show`、`summary`、`check`、`report`、`review_save`、`ingest`、`month`。
+- 主動送的文字（週報、檢討書）開頭**可以有表情符號**（📊、📝）：工具的回覆本來就給人看，SYNOX 不解析它；
+  機器要讀的是 `data`（一律沒有表情符號的欄位值）。單機版「`--json` 不含 emoji」那條規定是給它自己的 CLI 解析用的，
+  這裡刻意不搬（計畫第 4 節 B21；`tests/money/engine/test_bugfix_misc.py` 鎖住）。
+- 很久以前的日期（5 年多以前、而且比帳本最早的一筆還早）要帶 `confirm=yes`（`ingest` 是 `"confirm": true`）才記：
+  先問使用者是不是打錯年（B19）。
 
 ## 12. 跟 SYNOX 本體的對齊
 

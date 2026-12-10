@@ -15,6 +15,7 @@ import sqlite3
 from typing import Any
 
 from .. import clock
+from ..db import row_dict
 from . import refdata
 
 FOOD_RE = re.compile(r"飯|麵|便當|雞|鴨|牛|豬|魚|餐|餃|粥|蛋餅|飯糰|吐司|三明治|漢堡|披薩|pizza|滷味|咖哩|鍋|小吃|丼|"
@@ -60,6 +61,18 @@ def _learned(conn: sqlite3.Connection, text: str, cats: list[dict[str, Any]]) ->
     return (best[2], best[1]) if best else None
 
 
+def remember(w: Any, pattern: str, merchant: str, category_id: int | None) -> None:
+    """記住「這家店＝這個類別」（merchant_aliases）。一律記 audit，撤銷那一批時學到的也一起還原（B24）。"""
+    before = row_dict(w.conn.execute("SELECT * FROM merchant_aliases WHERE pattern = ?", (pattern,)).fetchone())
+    if before and (before["merchant"], before["category_id"]) == (merchant, category_id):
+        return
+    w.conn.execute("INSERT INTO merchant_aliases (pattern, merchant, category_id, created_at) VALUES (?,?,?,?) "
+                   "ON CONFLICT(pattern) DO UPDATE SET merchant = excluded.merchant, category_id = excluded.category_id",
+                   (pattern, merchant, category_id, w.now))
+    after = row_dict(w.conn.execute("SELECT * FROM merchant_aliases WHERE pattern = ?", (pattern,)).fetchone())
+    w.audit("update" if before else "create", "merchant_aliases", after["id"], before, after)
+
+
 def learn(w: Any, txn: dict[str, Any]) -> bool:
     """你把一筆改成某個類別：記住「這家店」＝這個類別，下次同一家店自己歸過去（聊天助理、網站、CLI 都算）。
 
@@ -76,9 +89,7 @@ def learn(w: Any, txn: dict[str, Any]) -> bool:
         key = cards.merchant_key(text)             # 帳單上的店名與你寫的名字各學一份，之後哪一種寫法都認得
         if len(key) < 2 or labels.is_filler(text, cat["name"]):
             continue
-        w.conn.execute("INSERT INTO merchant_aliases (pattern, merchant, category_id, created_at) VALUES (?,?,?,?) "
-                       "ON CONFLICT(pattern) DO UPDATE SET merchant = excluded.merchant, category_id = excluded.category_id",
-                       (key, text, cat["id"], w.now))
+        remember(w, key, text, cat["id"])
         learned = True
     return learned
 

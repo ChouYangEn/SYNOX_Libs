@@ -24,6 +24,7 @@ from ..db import Writer, row_dict
 from ..errors import InvalidInput
 from . import (balances, bench, books, cardcash, invest, periods, plans, quotes, refdata, settings,
                                 stats, trades, views, wallet)
+from .rounding import half_up
 
 BUCKET_OF_LAYER = {"invest": "invest", "trading": "trading"}
 HISTORY_KEEP = 12
@@ -226,7 +227,7 @@ def _series(conn: sqlite3.Connection, layer: str, flows: list[tuple[str, int]], 
         while ri < len(results) and results[ri][0] <= pt.isoformat():
             result = results[ri][1]
             ri += 1
-        out.append({"date": pt.isoformat(), "put_in": put_in, "bench": round(pot.at(pt)), "actual": put_in + result})
+        out.append({"date": pt.isoformat(), "put_in": put_in, "bench": half_up(pot.at(pt)), "actual": put_in + result})
     return out[-61:]
 
 
@@ -333,7 +334,7 @@ def symbol_compare(conn: sqlite3.Connection, layer: str, *, use_quotes: bool = F
             continue
         mine = book is None or pos.book_id == book["id"]      # 還在場上的算給最後動到它的那一倉
         q = prices.get((pos.symbol or "").upper())
-        remaining = 0 if not mine else (round(pos.shares * q["price"] * pos.multiplier) if q and pos.shares > 0
+        remaining = 0 if not mine else (half_up(pos.shares * q["price"] * pos.multiplier) if q and pos.shares > 0
                                         else (pos.cost if pos.shares > 0 else -pos.cost if pos.shares < 0 else 0))
         m = merged.setdefault(key, {"symbol": pos.symbol, "name": pos.name, "shares": 0, "remaining": 0, "last_date": "", "priced_at": None})
         m["shares"] += pos.shares if mine else 0

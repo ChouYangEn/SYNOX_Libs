@@ -583,6 +583,7 @@ IngestPayload = model(
     "IngestPayload",
     OS("source", "telegram、web、cli…；不填照呼叫的人"),
     OS("source_ref", "同一則訊息永遠給同一個值（例 chat:<對話>:<訊息>），重送才不會重複", max_length=200),
+    B("confirm", False, "日期是 5 年多以前、而且比帳本最早的一筆還早時要寫 true（問過使用者、確定沒打錯年）"),
     F("records", "list", item=_record, min_length=1, max_length=200),
 )
 

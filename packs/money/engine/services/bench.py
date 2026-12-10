@@ -17,6 +17,7 @@ from typing import Any, Iterable
 
 from .. import clock
 from . import settings
+from .rounding import half_up
 
 RATE_DEFAULT, LOW_DEFAULT, SYMBOL_DEFAULT = 0.20, 0.10, ""          # 基準不預設代號（名字自己填），只給年率
 YEARS = (1, 3, 5)                       # 藍圖只算到 5 年（再往後的數字太不確定，列出來沒有意義）
@@ -73,7 +74,7 @@ def compare(flows: Iterable[tuple[str, int]], remaining: int, rate: float, today
         d = date.fromisoformat(day[:10])
         first = first or d
         pot.move(d, amount)
-    shadow = round(pot.at(today))
+    shadow = half_up(pot.at(today))
     actual_gain = remaining + pot.taken - pot.put_in
     shadow_gain = shadow + pot.taken - pot.put_in
     return {"put_in": pot.put_in, "taken": pot.taken, "remaining": remaining, "shadow": shadow,
@@ -88,7 +89,7 @@ def blueprint(now: int, monthly: int, rate: float, low: float) -> list[dict[str,
         n = years * 12
         grown = now * (1 + r) ** years
         added = monthly * (((1 + i) ** n - 1) / i if i else n)
-        return round(grown + added)
+        return half_up(grown + added)
     return [{"years": y, "put_in": now + monthly * 12 * y, "bench": fv(rate, y), "low": fv(low, y)} for y in YEARS]
 
 
@@ -100,6 +101,6 @@ def red_line(now: int, monthly: int, rate: float, start: date | None = None, mon
     for m in range(0, months + 1):
         y, mo = divmod(start.month - 1 + m, 12)
         day = start if m == 0 else date(start.year + y, mo + 1, 1)      # 第一點是今天（從現在的金額出發）
-        out.append({"date": day.isoformat(), "value": round(v)})
+        out.append({"date": day.isoformat(), "value": half_up(v)})
         v = v * (1 + i) + monthly
     return out

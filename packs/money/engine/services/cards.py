@@ -455,9 +455,8 @@ def _learn_alias(w: Writer, line_desc: str, txn: dict) -> None:
     merchant = txn["merchant"] or txn["desc"]
     if not key or not merchant or similarity(key, merchant_key(merchant)) >= 0.5:
         return
-    w.conn.execute("INSERT INTO merchant_aliases (pattern, merchant, category_id, created_at) VALUES (?,?,?,?) "
-                   "ON CONFLICT(pattern) DO UPDATE SET merchant = excluded.merchant, category_id = excluded.category_id",
-                   (key, merchant, txn["category_id"], w.now))
+    from . import classify
+    classify.remember(w, key, merchant, txn["category_id"])          # 記 audit（B24）
 
 
 def match(w: Writer, line_id: int, txn_id: str) -> dict[str, Any]:

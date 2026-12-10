@@ -54,7 +54,8 @@ def txn_fields():
             Field("merchant", "店家"),
             Field("nature", "長期用（stock）"),
             Field("counterparty", "對象（借給誰／欠誰）"),
-            Field("direction", "代墊與欠款的方向：lend／owe／collect／repay")]
+            Field("direction", "代墊與欠款的方向：lend／owe／collect／repay"),
+            Field("confirm", "確定日期沒打錯（5 年多以前的日期要 yes）")]
 
 
 def edit_fields():
@@ -71,7 +72,8 @@ def edit_fields():
             Field("for_period", "算哪一期（- 拿掉）"),
             Field("nature", "長期用（stock；- 拿掉）"),
             Field("counterparty", "對象"),
-            Field("advance", "切成代墊（yes）或切回花錢（no）")]
+            Field("advance", "切成代墊（yes）或切回花錢（no）"),
+            Field("confirm", "確定日期沒打錯（改到 5 年多以前要 yes）")]
 
 
 # ── 小工具：字串 → 引擎要的值 ────────────────────────────────────────────────────
@@ -217,7 +219,8 @@ def _record_text(book, out):
 def _add_as(default_kind, command):
     def run(book, values):
         _kind, rec = _record(book, values, default_kind)
-        out = ingest.run(book.conn, {"records": [rec]}, actor=book.actor, source=SOURCE, command=command)
+        confirm = bool(_get(values, "confirm") and _yes(_get(values, "confirm"), "confirm"))
+        out = ingest.run(book.conn, {"records": [rec]}, actor=book.actor, source=SOURCE, command=command, confirm=confirm)
         out["write_seq"] = _seq(book)
         warnings = list(out.get("warnings") or [])
         return Result(data=out, text=_record_text(book, out), warnings=warnings)
@@ -256,10 +259,11 @@ def run_edit(book, values):
             changes[key] = _get(values, key)
     if _get(values, "advance"):
         changes["advance"] = _yes(_get(values, "advance"), "advance")
+    confirm = bool(_get(values, "confirm") and _yes(_get(values, "confirm"), "confirm"))
     if not changes:
         raise InvalidInput("要改什麼？", hint="例：/money_edit <編號> amount=150 category=晚餐", fields={"id": "沒有要改的"})
     with _write(book, "edit") as w:
-        t = editing.edit(w, txn_id, **changes)
+        t = editing.edit(w, txn_id, confirm=confirm, **changes)
         batch_id = w.batch_id if w.changes else None
     t = tx.get(book.conn, txn_id, include_deleted=True)
     return Result(data={"txn": t, "batch_id": batch_id, "write_seq": _seq(book)}, text=f"✏️ 改好了：{line(book, t)}")

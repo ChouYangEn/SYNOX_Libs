@@ -180,14 +180,15 @@ def test_a_corrupt_stored_start_period_acts_like_rollover_off(conn):
     assert plans.rollover_carry(conn, "extra1", "2037-10") == 0
 
 
-def test_only_the_last_36_periods_before_this_one_count(conn):
-    """起算期很久以前：看的是這一期往回 36 期（不是從起算期往後數再取最後 36，那樣近期的帳根本沒扣到）。"""
+def test_every_period_back_to_the_start_counts(conn):
+    """起算期很久以前：從起算期一路算到上一期，不再只看往回 36 期（計畫第 4 節 B16：三年後數字會悄悄變）。
+    近期的帳一樣要扣到。"""
     with db.write(conn) as w:
         plans.set_plan(w, "2031-01", buckets={"extra1": 1000})
         plans.set_bucket(w, "extra1", rollover=True, rollover_from="2031-01")
         plans.set_bucket_categories(w, "extra1", ["瓦斯"])
     _bill(conn, 400, "2037-09-20", category="瓦斯")
-    assert plans.rollover_carry(conn, "extra1", "2037-10") == 35 * 1000 + (1500 - 400)     # 9 月的計畫是 fixture 設的 1,500
+    assert plans.rollover_carry(conn, "extra1", "2037-10") == 80 * 1000 + (1500 - 400)     # 2031-01～2037-08 共 80 期；9 月的計畫是 fixture 設的 1,500
 
 
 def test_period_start_day_16_still_walks_every_period(conn):

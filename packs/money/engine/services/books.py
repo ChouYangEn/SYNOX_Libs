@@ -14,13 +14,14 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from typing import Any
 
 from .. import clock
 from ..db import Writer, row_dict
 from ..errors import InvalidInput, NotFound
 from . import periods, refdata, settings, trades
+from .rounding import half_up
 from .transactions import parse_amount, parse_date
 
 LAYERS = {"invest": "投資", "trading": "資金操盤"}
@@ -194,8 +195,7 @@ def update(w: Writer, ref: Any, **fields: Any) -> dict[str, Any]:
 
 def _tithe_of(result: int | None, rate: float) -> int:
     """捐贈＝賺的 × 比例，四捨五入到元（Python 的 round 是銀行家捨入：116.5 會變 116，錢不能這樣算）。"""
-    value = Decimal(max(int(result or 0), 0)) * Decimal(str(rate))
-    return int(value.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return half_up(Decimal(max(int(result or 0), 0)) * Decimal(str(rate)))
 
 
 def close(w: Writer, ref: Any, *, day: str | None = None) -> dict[str, Any]:

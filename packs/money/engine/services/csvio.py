@@ -21,6 +21,7 @@ from typing import Any
 
 from ..errors import InvalidInput, LedgerError, NotFound
 from . import refdata, transactions as tx
+from .rounding import half_up
 
 COLUMNS = ["date", "time", "type", "amount", "category", "account", "to_account", "description", "merchant", "note", "id"]
 ALIASES = {"日期": "date", "時間": "time", "類型": "type", "收支": "type", "金額": "amount", "類別": "category",
@@ -125,7 +126,7 @@ def record(conn: sqlite3.Connection, row: dict[str, str], line: int) -> dict[str
                            fields={f"row{line}.type": row.get("type", "")})
     text = row.get("amount", "").replace(",", "").replace("NT$", "").replace("$", "").strip()
     try:
-        amount = int(text) if text and "." not in text else int(round(float(text)))
+        amount = int(text) if text and "." not in text else int(half_up(float(text)))
     except ValueError:
         raise InvalidInput(f"第 {line} 列：金額「{row.get('amount')}」不是數字", fields={f"row{line}.amount": "整數元"}) from None
     rec: dict[str, Any] = {"type": kind, "date": row["date"].replace("/", "-"), "desc": row.get("description", "")[:200]}
@@ -173,7 +174,7 @@ def import_csv(conn: sqlite3.Connection, path: str | Path, *, actor: str, source
         chunk = records[start:start + CHUNK]
         try:
             out = ingest.run(conn, {"records": chunk}, actor=actor, source="csv", source_ref=f"csv:{digest}:{n}",
-                             dry_run=dry_run, command="money import_csv")
+                             dry_run=dry_run, command="money import_csv", confirm=True)   # 匯入檔案是你自己選的：舊的月份不用一筆一筆確認
         except LedgerError as e:
             e.message = f"CSV 第 {start + 2} 列起的這一批：{e.message}"
             raise

@@ -542,6 +542,8 @@ def _iou(w: Writer, rec: IouRecord, index: int, source: str, ref: str | None,
     return res
 
 
+DATED = ("expense", "income", "transfer", "installment_purchase", "iou")       # 會記成一筆交易的（日期要看是不是很久以前）
+
 HANDLERS: dict[str, Callable[..., dict[str, Any]]] = {
     "expense": _expense, "income": _income, "transfer": _transfer, "day_note": _day_note,
     "card_statement": _card_statement, "installment_purchase": _installment_purchase, "balance": _balance, "bill": _bill,
@@ -558,8 +560,10 @@ def _prefixed(err: LedgerError, index: int) -> LedgerError:
 
 def run(conn: db.Connection, text_or_obj: str | dict | list, *, actor: str = "cli", source: str | None = None,
         source_ref: str | None = None, dry_run: bool = False, command: str = "ingest",
-        replace: bool = False) -> dict[str, Any]:
+        replace: bool = False, confirm: bool = False) -> dict[str, Any]:
+    """confirm（或這一批的 "confirm": true）：很久以前的日期確定沒打錯（B19，見 transactions.check_old）。"""
     payload = parse(text_or_obj)
+    confirm = bool(confirm or payload.confirm)
     src = payload.source or source or (actor.split(":", 1)[0] if ":" in actor else actor)
     ref = payload.source_ref or source_ref
     results: list[dict[str, Any]] = []
@@ -568,6 +572,8 @@ def run(conn: db.Connection, text_or_obj: str | dict | list, *, actor: str = "cl
         for index, rec in enumerate(payload.records):
             try:
                 handler = HANDLERS[rec.type]
+                if rec.type in DATED:
+                    tx.check_old(w.conn, tx.parse_date(rec.date), confirm=confirm)
                 res = handler(w, rec, index, src, ref, replace)
             except LedgerError as e:
                 raise _prefixed(e, index) from None
