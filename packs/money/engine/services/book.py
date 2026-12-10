@@ -72,12 +72,27 @@ def archive(conn: sqlite3.Connection, reason: str) -> Path:
     return _copy(conn, archive_dir() / f"ledger-{_stamp()}-{safe}.db")
 
 
-def export_to(conn: sqlite3.Connection, dest: Path | str) -> dict[str, Any]:
-    dest = paths.confined(dest)                               # 只能寫在這本帳的檔案資料夾裡
-    if dest.is_dir() or not dest.suffix:                      # 給的是資料夾（沒有副檔名）：自己取名
+def relative(path: Path | str) -> str:
+    """檔案資料夾裡的位置（給人看、給指令再用；不給完整的資料夾位置：隔離規則 9）。"""
+    full = Path(path).resolve()
+    try:
+        return full.relative_to(paths.files_root()).as_posix()
+    except ValueError:
+        return full.name
+
+
+def export_to(conn: sqlite3.Connection, dest: Path | str | None = None) -> dict[str, Any]:
+    """整本複製成一個 .db（搬家、換電腦用這個；畫面下載的 CSV 只是給人看的，匯不回來）。
+    dest 不給＝檔案資料夾的 exports/；給的是資料夾（沒有副檔名）就在裡面自己取名。"""
+    dest = paths.confined(dest, default=paths.files_root() / "exports")   # 只能寫在這本帳的檔案資料夾裡
+    if dest.is_dir() or not dest.suffix:
         dest = dest / f"記帳-{_stamp()}.db"
+    if dest.suffix.lower() != ".db":
+        raise InvalidInput("整本帳的檔名要是 .db 結尾", fields={"file": dest.name})
+    if dest.exists():
+        raise Conflict(f"已經有 {dest.name} 了", hint="換一個檔名，或不給檔名讓它自己取")
     _copy(conn, dest)
-    return {"path": str(dest), "bytes": dest.stat().st_size, **describe(conn)}
+    return {"path": str(dest), "file": relative(dest), "bytes": dest.stat().st_size, **describe(conn)}
 
 
 def _replace(conn: sqlite3.Connection, source_path: Path) -> None:
@@ -107,31 +122,50 @@ def check_file(path: Path | str) -> dict[str, Any]:
     try:
         probe = sqlite3.connect(str(staged))
         try:
+            probe.execute("PRAGMA schema_version").fetchone()               # 壞檔在這裡就會丟 DatabaseError
             tables = {r[0] for r in probe.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             version = probe.execute("PRAGMA user_version").fetchone()[0]
         finally:
             probe.close()
     except sqlite3.DatabaseError:
+        shutil.rmtree(staged.parent, ignore_errors=True)
         raise InvalidInput("這個檔壞掉了，打不開") from None
-    missing = REQUIRED_TABLES - tables
-    if missing:
-        raise InvalidInput("這不是記帳工具的帳本（少了 " + "、".join(sorted(missing)) + "）")
-    if version > len(db.MIGRATIONS):
-        raise Conflict("這本帳是比較新的版本做的，先把這台電腦的記帳工具更新再匯入")
-    book = db.connect(staged)                                 # 舊版的帳本在這裡補上新的資料表
     try:
-        summary = describe(book)
-    finally:
-        book.close()
-    return {**summary, "staged": str(staged)}
+        missing = REQUIRED_TABLES - tables
+        if missing:
+            raise InvalidInput("這不是記帳工具的帳本（少了 " + "、".join(sorted(missing)) + "）")
+        if version > len(db.MIGRATIONS):
+            raise Conflict("這本帳是比較新的版本做的，先把這台電腦的記帳工具更新再匯入")
+        book = db.connect(staged)                             # 舊版的帳本在這裡補上新的資料表
+        try:
+            summary = describe(book)
+        finally:
+            book.close()
+    except BaseException:
+        shutil.rmtree(staged.parent, ignore_errors=True)
+        raise
+    return {**summary, "from_schema": version, "staged": str(staged)}
+
+
+def preview(conn: sqlite3.Connection, path: Path | str) -> dict[str, Any]:
+    """先檢查不換（dry run）：那個檔是不是帳本、有幾筆、從哪天到哪天，跟現在這本比一比。什麼都不動。"""
+    source = paths.confined(path)                             # 只能讀這本帳的檔案資料夾裡的檔
+    checked = check_file(source)
+    shutil.rmtree(Path(checked["staged"]).parent, ignore_errors=True)
+    incoming = {k: checked[k] for k in ("schema", "transactions", "first_date", "last_date", "from_schema")}
+    return {"file": relative(source), "incoming": incoming, "current": describe(conn), "dry_run": True}
 
 
 def import_from(conn: sqlite3.Connection, path: Path | str) -> dict[str, Any]:
-    checked = check_file(paths.confined(path))               # 只能讀這本帳的檔案資料夾裡的檔
-    archived = archive(conn, "before-import")
-    _replace(conn, Path(checked["staged"]))
-    shutil.rmtree(Path(checked["staged"]).parent, ignore_errors=True)
-    return {"archived": str(archived), **describe(conn)}
+    """整本換成那個檔（現在這本先封存到 archive/，要回去就再匯入封存的那個檔）。"""
+    source = paths.confined(path)                             # 只能讀這本帳的檔案資料夾裡的檔
+    checked = check_file(source)
+    try:
+        archived = archive(conn, "before-import")
+        _replace(conn, Path(checked["staged"]))
+    finally:
+        shutil.rmtree(Path(checked["staged"]).parent, ignore_errors=True)
+    return {"file": relative(source), "archived": str(archived), "archived_file": relative(archived), **describe(conn)}
 
 
 def replace_with_seed(conn: sqlite3.Connection, seed: Any = None) -> None:

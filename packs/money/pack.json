@@ -23,7 +23,7 @@
     "account": ["human", "remote"], "setting": ["human", "remote"], "feature_on": ["human", "remote"],
     "init": ["human", "remote"], "pbook": ["human", "remote"], "pbook_close": ["human", "remote"],
     "piggy_hide": ["human", "remote"], "piggy_set": ["human", "remote"],
-    "book_new": ["human"]
+    "book_new": ["human"], "book_import": ["human"]
   },
   "agent": {
     "index": "記一筆支出收入或轉帳、看這期還能花多少、查最近的帳、寫週月檢討",
@@ -57,7 +57,8 @@
         "fixed": "WRITE", "group": "WRITE", "cat_add": "WRITE", "account": "WRITE", "setting": "WRITE",
         "feature_on": "WRITE", "init": "WRITE", "book_new": "DANGER", "review_apply": "WRITE",
         "review_reply": "WRITE", "review_save": "WRITE", "trade_add": "WRITE", "trade_rm": "WRITE", "pbook": "WRITE",
-        "pbook_close": "WRITE", "piggy_hide": "WRITE", "piggy_set": "WRITE", "count": "WRITE", "price_push": "WRITE"
+        "pbook_close": "WRITE", "piggy_hide": "WRITE", "piggy_set": "WRITE", "count": "WRITE", "price_push": "WRITE",
+        "book_import": "DANGER"
       },
       "exports": ["book", "entries_csv"],
       "remote": true

@@ -66,7 +66,7 @@ export const ROUTES = [
   { method: "POST", path: "/api/init", act: "init" },
   { method: "POST", path: "/api/book/new", act: "book_new" },
   { method: "GET", path: "/api/book/export", download: "book" },
-  { method: "POST", path: "/api/book/import", none: "這一版還不能從畫面匯入整本帳：把檔放進自己的檔案資料夾，再用指令匯入。" },
+  { method: "POST", path: "/api/book/import", act: "book_import" },      // 畫面不能上傳：檔案先放進自己的檔案資料夾，這裡給檔名
   { method: "GET", path: "/api/entries.csv", download: "entries_csv" },
 
   // 檢討（W7）

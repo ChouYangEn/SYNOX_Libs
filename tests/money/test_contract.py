@@ -60,7 +60,7 @@ def test_manifest_is_accepted_by_strict_install_check():
     app = m.web["app"]
     assert app["remote"] is True and app["kit"] == 1
     assert len(app["actions"]) <= synox_manifest.APP_MAX_NAMES and len(app["reads"]) <= synox_manifest.APP_MAX_NAMES
-    assert {n for n, e in app["actions"].items() if e == "danger"} == {"rm", "revert", "book_new"}
+    assert {n for n, e in app["actions"].items() if e == "danger"} == {"rm", "revert", "book_new", "book_import"}   # book_import：0.6.0 加的（G02）
 
 
 def test_summary_tells_the_truth_about_encryption():

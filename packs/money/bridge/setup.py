@@ -611,6 +611,59 @@ def run_book_new(book, values):
     return Result(data=data, text=f"開了一本新的空帳本；原本那本封存成 {archived}（在你自己的資料夾）")
 
 
+def _when(d) -> str:
+    return f"{d['first_date']}～{d['last_date']}" if d.get("transactions") else "空的"
+
+
+def run_book_export(book, values):
+    """整本帳存成 .db（搬家、換電腦用），或一個月的 CSV（給人看、給試算表用）；都放在自己檔案資料夾的 exports/。"""
+    from ..engine.services import csvio
+    kind = (text(values, "kind") or "book").lower()
+    name = text(values, "file")
+    if kind in ("book", "db", "整本"):
+        r = book_svc.export_to(book.conn, ("exports/" + name if name and "/" not in name else name) or None)
+        data = {"kind": "book", "file": r["file"], "bytes": r["bytes"], "transactions": r["transactions"]}
+        return Result(data=data, text=f"整本帳存好了：{r['file']}（{r['transactions']} 筆，{_when(r)}）。"
+                      f"換電腦時把這個檔放進新電腦自己的檔案資料夾，再打 /money_book_import {r['file']}")
+    if kind in ("month", "csv", "月"):
+        period = text(values, "period") or periods.current(book.conn).key
+        target = periods.get(book.conn, period)
+        out_name = name or f"記帳-{target.key}.csv"
+        r = csvio.export_month(book.conn, target.key, out_name if "/" in out_name else "exports/" + out_name)
+        rel = book_svc.relative(r["path"])
+        data = {"kind": "month", "file": rel, "rows": r["rows"], "month": r["month"], "totals": r["totals"]}
+        return Result(data=data, text=f"{target.key} 的帳存成 CSV 了：{rel}（{r['rows']} 筆）。"
+                      "CSV 是給你看、給試算表用的；要搬家用 kind=book（.db）")
+    raise refuse("kind 要寫 book（整本 .db）或 month（一個月的 CSV）")
+
+
+def describe_book_import(book, values):
+    n = book_svc.describe(book.conn)["transactions"]
+    if yes_no(text(values, "dry_run"), "dry_run"):
+        return f"只檢查「{text(values, 'file') or ''}」，不換帳本"
+    return f"用「{text(values, 'file') or ''}」整本換掉現在這本帳（{n} 筆）：現在這本會先封存在你自己的資料夾，不會刪掉。"
+
+
+def run_book_import(book, values):
+    """從自己檔案資料夾裡的 .db 換上整本帳（先 dry_run=yes 看一下）；換之前現在這本先封存。"""
+    name = text(values, "file")
+    if not name:
+        raise refuse("要寫檔名（放在自己的檔案資料夾裡，例如 exports/記帳-20300115-093000.db）")
+    if yes_no(text(values, "dry_run"), "dry_run"):
+        r = book_svc.preview(book.conn, name)
+        inc, cur = r["incoming"], r["current"]
+        older = "（舊版的帳本，換上時會自動升級）" if inc["from_schema"] < inc["schema"] else ""
+        data = {**r, "write_seq": db.write_seq(book.conn), "batch_id": None}
+        return Result(data=data, text=f"檢查好了（還沒換）：{r['file']} 有 {inc['transactions']} 筆（{_when(inc)}）{older}；"
+                      f"現在這本有 {cur['transactions']} 筆（{_when(cur)}）。要換就再打一次、不要 dry_run")
+    r = book_svc.import_from(book.conn, name)
+    data = {"file": r["file"], "archived": r["archived_file"], "transactions": r["transactions"],
+            "first_date": r["first_date"], "last_date": r["last_date"], "batch_id": None,
+            "write_seq": db.write_seq(book.conn)}
+    return Result(data=data, text=f"換好了：現在這本是 {r['file']} 的內容（{r['transactions']} 筆，{_when(r)}）。"
+                  f"原本那本封存成 {r['archived_file']}，要回去就匯入那個檔")
+
+
 COMMANDS = (
     Cmd("group", "加一個大類（不給 id；一群細項共用的上限），或改一個：名字、哪一格、圖示、停用", WRITE, [
         Field("id", "哪一個（編號或名字；不給＝新增）"),
@@ -655,6 +708,14 @@ COMMANDS = (
     Cmd("book_new", "開一本新的空帳本（現在這本先封存在自己的資料夾）", DANGER, [
         Field("confirm", f"確認的字（打「{CONFIRM}」）")], run_book_new, positional=1, app=True,
         describe=describe_book_new),
+    Cmd("book_import", "從自己檔案資料夾裡的 .db 換上整本帳（先 dry_run=yes 看一下；現在這本先封存）", DANGER, [
+        Field("file", "檔名（自己檔案資料夾裡的 .db）", required=True),
+        Field("dry_run", "只檢查、不換（yes／no）")], run_book_import, positional=1, app=True,
+        describe=describe_book_import),
+    Cmd("book_export", "把整本帳存成 .db（搬家用），或一個月存成 CSV；放在自己檔案資料夾的 exports/", WRITE, [
+        Field("kind", "book＝整本 .db（預設）、month＝一個月的 CSV"),
+        Field("period", "哪一期（month 才要；預設這一期）"),
+        Field("file", "檔名（可以不給）")], run_book_export, positional=1),
 )
 
 READS = frozen({"setup": read_setup, "features": read_features, "book_info": read_book})

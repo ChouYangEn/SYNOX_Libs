@@ -149,6 +149,7 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `piggy_set` | W8 | WRITE | — | human、remote | bench_rate、bench_low、tithe_rate、month_max_loss、bench_name（基準叫什麼；- 清掉） |
 | `count` | W8 | WRITE | — | — | account、symbol、shares、as_of、note |
 | `price_push` | W8 | WRITE | — | — | prices、at、source |
+| `book_import` | 0.6.0 | DANGER | — | human | file*、dry_run。從自己檔案資料夾裡的 .db 換上整本帳；現在這本先封存到 `book/archive/`。畫面不能上傳檔案，所以畫面也是給檔名 |
 
 「只收」＝`pack.json` 的 `callers`（SYNOX 在執行時檢查）：畫面專用的設定類指令只收你本人（human）與手機入口（remote）；
 危險的只收 human（手機入口本來就不能做危險動作）。
@@ -161,7 +162,7 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 
 | 名字 | 誰 | 內容 |
 |---|---|---|
-| `book` | W5 | 整本帳，**只能是 CSV**（SYNOX 的匯出只收 CSV）：欄位 `table`、`data`，每一列是「表名＋那一列的 JSON」（`kit.csv_bytes`）。個人版下載前 SYNOX 會提醒沒有加密；伺服器版 SYNOX 不給匯出 |
+| `book` | W5 | 整本帳，**只能是 CSV**（SYNOX 的匯出只收 CSV）：欄位 `table`、`data`，每一列是「表名＋那一列的 JSON」（`kit.csv_bytes`）。**只是給人看的、匯不回來**；搬家用 `book_export`（.db）＋`book_import`。個人版下載前 SYNOX 會提醒沒有加密；伺服器版 SYNOX 不給匯出 |
 | `entries_csv` | W6 | 照篩選的帳目 CSV（一定用 `kit.csv_bytes`） |
 
 ### 只有指令（不是畫面動作）
@@ -192,6 +193,7 @@ WEB_ROUTES = frozen({"summary": fn(book) -> dict})          # 只有 compat
 | `cat_rm` | W6 | WRITE | — | name* |
 | `template` | W6 | WRITE | — | name |
 | `import_csv` | W6 | WRITE | — | file*、dry_run |
+| `book_export` | 0.6.0 | WRITE | — | kind（book＝整本 .db，預設；month＝一個月的 CSV）、period、file。寫到自己檔案資料夾的 `exports/`；回的是檔案資料夾裡的位置，不給完整路徑 |
 | `review_run` | 0.5.0 | WRITE | — | kind（week／month；不給＝把該寫的都寫）、key。請接上的「寫檢討的提供者」寫；沒有提供者回 `llm_unavailable`、什麼都不寫 |
 | `import_statement` | 0.5.0 | WRITE | — | file*、format（描述檔 id；不給＝照表頭自己認，剛好一份對得上才用）、account、book、close、dry_run。撲滿只支援整數幣別（跟 piggy 同一個守門） |
 | `formats` | 0.5.0 | READ | — | （無）列出能用的描述檔（內建＋自己的）與壞掉的（每一個問題） |
@@ -338,8 +340,9 @@ W6 在這裡判斷「剛建好、而且這個人有 0.3.1 的舊資料」→ 轉
   沒有這個功能的舊 SYNOX 載不起來（`pack.py` 用相對 import）。
 - `tests/money/conftest.py` 的 `load_money()` 用標準的套件載入方式模擬（快）；`test_contract.py` 最後一條用真的 SYNOX loader 載一次。
 - `requires.synox` 現在寫 `>=0.2`：多檔工具支援（`python.package`）已在 SYNOX 的開發線，但還沒有發佈的版本號（SYNOX 仍是 0.2.0）。SYNOX 發佈含它的那一版之後，改成那一版。
-- SYNOX 一個畫面最多 40 個讀、40 個動作、10 個匯出（`manifest.APP_MAX_NAMES`）：現在是 27 個讀、39 個動作、2 個匯出。
-  要再加動作，先想能不能併進現有的（「沒給 id＝新增」那種）。
+- SYNOX 一個畫面最多 40 個讀、40 個動作、10 個匯出（`manifest.APP_MAX_NAMES`）：現在是 27 個讀、**40 個動作（滿了）**、2 個匯出。
+  最後一格給了 `book_import`（0.6.0）。**之後畫面要的新動作一律併進既有指令的 `op=`／`do=` 欄位**（例：`pbook op=move`、`piggy_set op=mark`），
+  不再加新名字；真的要新的動作名，得先請 SYNOX 放寬上限（寫在 PR 說明）。
 
 ## 13. 測試
 

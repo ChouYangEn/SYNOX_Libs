@@ -1,7 +1,7 @@
 // 設定：東西長什麼樣——類別三層（用途 → 大類 → 細項：加、改名、換圖示、搬、停用、哪些類別算進哪一格）、帳戶、
 // 帳本設定（幣別、起算日、時差、提醒）、選配功能、帳本。數字（每一格多少錢、上限、固定項目）在「規劃」。
 // 每張卡右上角有 ⓘ：一句白話說這張卡在做什麼。
-// 從原本的畫面原樣搬來（記帳 0.4.0，W5）；改的：系統用的類別也可以改名、帳本卡改成 SYNOX 的下載（從檔案匯入這一版沒有）、
+// 從原本的畫面原樣搬來（記帳 0.4.0，W5）；改的：系統用的類別也可以改名、帳本卡改成 SYNOX 的下載（從檔案換上整本：0.6.0 起給檔名，畫面不能上傳）、
 // 多了「帳本設定」「選配功能」兩張卡、去掉個人用語。
 import { api, download, errorText } from "../api.js";
 import { count, h, num, setDecimals } from "../dom.js";
@@ -477,6 +477,33 @@ function bookCard(app, b) {
   const save = async () => {
     try { await download("book"); } catch (e) { app.toast(errorText(e)); }
   };
+  // 從檔案換上整本帳（book_import）：畫面不能上傳，所以是給「自己檔案資料夾裡」的檔名；先檢查、再換。
+  const fileBox = h("input", { placeholder: "例：exports/記帳-20300115-093000.db", "aria-label": "檔名" });
+  const report = h("p", { class: "muted small", "aria-live": "polite" });
+  const tryImport = async (dry) => {
+    const name = fileBox.value.trim();
+    if (!name) { app.toast("先寫檔名（放在你自己的檔案資料夾裡的 .db）"); fileBox.focus(); return; }
+    try {
+      const r = await api("/api/book/import", { method: "POST", body: { file: name, dry_run: dry ? "yes" : "no" } });
+      if (dry) {
+        const inc = r.incoming || {};
+        const cur = r.current || {};
+        report.textContent = `檢查好了（還沒換）：這個檔有 ${count(inc.transactions || 0)} 筆`
+          + (inc.transactions ? `（${inc.first_date}～${inc.last_date}）` : "") + `；現在這本有 ${count(cur.transactions || 0)} 筆。`;
+        return;
+      }
+      app.closeModal();
+      await app.afterWrite(r, `換好了：現在有 ${count(r.transactions || 0)} 筆；原本那本封存成 ${r.archived}`);
+    } catch (e) { if (e.code !== "cancelled") app.toast(errorText(e)); }
+  };
+  const startImport = () => app.openModal({
+    title: "用一個 .db 檔換上整本帳",
+    body: [h("p", { class: "muted small" }, "換電腦、搬家用的：先在舊的那邊用指令 /money_book_export 存一個 .db，"
+      + "把檔放進這邊你自己的檔案資料夾，這裡寫檔名。現在這本會先封存，不會不見。"),
+      h("div", { class: "field" }, fileBox), report],
+    foot: [h("button", { type: "button", class: "btn", onclick: () => tryImport(true) }, "先檢查"),
+      h("button", { type: "button", class: "btn danger", onclick: () => tryImport(false) }, "換上這本")],
+  });
   const archives = (b.archives || []).length;
   return h("section", { class: "card" },
     cardHead(app, "帳本", INFO.book),
@@ -485,6 +512,7 @@ function bookCard(app, b) {
       + (archives ? `封存了 ${archives} 本。` : "")),
     h("div", { class: "actions" },
       h("button", { type: "button", class: "btn", onclick: save }, "下載整本（CSV）"),
+      h("button", { type: "button", class: "btn", onclick: startImport }, "從檔案換上整本"),
       h("button", { type: "button", class: "btn danger", onclick: startNew }, "開新帳本")),
-    h("p", { class: "muted small" }, "這一版還不能從畫面匯入整本帳。"));
+    h("p", { class: "muted small" }, "下載的 CSV 是給你看的，匯不回來；換電腦、搬家請用指令 /money_book_export 存成 .db，再用「從檔案換上整本」。"));
 }
