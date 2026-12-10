@@ -79,15 +79,40 @@ class Replay(Exception):
         self.txn_id, self.why = txn_id, why
 
 
+# 程式自己產生 source_ref 的來源（不是聊天訊息）：那筆被刪掉之後再做一次＝真的要再記（B07：固定項目刪掉後「記下到期的」
+# 以前回報「已記」、其實什麼都沒記）。聊天訊息的重送維持「刪掉的不重新記」。
+INTERNAL_SOURCES = ("recurring",)
+
+
+def _retire(w: Writer, source: str, ref: str, idx: int) -> None:
+    """程式自己的冪等鍵被一筆刪掉的占著：把這一組（主列＋薪水扣繳等附屬列）讓出來——還在的附屬列一起刪掉、
+    刪掉的改掉 source_ref（記 audit；撤銷這一批會改回來），新的就能用同一個鍵記進去。"""
+    rows = w.conn.execute("SELECT id, status FROM transactions WHERE source = ? AND source_ref = ? AND item_idx >= ? "
+                          "AND item_idx < ?", (source, ref, idx, idx + STEP)).fetchall()
+    for r in rows:
+        if r["status"] != "deleted":
+            tx.delete(w, r["id"])
+        before = tx._snapshot(w.conn, r["id"])
+        w.conn.execute("UPDATE transactions SET source_ref = ? WHERE id = ?", (f"{ref}~{w.batch_id}", r["id"]))
+        w.audit("update", "transactions", r["id"], before, tx._snapshot(w.conn, r["id"]))
+
+
 def _existing(w: Writer, source: str, ref: str | None, idx: int, phash: str, *, replace: bool,
               replaceable: bool) -> str | None:
-    """回要被取代的那筆 id（replace 時）；沒有既有的回 None；重送丟 Replay；內容不同丟 Conflict。"""
+    """回要被取代的那筆 id（replace 時）；沒有既有的回 None；重送丟 Replay；內容不同丟 Conflict。
+    replace 遇到刪掉的那筆：救回來再更新（B08）。程式自己的來源（INTERNAL_SOURCES）遇到刪掉的：讓出冪等鍵、重新記（B07）。"""
     if not ref:
         return None
     row = w.conn.execute("SELECT id, payload_hash, status FROM transactions WHERE source = ? AND source_ref = ? "
                          "AND item_idx = ?", (source, ref, idx)).fetchone()
     if row is None:
         return None
+    if row["status"] == "deleted" and source in INTERNAL_SOURCES:
+        _retire(w, source, ref, idx)
+        return None
+    if row["status"] == "deleted" and replace and replaceable:
+        tx.revive(w, row["id"])
+        return row["id"]
     if row["payload_hash"] == phash:
         raise Replay(row["id"], "同一則訊息重送" + ("（那筆之前被刪掉了，沒有重新記）" if row["status"] == "deleted" else ""))
     if replace and replaceable:
@@ -242,14 +267,14 @@ def _income(w: Writer, rec: IncomeRecord, index: int, source: str, ref: str | No
     rec.desc, rec.note = labels.tidy(rec.desc, rec.note, kind="income")
     cat, guessed, reason, warnings = _category(w.conn, rec.category, kind="income", desc=rec.desc, time=time, date=date)
     if cat is None:
-        cat = refdata.system_category(w.conn, "income.other")
-        guessed, reason = True, "猜不出來，先記「其他收入」"
+        cat = refdata.income_fallback(w.conn)                      # 「其他收入」不在（舊帳本少了它）就用第一個收入類別（B11、B26）
+        guessed, reason = True, f"猜不出來，先記「{cat['name']}」"
         warnings.append(f"收入「{rec.desc or rec.amount}」{reason}")
     if rec.deductions and sum(rec.deductions.values()) >= rec.amount:
         raise InvalidInput("扣繳加起來比總額還多", fields={"deductions": "太多"})
     group_id = ("g_" + ids.ulid()) if rec.deductions else None
     t = tx.create(w, kind="income", amount=rec.amount, date=date, time=time, account_id=account["id"],
-                  category_id=cat["id"], description=rec.desc, note=rec.note, confidence=rec.confidence,
+                  category_id=cat and cat["id"], description=rec.desc, note=rec.note, confidence=rec.confidence,
                   group_id=group_id, source=source, source_ref=ref, item_idx=index * STEP, payload_hash=phash)
     res = _base_result(w, index, "income", t)
     res.update({"category_guessed": guessed, "category_reason": reason, "deductions": []})
@@ -259,7 +284,7 @@ def _income(w: Writer, rec: IncomeRecord, index: int, source: str, ref: str | No
             raise NotFound(f"扣繳項目「{name}」不是已知的類別", fields={f"deductions.{name}": "找不到"},
                            suggestions=refdata.category_suggestions(w.conn, name) or ["勞保", "健保", "所得稅", "勞退自提"])
         common = dict(amount=amount, date=date, time=time, account_id=account["id"], category_id=dcat["id"],
-                      description=f"{rec.desc or cat['name']}扣繳：{name}", group_id=group_id, source=source,
+                      description=f"{rec.desc or (cat['name'] if cat else '收入')}扣繳：{name}", group_id=group_id, source=source,
                       source_ref=ref, item_idx=index * STEP + k, payload_hash=phash)
         if dcat["kind"] == "transfer":
             pension, notes_ = _pension_account(w)
@@ -389,17 +414,17 @@ def _installment_purchase(w: Writer, rec: InstallmentPurchaseRecord, index: int,
     cat, guessed, reason, warnings = _category(w.conn, rec.category, kind="expense", desc=rec.name, time=None, date=date)
     if cat is None:
         cat = refdata.system_category(w.conn, "big_purchase")
-    t = tx.create(w, kind="expense", amount=rec.total, date=date, account_id=card["id"], category_id=cat["id"],
+    t = tx.create(w, kind="expense", amount=rec.total, date=date, account_id=card["id"], category_id=cat and cat["id"],
                   description=rec.name, note=rec.note or f"分 {rec.periods} 期", financed=True, source=source,
                   source_ref=ref, item_idx=index * STEP, payload_hash=phash)
     d = debts.create(w, name=rec.name, kind="card_installment", periods=rec.periods, principal=rec.total,
                      per_period=rec.per_period, start_date=rec.first_due or date, account=card["name"],
                      nature=rec.nature, purchase_txn_id=t["id"], source=source,
                      source_ref=f"{ref}:{index}" if ref else None)["debt"]
-    w.conn.execute("UPDATE transactions SET debt_id = ? WHERE id = ?", (d["id"], t["id"]))
+    t = tx.update(w, t["id"], debt_id=d["id"])                # 經 update 才有 audit（B25 同一類）
     res = _base_result(w, index, "installment_purchase", t)
     res.update({"debt_id": d["id"], "periods": d["periods"], "per_period": d["per_period"],
-                "first": d["schedule"][0]["amount"], "category": cat["name"], "_warnings": warnings})
+                "first": d["schedule"][0]["amount"], "category": cat and cat["name"], "_warnings": warnings})
     return res
 
 
@@ -463,7 +488,8 @@ def _trade(w: Writer, rec: TradeRecord, index: int, source: str, ref: str | None
                    shares=rec.shares or 0, price=rec.price, gross=rec.gross, fee=rec.fee or 0, tax=rec.tax or 0,
                    net=rec.net, account=rec.account, note=rec.note, source=source,
                    source_ref=f"{ref}#{index}" if ref else None, book=rec.book, time=rec.time,
-                   day_trade=rec.day_trade, stop_price=rec.stop_price)
+                   day_trade=rec.day_trade, stop_price=rec.stop_price,
+                   instrument=rec.instrument or "stock", multiplier=rec.multiplier if rec.multiplier is not None else 1)
     status = r["status"] if r["status"] != "created" else ("would_create" if w.dry_run else "created")
     label = f"{r['symbol']} {r['name']}".strip() or r["action_name"]
     return {"index": index, "type": "trade", "status": status, "id": r["id"], "date": r["date"],

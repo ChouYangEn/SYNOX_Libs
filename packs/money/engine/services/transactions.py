@@ -16,7 +16,7 @@ from typing import Any
 
 from .. import clock, ids
 from ..db import Writer, row_dict
-from ..errors import InvalidInput, NotFound
+from ..errors import Conflict, InvalidInput, NotFound
 from . import refdata
 
 KINDS = ("expense", "income", "transfer")
@@ -214,7 +214,7 @@ def create(w: Writer, *, kind: str, amount: Any, date: Any, account_id: int, tim
            confidence: float | None = None, financed: bool = False, group_id: str | None = None,
            currency: str | None = None, foreign_amount: str | None = None, items: Any = None,
            for_period: str | None = None, nature: str | None = None, source: str = "cli", source_ref: str | None = None, item_idx: int = 0,
-           payload_hash: str | None = None) -> dict[str, Any]:
+           payload_hash: str | None = None, debt_id: int | None = None) -> dict[str, Any]:
     data: dict[str, Any] = {
         "kind": kind, "amount": parse_amount(amount), "date": parse_date(date), "time": parse_time(time),
         "category_id": category_id, "account_id": account_id, "to_account_id": to_account_id, "purpose": purpose,
@@ -224,7 +224,7 @@ def create(w: Writer, *, kind: str, amount: Any, date: Any, account_id: int, tim
         "confidence": None if confidence is None else max(0.0, min(1.0, float(confidence))),
         "financed": 1 if financed else 0, "group_id": group_id,
         "currency": (currency or None) and str(currency).upper(), "foreign_amount": foreign_amount and str(foreign_amount),
-        "for_period": for_period, "nature": nature,
+        "for_period": for_period, "nature": nature, "debt_id": debt_id,
     }
     _check_rules(w.conn, data)
     item_rows = _items(items)
@@ -270,12 +270,91 @@ def update(w: Writer, txn_id: str, **changes: Any) -> dict[str, Any]:
 
 
 def delete(w: Writer, txn_id: str) -> dict[str, Any]:
+    """軟刪除一筆；指向它的連結（負債排程、帳單、信用卡帳單、帳單明細）一起解開（B10），之後才能重做那件事。"""
     before = _snapshot(w.conn, txn_id)
     if before is None or before["status"] == "deleted":
         raise NotFound(f"找不到交易 {txn_id}")
     w.conn.execute("UPDATE transactions SET status = 'deleted', updated_at = ? WHERE id = ?", (w.now, txn_id))
     w.audit("delete", "transactions", txn_id, before, _snapshot(w.conn, txn_id))
+    unlink(w, txn_id)
     return get(w.conn, txn_id, include_deleted=True)
+
+
+# ---------------------------------------------------------------- 連結（B10）
+# 別的表指向一筆交易的欄位。交易刪掉（或撤銷成刪掉）時這些連結要解開，不然那件事永遠卡在「已經做過了」：
+# 負債排程「已付」、帳單「已經記過繳費了」、信用卡帳單「已繳」、帳單明細「對上了」。每一個改動都記 audit，撤銷刪除時會一起回來。
+LINKS = (
+    ("debt_schedule", "paid_txn_id", "status = CASE WHEN status = 'paid' THEN 'due' ELSE status END"),
+    ("bills", "txn_id", ""),
+    ("card_statements", "paid_txn_id", ""),
+    ("statement_lines", "matched_txn_id",
+     "status = CASE WHEN status IN ('matched', 'diff') THEN 'missing' ELSE status END, score = NULL, manual = 0"),
+)
+
+
+def unlink(w: Writer, txn_id: str) -> list[tuple[str, int]]:
+    """把指向這筆交易的連結解開（記 audit）；回解開了哪些（表, 編號）。信用卡帳單的狀態跟著重算。"""
+    undone: list[tuple[str, int]] = []
+    cards_touched: set[int] = set()
+    for table, column, extra in LINKS:
+        for row in w.conn.execute(f"SELECT * FROM {table} WHERE {column} = ?", (txn_id,)).fetchall():
+            before = row_dict(row)
+            sets = f"{column} = NULL" + (f", {extra}" if extra else "")
+            w.conn.execute(f"UPDATE {table} SET {sets} WHERE id = ?", (before["id"],))
+            after = row_dict(w.conn.execute(f"SELECT * FROM {table} WHERE id = ?", (before["id"],)).fetchone())
+            w.audit("update", table, before["id"], before, after)
+            undone.append((table, before["id"]))
+            if table == "card_statements":
+                cards_touched.add(before["account_id"])
+            elif table == "statement_lines":
+                acc = w.conn.execute("SELECT account_id FROM card_statements WHERE id = ?", (before["statement_id"],)).fetchone()
+                if acc:
+                    cards_touched.add(acc[0])
+    if not cards_touched:
+        acc = w.conn.execute("SELECT to_account_id FROM transactions t JOIN accounts a ON a.id = t.to_account_id "
+                             "WHERE t.id = ? AND a.kind = 'credit_card'", (txn_id,)).fetchone()
+        if acc:
+            cards_touched.add(acc[0])                    # 繳卡費那筆：先進先出的繳款分配變了
+    if cards_touched:
+        from . import cards
+        for account_id in sorted(cards_touched):
+            cards.refresh_card(w, account_id)
+    return undone
+
+
+def revive(w: Writer, txn_id: str) -> None:
+    """把一筆刪掉的交易救回來（記 audit）；本來就在的不動。"""
+    before = _snapshot(w.conn, txn_id)
+    if before is None:
+        raise NotFound(f"找不到交易 {txn_id}")
+    if before["status"] != "deleted":
+        return
+    w.conn.execute("UPDATE transactions SET status = 'active', updated_at = ? WHERE id = ?", (w.now, txn_id))
+    w.audit("restore", "transactions", txn_id, before, _snapshot(w.conn, txn_id))
+
+
+def create_or_revive(w: Writer, *, source: str, source_ref: str, item_idx: int = 0, **fields: Any) -> dict[str, Any]:
+    """程式自己用的固定 source_ref（bill:、debt:、stmt:、adjust:…）：沒有就新增；撞到**刪掉的**那筆就救回來、改成這次的內容；
+    撞到**還在的**回白話的衝突（不會丟資料庫的 IntegrityError）。訊息來的 source_ref 不走這裡（刪掉的不重新記）。"""
+    row = w.conn.execute("SELECT id, status FROM transactions WHERE source = ? AND source_ref = ? AND item_idx = ?",
+                         (source, source_ref, item_idx)).fetchone()
+    if row is None:
+        return create(w, source=source, source_ref=source_ref, item_idx=item_idx, **fields)
+    if row["status"] != "deleted":
+        old = get(w.conn, row["id"])
+        raise Conflict(f"這件事已經記過了（{old['date']} {old['desc'] or old['category'] or ''} {old['amount']:,}，編號 {row['id']}）",
+                       hint="要重記就先刪掉那一筆（/money_rm），或直接改它（/money_edit）", extra={"existing": old})
+    revive(w, row["id"])
+    changes = {k: v for k, v in fields.items() if k in EDITABLE or k == "items"}
+    changes.setdefault("purpose", fields.get("purpose"))
+    for key in ("to_account_id", "category_id", "counterparty", "for_period", "nature", "debt_id"):
+        changes.setdefault(key, None)
+    changes.setdefault("financed", False)
+    payload = fields.get("payload_hash")
+    t = update(w, row["id"], **changes)
+    if payload is not None:
+        w.conn.execute("UPDATE transactions SET payload_hash = ? WHERE id = ?", (payload, row["id"]))
+    return t
 
 
 # ---------------------------------------------------------------- 讀取

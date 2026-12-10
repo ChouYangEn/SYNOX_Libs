@@ -244,6 +244,40 @@ def reconcile(w: Writer, statement_id: int) -> dict[str, Any]:
     return detail(w.conn, statement_id)
 
 
+def paid_amounts(conn: sqlite3.Connection, account_id: int) -> dict[int, int]:
+    """這張卡每一張帳單繳了多少（B03）：轉進這張卡的錢照日期先進先出，先分給最舊的帳單。
+    一筆繳款只能分給結帳日在它之前（含當天）的帳單；中間的帳單繳滿為止，最新一張拿剩下的全部（多繳的看得到）。
+    總額 0 或負的帳單不用繳，不分錢給它（B04）。以前是每一張都把「結帳日之後所有轉進來的錢」加起來，舊帳單沒繳也顯示已繳。"""
+    sts = conn.execute("SELECT id, closing_date, total FROM card_statements WHERE account_id = ? ORDER BY closing_date",
+                       (account_id,)).fetchall()
+    if not sts:
+        return {}
+    pays = [[r["date"], r["amount"]] for r in conn.execute(
+        "SELECT date, amount FROM transactions WHERE status = 'active' AND kind = 'transfer' AND to_account_id = ? "
+        "AND date >= ? ORDER BY date, created_at", (account_id, sts[0]["closing_date"]))]
+    out: dict[int, int] = {}
+    for i, st in enumerate(sts):
+        last = i == len(sts) - 1
+        need = max(int(st["total"]), 0)
+        got = 0
+        for p in pays:
+            if p[1] <= 0 or p[0] < st["closing_date"]:
+                continue
+            take = p[1] if last else min(p[1], need - got)
+            if take <= 0:
+                break
+            p[1] -= take
+            got += take
+        out[st["id"]] = got
+    return out
+
+
+def refresh_card(w: Writer, account_id: int) -> None:
+    """一張卡的每一張帳單重算狀態（繳款先進先出，繳一筆可能讓別張帳單的狀態也變）。"""
+    for r in w.conn.execute("SELECT id FROM card_statements WHERE account_id = ?", (account_id,)).fetchall():
+        _refresh_status(w, r["id"])
+
+
 def _refresh_status(w: Writer, statement_id: int) -> None:
     before = row_dict(w.conn.execute("SELECT * FROM card_statements WHERE id = ?", (statement_id,)).fetchone())
     d = detail(w.conn, statement_id)
@@ -323,16 +357,15 @@ def detail(conn: sqlite3.Connection, statement_id: int) -> dict[str, Any]:
     problems = [o for o in out_lines if o["status"] in ("missing", "diff", "fee")
                 or (o["type"] == "installment" and o["status"] != "ignored" and not o["debt_schedule_id"])]
     gap = st["total"] - lines_total
-    paid_row = conn.execute("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE status = 'active' "
-                            "AND kind = 'transfer' AND to_account_id = ? AND date >= ?",
-                            (st["account_id"], st["closing_date"])).fetchone()[0]
+    paid_row = paid_amounts(conn, st["account_id"]).get(st["id"], 0)
     due = date.fromisoformat(st["due_date"]) if st["due_date"] else None
     today = clock.today()
     return {
         "id": st["id"], "card": st["card"], "account_id": st["account_id"], "period_start": st["period_start"],
         "closing_date": st["closing_date"], "due_date": st["due_date"], "total": st["total"],
         "min_payment": st["min_payment"], "status": st["status"],
-        "paid": paid_row >= st["total"] > 0, "paid_amount": paid_row,
+        "paid": st["total"] <= 0 or paid_row >= st["total"], "paid_amount": paid_row,
+        "no_payment_needed": st["total"] <= 0,
         "days_to_due": (due - today).days if due else None,
         "lines": out_lines, "ledger_only": ledger_only, "problems": len(problems),
         "sums": {"matched": sums.get("matched", 0), "diff_statement": sums.get("diff", 0),
@@ -498,7 +531,7 @@ def fix(w: Writer, line_id: int, action: str, *, txn_id: str | None = None) -> d
             cat = refdata.system_category(w.conn, key)
         if cat is None:
             cat, _ = classify.guess(w.conn, ln["description"], kind="expense")
-        t = tx.create(w, kind="expense", amount=ln["amount"], date=ln["txn_date"], account_id=st["account_id"],
+        t = tx.create_or_revive(w, kind="expense", amount=ln["amount"], date=ln["txn_date"], account_id=st["account_id"],
                       category_id=cat["id"] if cat else None, description=(alias["merchant"] if alias else ln["description"]),
                       merchant=ln["description"][:100], currency=ln["currency"], foreign_amount=ln["foreign_amount"],
                       note="從信用卡帳單補記", source="statement", source_ref=f"stmt:{st['id']}:{ln['seq']}")
@@ -518,16 +551,20 @@ def pay(w: Writer, statement_id: int, *, from_account: str | None = None, amount
         refdata.account_by_id(w.conn, acc["pay_from_account_id"]) if acc.get("pay_from_account_id") else None)
     if src is None:
         raise InvalidInput("不知道從哪個帳戶繳", hint="給 from_account=帳戶，或到設定頁替這張卡設扣款帳戶")
+    if d["total"] <= 0:
+        raise Conflict("這張帳單不用繳（總額是 0，或退款比消費多）")
     pay_amount = amount or (d["total"] - d["paid_amount"])
     if pay_amount <= 0:
         raise Conflict("這張帳單已經繳清了")
     cat = refdata.system_category(w.conn, "card_payment")
+    n = w.conn.execute("SELECT COUNT(*) FROM transactions WHERE source = 'statement' AND source_ref LIKE ?",
+                       (f"stmt-pay:{statement_id}:%",)).fetchone()[0]   # 第幾次繳（B05：分兩次繳同樣金額以前會撞唯一鍵）
     t = tx.create(w, kind="transfer", amount=pay_amount, date=day or clock.today().isoformat(), account_id=src["id"],
-                  to_account_id=acc["id"], purpose="card_payment", category_id=cat["id"],
+                  to_account_id=acc["id"], purpose="card_payment", category_id=cat and cat["id"],
                   description=f"繳 {acc['name']} 卡費（{d['closing_date'][5:]} 結帳）", source="statement",
-                  source_ref=f"stmt-pay:{statement_id}:{pay_amount}")
+                  source_ref=f"stmt-pay:{statement_id}:{n + 1}")
     before = row_dict(w.conn.execute("SELECT * FROM card_statements WHERE id = ?", (statement_id,)).fetchone())
     w.conn.execute("UPDATE card_statements SET paid_txn_id = ? WHERE id = ?", (t["id"], statement_id))
     _audit_row(w, "card_statements", statement_id, "update", before)
-    _refresh_status(w, statement_id)
+    refresh_card(w, acc["id"])
     return {"payment": t, "statement": detail(w.conn, statement_id)}

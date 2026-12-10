@@ -89,16 +89,25 @@ def adjust(w: Writer, snapshot_id: int) -> dict[str, Any]:
     diff = snap["balance"] - (prev["balance"] + moved)
     if diff == 0:
         raise Conflict("推算值跟核對的餘額一樣，不用補")
-    if diff < 0:
-        t = tx.create(w, kind="expense", amount=-diff, date=snap["as_of"], account_id=snap["account_id"],
-                      description="未記差額（核對餘額時補）", note=f"{prev['as_of']} 到 {snap['as_of']} 之間少了這些錢，記得分類",
-                      source="balance", source_ref=f"adjust:{snapshot_id}")
+    ref = f"adjust:{snapshot_id}"
+    old = w.conn.execute("SELECT id, kind, amount FROM transactions WHERE source = 'balance' AND source_ref = ? AND item_idx = 0 "
+                         "AND status = 'active'", (ref,)).fetchone()
+    effect = diff + ((old["amount"] if old["kind"] == "income" else -old["amount"]) if old else 0)
+    # B06：補過一次之後又補記了更早的帳，再按一次＝把原本那筆差額改成新的總差額（以前會撞 adjust:<編號> 的唯一鍵）
+    if old and effect == 0:
+        tx.delete(w, old["id"])
+        return {"adjustment": tx.get(w.conn, old["id"], include_deleted=True), "diff": diff}
+    if effect < 0:
+        fields = dict(kind="expense", amount=-effect, category_id=None,
+                      description="未記差額（核對餘額時補）", note=f"{prev['as_of']} 到 {snap['as_of']} 之間少了這些錢，記得分類")
     else:
-        cat = refdata.system_category(w.conn, "income.other")
-        t = tx.create(w, kind="income", amount=diff, date=snap["as_of"], account_id=snap["account_id"],
-                      category_id=cat["id"], description="未記差額（核對餘額時補）",
-                      note=f"{prev['as_of']} 到 {snap['as_of']} 之間多了這些錢", source="balance",
-                      source_ref=f"adjust:{snapshot_id}")
+        cat = refdata.income_fallback(w.conn)
+        fields = dict(kind="income", amount=effect, category_id=cat["id"],
+                      description="未記差額（核對餘額時補）", note=f"{prev['as_of']} 到 {snap['as_of']} 之間多了這些錢")
+    if old:
+        t = tx.update(w, old["id"], **fields)
+    else:
+        t = tx.create_or_revive(w, date=snap["as_of"], account_id=snap["account_id"], source="balance", source_ref=ref, **fields)
     return {"adjustment": t, "diff": diff}
 
 

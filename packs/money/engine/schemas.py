@@ -529,7 +529,10 @@ TradeRecord = model(
     OS("time", "成交時間 HH:MM（成交回報上有就填；當沖一定要）"),
     B("day_trade", False, "當沖（同一天買賣同一檔）"),
     OF("stop_price", "停損價（下單時設的）"),
-    doc="對帳單上的一列（股票、ETF）。證券帳戶裡面的事，不會重複算到錢包。",)
+    OS("instrument", "stock（股票、ETF；預設）／future（期貨）／option（選擇權）"),
+    OF("multiplier", "期貨選擇權每一點多少錢（例 200）；股票不用填"),
+    doc="對帳單上的一列（股票、ETF、期貨、選擇權）。證券帳戶裡面的事，不會重複算到錢包。"
+        "期貨選擇權：shares＝口數、price＝點數、multiplier＝每點多少錢。",)
 
 IOU_DIRECTIONS = {"lend": "你幫別人先付（別人欠你）", "owe": "別人幫你先付（你欠別人）",
                   "collect": "對方還你", "repay": "你還對方"}

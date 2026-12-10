@@ -267,6 +267,19 @@ def system_category(conn: sqlite3.Connection, key: str) -> dict[str, Any] | None
     return _cat(row) if row is not None else None
 
 
+def income_fallback(conn: sqlite3.Connection) -> dict[str, Any]:
+    """收入一定要有類別：「其他收入」（系統代號 income.other）；它不在（舊帳本少了、或被拿掉）就用第一個開著的收入類別。
+    一個收入類別都沒有才丟白話的錯（B11、B26：以前直接取 None 的 ["id"] 當掉）。"""
+    cat = system_category(conn, "income.other")
+    if cat is not None:
+        return cat
+    row = conn.execute(CATEGORY_SQL + " WHERE c.kind = 'income' AND c.active = 1 AND g.active = 1 ORDER BY g.sort, c.sort, c.id "
+                       "LIMIT 1").fetchone()
+    if row is None:
+        raise InvalidInput("這本帳沒有任何收入類別", hint="到設定頁加一個收入類別（例：其他收入）")
+    return _cat(row)
+
+
 def system_name(conn: sqlite3.Connection, key: str) -> str:
     """系統代號 → 這本帳裡現在的名字（停用或沒有就用預設名字）。"""
     row = conn.execute("SELECT name FROM categories WHERE system_key = ?", (key,)).fetchone()

@@ -83,7 +83,7 @@ def pay(w: Writer, bill_id: int, *, account: str | None = None, day: str | None 
     cat_key = TYPES.get(b["bill_type"], (None, None, None))[2]
     cat = refdata.system_category(w.conn, cat_key) if cat_key else None
     usage = f"，{b['usage']:g} {b['unit'] or ''}".rstrip() if b["usage"] else ""
-    t = tx.create(w, kind="expense", amount=b["amount"], date=day or clock.today().isoformat(), account_id=acc["id"],
+    t = tx.create_or_revive(w, kind="expense", amount=b["amount"], date=day or clock.today().isoformat(), account_id=acc["id"],
                   category_id=cat and cat["id"], description=f"{label(b['bill_type'])}（{(b['period_start'] or '')[5:]}–{b['period_end'][5:]}{usage}）",
                   source="bill", source_ref=f"bill:{bill_id}")
     w.conn.execute("UPDATE bills SET txn_id = ? WHERE id = ?", (t["id"], bill_id))

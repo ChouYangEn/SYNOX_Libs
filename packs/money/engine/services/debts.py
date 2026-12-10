@@ -183,13 +183,13 @@ def pay(w: Writer, debt_id: int, *, no: int | None = None, from_account: str | N
             from . import settings
             src = settings.get(w.conn, "default_account")
         cat = refdata.system_category(w.conn, "debt.self_loan" if d["kind"] == "self_loan" else "debt.credit_loan")
-        t = tx.create(w, kind="transfer", amount=row["amount"], date=day or clock.today().isoformat(),
-                      account_id=refdata.resolve_account(w.conn, src)["id"],
-                      to_account_id=refdata.resolve_account(w.conn, dest)["id"], purpose="debt",
-                      category_id=cat and cat["id"], description=f"{d['name']} 第 {row['no']}/{d['periods']} 期",
-                      source="debt", source_ref=f"debt:{debt_id}:{row['no']}")
-        w.conn.execute("UPDATE transactions SET debt_id = ? WHERE id = ?", (debt_id, t["id"]))
-        txn = tx.get(w.conn, t["id"])
+        # 建的時候就帶 debt_id（B25：以前先建再另外 UPDATE，audit 的「改後」沒有它）；
+        # 還款那筆刪掉後再還（排程已經解開）：救回原本那筆（B10）
+        txn = tx.create_or_revive(w, kind="transfer", amount=row["amount"], date=day or clock.today().isoformat(),
+                                  account_id=refdata.resolve_account(w.conn, src)["id"],
+                                  to_account_id=refdata.resolve_account(w.conn, dest)["id"], purpose="debt",
+                                  category_id=cat and cat["id"], description=f"{d['name']} 第 {row['no']}/{d['periods']} 期",
+                                  debt_id=debt_id, source="debt", source_ref=f"debt:{debt_id}:{row['no']}")
     w.conn.execute("UPDATE debt_schedule SET status = 'paid', paid_txn_id = ? WHERE id = ?",
                    (txn and txn["id"], row["id"]))
     _audit(w, "debt_schedule", row["id"], "update", row)

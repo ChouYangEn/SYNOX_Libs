@@ -106,6 +106,8 @@ def _restore(w: Writer, table: str, key: str, before: dict | None) -> None:
         else:
             w.conn.execute(f"DELETE FROM {table} WHERE {pk} = ?", (key,))
         w.audit("delete", table, key, now, _current(w.conn, table, pk, key))
+        if table == "transactions" and now.get("status") != "deleted":
+            _unlink(w, key)
         return
     items = before.pop("_items", None)
     cols = list(before)
@@ -117,5 +119,13 @@ def _restore(w: Writer, table: str, key: str, before: dict | None) -> None:
         for item in items:
             w.conn.execute("INSERT INTO txn_items (txn_id, name, qty, amount) VALUES (?,?,?,?)",
                            (key, item["name"], item["qty"], item["amount"]))
-    w.audit("restore" if now is None or now.get("status") == "deleted" else "update", table, key, now,
-            _current(w.conn, table, pk, key))
+    after = _current(w.conn, table, pk, key)
+    w.audit("restore" if now is None or now.get("status") == "deleted" else "update", table, key, now, after)
+    if table == "transactions" and after and after.get("status") == "deleted" and (now or {}).get("status") != "deleted":
+        _unlink(w, key)
+
+
+def _unlink(w: Writer, txn_id: str) -> None:
+    """撤銷讓一筆交易變成刪掉：別的表指向它的連結（不是這一批設的那些）一起解開（B10）。"""
+    from . import transactions as tx
+    tx.unlink(w, txn_id)

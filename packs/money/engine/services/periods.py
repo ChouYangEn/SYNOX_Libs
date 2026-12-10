@@ -172,22 +172,33 @@ def current(conn: sqlite3.Connection) -> Period:
 KEY_RE = re.compile(r"^\d{4}-\d{2}b*$")
 
 
+MIN_YEAR, MAX_YEAR = 1912, 2200                         # 期名的年份只收這個範圍（B02：0000-01 以前讓 date() 當掉；太遠會一路產生上千期）
+
+
 def get(conn: sqlite3.Connection, key: str | None) -> Period:
-    """期名 → Period；不給就是本期。還沒產生過的期名會試著用該月 15 號找。"""
+    """期名 → Period；不給就是本期。還沒產生過的期名：期名取期中那天的月份，所以在那個月裡逐日找，
+    第一個期名對得上的就是（B01：以前只看該月 15 號，起算日 16 時 15 號屬於上一期，幾乎每個月都找不到）。"""
     if not key:
         return current(conn)
     if not KEY_RE.match(key):
-        raise InvalidInput(f"期名「{key}」看不懂", hint="期名長這樣：2026-10（＝10/05 起的那一期）")
+        raise InvalidInput(f"期名「{key}」看不懂", hint="期名長這樣：2030-10（＝10/05 起的那一期）")
     row = conn.execute("SELECT * FROM periods WHERE key = ?", (key,)).fetchone()
     if row:
         return _row(row)
     year, month = int(key[:4]), int(key[5:7])
     if not 1 <= month <= 12:
         raise InvalidInput(f"期名「{key}」的月份不對")
-    p = period_for(conn, date(year, month, 15))
-    if p.key != key:
-        raise NotFound(f"沒有「{key}」這一期", suggestions=[p.key])
-    return p
+    if not MIN_YEAR <= year <= MAX_YEAR:
+        raise InvalidInput(f"期名「{key}」的年份不對", hint=f"年份寫西元 {MIN_YEAR}～{MAX_YEAR}，例如 2030-10")
+    last = calendar.monthrange(year, month)[1]
+    day, seen = 1, None
+    while day <= last:
+        p = period_for(conn, date(year, month, day))
+        if p.key == key:
+            return p
+        seen = seen or p
+        day = max(day, p.end.day if p.end.month == month and p.end.year == year else last) + 1
+    raise NotFound(f"沒有「{key}」這一期", suggestions=[seen.key] if seen else [])
 
 
 MONTH_RE = re.compile(r"(\d{1,2})\s*月")
