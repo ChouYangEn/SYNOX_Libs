@@ -299,8 +299,13 @@ W6 在這裡判斷「剛建好、而且這個人有 0.3.1 的舊資料」→ 轉
 
 - 帳本是這個人資料夾裡的**一個 SQLite 檔，沒有加密**（0.4.0 第一版）。備份、封存、匯出也都是沒加密的檔，畫面與說明照實寫，
   不准再寫「加密」。
-- 日後要改成放進 SYNOX 保管箱（每次用時在記憶體解開）：**只改 `bridge/session.py` 的 `_connect`／`_close`**——
+- 日後要改成放進 SYNOX 保管箱（每次用時在記憶體解開）、或同步：**換 `engine/storage.py` 的 `BookStorage` 實作**（0.6.0 起）——
+  `bridge/session.py` 的 `_connect`／`_close` 只叫它的 `open`／`close`，`db.write()` commit 之後叫 `after_commit(batch_id)`，
+  封存與匯出叫 `snapshot`，匯入與開新的叫 `replace`（`meta` 的 `book_epoch` 一定變大；沒換過的帳本沒有這一列＝0）。
+  用哪一個實作掛在 `pack.money_storage`，經引擎的 `paths.use_home(..., storage=)` 傳下去；預設 `LocalSqliteStorage`＝一個 SQLite 檔。
   其他檔都只拿 `book.conn`，不知道檔案在哪、有沒有加密。
+- `engine/tables.py` 列出每一張表的主鍵、身分（ulid／自然鍵／流水號／只屬於這台）、要不要同步、寫入有沒有 audit；
+  有 audit 的表必須跟 `batches.PRIMARY_KEYS` 一模一樣，引擎裡寫入的表沒有 audit 就要寫原因（`tests/money/engine/test_storage.py`）。
 - `pack.json` 的 `storage` 還是 `vault`：這個欄位只管 `pack.store`（SYNOX 給工具存一份 JSON 的地方），**不管帳本**。
   0.3.1 的舊資料就是加密存在 `pack.store` 裡，W6 要讀它轉進新帳本，所以這裡不能改成 `plain`（改了就讀不到舊資料）。
   帳本本身有沒有加密以上一點為準。

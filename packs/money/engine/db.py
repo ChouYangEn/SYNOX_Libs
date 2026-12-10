@@ -134,6 +134,7 @@ def write(conn: Connection, *, actor: str = "cli", source: str = "cli", command:
                        hint="更新記帳工具到最新版再試。")
     if not dry_run:
         daily_backup(conn)
+    committed = None
     conn.execute("BEGIN IMMEDIATE")
     try:
         writer = Writer(conn, ids.batch_id(), actor, source, clock.now_iso(), dry_run)
@@ -145,9 +146,12 @@ def write(conn: Connection, *, actor: str = "cli", source: str = "cli", command:
         else:
             conn.execute("UPDATE meta SET value = value + 1 WHERE key = 'write_seq'")
             conn.execute("COMMIT")
+            committed = writer.batch_id
     except BaseException:
         conn.execute("ROLLBACK")
         raise
+    if committed:
+        paths.storage().after_commit(conn, committed)      # 預設什麼都不做（storage.py）
 
 
 def write_seq(conn: sqlite3.Connection) -> int:

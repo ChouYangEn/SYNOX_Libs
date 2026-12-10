@@ -14,10 +14,8 @@
 - 開好之後叫 compat.on_open(pack, uid, book)：舊版（0.3.1）的資料第一次轉進來由 compat／legacy 決定（W6）。
 
 **儲存層**：帳本是這個人資料夾裡的一個 SQLite 檔，**沒有加密**（0.4.0 第一版；CONTRACT.md「儲存層」）。
-日後要改成放進 SYNOX 保管箱，只要改這個檔的 _connect／_close（其他檔都只拿 book.conn）。
-
-_connect／_close 在 engine 的 home context（contextvars）裡開連線，關的時候清掉 context；
-日後要改成加密儲存，只動這兩處。
+_connect／_close 只呼叫 engine/storage.py 的 BookStorage（open／close）；用哪一個實作放在 pack.money_storage
+（attach 時掛上 LocalSqliteStorage），經 engine 的 home context 傳下去。日後同步、加密、放進保管箱都換這個實作，其他檔不動。
 """
 
 import os
@@ -102,6 +100,9 @@ def attach(pack) -> None:
     """install() 一開始叫：把這個工具的鎖表掛在 pack 上（重新載入＝新的 pack、新的鎖表）。"""
     if getattr(pack, "money_locks", None) is None:
         pack.money_locks = Locks()
+    if getattr(pack, "money_storage", None) is None:
+        from ..engine.storage import LocalSqliteStorage
+        pack.money_storage = LocalSqliteStorage()
 
 
 def user_id_of(user) -> int:
@@ -120,7 +121,7 @@ def actor_of() -> str:
     return f"synox:{kind or 'unknown'}"
 
 
-def _connect(home: str):
+def _connect(home: str, storage=None):
     """→ (連線, 是不是新建的, 今天)。引擎的 paths.use_home(home) 進 context（今天＝這次呼叫的 now()；檔案資料夾＝這個人自己的
     檔案資料夾，也就是 home 的上一層）→ 引擎的 db.connect()；帳本設定了時差（tz_offset）就帶進 context 給 clock 用。
     context 的還原交給 _close（掛在連線上，不放在模組或 pack 上）。"""
@@ -133,21 +134,24 @@ def _connect(home: str):
     today = now().date()
     files_root = os.path.dirname(os.path.normpath(home))
     try:
-        stack.enter_context(engine_paths.use_home(home, today=today, files_root=files_root))
+        stack.enter_context(engine_paths.use_home(home, today=today, files_root=files_root, storage=storage))
         fresh = not os.path.exists(os.path.join(home, engine_db.DB_NAME))
-        conn = engine_db.connect()
+        store = engine_paths.storage()
+        conn = store.open()
         try:
             tz = engine_settings.get(conn, "tz_offset")
             if _hours(tz) is not None:
                 today = today_of(tz)
-                stack.enter_context(engine_paths.use_home(home, today=today, tz_offset=tz, files_root=files_root))
+                stack.enter_context(engine_paths.use_home(home, today=today, tz_offset=tz, files_root=files_root,
+                                                          storage=storage))
         except BaseException:
-            conn.close()
+            store.close(conn)
             raise
     except BaseException:
         stack.close()
         raise
     conn.money_context = stack
+    conn.money_storage = store
     return conn, fresh, today
 
 
@@ -156,8 +160,12 @@ def _close(conn) -> None:
     if conn is None:
         return
     stack = getattr(conn, "money_context", None)
+    store = getattr(conn, "money_storage", None)
     try:
-        conn.close()
+        if store is not None:
+            store.close(conn)
+        else:
+            conn.close()
     finally:
         if stack is not None:
             stack.close()
@@ -176,7 +184,7 @@ def open_book(pack, user, *, screen: bool = False):
         return pack.path_of(uid, *parts)
 
     with locks.of(uid):
-        conn, fresh, today = _connect(home)
+        conn, fresh, today = _connect(home, getattr(pack, "money_storage", None))
         try:
             book = Book(conn=conn, actor=actor_of(), today=today, user_id=uid, path=own_path, fresh=fresh,
                         screen=bool(screen), reviewer=writer.provider_of(pack))

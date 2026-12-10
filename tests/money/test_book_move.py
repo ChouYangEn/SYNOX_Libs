@@ -6,6 +6,7 @@
 - 畫面的 POST /api/book/import 接上 book_import（以前寫「再用指令匯入」但沒有那個指令）。
 資料一律是假的（「範例便當店」「現金」「120」）；今天 2030-01-15。
 """
+import importlib
 import json
 import os
 import re
@@ -110,3 +111,30 @@ def test_manifest_and_routes_wire_book_import():
     assert "這一版還不能從畫面匯入整本帳" not in setup and "匯不回來" in setup
     contract = open(os.path.join(MONEY, "CONTRACT.md"), encoding="utf-8").read()
     assert "op=" in contract and "40 個動作（滿了）" in contract
+
+
+def test_session_opens_and_closes_only_through_the_storage(make_money):
+    """M7 的接縫：session 只經 pack.money_storage 開關帳本；寫入 commit 之後叫 after_commit。"""
+    bot = make_money()
+    base = importlib.import_module(f"{bot.module.__name__}.engine.storage").LocalSqliteStorage
+    calls = []
+
+    class Counting(base):
+        def open(self, home=None, **kw):
+            calls.append("open")
+            return super().open(home, **kw)
+
+        def close(self, conn):
+            calls.append("close")
+            super().close(conn)
+
+        def after_commit(self, conn, batch_id):
+            calls.append("after_commit")
+
+    assert isinstance(bot.pack.money_storage, base)
+    bot.pack.money_storage = Counting()
+    bot.command("add", OWNER, "120 午餐 範例便當")
+    assert calls == ["open", "after_commit", "close"]
+    calls.clear()
+    bot.command("list", OWNER)
+    assert calls == ["open", "close"]

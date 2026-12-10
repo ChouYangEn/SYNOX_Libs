@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Any, Iterator, Optional
 
 from .errors import NoHome
 
@@ -29,6 +29,7 @@ class Context:
     today: Optional[date] = None          # 固定「今天」；None＝照時鐘
     tz_offset: Optional[float] = None     # 時差（小時）；None＝跟著這台電腦
     files_root: Optional[Path] = None     # 匯入匯出、收據可以用的檔案資料夾；None＝帳本資料夾本身
+    storage: Any = None                   # 帳本怎麼存（storage.BookStorage）；None＝LocalSqliteStorage
 
 
 _CONTEXT: contextvars.ContextVar[Optional[Context]] = contextvars.ContextVar("money_engine_context", default=None)
@@ -48,15 +49,25 @@ def current_or_none() -> Optional[Context]:
 
 @contextmanager
 def use_home(home: Path | str, *, today: Optional[date] = None, tz_offset: Optional[float] = None,
-             files_root: Path | str | None = None) -> Iterator[Path]:
+             files_root: Path | str | None = None, storage: Any = None) -> Iterator[Path]:
     """在這個 with 裡，引擎的帳本資料夾就是 home（離開就還原成原本的）。
-    files_root：匯入匯出、收據檔可以放的資料夾（要包含 home 或就是 home；不給＝home）。"""
+    files_root：匯入匯出、收據檔可以放的資料夾（要包含 home 或就是 home；不給＝home）。
+    storage：帳本怎麼存（engine/storage.py 的 BookStorage；不給＝LocalSqliteStorage）。"""
     path = Path(home)
-    token = _CONTEXT.set(Context(path, today, tz_offset, Path(files_root) if files_root else None))
+    token = _CONTEXT.set(Context(path, today, tz_offset, Path(files_root) if files_root else None, storage))
     try:
         yield path
     finally:
         _CONTEXT.reset(token)
+
+
+def storage():
+    """這本帳怎麼存（context 給的；沒給、或還沒設定帳本資料夾＝LocalSqliteStorage，每次新建一個，不放模組層級）。"""
+    ctx = _CONTEXT.get()
+    if ctx is not None and ctx.storage is not None:
+        return ctx.storage
+    from .storage import LocalSqliteStorage
+    return LocalSqliteStorage()
 
 
 def data_dir() -> Path:

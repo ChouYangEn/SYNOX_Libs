@@ -40,8 +40,9 @@ def _stamp() -> str:
     return clock.now().strftime("%Y%m%d-%H%M%S")
 
 
-def _copy(src: sqlite3.Connection, dest_path: Path) -> Path:
-    """整本複製到 dest_path（先寫 .partial，寫完才改名，不會留下半個檔）。"""
+def copy_to(src: sqlite3.Connection, dest_path: Path) -> Path:
+    """整本複製到 dest_path（先寫 .partial，寫完才改名，不會留下半個檔）。LocalSqliteStorage.snapshot 用的；
+    其他地方一律經 paths.storage().snapshot（storage.py）。"""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     partial = dest_path.with_suffix(".partial")
     partial.unlink(missing_ok=True)
@@ -70,7 +71,7 @@ def info(conn: sqlite3.Connection) -> dict[str, Any]:
 def archive(conn: sqlite3.Connection, reason: str) -> Path:
     """把現在這本封存成 <帳本資料夾>/archive/ledger-<時間>-<原因>.db。"""
     safe = "".join(ch for ch in reason if ch.isalnum() or ch in "-_") or "archive"
-    return _copy(conn, archive_dir() / f"ledger-{_stamp()}-{safe}.db")
+    return paths.storage().snapshot(conn, archive_dir() / f"ledger-{_stamp()}-{safe}.db")
 
 
 def relative(path: Path | str) -> str:
@@ -92,12 +93,17 @@ def export_to(conn: sqlite3.Connection, dest: Path | str | None = None) -> dict[
         raise InvalidInput("整本帳的檔名要是 .db 結尾", fields={"file": dest.name})
     if dest.exists():
         raise Conflict(f"已經有 {dest.name} 了", hint="換一個檔名，或不給檔名讓它自己取")
-    _copy(conn, dest)
+    paths.storage().snapshot(conn, dest)
     return {"path": str(dest), "file": relative(dest), "bytes": dest.stat().st_size, **describe(conn)}
 
 
 def _replace(conn: sqlite3.Connection, source_path: Path) -> None:
-    """用 source_path 的內容整本換掉 conn 這本（conn 的檔案位置不變）。"""
+    """用 source_path 的內容整本換掉 conn 這本（conn 的檔案位置不變）：經 storage（book_epoch 加一）。"""
+    paths.storage().replace(conn, source_path)
+
+
+def restore_from(conn: sqlite3.Connection, source_path: Path) -> None:
+    """把 source_path 整本寫進 conn（LocalSqliteStorage.replace 用的；其他地方經 _replace）。"""
     src = sqlite3.connect(str(source_path))
     try:
         src.backup(conn)
