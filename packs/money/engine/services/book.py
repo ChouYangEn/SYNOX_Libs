@@ -18,6 +18,7 @@ from typing import Any
 
 from .. import clock, db, paths
 from ..errors import Conflict, InvalidInput, NotFound
+from . import standalone_import
 
 REQUIRED_TABLES = {"accounts", "categories", "transactions", "periods", "settings"}
 MAX_IMPORT_BYTES = 500 * 1024 * 1024
@@ -119,41 +120,58 @@ def check_file(path: Path | str) -> dict[str, Any]:
     wal = Path(f"{path}-wal")                                # 直接拿別人正在用的帳本檔：還沒寫回的在 -wal 裡
     if wal.is_file():
         shutil.copyfile(wal, f"{staged}-wal")
+    converted = None
     try:
-        probe = sqlite3.connect(str(staged))
         try:
-            probe.execute("PRAGMA schema_version").fetchone()               # 壞檔在這裡就會丟 DatabaseError
-            tables = {r[0] for r in probe.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-            version = probe.execute("PRAGMA user_version").fetchone()[0]
-        finally:
-            probe.close()
-    except sqlite3.DatabaseError:
-        shutil.rmtree(staged.parent, ignore_errors=True)
-        raise InvalidInput("這個檔壞掉了，打不開") from None
-    try:
+            probe = sqlite3.connect(str(staged), isolation_level=None)
+            try:
+                probe.execute("PRAGMA schema_version").fetchone()           # 壞檔在這裡就會丟 DatabaseError
+                tables = {r[0] for r in probe.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+                version = probe.execute("PRAGMA user_version").fetchone()[0]
+                if REQUIRED_TABLES <= tables and standalone_import.looks_like(probe):
+                    converted = standalone_import.convert(probe)            # 單機版的帳本：在暫存副本上就地轉換
+            finally:
+                probe.close()
+        except sqlite3.DatabaseError:
+            raise InvalidInput("這個檔壞掉了，打不開") from None
         missing = REQUIRED_TABLES - tables
         if missing:
             raise InvalidInput("這不是記帳工具的帳本（少了 " + "、".join(sorted(missing)) + "）")
-        if version > len(db.MIGRATIONS):
+        if converted is None and version > len(db.MIGRATIONS):
             raise Conflict("這本帳是比較新的版本做的，先把這台電腦的記帳工具更新再匯入")
         book = db.connect(staged)                             # 舊版的帳本在這裡補上新的資料表
         try:
             summary = describe(book)
+            if converted is not None:
+                converted["opens"] = _smoke(book)
         finally:
             book.close()
     except BaseException:
         shutil.rmtree(staged.parent, ignore_errors=True)
         raise
-    return {**summary, "from_schema": version, "staged": str(staged)}
+    return {**summary, "from_schema": version, "staged": str(staged), "converted": converted}
+
+
+def _smoke(conn: sqlite3.Connection) -> bool:
+    """轉好的帳本用這個工具打得開、總覽與每一期的數字算得出來（算不出來就丟錯，整個放棄）。"""
+    from . import home, stats
+    home.home(conn)
+    for (key,) in conn.execute("SELECT key FROM periods ORDER BY start_date").fetchall():
+        stats.period_summary(conn, key)
+    return True
 
 
 def preview(conn: sqlite3.Connection, path: Path | str) -> dict[str, Any]:
     """先檢查不換（dry run）：那個檔是不是帳本、有幾筆、從哪天到哪天，跟現在這本比一比。什麼都不動。"""
     source = paths.confined(path)                             # 只能讀這本帳的檔案資料夾裡的檔
     checked = check_file(source)
-    shutil.rmtree(Path(checked["staged"]).parent, ignore_errors=True)
+    try:
+        files = _attachments(source, Path(checked["staged"]), copy=False)
+    finally:
+        shutil.rmtree(Path(checked["staged"]).parent, ignore_errors=True)
     incoming = {k: checked[k] for k in ("schema", "transactions", "first_date", "last_date", "from_schema")}
-    return {"file": relative(source), "incoming": incoming, "current": describe(conn), "dry_run": True}
+    return {"file": relative(source), "incoming": incoming, "current": describe(conn), "dry_run": True,
+            "converted": checked["converted"], "attachments": files}
 
 
 def import_from(conn: sqlite3.Connection, path: Path | str) -> dict[str, Any]:
@@ -163,9 +181,44 @@ def import_from(conn: sqlite3.Connection, path: Path | str) -> dict[str, Any]:
     try:
         archived = archive(conn, "before-import")
         _replace(conn, Path(checked["staged"]))
+        files = _attachments(source, Path(checked["staged"]), copy=True)
     finally:
         shutil.rmtree(Path(checked["staged"]).parent, ignore_errors=True)
-    return {"file": relative(source), "archived": str(archived), "archived_file": relative(archived), **describe(conn)}
+    return {"file": relative(source), "archived": str(archived), "archived_file": relative(archived), **describe(conn),
+            "converted": checked["converted"], "attachments": files}
+
+
+def _attachments(source: Path, staged: Path, *, copy: bool) -> dict[str, Any]:
+    """收據檔：帳本裡記的是相對位置（attachments/ 底下）。匯入的檔旁邊有 attachments/ 資料夾就照同樣的位置複製進來；
+    找不到的列出來（不擋：帳照樣換，只是那幾張收據看不到）。copy=False＝只數一數（dry run）。"""
+    probe = sqlite3.connect(str(staged))
+    try:
+        rels = [r[0] for r in probe.execute("SELECT DISTINCT path FROM attachments ORDER BY path")] \
+            if probe.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'attachments'").fetchone() else []
+    finally:
+        probe.close()
+    target = paths.data_dir() / "attachments"
+    found, copied, missing = 0, 0, []
+    for rel in rels:
+        try:
+            src = paths.confined(source.parent / "attachments" / rel)
+            dst = (target / rel).resolve()
+            if target.resolve() not in dst.parents:
+                raise InvalidInput("收據的位置不對")
+        except InvalidInput:
+            missing.append(rel)
+            continue
+        if dst.is_file():
+            found += 1
+        elif src.is_file():
+            found += 1
+            if copy:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                copied += 1
+        else:
+            missing.append(rel)
+    return {"total": len(rels), "found": found, "copied": copied, "missing": missing[:20], "missing_count": len(missing)}
 
 
 def replace_with_seed(conn: sqlite3.Connection, seed: Any = None) -> None:

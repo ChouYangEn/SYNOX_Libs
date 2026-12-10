@@ -637,6 +637,27 @@ def run_book_export(book, values):
     raise refuse("kind 要寫 book（整本 .db）或 month（一個月的 CSV）")
 
 
+def _convert_lines(r) -> list:
+    """單機版帳本轉換的報告（白話）＋收據檔的狀況。"""
+    lines = []
+    c = r.get("converted")
+    if c:
+        lines.append(f"這是單機版的帳本（資料庫版本 {c['from_version']}），會轉成這個工具的格式；轉換前後的筆數、金額、帳戶餘額、每期計畫都比對過，一樣。")
+        if c["buckets"]:
+            lines.append("用途的內部代號改成新的（名字不變）：" + "、".join(f"{b['name']}" for b in c["buckets"]))
+        sk = c["system_keys"]
+        lines.append(f"程式要用的類別對上 {sk['matched']} 個" + (f"；對不上的補了停用的：{'、'.join(sk['added'])}" if sk["added"] else ""))
+        if c["settings"]["added"]:
+            lines.append("補了帳本設定：" + "、".join(c["settings"]["added"]) + "（幣別新台幣、時差 +8，可以到設定改）")
+        if c.get("sync_dropped", {}).get("tables"):
+            lines.append("拿掉雲端同步的狀態（這個工具不同步）")
+    a = r.get("attachments") or {}
+    if a.get("total"):
+        lines.append(f"收據 {a['total']} 張：找到 {a['found']} 張" + (f"、找不到 {a['missing_count']} 張（把舊的 attachments 資料夾放在 .db 旁邊再匯入一次）"
+                                                                    if a["missing_count"] else ""))
+    return lines
+
+
 def describe_book_import(book, values):
     n = book_svc.describe(book.conn)["transactions"]
     if yes_no(text(values, "dry_run"), "dry_run"):
@@ -654,14 +675,16 @@ def run_book_import(book, values):
         inc, cur = r["incoming"], r["current"]
         older = "（舊版的帳本，換上時會自動升級）" if inc["from_schema"] < inc["schema"] else ""
         data = {**r, "write_seq": db.write_seq(book.conn), "batch_id": None}
-        return Result(data=data, text=f"檢查好了（還沒換）：{r['file']} 有 {inc['transactions']} 筆（{_when(inc)}）{older}；"
-                      f"現在這本有 {cur['transactions']} 筆（{_when(cur)}）。要換就再打一次、不要 dry_run")
+        text_ = (f"檢查好了（還沒換）：{r['file']} 有 {inc['transactions']} 筆（{_when(inc)}）{older}；"
+                 f"現在這本有 {cur['transactions']} 筆（{_when(cur)}）。要換就再打一次、不要 dry_run")
+        return Result(data=data, text="\n".join([text_] + _convert_lines(r)))
     r = book_svc.import_from(book.conn, name)
     data = {"file": r["file"], "archived": r["archived_file"], "transactions": r["transactions"],
             "first_date": r["first_date"], "last_date": r["last_date"], "batch_id": None,
-            "write_seq": db.write_seq(book.conn)}
-    return Result(data=data, text=f"換好了：現在這本是 {r['file']} 的內容（{r['transactions']} 筆，{_when(r)}）。"
-                  f"原本那本封存成 {r['archived_file']}，要回去就匯入那個檔")
+            "converted": r.get("converted"), "attachments": r.get("attachments"), "write_seq": db.write_seq(book.conn)}
+    text_ = (f"換好了：現在這本是 {r['file']} 的內容（{r['transactions']} 筆，{_when(r)}）。"
+             f"原本那本封存成 {r['archived_file']}，要回去就匯入那個檔")
+    return Result(data=data, text="\n".join([text_] + _convert_lines(r)))
 
 
 COMMANDS = (
