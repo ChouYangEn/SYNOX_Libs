@@ -80,7 +80,8 @@
       ],
       "notes": [
         "**🔧 test**：只對假的 ClaudeTimerResetter 測過（叫法、參數、權限、逾時與失敗訊息），**還沒在真的 SYNOX＋真的 ClaudeTimerResetter＋真的登入上試過**。",
-        "這個工具不自己排程；要每天定時刷新，用 SYNOX 內建的 `/schedule_add 08:40 /resetter_refresh`。"
+        "這個工具不自己排程；要每天定時刷新，用 SYNOX 內建的 `/schedule_add 08:40 /resetter_refresh`。",
+        "**也替 SYNOX 查額度**（新版 SYNOX 的「額度查詢」）：AI 來源是 Claude Code、額度用完時，SYNOX 先免費問這裡，還沒重置就不白叫 AI、到點就接著做。不用另外設定；舊版 SYNOX 沒有這個介面，其他照舊。"
       ]
     },
 

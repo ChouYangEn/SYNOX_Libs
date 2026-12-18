@@ -14,6 +14,10 @@
 （該刷新才刷新）。每一次都經 SYNOX 的 JobRunner（app.jobs）：argv 陣列、不經 shell、有逾時、逾時整棵程序樹一起收。
 子程序的環境拿掉像密鑰的變數。這個工具本身不讀 ~/.claude、不讀任何金鑰、不連網：用量查詢與探針都是 resetter 自己在本機做的。
 
+額度查詢（SYNOX 0.2.6 SDK 的 `pack.quota_oracle`，SYNOX ADR 0060）：pack.json 宣告 `"quota": {"sources": ["claude_code"]}`，
+這裡登記一個函式。SYNOX 的 AI 來源是 Claude Code、AI 叫不動、排著的事要試 AI 恢復了沒之前，會先叫它：照同一份設定跑一次
+`usage --json`（不花錢），回 {limited, wait_s, percent}，額度還沒恢復就不白叫 AI。舊版 SYNOX 沒有這個介面＝不登記，其他照舊。
+
 資料：只有設定（resetter 資料夾、python）存在 pack.store.of(user)（保管箱）；不寫任何檔案。
 """
 
@@ -99,6 +103,9 @@ def last_json(text):
 # <<< resetterbridge
 
 USAGE_TIMEOUT = 30                 # 看額度：一次 HTTPS GET，resetter 自己 15 秒就放棄
+QUOTA_TIMEOUT = 30                 # 給 SYNOX 的額度查詢：SYNOX 最多等 45 秒，這裡要更短
+QUOTA_WINDOWS = ("five_hour", "seven_day")
+QUOTA_MAX_WAIT = 8 * 86400         # SYNOX 只信 8 天內的恢復時間
 CHECK_TIMEOUT = 30
 REFRESH_TIMEOUT = 240              # 不等待：查額度＋最多一次探針（探針自己 90 秒上限）＋再查一次額度
 REFRESH_WAIT_TIMEOUT = 1200        # wait=是：再加上 ping 預設最多原地等 920 秒
@@ -227,6 +234,33 @@ def refresh_text(data, code):
     return "\n".join(lines)
 
 
+def quota_answer(data):
+    """usage --json 的結果 → SYNOX 額度查詢的答案（SYNOX ADR 0060）：{"limited": 有一個視窗用到 100%,
+    "wait_s": 用完時到最晚重置的那個視窗還有幾秒（不知道就不寫）, "percent": 用最多的那個視窗用了幾 %}。看不懂回 None。"""
+    if not isinstance(data, dict) or data.get("ok") is not True or not isinstance(data.get("windows"), dict):
+        return None
+    limited, waits, top = False, [], None
+    for key in QUOTA_WINDOWS:
+        window = data["windows"].get(key)
+        if not isinstance(window, dict):
+            continue
+        percent = number(window.get("percent"))
+        if percent is None:
+            continue
+        top = percent if top is None else max(top, percent)
+        if percent >= 100:
+            limited = True
+            left = number(window.get("seconds_left"))
+            if left is not None and 0 <= left <= QUOTA_MAX_WAIT:
+                waits.append(float(left))
+    answer = {"limited": limited}
+    if limited and waits:
+        answer["wait_s"] = max(waits)
+    if top is not None:
+        answer["percent"] = max(0.0, min(100.0, float(top)))
+    return answer
+
+
 def refresh_argv(force, wait):
     """ping 的旗標：--json 一定要；force＝--force；不等待＝--no-wait（跟 resetter 自己的排程同一條路）。"""
     return ["--json"] + (["--force"] if force else []) + ([] if wait else ["--no-wait"])
@@ -335,6 +369,8 @@ def install(app, pack):
         if data.get("ok") is True:
             lines.append("  ✅ 讀得到額度（代表 claude 登入過、憑證沒過期）")
             lines.append("  ℹ️ 探針本身（claude 命令列能不能呼叫）要真的刷新一次才知道，檢查不會花錢去試。")
+            if serving:
+                lines.append("  ✅ 也提供給 SYNOX 當額度查詢：AI 來源是 Claude Code、額度用完時，SYNOX 先問這裡，還沒恢復就不白叫 AI。")
         else:
             lines.append("  ❌ 讀不到額度：" + short(data.get("reason") or "原因沒說"))
             advice = EXIT_ADVICE.get(job.returncode)
@@ -373,6 +409,21 @@ def install(app, pack):
         except BridgeProblem as p:
             lines.append(p.text)
         say(api, chat_id, "\n".join(lines))
+
+    # ── 給 SYNOX 的額度查詢（SYNOX ADR 0060；舊版 SYNOX 沒有 quota_oracle＝不登記） ──
+
+    def quota_oracle(user):
+        """SYNOX 探測 AI 之前叫（系統身分、45 秒逾時）。沒設定好、讀不到＝丟例外，SYNOX 照原本的方式試。"""
+        job, data = run(user, "usage", ["--json"], QUOTA_TIMEOUT)
+        answer = quota_answer(data)
+        if answer is None:
+            raise BridgeProblem(f"resetter 讀不到額度（結束碼 {job.returncode}）")
+        return answer
+
+    register = getattr(pack, "quota_oracle", None)
+    if register is not None:
+        register(quota_oracle)
+    serving = register is not None
 
     kit.command(g, "usage", slow(guarded(cmd_usage)), "看 Claude 額度用了多少、5 小時視窗幾點重置（不花錢）", effect=READ)
     # WRITE：會花約 $0.00025（打一次最便宜的探針），但只有『該刷新』時才打；AI 與排程都能叫，force 只有本人

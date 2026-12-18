@@ -138,13 +138,14 @@ def test_manifest_is_public_owner_only_and_honest():
     m = synox_manifest.read(FOLDER, strict=True)
     assert "publish" not in m.raw and NAME in PACK_NAMES
     assert m.access == "owner" and m.surfaces == ["dm"] and m.data == "user" and m.storage == "vault"
-    assert m.group == "resetter" and m.stage == "test" and m.version.endswith("-alpha.2")
+    assert m.group == "resetter" and m.stage == "test" and m.version.endswith("-alpha.3")
     assert m.capabilities == ["subprocess"]                      # 最小：只經 JobRunner 叫別的程式
     report = synox_scan.scan(m)
     assert report.problems(m) == [], report.problems(m)
     assert report.required_capabilities == ["subprocess"]
     assert m.raw["callers"]["setup"] == ["human"]
     assert m.raw["callers"]["refresh"] == ["human", "ai", "schedule"]
+    assert m.raw["quota"] == {"sources": ["claude_code"]}            # 給 SYNOX 的額度查詢（SYNOX ADR 0060）
 
 
 def test_named_build_passes_synox_gates(tmp_path):
@@ -457,3 +458,83 @@ def test_nothing_plaintext_is_left_and_settings_stay_in_the_vault(rs, owner, tmp
     assert not files.exists() or [p for p in files.rglob("*") if p.is_file()] == []
     raw = b"".join(p.read_bytes() for p in (tmp_path / "data").rglob("*.enc"))
     assert rs.fake.path.encode() not in raw                              # 設定是密文
+
+
+# ── 給 SYNOX 的額度查詢（SYNOX ADR 0060：pack.json quota＋pack.quota_oracle） ─────────────────────
+
+def _quota_supported():
+    from synox.packs.loader import Pack
+    return hasattr(Pack, "quota_oracle")
+
+
+needs_quota = pytest.mark.skipif(not _quota_supported(), reason="這份 SYNOX 還沒有額度查詢的接點（SDK 0.2.6 / ADR 0060）")
+
+
+def test_quota_answer_from_usage_json():
+    m = load_module(NAME)
+    assert m.quota_answer(usage_payload()) == {"limited": False, "percent": 37.0}
+    full = dict(FIVE_RUNNING, percent=100.0, seconds_left=5400)
+    assert m.quota_answer({"ok": True, "windows": {"five_hour": full, "seven_day": WEEK}}) == \
+        {"limited": True, "wait_s": 5400.0, "percent": 100.0}
+    week_full = dict(WEEK, percent=100.0)                              # 兩個都滿：等最晚的那個
+    answer = m.quota_answer({"ok": True, "windows": {"five_hour": full, "seven_day": week_full}})
+    assert answer["limited"] is True and answer["wait_s"] == 430000.0
+    no_time = dict(full, seconds_left=None)
+    assert m.quota_answer({"ok": True, "windows": {"five_hour": no_time}}) == {"limited": True, "percent": 100.0}
+    far = dict(full, seconds_left=30 * 86400)                          # 超過 8 天：不寫時間
+    assert "wait_s" not in m.quota_answer({"ok": True, "windows": {"five_hour": far}})
+    for junk in (None, {"ok": False, "windows": {}}, {"ok": True}, {"ok": True, "windows": []}, "x"):
+        assert m.quota_answer(junk) is None
+    assert m.quota_answer({"ok": True, "windows": {"five_hour": {"percent": True}}}) == {"limited": False}
+
+
+@needs_quota
+def test_registers_as_synox_quota_oracle(rs, owner):
+    pack = next(p for p in rs.app.extras["synox_packs"] if p.manifest.name == NAME)
+    assert pack.manifest.quota == {"sources": ["claude_code"]} and callable(pack.quota_fn)
+    from synox.agent import quota
+    assert quota.Oracles(rs.app).candidates("claude_code") == [pack]
+    assert quota.Oracles(rs.app).candidates("local") == []             # 只宣告 Claude Code
+
+
+@needs_quota
+def test_quota_oracle_runs_the_usage_query_through_jobs(rs, owner):
+    from synox.agent import quota
+    from synox.llm.claude_code import ClaudeCodeAdapter
+    full = dict(FIVE_RUNNING, percent=100.0, seconds_left=5400)
+    rs.fake.control(usage={"payload": {"ok": True, "windows": {"five_hour": full, "seven_day": WEEK}}})
+    oracles = quota.Oracles(rs.app)
+    answer = oracles.ask(ClaudeCodeAdapter(""))
+    assert answer is not None and answer.limited is True and answer.wait == 5400.0 and answer.percent == 100.0
+    calls = rs.fake.calls()
+    assert [c["entry"] for c in calls] == ["usage"] and calls[0]["argv"] == ["--json"]    # 只查額度，不打探針
+    assert calls[0]["secret_env"] == []
+    rs.fake.control(usage={"payload": usage_payload()})
+    answer = oracles.ask(ClaudeCodeAdapter(""))
+    assert answer.limited is False and answer.wait is None
+
+
+@needs_quota
+def test_quota_oracle_trouble_is_not_an_answer(rs, owner):
+    from synox.agent import quota
+    from synox.llm.claude_code import ClaudeCodeAdapter
+    oracles = quota.Oracles(rs.app)
+    rs.fake.control(usage={"payload": {"ok": False, "reason": "讀不到本機憑證"}, "code": 4})
+    assert oracles.ask(ClaudeCodeAdapter("")) is None and oracles.problem
+    rs.fake.control(usage={"raw": "not json at all"})
+    assert oracles.ask(ClaudeCodeAdapter("")) is None
+
+
+@needs_quota
+def test_quota_oracle_without_setup_is_not_an_answer(rs_bot, owner):
+    from synox.agent import quota
+    from synox.llm.claude_code import ClaudeCodeAdapter
+    bot = rs_bot()
+    oracles = quota.Oracles(bot.app)
+    assert oracles.ask(ClaudeCodeAdapter("")) is None and "BridgeProblem" in oracles.problem
+
+
+@needs_quota
+def test_check_says_it_serves_synox(rs, owner):
+    rs.fake.control(usage={"payload": usage_payload()})
+    assert "額度查詢" in ask(rs, owner, "/resetter_check")

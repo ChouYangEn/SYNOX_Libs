@@ -21,3 +21,4 @@ description: 使用者想看 Claude 額度用了多少、幾點重置，或想�
 - `resetter__setup`（設定資料夾）不是你的工具；回「還沒告訴我 ClaudeTimerResetter 在哪裡」時，請使用者自己打 `/resetter_setup home=<資料夾>`。
 - 不要向使用者要任何金鑰、token、驗證碼，也不要去讀 `~/.claude`：額度與探針都是 resetter 自己在本機做的。
 - 同一輪不要連續叫好幾次 `resetter__refresh`；一次就夠，結果裡有答案。
+- 不用叫任何指令去「告訴 SYNOX 額度」：SYNOX 的延後佇列會自己問這個工具（額度查詢），那不是你的工具。
