@@ -2,7 +2,7 @@
   "name": "claude-resetter",
   "title": "⏱ Claude 重置計時",
   "summary": "開工前先打一次最便宜的探針，提早啟動 Claude 5 小時額度的重置時鐘；也能看額度用了多少（要先另外裝 ClaudeTimerResetter）",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "stage": "test",
   "category": "檔案與電腦",
   "kind": "python",
@@ -16,6 +16,7 @@
   "python": { "module": "pack" },
   "requires": { "pip": [], "config": [], "env": {}, "synox": ">=0.2", "sdk": ">=0.2.3,<0.3" },
   "skill": "SKILL.md",
+  "quota": { "sources": ["claude_code"] },
   "callers": { "setup": ["human"], "refresh": ["human", "ai", "schedule"] },
   "help": {
     "featured": ["usage", "refresh"],

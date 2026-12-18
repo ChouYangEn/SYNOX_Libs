@@ -138,7 +138,7 @@ footer a { color: var(--muted); }
   <div class="tile" aria-hidden="true">⏱</div>
   <div>
     <h1>Claude 重置計時</h1>
-    <p class="meta">claude-resetter · v0.1.0-alpha.2 · 群組：Claude 額度計時</p>
+    <p class="meta">claude-resetter · v0.1.0-alpha.3 · 群組：Claude 額度計時</p>
     <p class="lede">開工前先打一次最便宜的探針，提早啟動 Claude 5 小時額度的重置時鐘；也能看額度用了多少（要先另外裝 ClaudeTimerResetter）</p>
     <div class="badges">
       <span class="badge stage">🔧 test 測試中</span>
@@ -179,7 +179,7 @@ footer a { color: var(--muted); }
   <h2>怎麼裝</h2>
   <ol class="steps">
     <li><div><b>拿到 <code>claude-resetter-0.1.0-alpha.1.synoxpack</code></b>
-      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/claude-resetter-0.1.0-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。這一版 v0.1.0-alpha.2 還在開發、還沒放上發佈頁，現在下載到的是 v0.1.0-alpha.1。</p></div></li>
+      <p><a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/claude-resetter-0.1.0-alpha.1.synoxpack">直接下載</a>（GitHub 發佈頁 v0.6.0）；要一次拿全部工具就下載 <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.6.0/tools-0.6.0.zip">tools-0.6.0.zip</a>，解開放進 SYNOX 資料夾的 <code>tools\</code>。這一版 v0.1.0-alpha.3 還在開發、還沒放上發佈頁，現在下載到的是 v0.1.0-alpha.1。</p></div></li>
     <li><div><b>點兩下，或拖進 SYNOX 網頁</b>
       <p>也可以 <code>python -m synox tools install claude-resetter</code>。</p></div></li>
     <li><div><b>看完檢查報告，按確認</b>
@@ -203,6 +203,7 @@ footer a { color: var(--muted); }
   <ul class="honest">
     <li><b>🔧 test</b>：只對假的 ClaudeTimerResetter 測過（叫法、參數、權限、逾時與失敗訊息），<b>還沒在真的 SYNOX＋真的 ClaudeTimerResetter＋真的登入上試過</b>。</li>
     <li>這個工具不自己排程；要每天定時刷新，用 SYNOX 內建的 <code>/schedule_add 08:40 /resetter_refresh</code>。</li>
+    <li><b>也替 SYNOX 查額度</b>（新版 SYNOX 的「額度查詢」）：AI 來源是 Claude Code、額度用完時，SYNOX 先免費問這裡，還沒重置就不白叫 AI、到點就接著做。不用另外設定；舊版 SYNOX 沒有這個介面，其他照舊。</li>
     <li>指令的完整參數、設定與常見問題，看 <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>。</li>
   </ul>
 </section>
@@ -213,7 +214,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/claude-resetter/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">線上版 <a href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x</a> · 本機版 docs/site/claude-resetter.html · 頁面版本 <span data-stamp>3c22bdbd9a · 2026-12-08</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">線上版 <a href="https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x">https://claude.ai/artifact/Su2wr1NBAiaT57jC8BAh7x</a> · 本機版 docs/site/claude-resetter.html · 頁面版本 <span data-stamp>10e8d30b88 · 2026-12-18</span></p>
 
 </div>
 </body>
