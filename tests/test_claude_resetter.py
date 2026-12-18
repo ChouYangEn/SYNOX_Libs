@@ -145,7 +145,7 @@ def test_manifest_is_public_owner_only_and_honest():
     assert report.required_capabilities == ["subprocess"]
     assert m.raw["callers"]["setup"] == ["human"]
     assert m.raw["callers"]["refresh"] == ["human", "ai", "schedule"]
-    assert m.raw["quota"] == {"sources": ["claude_code"]}            # 給 SYNOX 的額度查詢（SYNOX ADR 0060）
+    assert m.raw["quota"] == {"sources": ["claude_code"]}            # 給 SYNOX 的額度查詢（SYNOX ADR 0066）
 
 
 def test_named_build_passes_synox_gates(tmp_path):
@@ -460,14 +460,14 @@ def test_nothing_plaintext_is_left_and_settings_stay_in_the_vault(rs, owner, tmp
     assert rs.fake.path.encode() not in raw                              # 設定是密文
 
 
-# ── 給 SYNOX 的額度查詢（SYNOX ADR 0060：pack.json quota＋pack.quota_oracle） ─────────────────────
+# ── 給 SYNOX 的額度查詢（SYNOX ADR 0066：pack.json quota＋pack.quota_oracle） ─────────────────────
 
 def _quota_supported():
     from synox.packs.loader import Pack
     return hasattr(Pack, "quota_oracle")
 
 
-needs_quota = pytest.mark.skipif(not _quota_supported(), reason="這份 SYNOX 還沒有額度查詢的接點（SDK 0.2.6 / ADR 0060）")
+needs_quota = pytest.mark.skipif(not _quota_supported(), reason="這份 SYNOX 還沒有額度查詢的接點（SDK 0.2.7 / ADR 0066）")
 
 
 def test_quota_answer_from_usage_json():

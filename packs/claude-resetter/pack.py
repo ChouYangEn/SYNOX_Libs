@@ -14,7 +14,7 @@
 （該刷新才刷新）。每一次都經 SYNOX 的 JobRunner（app.jobs）：argv 陣列、不經 shell、有逾時、逾時整棵程序樹一起收。
 子程序的環境拿掉像密鑰的變數。這個工具本身不讀 ~/.claude、不讀任何金鑰、不連網：用量查詢與探針都是 resetter 自己在本機做的。
 
-額度查詢（SYNOX 0.2.6 SDK 的 `pack.quota_oracle`，SYNOX ADR 0060）：pack.json 宣告 `"quota": {"sources": ["claude_code"]}`，
+額度查詢（SYNOX 0.2.7 SDK 的 `pack.quota_oracle`，SYNOX ADR 0066）：pack.json 宣告 `"quota": {"sources": ["claude_code"]}`，
 這裡登記一個函式。SYNOX 的 AI 來源是 Claude Code、AI 叫不動、排著的事要試 AI 恢復了沒之前，會先叫它：照同一份設定跑一次
 `usage --json`（不花錢），回 {limited, wait_s, percent}，額度還沒恢復就不白叫 AI。舊版 SYNOX 沒有這個介面＝不登記，其他照舊。
 
@@ -235,7 +235,7 @@ def refresh_text(data, code):
 
 
 def quota_answer(data):
-    """usage --json 的結果 → SYNOX 額度查詢的答案（SYNOX ADR 0060）：{"limited": 有一個視窗用到 100%,
+    """usage --json 的結果 → SYNOX 額度查詢的答案（SYNOX ADR 0066）：{"limited": 有一個視窗用到 100%,
     "wait_s": 用完時到最晚重置的那個視窗還有幾秒（不知道就不寫）, "percent": 用最多的那個視窗用了幾 %}。看不懂回 None。"""
     if not isinstance(data, dict) or data.get("ok") is not True or not isinstance(data.get("windows"), dict):
         return None
@@ -410,7 +410,7 @@ def install(app, pack):
             lines.append(p.text)
         say(api, chat_id, "\n".join(lines))
 
-    # ── 給 SYNOX 的額度查詢（SYNOX ADR 0060；舊版 SYNOX 沒有 quota_oracle＝不登記） ──
+    # ── 給 SYNOX 的額度查詢（SYNOX ADR 0066；舊版 SYNOX 沒有 quota_oracle＝不登記） ──
 
     def quota_oracle(user):
         """SYNOX 探測 AI 之前叫（系統身分、45 秒逾時）。沒設定好、讀不到＝丟例外，SYNOX 照原本的方式試。"""
