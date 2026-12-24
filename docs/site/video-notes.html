@@ -167,7 +167,7 @@ footer a { color: var(--muted); }
 <section id="install">
   <h2>裝在哪、怎麼裝</h2>
   <ul class="honest">
-    <li><b>建議放在家目錄下的 <code>VideoNotes</code> 資料夾</b>：Windows 是 <code>C:\Users\&lt;你&gt;\VideoNotes\</code>，把 <code>VideoNotes(vX.Y.Z).exe</code> 放進去（它會在旁邊建 <code>data</code> 與 <code>.env</code>，所以要自己一個資料夾）。放這裡就不用告訴 SYNOX 路徑。</li>
+    <li><b>建議放在家目錄下的 <code>VideoNotes</code> 資料夾</b>：Windows 是 <code>C:\Users\&lt;你&gt;\VideoNotes\</code>，把 <code>VideoNotes(vX.Y.Z).exe</code> 放進去（它會在旁邊建 <code>data</code> 與 <code>.env</code>，所以要自己一個資料夾）。放這裡就不用告訴 SYNOX 路徑。</li> <!-- public-check: allow 佔位符（&lt;你&gt;），不是真的使用者名稱 -->
     <li><b>macOS／Linux</b>（exe 只有 Windows 版）：<code>git clone https://github.com/ChouYangEn/PersonalToolZoo ~/PersonalToolZoo</code>，到 <code>~/PersonalToolZoo/tools/video-notes</code> 跑 <code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</code>，另外裝 ffmpeg 與 Node 22 以上（例如 <code>sudo apt install ffmpeg</code>）。Windows 想從原始碼跑也一樣 clone 到家目錄，跑一次 <code>tools\video-notes\run.bat</code>。</li>
     <li><b>SYNOX 會自動找這些地方</b>（只看、不執行；找到了也要你按確認才會用）：<code>~/VideoNotes</code> → Windows <code>~\AppData\Local\Programs\VideoNotes</code>（macOS／Linux <code>~/Applications/VideoNotes</code>、<code>~/.local/share/VideoNotes</code>）→ 家目錄、文件、<code>Documents/GitHub</code>、<code>source/repos</code>、<code>src</code>、<code>code</code>、<code>projects</code>、桌面底下的 <code>PersonalToolZoo/tools/video-notes</code> → 下載、桌面。</li>
     <li>放在別的地方也行：跟 AI 說路徑（會跳確認卡），或自己打 <code>/v2n_setup program=&lt;exe、放 exe 的資料夾、VideoNotes.py 或它的工具資料夾&gt;</code>。</li>
@@ -176,7 +176,7 @@ footer a { color: var(--muted); }
 <section id="first-setup">
   <h2>第一次設定</h2>
   <ol class="steps">
-    <li><div><b>照上面把 Video Notes 放好</b>（Windows：<code>C:\Users\&lt;你&gt;\VideoNotes\</code> 裡放 exe；macOS／Linux：<code>~/PersonalToolZoo</code> 從原始碼）。</div></li>
+    <li><div><b>照上面把 Video Notes 放好</b>（Windows：<code>C:\Users\&lt;你&gt;\VideoNotes\</code> 裡放 exe；macOS／Linux：<code>~/PersonalToolZoo</code> 從原始碼）。</div></li> <!-- public-check: allow 佔位符（&lt;你&gt;），不是真的使用者名稱 -->
     <li><div><b>準備 AI</b>：預設的 Claude 訂閱＝同一台電腦裝好 Claude Code、在終端機打一次 <code>claude</code> 登入（其他選法看下面「用哪個 AI」）。</div></li>
     <li><div><b>在 SYNOX 跟 AI 說「VideoNotes 裝好了」</b>（或打 <code>/v2n_setup program=auto</code>）：它會找到 Video Notes、送確認卡給你按 ✅，存成設定。找不到時會告訴你它找過哪裡、該怎麼放。</div></li>
     <li><div><b>打 <code>/v2n_check</code>（或說「檢查影片筆記」）</b>：SYNOX 替你跑 <code>VideoNotes --check</code>，有 ❌ 的每一項都附「怎麼修」（缺 ffmpeg／Deno、yt-dlp 太舊、AI 沒登入…），修好再檢查一次。</div></li>
@@ -248,7 +248,7 @@ footer a { color: var(--muted); }
   <a href="https://github.com/ChouYangEn/SYNOX_Libs/blob/main/packs/video-notes/README.md" target="_blank" rel="noopener">README</a>
   <a href="https://claude.ai/artifact/SNsSkbcVQm7BU22BBZN3gW#synox">SYNOX 是什麼</a>
 </footer>
-<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>db617956e9 · 2026-12-24</span></p>
+<p class="stamp" data-online="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">線上版 <a href="https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo">https://claude.ai/artifact/MnBim6iYNH6FjQdNFWvxjo</a> · 本機版 docs/site/video-notes.html · 頁面版本 <span data-stamp>b799730e65 · 2026-12-24</span></p>
 
 </div>
 </body>
