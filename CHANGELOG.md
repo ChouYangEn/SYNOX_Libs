@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- **發佈 `v0.7.0-alpha.1`（`VERSION` 0.6.0 → 0.7.0-alpha.1，pre-release）**：把下面所有還沒發佈的工具版本一起發到新的發佈頁（24 個工具；`todoist` 已下架、併進 `todo`；`money` 照舊標「暫停提供」；`bullet` 0.1.4-alpha.1 留著給搬資料用）。這一批都還在測試中，所以用預覽版號；SYNOX 安裝檔改帶 `tools-0.7.0-alpha.1.zip`。開新發佈頁、不原地覆蓋 v0.6.0（SYNOX 釘 zip 的 sha256），`docs/RELEASING.md` 補上這條。
+
 ### Changed
 - **`claude-resetter` 0.1.0-alpha.2 → 0.1.0-alpha.3（alpha，尚未實機驗證）：也替 SYNOX 查額度**：新版 SYNOX（SDK 0.2.7、SYNOX ADR 0066）開了通用的「額度查詢」接點，
   不再在核心裡直接叫 ClaudeTimerResetter；這個工具在 `pack.json` 宣告 `"quota": {"sources": ["claude_code"]}`，`install` 裡用 `pack.quota_oracle` 登記一個函式：
