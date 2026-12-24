@@ -5,7 +5,7 @@
 | 層 | 版本在哪 | tag | 什麼時候動 |
 |---|---|---|---|
 | 工具版本 | 各自的 `packs/<name>/pack.json` 的 `version`，每個工具獨立 | `<name>/v<version>`（例 `guitar/v0.4.0`），每個發佈過的工具版本一個，**簽章**（`git tag -s`，同一把鑰匙），指到發佈 commit | 改了工具就升（[CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md) 第 5 節） |
-| 目錄版本 | 根目錄 `VERSION`（現在 0.6.0） | `v<VERSION>`（例 `v0.6.0`）：既有的目錄發佈頁，SYNOX 從這裡安裝 | **凍結**：發佈單一工具**不動它**。只有工具庫本身改了、而且 SYNOX／安裝端在意時才升（`index.json` 或打包格式變了、build／簽章流程的輸出格式變了） |
+| 目錄版本 | 根目錄 `VERSION`（現在 0.7.0-alpha.1） | `v<VERSION>`（例 `v0.6.0`）：既有的目錄發佈頁，SYNOX 從這裡安裝 | **凍結**：發佈單一工具**不動它**。只有工具庫本身改了、而且 SYNOX／安裝端在意時才升（`index.json` 或打包格式變了、build／簽章流程的輸出格式變了） |
 
 - **發佈一個（或幾個）工具 ＝ 升那個工具的 `version` ＋ 簽章 tag `<name>/v<version>` ＋ 更新現有目錄發佈頁**（上傳新的簽過的檔、備份後換 `index.json`）。
   `v<VERSION>` tag **不搬、不重建**；發佈頁是同一頁原地更新。「是哪個 commit 打出這個工具的檔」只看 `<name>/v<version>` 這個 tag。
@@ -15,6 +15,8 @@
   上面的 tag 已經指到某個 commit 就不搬、不刪、不重建。已發佈的 tag（含 `v0.6.0`）一律不動。
   沒改版的工具**沿用**之前發佈的檔與 `index.json` 那一筆（不重簽、不覆蓋；重新 build 的 zip 時間不同，sha256 本來就會變）。
 - 工具 tag 只給工具（`packs/`）；外觀（`costumes/`）、私人工具不打。
+- **2026-12-24 起（維護者決定）**：要給 SYNOX 安裝檔帶的那一批（SYNOX 釘 `tools-<VERSION>.zip` 的 sha256），開**新的** `v<VERSION>` 發佈頁，不原地覆蓋舊頁的 zip——覆蓋會讓 SYNOX 釘住的 sha256 對不上。
+  還在測試中的一批用正規的預覽版號（例 `0.7.0-alpha.1`），發成 pre-release、不標 Latest。只補一兩個工具的小更新仍可照下面原地更新現有發佈頁。
 
 ## 流程
 
@@ -75,7 +77,7 @@
 `scripts/links.py` 寫進去的，**不要手改**；衣櫃頁整頁由 `scripts/build_costumes.py page` 產生、入口頁 `docs/site/index.html`
 整頁由 `scripts/build_site.py` 從 pack.json 產生（新工具自動出現，[CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md)），連結都走 `links.py`。
 `tests/test_links.py` 會擋：頁面寫的版本跟 pack.json 不同、連到 build 不會產生的檔、連到別的 tag、
-`tools-<VERSION>.zip` 過期、衣櫃頁不是產生器現在的輸出、index.json 少了工具或 26 套外觀。
+`tools-<VERSION>.zip` 過期、衣櫃頁不是產生器現在的輸出、index.json 少了工具或衣櫃的外觀。
 
 **升了版、還沒上傳的這段期間**（步驟 a～d）：下載連結與看得到的檔名指到發佈頁上**現有**的那一版，不指到還不存在的檔。
 「發佈頁上現有」只看 `docs/released.json`（發佈頁 `index.json` 的快照：tag＋每個工具的版本；`links.py --released` 產生，不要手改）；
@@ -87,7 +89,7 @@
 
 | 檔 | 說明 |
 |---|---|
-| `<name>-<version>.synoxpack` | 每個工具（`packs/` 底下每個，現在 12 個）與每套外觀（26 套）帶版本的檔 |
+| `<name>-<version>.synoxpack` | 每個工具（`packs/` 底下每個，現在 12 個）與每套外觀（28 套）帶版本的檔 |
 | `<name>.synoxpack` | 同一份內容、不帶版本的別名（給 `releases/latest/download/` 用） |
 | `tools-<VERSION>.zip`、`tools.zip` | 全部工具：`tools/*.synoxpack` ＋ 只列工具的 `tools/index.json`；`tools.zip` 是別名 |
 | `index.json` | 目錄：每個工具與外觀的版本、檔名、sha256、工具卡片的一句話 `line`（外觀 `kind: "theme"`、`collections.wardrobe`） |

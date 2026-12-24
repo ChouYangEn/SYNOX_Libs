@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+- **發佈 `v0.7.0-alpha.1`（`VERSION` 0.6.0 → 0.7.0-alpha.1，pre-release）**：把下面所有還沒發佈的工具版本一起發到新的發佈頁（24 個工具；`todoist` 已下架、併進 `todo`；`money` 照舊標「暫停提供」；`bullet` 0.1.4-alpha.1 留著給搬資料用）＋衣櫃兩套新外觀 FANCY I／II（合併 `feat/fancy-costumes`，衣櫃 26 → 28 套）。這一批都還在測試中，所以用預覽版號；SYNOX 安裝檔改帶 `tools-0.7.0-alpha.1.zip`。開新發佈頁、不原地覆蓋 v0.6.0（SYNOX 釘 zip 的 sha256），`docs/RELEASING.md` 補上這條。
+- **衣櫃多兩套：FANCY I「極光」`costume-fi-aurora` 1.0.0、FANCY II「香檳」`costume-fii-gold` 1.0.0（kind=theme、stage alpha，尚未實機驗證）**：極光是科技風（石墨底、冷青＋紫、戴護目鏡的方塊吉祥物「光點」），香檳是商務風（暖石灰底、墨黑字、香檳金細線、盾形徽章吉祥物「印記」）；跟 A–Z 一樣只有 SVG 和 CSS、不帶程式，過 `build_costumes.py check` 與 SYNOX 安裝時的第 1、2 關與消毒。`scripts/build_costumes.py` 支援多個字母的系列代號（`costume-<代號>-<名字>`；id `c<代號>-`、keyframes `th-<代號>-`）、`about.json` 多了選用的 `label`（「FANCY I」）與 `short`（導覽列的短名）；公開頁、`index.json`、打包都是 A–Z 先、FANCY 排最後。衣櫃頁重新產生（28 套；「全部下載」的數字改由樣板帶入），`docs/costume-token-usage.md` 重產。下載連結要等下一次發佈才有檔。
+
 ### Changed
 - **`claude-resetter` 0.1.0-alpha.2 → 0.1.0-alpha.3（alpha，尚未實機驗證）：也替 SYNOX 查額度**：新版 SYNOX（SDK 0.2.7、SYNOX ADR 0066）開了通用的「額度查詢」接點，
   不再在核心裡直接叫 ClaudeTimerResetter；這個工具在 `pack.json` 宣告 `"quota": {"sources": ["claude_code"]}`，`install` 裡用 `pack.quota_oracle` 登記一個函式：

@@ -44,7 +44,7 @@ def test_scope_only_prefixes_the_first_data_slot():
 def test_page_has_no_unreachable_series_rules():
     """以前 G–Z 的規則在公開頁上長這樣：.cw-g [data-slot].cw-g [data-slot] …（要同一個元素又是卡片又是 slot）。"""
     page = _page()
-    assert not re.search(r"\.cw-[a-z] \[data-slot\]\.cw-[a-z]", page)
+    assert not re.search(r"\.cw-[a-z]+ \[data-slot\]\.cw-[a-z]+", page)
     for folder in bc.costume_folders():
         letter = bc.about(folder)["letter"].lower()
         with open(os.path.join(folder, "theme.css"), encoding="utf-8") as f:
@@ -119,7 +119,7 @@ def test_replay_respects_reduced_motion():
 
 def test_replay_button_points_at_its_own_screen():
     page = _page()
-    cards = re.findall(r'<div class="cw-open">\s*<div class="cw-screen" data-slot="opening" data-letter="([A-Z])">.*?'
-                       r'<button class="cw-replay" type="button" data-replay="([A-Z])">', page, re.S)
+    cards = re.findall(r'<div class="cw-open">\s*<div class="cw-screen" data-slot="opening" data-letter="([A-Z]+)">.*?'
+                       r'<button class="cw-replay" type="button" data-replay="([A-Z]+)">', page, re.S)
     assert len(cards) == len(bc.costume_folders()) and all(a == b for a, b in cards)
     assert 'b.closest(".cw-open").querySelector(".cw-screen")' in _script(page)

@@ -12,7 +12,7 @@
 - 每個工具都要明寫 access、surfaces、data、storage、capabilities（ADR-0006「入口標準」；SYNOX 有預設值的也要寫，
   預設值哪天改了不會悄悄變）；
 - catalog.json 的建議群組只能列存在的工具。
-沒指定工具名時，衣櫃的 26 套外觀（costumes/，kind=theme）也一起打包、列進同一份 index.json（scripts/build_costumes.py），
+沒指定工具名時，衣櫃的全部外觀（costumes/，kind=theme）也一起打包、列進同一份 index.json（scripts/build_costumes.py），
 而且 dist/ 是「發佈頁上該有的全部檔」（docs/RELEASING.md）：
 - 每個工具／外觀兩份：<name>-<version>.synoxpack 與不帶版本的別名 <name>.synoxpack（給 releases/latest/download/ 用）；
 - tools-<VERSION>.zip 與別名 tools.zip（tools/ 底下全部工具＋只列工具的 tools/index.json）；

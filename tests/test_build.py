@@ -86,11 +86,11 @@ def _tools(index):
 
 
 def test_index_lists_wardrobe_costumes(built):
-    """衣櫃的 26 套外觀跟工具在同一份 index.json：kind=theme、category「衣櫃／外觀」，雜湊、大小對得上。"""
+    """衣櫃的 28 套外觀跟工具在同一份 index.json：kind=theme、category「衣櫃／外觀」，雜湊、大小對得上。"""
     import build_costumes
     out, index = built
     themes = [e for e in index["packs"] if e.get("kind") == "theme"]
-    assert len(themes) == 26 == len(build_costumes.costume_folders())
+    assert len(themes) == 28 == len(build_costumes.costume_folders())
     assert index["collections"]["wardrobe"]["packs"] == [e["name"] for e in themes]
     for e in themes:
         assert e["category"] == "衣櫃／外觀" and e["collection"] == "wardrobe"

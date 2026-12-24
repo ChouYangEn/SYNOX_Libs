@@ -1,0 +1,67 @@
+{
+  "name": "costume-fii-gold",
+  "kind": "theme",
+  "version": "1.0.0",
+  "title": "香檳",
+  "summary": "墨黑配一道香檳金：像一本訂製的記事本，開會時打開也不失禮。SYNOX 衣櫃 · 系列 FANCY II：整個聊天介面的顏色、吉祥物、開場一起換（只有圖和顏色，不帶程式）。",
+  "publisher": "SYNOX 衣櫃",
+  "stage": "alpha",
+  "theme": {
+    "contract": 1,
+    "tokens": {
+      "light": {
+        "--bg": "#f4f1ec",
+        "--surface": "#fffdf9",
+        "--text": "#16181d",
+        "--muted": "#6b6660",
+        "--line": "#e3ddd2",
+        "--accent": "#8a5f24",
+        "--accent-ink": "#fffaf0",
+        "--accent2": "#1f2a44",
+        "--soft": "#f1e6d3",
+        "--ok": "#256b46",
+        "--warn": "#8f5a00",
+        "--bad": "#a8263b",
+        "--radius": "6px",
+        "--font-ui": "'Noto Sans TC',sans-serif",
+        "--font-brand": "'Noto Serif TC','Noto Sans TC',serif",
+        "--m1": "#16181d",
+        "--m2": "#c9a66b",
+        "--mi": "#f6e7c8",
+        "--mb": "#c9a66b"
+      },
+      "dark": {
+        "--bg": "#0c0d10",
+        "--surface": "#15171c",
+        "--text": "#f2ede4",
+        "--muted": "#a39d92",
+        "--line": "#2a2b30",
+        "--accent": "#d8b47a",
+        "--accent-ink": "#1a1206",
+        "--accent2": "#aab6d6",
+        "--soft": "#2a2215",
+        "--ok": "#6fd0a0",
+        "--warn": "#f0b955",
+        "--bad": "#ff8a9a",
+        "--radius": "6px",
+        "--font-ui": "'Noto Sans TC',sans-serif",
+        "--font-brand": "'Noto Serif TC','Noto Sans TC',serif",
+        "--m1": "#1d1f25",
+        "--m2": "#d8b47a",
+        "--mi": "#f6e7c8",
+        "--mb": "#d8b47a"
+      }
+    },
+    "slots": {
+      "mascot.idle": "slots/idle.svg",
+      "mascot.think": "slots/think.svg",
+      "mascot.happy": "slots/happy.svg",
+      "mascot.warn": "slots/warn.svg",
+      "opening": "slots/opening.svg",
+      "wordmark": "slots/wordmark.svg",
+      "appicon": "slots/appicon.svg"
+    },
+    "css": "theme.css",
+    "fonts": []
+  }
+}
