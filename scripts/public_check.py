@@ -104,7 +104,7 @@ def looks_fake(value: str) -> bool:
 
 def _placeholder_name(name: str) -> bool:
     n = name.strip().lower()
-    return (n in PLACEHOLDER_NAMES or n[:1] in "<{%$[(" or n.startswith(("%user", "$user", "${user", "$env"))
+    return (n in PLACEHOLDER_NAMES or n[:1] in "<{%$[(" or n.startswith(("%user", "$user", "${user", "$env", "&lt"))
             or set(n) <= {"x", "*", "."})
 
 

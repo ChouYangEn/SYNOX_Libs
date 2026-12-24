@@ -38,6 +38,7 @@ def test_each_rule_finds_its_kind(line, kind):
 
 @pytest.mark.parametrize("line", [
     "C:" + "\\Users\\<你>\\Documents\\SYNOX",                       # 佔位
+    "<code>C:" + "\\Users\\&lt;你&gt;\\VideoNotes\\</code>",            # 佔位（HTML 跳脫過的 <你>）
     "me" + AT + "example.com、someone" + AT + "synox.invalid",       # 保留網域、佔位
     "TOKEN = '0123456789abcdef0123456789abcdef01234567'",           # 假的（123、abc）
     "PAGE_ID = '11111111-2222-3333-4444-555555555555'",             # 字元變化很少＝假的
