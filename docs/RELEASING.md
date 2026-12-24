@@ -77,7 +77,7 @@
 `scripts/links.py` 寫進去的，**不要手改**；衣櫃頁整頁由 `scripts/build_costumes.py page` 產生、入口頁 `docs/site/index.html`
 整頁由 `scripts/build_site.py` 從 pack.json 產生（新工具自動出現，[CONTRIBUTING-TOOLS.md](CONTRIBUTING-TOOLS.md)），連結都走 `links.py`。
 `tests/test_links.py` 會擋：頁面寫的版本跟 pack.json 不同、連到 build 不會產生的檔、連到別的 tag、
-`tools-<VERSION>.zip` 過期、衣櫃頁不是產生器現在的輸出、index.json 少了工具或 26 套外觀。
+`tools-<VERSION>.zip` 過期、衣櫃頁不是產生器現在的輸出、index.json 少了工具或衣櫃的外觀。
 
 **升了版、還沒上傳的這段期間**（步驟 a～d）：下載連結與看得到的檔名指到發佈頁上**現有**的那一版，不指到還不存在的檔。
 「發佈頁上現有」只看 `docs/released.json`（發佈頁 `index.json` 的快照：tag＋每個工具的版本；`links.py --released` 產生，不要手改）；
@@ -89,7 +89,7 @@
 
 | 檔 | 說明 |
 |---|---|
-| `<name>-<version>.synoxpack` | 每個工具（`packs/` 底下每個，現在 12 個）與每套外觀（26 套）帶版本的檔 |
+| `<name>-<version>.synoxpack` | 每個工具（`packs/` 底下每個，現在 12 個）與每套外觀（28 套）帶版本的檔 |
 | `<name>.synoxpack` | 同一份內容、不帶版本的別名（給 `releases/latest/download/` 用） |
 | `tools-<VERSION>.zip`、`tools.zip` | 全部工具：`tools/*.synoxpack` ＋ 只列工具的 `tools/index.json`；`tools.zip` 是別名 |
 | `index.json` | 目錄：每個工具與外觀的版本、檔名、sha256、工具卡片的一句話 `line`（外觀 `kind: "theme"`、`collections.wardrobe`） |

@@ -55,7 +55,7 @@
   接外面服務的五個伺服器版也能裝，但**只有擁有者用得到**（成員打了跟不存在一樣），要等密鑰改成每個人在網頁自己「連接」才會開給成員。
   裝了這些工具不會改變個人版的行為。個人版改成伺服器版時，SYNOX 不會自動搬舊資料（舊檔留著，改回個人版就又用它們）。
 
-**SYNOX 衣櫃（外觀）**：26 套外觀（`costume-<字母>-<名字>`，例如 `costume-b-lantern` 提燈），換上之後整個聊天畫面的顏色、吉祥物、開場一起換；
+**SYNOX 衣櫃（外觀）**：28 套外觀（A–Z 26 套 `costume-<字母>-<名字>`，例如 `costume-b-lantern` 提燈；加上 FANCY I、II：`costume-fi-aurora` 極光、`costume-fii-gold` 香檳），換上之後整個聊天畫面的顏色、吉祥物、開場一起換；
 只有 SVG 和 CSS、不帶程式（kind=`theme`）。公開頁：[docs/site/wardrobe.html](docs/site/wardrobe.html)（每套都有預覽和「下載 .synoxpack」）。
 SYNOX 預設的吉祥物不變，不換就是原本的樣子。原始檔在 `costumes/`，由 `scripts/build_costumes.py` 產生（見下面「給開發者」）。
 
@@ -114,7 +114,7 @@ set SYNOX_HOME=<SYNOX 資料夾>             建議明寫（見下面「找 SYNO
 python scripts\build_site.py                                   重新產生入口頁 docs\site\index.html（build.py 全部打包時也會跑；--check 只檢查）
 python scripts\build_site.py --list-republish                  列出每個公開頁：本機檔 → 線上網址（--since <git 版本> 只列有改的）
 <SYNOX>\.venv\Scripts\python.exe scripts\public_check.py     公開版檢查（--history 另外看 git 歷史與 commit 作者信箱）
-python scripts\build_costumes.py check                         衣櫃：26 套外觀的「不帶程式」檢查（只用標準函式庫）
+python scripts\build_costumes.py check                         衣櫃：全部外觀的「不帶程式」檢查（只用標準函式庫）
 python scripts\build_costumes.py pack                          衣櫃：只打包外觀 → dist\costume-*.synoxpack（build.py 也會順便打）
 python scripts\build_costumes.py page                          衣櫃：重新產生 docs\site\wardrobe.html（之後跑 site_stamp.py wardrobe.html）
 python scripts\build_costumes.py extract --brand <品牌提案頁.html>   衣櫃：從品牌提案頁重新產生 costumes\（要 Playwright、fontTools、連網一次）
@@ -128,9 +128,9 @@ python scripts\build_costumes.py extract --brand <品牌提案頁.html>   衣櫃
 `@import`、`foreignObject`、`data:`；照 SYNOX 外觀合約第 1 版（SYNOX 的 `docs/themes.md`）：`pack.json` 有 `summary`、`theme.contract: 1`，
 CSS 的 `:root` 只設 `--th-` 開頭的變數（這一套自己多用的顏色）、其他規則都在 `[data-slot]` 底下、keyframes 用 `th-<字母>-` 開頭、沒有 `!important`；
 SVG 沒有 `style="…"`（SYNOX 網頁的 CSP 不收）、只用 SYNOX 白名單裡的濾鏡；每套 300 KB 以內。
-有 SYNOX 的原始碼時（`SYNOX_SRC` 或旁邊的 `../SYNOX`），`tests/test_costumes.py` 也會直接跑 SYNOX 安裝時的第 1、2 關與消毒，確認 26 套都裝得進去、消毒時什麼都沒被拿掉。
+有 SYNOX 的原始碼時（`SYNOX_SRC` 或旁邊的 `../SYNOX`），`tests/test_costumes.py` 也會直接跑 SYNOX 安裝時的第 1、2 關與消毒，確認 每一套都裝得進去、消毒時什麼都沒被拿掉。
 **字型**：不附（`fonts: []`）。`--font-ui`／`--font-brand` 寫的是字型名＋系統字後備，電腦上沒有就用系統字；字標和開場的字是路徑，不受影響。
-`scripts/build.py` 沒指定工具名時，會把 26 套一起打包、寫進同一份 `index.json`（`kind: "theme"`、`category: "衣櫃／外觀"`、
+`scripts/build.py` 沒指定工具名時，會把全部外觀一起打包、寫進同一份 `index.json`（`kind: "theme"`、`category: "衣櫃／外觀"`、
 `collection: "wardrobe"`，另有 `collections.wardrobe`），檔名 `costume-<字母>-<名字>-<版本>.synoxpack`，跟工具放在同一個發佈頁。
 SYNOX 那邊的 theme pack 實作如果跟這個格式不一樣：改 `build_costumes.py`、重新 extract，不要手改產生的檔。
 
@@ -187,7 +187,7 @@ SYNOX 那邊的 theme pack 實作如果跟這個格式不一樣：改 `build_cos
 | `packs/` | 每個工具一個資料夾；`_shared/` 是共用程式的正本（不是工具） |
 | `legacy/` | 下架的工具（不打包、不測試；每項寫原本做什麼、為什麼下架、怎麼救回） |
 | `scripts/build.py` | 打包＋寫 `index.json`（每個工具要寫 `requires.sdk`、`stage`） |
-| `costumes/` | SYNOX 衣櫃：26 套外觀（theme pack 的原始檔，`scripts/build_costumes.py` 產生） |
+| `costumes/` | SYNOX 衣櫃：28 套外觀（A–Z＋FANCY I、II）（theme pack 的原始檔，`scripts/build_costumes.py` 產生） |
 | `scripts/build_costumes.py` | 衣櫃：產生、檢查、打包外觀，產生公開頁 `docs/site/wardrobe.html`（樣板 `scripts/wardrobe_template.html`） |
 | `scripts/build_site.py` | 入口頁 `docs/site/index.html`（樣板 `scripts/site_index_template.html`）＋沒有手寫說明頁的工具頁（樣板 `scripts/site_tool_template.html`）；`--list-republish` |
 | `scripts/links.py`、`scripts/site_stamp.py` | 下載連結永遠指到最新版；頁尾的頁面版本 |

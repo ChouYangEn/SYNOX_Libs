@@ -1,4 +1,4 @@
-"""SYNOX 衣櫃（wardrobe）：26 套外觀（costume）的產生器、打包、公開頁。
+"""SYNOX 衣櫃（wardrobe）：28 套外觀（costume）的產生器、打包、公開頁。
 
 三個步驟，同一支腳本：
 
@@ -48,7 +48,7 @@ REPO_URL = links.REPO_URL
 ONLINE_URL = "https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR"           # 公開頁的線上版（Artifact）
 WARDROBE_PAGE = "docs/site/wardrobe.html"                                  # docs/artifacts.json 裡的本機檔（同步標頭）
 COLLECTION = {"id": "wardrobe", "title": "SYNOX 衣櫃", "category": "衣櫃／外觀",
-              "summary": "26 套外觀：整個聊天介面的顏色、吉祥物、開場一起換。不帶任何程式，換回預設隨時可以。"}
+              "summary": "28 套外觀：整個聊天介面的顏色、吉祥物、開場一起換。不帶任何程式，換回預設隨時可以。"}
 VERSION = "1.0.0"
 # 個別升過版的套（extract 重新產生時照這裡寫，不要退回 VERSION）：
 # 1.0.1 = 開場動畫改成穩定的寫法（CSS_FIXUPS；E 的 X 不見、W 開機字同一種寫法；L 的載入條置中、走滿）
@@ -69,7 +69,11 @@ RENAME = {"surf": "surface", "ac": "accent", "ac2": "accent2", "acink": "accent-
 SLUGS = {"A": "bubble", "B": "lantern", "C": "stamp", "D": "snail", "E": "cursor", "F": "mochi", "G": "blackdog",
          "H": "teapot", "I": "marquee", "J": "tether", "K": "pulse", "L": "blocks", "M": "bell", "N": "gecko",
          "O": "puppy", "P": "lock", "Q": "sticky", "R": "bento", "S": "pangolin", "T": "magpie", "U": "mountain",
-         "V": "kintsugi", "W": "pixel", "X": "circle", "Y": "clay", "Z": "cat"}
+         "V": "kintsugi", "W": "pixel", "X": "circle", "Y": "clay", "Z": "cat",
+         # FANCY 系列（系列代號是兩、三個字母）：手寫的，不是品牌提案頁 extract 出來的，extract 不會碰它們
+         "FI": "aurora", "FII": "gold"}
+# 系列代號：A–Z 一個字母，FANCY 是 FI、FII。資料夾 costume-<代號小寫>-<名字>；id 用 c<代號>-、keyframes 用 th-<代號>-
+SERIES_RE = re.compile(r"^costume-([a-z]+)-[a-z0-9]+$")
 CONTRACT = 1                          # SYNOX 外觀合約的版本（pack.json 的 theme.contract）
 PUBLISHER = "SYNOX 衣櫃"
 STAGE = "alpha"                       # 跟 index.json 寫的一樣
@@ -268,9 +272,9 @@ def pack_problems(folder: str) -> list:
     except (OSError, ValueError) as e:
         return [f"{name}: pack.json 讀不了：{e}"]
     out = []
-    m = re.match(r"^costume-([a-z])-[a-z0-9]+$", name)
+    m = SERIES_RE.match(name)
     if not m:
-        return [f"{name}: 資料夾名要是 costume-<字母>-<名字>"]
+        return [f"{name}: 資料夾名要是 costume-<系列代號>-<名字>"]
     letter = m.group(1).upper()
     if raw.get("name") != name:
         out.append(f"{name}: pack.json 的 name 跟資料夾不一樣")
@@ -336,11 +340,24 @@ def pack_problems(folder: str) -> list:
     return out
 
 
+def series_of(folder_or_name: str) -> str:
+    """costume-fi-aurora → "FI"；不合規則的回空字串。"""
+    m = SERIES_RE.match(os.path.basename(folder_or_name))
+    return m.group(1).upper() if m else ""
+
+
+def series_label(info: dict) -> str:
+    """給人看的系列名：about.json 的 label（FANCY I），沒有就用代號（A）。"""
+    return info.get("label") or info.get("letter", "")
+
+
 def costume_folders() -> list:
+    """A–Z 先、照字母；多個字母的系列（FANCY）排在最後（公開頁、index.json、打包都照這個順序）。"""
     if not os.path.isdir(COSTUMES):
         return []
-    return sorted(os.path.join(COSTUMES, d) for d in os.listdir(COSTUMES)
-                  if d.startswith("costume-") and os.path.isfile(os.path.join(COSTUMES, d, "pack.json")))
+    names = [d for d in os.listdir(COSTUMES)
+             if d.startswith("costume-") and os.path.isfile(os.path.join(COSTUMES, d, "pack.json"))]
+    return [os.path.join(COSTUMES, d) for d in sorted(names, key=lambda d: (len(series_of(d)) or 99, d))]
 
 
 # ── 打包（只用標準函式庫）────────────────────────────────────────────
@@ -421,8 +438,8 @@ def pack_all(out_dir: str) -> dict:
 # ── 公開頁 docs/site/wardrobe.html ─────────────────────────────────────
 
 def _scope_css(css: str, scope: str) -> str:
-    """theme.css 原本假設整頁只有一套外觀；公開頁同時放 26 套，所以每條規則多限定在 .<scope> 底下。
-    :root 那幾段（--th- 變數）不搬：公開頁用 about.json 的 extras 在 .<scope> 上設（26 套的同名變數才不會互蓋）。
+    """theme.css 原本假設整頁只有一套外觀；公開頁同時放全部的套，所以每條規則多限定在 .<scope> 底下。
+    :root 那幾段（--th- 變數）不搬：公開頁用 about.json 的 extras 在 .<scope> 上設（每一套的同名變數才不會互蓋）。
     只換第一個 [data-slot]：G–Z 這一套自己的規則寫成 [data-slot][data-slot]（特異度多一級），兩個都換的話會變成
     「.cw-x [data-slot].cw-x [data-slot]」＝要同一個元素又是卡片又是 slot，一條都對不到（以前公開頁上 G–Z 的開場動畫全部沒在播）。"""
     out = []
@@ -441,8 +458,8 @@ def _scope_css(css: str, scope: str) -> str:
 def _svg_inline(text: str, scope_letter: str, n: int) -> str:
     """SVG 檔 → 放進頁面的 inline SVG（拿掉 xmlns、id 加上第幾份，同一頁放好幾份時不撞）。"""
     text = text.strip()
-    text = re.sub(r'\sid="(c[a-z]-[^"]+)"', lambda m: f' id="{m.group(1)}-{n}"', text)
-    text = re.sub(r"url\(#(c[a-z]-[^)]+)\)", lambda m: f"url(#{m.group(1)}-{n})", text)
+    text = re.sub(r'\sid="(c[a-z]+-[^"]+)"', lambda m: f' id="{m.group(1)}-{n}"', text)
+    text = re.sub(r"url\(#(c[a-z]+-[^)]+)\)", lambda m: f"url(#{m.group(1)}-{n})", text)
     return text
 
 
@@ -455,6 +472,7 @@ def page_html() -> str:
             raw = json.load(f)
         info = about(folder)
         letter = info["letter"]
+        label = series_label(info)
         scope = f"cw-{letter.lower()}"
         toks = raw["theme"]["tokens"]
 
@@ -478,13 +496,13 @@ def page_html() -> str:
         url = download_url(file)
         notes = "".join(f"<li>{html.escape(t)}</li>" for t in info.get("caution", []))
         swatch = "".join(f'<i style="background:var({t})" title="{t}"></i>' for t in ("--bg", "--surface", "--accent", "--accent2", "--soft", "--m1"))
-        nav.append(f'<a href="#{raw["name"]}" title="{letter} {html.escape(raw["title"])}"><span class="nd" style="background:{info["ic"]}"></span>{letter}<span class="nn">　{html.escape(raw["title"])}</span></a>')
+        nav.append(f'<a href="#{raw["name"]}" title="{label} {html.escape(raw["title"])}"><span class="nd" style="background:{info["ic"]}"></span>{html.escape(info.get("short", letter))}<span class="nn">　{html.escape(raw["title"])}</span></a>')
         cards.append(f"""
 <section class="cw {scope}" id="{raw['name']}" aria-labelledby="h-{scope}">
   <div class="cw-head">
     <span class="cw-icon" data-slot="appicon">{slot('appicon')}</span>
     <div class="cw-title">
-      <p class="cw-tag">系列 {letter} · <code>{raw['name']}</code></p>
+      <p class="cw-tag">系列 {html.escape(label)} · <code>{raw['name']}</code></p>
       <h2 id="h-{scope}">{html.escape(raw['title'])}</h2>
       <p class="cw-one">{html.escape(info.get('one', ''))}</p>
     </div>
@@ -1433,12 +1451,12 @@ def write_costume(s: dict, slots: dict, theme_css: str, extras_l: dict, extras_d
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="SYNOX 衣櫃：產生、檢查、打包 26 套外觀，產生公開頁")
+    ap = argparse.ArgumentParser(description="SYNOX 衣櫃：產生、檢查、打包全部外觀，產生公開頁")
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("extract", help="品牌提案頁 → costumes/<id>/")
     e.add_argument("--brand", required=True)
     e.add_argument("--fonts-cache", default=os.path.join(ROOT, ".cache", "costume-fonts"))
-    e.add_argument("--only", nargs="*", help="只做這幾個系列（字母）")
+    e.add_argument("--only", nargs="*", help="只做這幾個系列（字母；FANCY 是手寫的，不在品牌頁裡）")
     pk = sub.add_parser("pack", help="costumes/ → .synoxpack")
     pk.add_argument("--out", default=os.path.join(ROOT, "dist"))
     sub.add_parser("page", help="costumes/ → docs/site/wardrobe.html")

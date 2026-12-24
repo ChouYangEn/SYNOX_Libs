@@ -1,0 +1,35 @@
+/* 極光（系列 FANCY I）· SYNOX 衣櫃 · 手寫（不是品牌提案頁產生的） */
+[data-slot] .masc .mbody,[data-slot] .masc .pop{transform-box:fill-box;transform-origin:50% 100%}
+[data-slot] .masc .eye{transform-box:fill-box;transform-origin:50% 50%;animation:th-fi-blink 4.6s ease infinite}
+[data-slot] .masc .glow{animation:th-fi-glow 3.2s ease-in-out infinite}
+[data-slot] .st-idle .mbody{animation:th-fi-float 3.6s ease-in-out infinite}
+[data-slot] .st-think .scan{animation:th-fi-scan 1.6s cubic-bezier(.5,0,.5,1) infinite alternate}
+[data-slot] .st-think .eye{animation:none}
+[data-slot] .st-happy .mbody{animation:th-fi-hop 1.3s cubic-bezier(.3,.9,.4,1) infinite}
+[data-slot] .st-warn .mbody{animation:th-fi-shake 2.4s linear infinite}
+[data-slot] .masc .pop{transform-origin:50% 50%;animation:th-fi-pop 2.6s cubic-bezier(.2,1.5,.4,1) infinite}
+[data-slot] .op .ow{color:var(--text)}
+[data-slot] .op .ot{fill:var(--muted);animation:th-fi-fade .6s ease 1.7s both}
+[data-slot] .op-FI .om{animation:th-fi-in .9s cubic-bezier(.2,.8,.2,1) both}
+[data-slot] .op-FI .ring{transform-box:fill-box;transform-origin:50% 50%;animation:th-fi-ring 1.4s ease-out .5s both}
+[data-slot] .op-FI .grid{animation:th-fi-gridin 1.2s ease both}
+[data-slot] .op-FI .l{animation:th-fi-let .6s cubic-bezier(.2,.8,.2,1) calc(1s + var(--i)*70ms) both}
+@keyframes th-fi-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes th-fi-glow{50%{opacity:.35}}
+@keyframes th-fi-float{50%{transform:translateY(-3px)}}
+@keyframes th-fi-scan{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes th-fi-hop{0%,100%{transform:none}14%{transform:scale(1.06,.92)}42%{transform:translateY(-9px)}72%{transform:scale(1.02,.97)}}
+@keyframes th-fi-shake{0%,16%,100%{transform:none}4%,12%{transform:translateX(-2.5px)}8%{transform:translateX(2.5px)}}
+@keyframes th-fi-pop{0%{transform:scale(0)}12%,100%{transform:scale(1)}}
+@keyframes th-fi-fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes th-fi-in{0%{opacity:0;transform:scale(.6);filter:blur(8px)}60%{opacity:1;filter:blur(0)}}
+@keyframes th-fi-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes th-fi-gridin{from{opacity:0}}
+@keyframes th-fi-let{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+[data-slot] .wm{color:var(--text)}
+[data-slot] .cfi-v0{--i:0}
+[data-slot] .cfi-v1{--i:1}
+[data-slot] .cfi-v2{--i:2}
+[data-slot] .cfi-v3{--i:3}
+[data-slot] .cfi-v4{--i:4}
+@media (prefers-reduced-motion:reduce){[data-slot] .masc .eye{animation:none}[data-slot] .masc .glow{animation:none}[data-slot] .masc .pop{animation:none}[data-slot] .op .ot{animation:none}[data-slot] .op-FI .grid{animation:none}[data-slot] .op-FI .l{animation:none}[data-slot] .op-FI .om{animation:none}[data-slot] .op-FI .ring{animation:none}[data-slot] .st-happy .mbody{animation:none}[data-slot] .st-idle .mbody{animation:none}[data-slot] .st-think .eye{animation:none}[data-slot] .st-think .scan{animation:none}[data-slot] .st-warn .mbody{animation:none}}
